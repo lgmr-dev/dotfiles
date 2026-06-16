@@ -11,20 +11,25 @@
 // The fragment intentionally contains ONLY user-authored keys:
 //   - actions (keybindings)
 //   - defaults (font, color scheme)
-//   - copyFormatting / copyOnSelect / initialRows / windowingBehavior
+//   - a repo-owned PowerShell 7 profile + defaultProfile
+//   - copyFormatting / copyOnSelect / initialRows / windowingBehavior / launchMode
 //   - the Rose Pine color scheme
 //   - the Rose Pine theme
 //   - useAcrylicInTabRow
 //
-// It does NOT contain the auto-generated `profiles.list[]` entries (those
-// vary per machine: PowerShell GUIDs, WSL distros, Azure Cloud Shell, etc.).
+// It does NOT contain machine-discovered `profiles.list[]` entries (WSL distros,
+// Azure Cloud Shell, Visual Studio shells, etc.). The one fixed profile below
+// exists so setup can make WT open the same PowerShell 7 profile that this repo
+// installs and configures, without depending on WT dynamic-profile discovery.
 {
     "$schema": "https://aka.ms/terminal-profiles-schema",
 
     "copyFormatting": "none",
     "copyOnSelect": false,
+    "defaultProfile": "{8a0e8c9b-2b4c-5842-ac1b-29cd17efc89b}",
     "firstWindowPreference": "persistedWindowLayout",
     "initialRows": 50,
+    "launchMode": "maximized",
     "theme": "rose-pine",
     "useAcrylicInTabRow": true,
     "windowingBehavior": "useAnyExisting",
@@ -55,8 +60,16 @@
             "useAcrylic": false,
             "padding": "6, 6, 6, 6",
             "antialiasingMode": "grayscale",
-            "scrollbarState": "hidden"
-        }
+            "scrollbarState": "visible"
+        },
+        "list": [
+            {
+                "guid": "{8a0e8c9b-2b4c-5842-ac1b-29cd17efc89b}",
+                "name": "PowerShell 7",
+                "commandline": "pwsh.exe",
+                "startingDirectory": "%USERPROFILE%"
+            }
+        ]
     },
 
     "schemes": [

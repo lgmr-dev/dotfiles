@@ -63,6 +63,26 @@ func TestSentinelInstallsTheLatestReleaseAndRecordsTheCheckout(t *testing.T) {
 	}
 }
 
+func TestSentinelApplyInstallsTheReviewedReleaseWhenALaterOneAppears(t *testing.T) {
+	f := newSentinelFixture(t)
+	f.install()
+	reviewed := f.repository.release("v0.5.0", "# Working rules, second release\n")
+	f.api.latest("v0.5.0")
+	p := f.provider()
+	finding, err := p.Inspect(context.Background(), sentinelResource, engine.Want{Present: true, Update: true}, f)
+	if err != nil || finding.Status != engine.Outdated {
+		t.Fatal("the newer release is not offered", finding, err)
+	}
+	f.repository.release("v0.6.0", "# Working rules, third release\n")
+	f.api.latest("v0.6.0")
+	if err := p.Apply(context.Background(), sentinelResource, finding, f); err != nil {
+		t.Fatal(err)
+	}
+	if f.head() != reviewed {
+		t.Fatal("apply installed a release that the review did not show", f.head(), reviewed)
+	}
+}
+
 func TestSentinelTwoReleasesInSequenceLeaveNoPreservedCheckout(t *testing.T) {
 	f := newSentinelFixture(t)
 	f.install()

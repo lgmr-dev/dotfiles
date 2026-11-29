@@ -135,7 +135,7 @@ a tool, the review shows the removal command for its recorded package under
 **Run these commands yourself:**. Read [Ownership and removal](#ownership-and-removal).
 
 Coming from v2? Check out `v2.3.0`, open setup and choose **Update tools**.
-Then update to `main` and open setup: it shows the import for your approval.
+Then check out `v3.0.0` and open setup: it shows the import for your approval.
 Read [the upgrade guide](docs/UPGRADING.md#from-v2-to-v300) for the steps. A
 release before v2.3.0 updates to v2.3.0 first.
 

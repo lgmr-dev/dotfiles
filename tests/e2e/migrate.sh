@@ -55,7 +55,11 @@ main() {
 
   step 'Preview the import'
   git -C "$checkout" checkout --quiet --detach "$pr_head"
-  setup plan
+  setup plan | tee "$work/plan.txt"
+  if [[ ,$selection, == *,git-privacy-guard,* ]]; then
+    grep -Eq 'integration\.git -> .*: owned block' "$work/plan.txt" ||
+      fail 'the import does not own the Git block that release v2 wrote'
+  fi
 
   step 'Import'
   setup apply --yes

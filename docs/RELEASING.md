@@ -72,10 +72,9 @@ release action keeps the tag and the notes together.
 
 ## Order of the v3 releases
 
-1. **v2.3.0** is the last v2 release. Publish it before v3.0.0. Then set
-   `V2_REF` in [`ci.yml`](../.github/workflows/ci.yml) to the tag `v2.3.0`, so
-   that the `migrate` jobs start from the release. Run its Update tools on
-   each machine.
+1. **v2.3.0** is the last v2 release. `V2_REF` in
+   [`ci.yml`](../.github/workflows/ci.yml) names its tag, so the `migrate`
+   jobs start from the release. Run its Update tools on each machine.
 2. **v3.0.0** is the cutover. Before the merge, the owner replaces the
    required checks. See
    [Replace the required checks](security/branch-protection.md#replace-the-required-checks).

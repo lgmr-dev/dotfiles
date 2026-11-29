@@ -14,7 +14,7 @@ cannot pull. To move such a checkout:
    `git remote set-url origin https://github.com/lgmr-dev/dotfiles.git`, because
    the former `luisgui1757/dotfiles` URL gives 404. Then run
    `git fetch --force --tags origin`, and only when it succeeds,
-   `git reset --hard origin/main`.
+   `git switch --discard-changes -C main origin/main`.
 4. If the checkout was at a release before v1.2.0, follow
    [From a release before v1.2.0](#from-a-release-before-v120) now. Otherwise
    open setup and choose **Update tools**.

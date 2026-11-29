@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.pi": {
+      "darwin/arm64": {
+        "version": "1.6.1",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-darwin-arm64.tar.gz",
+        "sha256": "d8fd8e24c2a5054ae383d83b26f6eb6f950edf613917e434a52394f44cd4d933",
+        "format": "tar.gz",
+        "commands": {
+          "pi": "pi"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 1
+      },
+      "linux/amd64": {
+        "version": "1.6.1",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-linux-x64.tar.gz",
+        "sha256": "3c7f00715eb512e165c0da8cad314d73c83b54d5bf7748be4adc618fc8357b68",
+        "format": "tar.gz",
+        "commands": {
+          "pi": "pi"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 1,
+        "libc": "glibc"
+      },
+      "linux/arm64": {
+        "version": "1.6.1",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-linux-arm64.tar.gz",
+        "sha256": "afde641d6c5904d26960ddb4223bf563b0860cf1a0ebc443b85deff67d048753",
+        "format": "tar.gz",
+        "commands": {
+          "pi": "pi"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 1,
+        "libc": "glibc"
+      },
+      "windows/amd64": {
+        "version": "1.6.1",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-windows-x64.zip",
+        "sha256": "dbb007c8c50782de1642382fed777c60252aab080f36eef7823324c574c1f3e4",
+        "format": "zip",
+        "commands": {
+          "pi": "pi.exe"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      }
+    }
+  }
+}

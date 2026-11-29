@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.glab": {
+      "darwin/arm64": {
+        "version": "1.133.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_darwin_arm64.tar.gz",
+        "sha256": "d81ed2620b0d1374e2e0a8bfd90a3ef8945d177667d065a0945b301a1eada3e2",
+        "format": "tar.gz",
+        "commands": {
+          "glab": "bin/glab"
+        },
+        "bin_dirs": [
+          "bin"
+        ]
+      },
+      "linux/amd64": {
+        "version": "1.133.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_linux_amd64.tar.gz",
+        "sha256": "b17f858b8d700f1607f8ec02fe092a455da6a8dd18dac3eb6ccb09db1befd4bf",
+        "format": "tar.gz",
+        "commands": {
+          "glab": "bin/glab"
+        },
+        "bin_dirs": [
+          "bin"
+        ]
+      },
+      "linux/arm64": {
+        "version": "1.133.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_linux_arm64.tar.gz",
+        "sha256": "a529fd254824b0f3f8d2350080c9b46633b67ff3e2b11455836d7a680c498b09",
+        "format": "tar.gz",
+        "commands": {
+          "glab": "bin/glab"
+        },
+        "bin_dirs": [
+          "bin"
+        ]
+      },
+      "windows/amd64": {
+        "version": "1.133.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_windows_amd64.zip",
+        "sha256": "0e8788d3d2f19e54745dae03a254d2b6726ecc033a6977e3b04e895ce8a48a0a",
+        "format": "zip",
+        "commands": {
+          "glab": "bin/glab.exe"
+        },
+        "bin_dirs": [
+          "bin"
+        ]
+      }
+    }
+  }
+}

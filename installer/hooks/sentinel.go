@@ -566,11 +566,11 @@ func (p *Sentinel) earlierRecord(rec engine.Records) (func(error) error, error) 
 
 func (p *Sentinel) run(ctx context.Context, rec engine.Records, action string, c platform.Command) error {
 	if p.Runner == nil {
-		return errors.New("the Sentinel provider has no command runner")
+		return fmt.Errorf("%w: the Sentinel provider has no command runner", errSentinelNotStarted)
 	}
 	mark := SentinelResource + ":" + action
 	if err := rec.Update(func(s *state.State) error { s.Mark(mark); return nil }); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", errSentinelNotStarted, err)
 	}
 	clear := func() error { return rec.Update(func(s *state.State) error { s.Clear(mark); return nil }) }
 	if _, err := p.Runner.Run(ctx, c); err != nil {

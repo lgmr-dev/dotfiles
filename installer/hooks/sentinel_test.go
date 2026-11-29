@@ -143,6 +143,28 @@ func TestSentinelFailedRemovalFetchLeavesTheRecordAsItWas(t *testing.T) {
 	}
 }
 
+type sentinelNoWrite struct{ engine.Records }
+
+func (sentinelNoWrite) Update(func(*state.State) error) error {
+	return errors.New("fixture: the state write failed")
+}
+
+func TestSentinelFailedMarkWriteLeavesTheRecordAsItWas(t *testing.T) {
+	f := newSentinelFixture(t)
+	p := f.install()
+	record := filepath.Join(f.state, "sentinel", "record.json")
+	before, err := os.ReadFile(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Apply(context.Background(), sentinelResource, f.inspect(p, true), sentinelNoWrite{f}); err == nil || !strings.Contains(err.Error(), "the state write failed") {
+		t.Fatal("the repair did not stop at the pending mark", err)
+	}
+	if after, err := os.ReadFile(record); err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("a failed mark write changed the Sentinel record: %v\n%s", err, after)
+	}
+}
+
 func TestSentinelTwoReleasesInSequenceLeaveNoPreservedCheckout(t *testing.T) {
 	f := newSentinelFixture(t)
 	f.install()

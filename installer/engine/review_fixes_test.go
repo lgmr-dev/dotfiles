@@ -546,3 +546,24 @@ func TestARetainedResourceThatIsBlockedShowsItsRepairCommand(t *testing.T) {
 		t.Fatalf("the repair command of a blocked retained resource is hidden: %s %+v", op.Action, op.Commands)
 	}
 }
+
+func TestAFailedStepAfterANativeCommandKeepsTheFallbackClosed(t *testing.T) {
+	e, w := fixture(t)
+	request := selection("editor", "other")
+	mustApply(t, e, request)
+	setFallback(t, e, "open")
+	other := w.resource("tool.other")
+	other.unhealthy, other.native = true, true
+	other.afterApply = func() { other.unhealthy = true }
+	plan, err := e.Preview(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := e.Apply(context.Background(), request, plan)
+	if err == nil || !strings.Contains(result.Message, "did not pass verification") {
+		t.Fatal(result, err)
+	}
+	if saved(t, e).V2Restore != "" || strings.Contains(result.Message, "fallback stays open") {
+		t.Fatal("a failed step that ran a native command opened the fallback again", saved(t, e).V2Restore, result.Message)
+	}
+}

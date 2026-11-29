@@ -100,6 +100,7 @@ type fakeResource struct {
 	generation                                     int
 	applyErr, removeErr, inspectErr                error
 	afterApply                                     func()
+	native                                         bool
 }
 
 type world struct {
@@ -184,6 +185,13 @@ func (w *world) Apply(_ context.Context, r catalog.Resource, approved engine.Fin
 	f.present, f.unhealthy, f.outdated = true, false, false
 	if f.afterApply != nil {
 		f.afterApply()
+	}
+	if f.native {
+		for _, edit := range []func(*state.State){func(s *state.State) { s.Mark(r.ID + ":apply") }, func(s *state.State) { s.Clear(r.ID + ":apply") }} {
+			if err := rec.Update(func(s *state.State) error { edit(s); return nil }); err != nil {
+				return err
+			}
+		}
 	}
 	return rec.Update(func(s *state.State) error {
 		if r.ID == "tool.zsh" {

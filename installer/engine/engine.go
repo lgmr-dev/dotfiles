@@ -67,6 +67,25 @@ type storeRecords struct{ store *state.Store }
 func (s storeRecords) State() state.State                         { return s.store.View() }
 func (s storeRecords) Update(edit func(*state.State) error) error { return s.store.Update(edit) }
 
+// stepRecords notes when a step sets a pending mark. A mark means that a
+// native command had its start, so the step can have changed the system also
+// when the state is the same after it.
+type stepRecords struct {
+	storeRecords
+	marked *bool
+}
+
+func (s stepRecords) Update(edit func(*state.State) error) error {
+	return s.store.Update(func(st *state.State) error {
+		before := slices.Clone(st.Pending)
+		err := edit(st)
+		if slices.ContainsFunc(st.Pending, func(mark string) bool { return !slices.Contains(before, mark) }) {
+			*s.marked = true
+		}
+		return err
+	})
+}
+
 func (e *Engine) validate() error {
 	if e.Catalog == nil || e.Router == nil || e.StateDir == "" || e.Target == "" || e.Source == "" {
 		return errors.New("the engine requires its catalog, router, state folder, target and source")
@@ -436,11 +455,12 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 				closedAt = &before
 			}
 		}
+		marked := false
 		if err == nil {
 			if removal {
-				err = provider.Remove(ctx, r, op.Finding, rec)
+				err = provider.Remove(ctx, r, op.Finding, stepRecords{rec, &marked})
 			} else {
-				err = provider.Apply(ctx, r, op.Finding, rec)
+				err = provider.Apply(ctx, r, op.Finding, stepRecords{rec, &marked})
 			}
 		}
 		if err == nil {
@@ -449,7 +469,7 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 		if err != nil {
 			ReportStep(ctx, "[%d/%d] %s failed after %s", step, total, r.Name, platform.FormatElapsed(time.Since(started)))
 			failure := r.Name + " (" + r.ID + "): " + err.Error()
-			if after := store.View(); closedAt != nil && reflect.DeepEqual(closedAt.Targets, after.Targets) && reflect.DeepEqual(closedAt.System, after.System) && slices.Equal(closedAt.Pending, after.Pending) {
+			if after := store.View(); closedAt != nil && !marked && reflect.DeepEqual(closedAt.Targets, after.Targets) && reflect.DeepEqual(closedAt.System, after.System) && slices.Equal(closedAt.Pending, after.Pending) {
 				if reopenErr := store.Update(func(s *state.State) error { s.V2Restore = "open"; return nil }); reopenErr == nil {
 					closeFallback = true
 					failure += "\nNothing changed, so the v2 fallback stays open."

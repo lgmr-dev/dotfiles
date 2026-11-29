@@ -155,15 +155,16 @@ class ReleaseTests(unittest.TestCase):
                 mock.patch.object(release, "load_json_from_gh") as gh:
             self.assertIsNone(release.previous_release(self.manifest))
         gh.assert_not_called()
+        listed = [[{"draft": True}, {"draft": False}]]
         with mock.patch.object(release, "run", return_value=missing), \
-                mock.patch.object(release, "load_json_from_gh", return_value=latest):
+                mock.patch.object(release, "load_json_from_gh", side_effect=[listed, latest]):
             self.assertEqual(release.previous_release(self.manifest), "v1.1.0")
         for label, reply, newest in (("mutable published", published(immutable=False), latest),
                                      ("not newer", missing, {"tag_name": self.tag, "immutable": True}),
                                      ("mutable latest", missing, dict(latest, immutable=False))):
             with self.subTest(label=label), \
                     mock.patch.object(release, "run", return_value=reply), \
-                    mock.patch.object(release, "load_json_from_gh", return_value=newest), \
+                    mock.patch.object(release, "load_json_from_gh", side_effect=[listed, newest]), \
                     self.assertRaises(release.ReleaseError):
                 release.previous_release(self.manifest)
 
@@ -171,15 +172,17 @@ class ReleaseTests(unittest.TestCase):
         missing = subprocess.CompletedProcess([], 1, "", "HTTP 404")
         ancestor = subprocess.CompletedProcess([], 0, "", "")
         tags = "v1.0.0\nv1.1.0\n" + self.tag + "\nv9.0.0\nnot-a-tag\n"
-        with mock.patch.object(release, "run", side_effect=[missing, ancestor]), \
-                mock.patch.object(release, "load_json_from_gh", return_value=[]), \
-                mock.patch.object(release, "output", return_value=tags):
-            self.assertEqual(release.previous_release(self.manifest), "v1.1.0")
+        for label, pages in (("no release", [[]]), ("only a draft of a failed first run", [[{"draft": True}], []])):
+            with self.subTest(label=label), \
+                    mock.patch.object(release, "run", side_effect=[missing, ancestor]), \
+                    mock.patch.object(release, "load_json_from_gh", return_value=pages), \
+                    mock.patch.object(release, "output", return_value=tags):
+                self.assertEqual(release.previous_release(self.manifest), "v1.1.0")
         for label, listing, merged in (("no older tag", "v9.0.0\n", ancestor),
                                        ("not on the release history", tags, missing)):
             with self.subTest(label=label), \
                     mock.patch.object(release, "run", side_effect=[missing, merged]), \
-                    mock.patch.object(release, "load_json_from_gh", return_value=[]), \
+                    mock.patch.object(release, "load_json_from_gh", return_value=[[]]), \
                     mock.patch.object(release, "output", return_value=listing), \
                     self.assertRaises(release.ReleaseError):
                 release.previous_release(self.manifest)

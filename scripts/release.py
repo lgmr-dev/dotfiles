@@ -608,7 +608,8 @@ def previous_release(manifest: dict[str, Any]) -> str | None:
         if json.loads(existing.stdout).get("immutable") is not True:
             fail(f"{tag} is published but not immutable")
         return None
-    if not load_json_from_gh([f"repos/{manifest['repository']}/releases?per_page=1"]):
+    pages = load_json_from_gh(["--paginate", "--slurp", f"repos/{manifest['repository']}/releases?per_page=100"])
+    if not any(not item.get("draft") for page in pages for item in page):
         return newest_older_tag(tag)
     latest = load_json_from_gh([f"repos/{manifest['repository']}/releases/latest"])
     previous = str(latest.get("tag_name", ""))

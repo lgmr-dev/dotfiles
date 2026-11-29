@@ -104,9 +104,9 @@ selected, proven-owned packages, never the entire machine.
 
 Coming from a release before v1.2.0? Check out `v1.2.0`, open setup and choose
 **Update tools**. Then update to `main` and choose **Update tools** again. A
-v0.4.x installation first runs migrate from the `v1.0.1` checkout. A machine
-with the Sentinel files that dotfiles 1.0 copied, or with a Sentinel install of
-v1.0.1 or v1.1.0, has no tested path: open an issue first. Read [the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120)
+machine that still runs the v0.4.x installation, or that has the Sentinel files
+that dotfiles 1.0 copied or a Sentinel install of v1.0.1 or v1.1.0, has no
+tested path after the history rewrite: open an issue first. Read [the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120)
 for the steps.
 
 ## Selectable tools

@@ -38,7 +38,9 @@ From v1.0.0, v1.0.1 or v1.1.0:
    fix each problem that it reports.
 3. Check out `main`. Open setup and choose **Update tools**.
 
-From v0.4.x (Nix and chezmoi):
+From v0.4.x (Nix and chezmoi), after the history rewrite: keep the old
+checkout in place, because the v0.4.x installation links into it, and open an
+issue first. These were the steps before the rewrite:
 
 1. Preserve your local changes. Check out `v1.0.1` and run `./migrate.sh` or
    `.\migrate.ps1`. Finish all phases, also the runtime retirement and the final

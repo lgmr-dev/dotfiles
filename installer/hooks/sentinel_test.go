@@ -122,6 +122,27 @@ func TestSentinelFailedFetchLeavesTheRecordAsItWas(t *testing.T) {
 	}
 }
 
+func TestSentinelFailedRemovalFetchLeavesTheRecordAsItWas(t *testing.T) {
+	f := newSentinelFixture(t)
+	p := f.install()
+	record := filepath.Join(f.state, "sentinel", "record.json")
+	before, err := os.ReadFile(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(f.checkout()); err != nil {
+		t.Fatal(err)
+	}
+	approved := f.inspect(p, false)
+	p.Repository = "file://" + filepath.ToSlash(filepath.Join(f.home, "no-repository"))
+	if err := p.Remove(context.Background(), sentinelResource, approved, f); err == nil || !strings.Contains(err.Error(), "cannot fetch") {
+		t.Fatal("the removal did not stop at the fetch", err)
+	}
+	if after, err := os.ReadFile(record); err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("a failed fetch changed the Sentinel record: %v\n%s", err, after)
+	}
+}
+
 func TestSentinelTwoReleasesInSequenceLeaveNoPreservedCheckout(t *testing.T) {
 	f := newSentinelFixture(t)
 	f.install()

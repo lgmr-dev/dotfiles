@@ -13,7 +13,7 @@ Coming from a checkout before the history rewrite of November 2026? Read
 ## Supported platforms
 
 - Apple Silicon macOS. Intel Macs and Rosetta execution are unsupported.
-- Ubuntu and Debian on amd64 or arm64. The native tests run on Ubuntu 24.04
+- Ubuntu and Debian on amd64 or arm64. The `e2e` jobs run on Ubuntu 24.04
   (amd64 and arm64), Ubuntu 26.04 (arm64) and Debian 13 (amd64 and arm64).
   Other distribution releases are not certified by this matrix.
 - Native Windows amd64.

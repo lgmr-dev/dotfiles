@@ -22,8 +22,10 @@ cannot pull. To move such a checkout:
 
 ## From v2 to v3.0.0
 
-Release v3.0.0 imports the state of v2.3.0 one time. It reads no older state. Use `setup.sh` on macOS and Linux, and `setup.ps1` on
-Windows. Migrate the machines in this order: Ubuntu and WSL, then the Mac,
+Release v3.0.0 imports a v2 state one time. The supported source is v2.3.0:
+run its **Update tools** first. Setup checks the state and its records, not
+the release that wrote them. Use `setup.sh` on macOS and Linux, and
+`setup.ps1` on Windows. Migrate the machines in this order: Ubuntu and WSL, then the Mac,
 then Windows.
 
 `<state>` is `${XDG_STATE_HOME:-~/.local/state}/dotfiles` on macOS and Linux,

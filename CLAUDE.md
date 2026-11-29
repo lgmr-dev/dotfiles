@@ -16,8 +16,9 @@ Release v1.0.1 replaced the earlier Nix and chezmoi setup. Only the v1.0.1
 checkout has `migrate.sh` and `migrate.ps1`. They move a v0.4.x installation to
 the new installer.
 
-Release v3.0.0 replaced the v2 installer. It imports only the state of v2.3.0,
-one time. An older machine runs Update tools with the v2.3.0 checkout first. The `v2_restore` state field, the `restore-v2` command
+Release v3.0.0 replaced the v2 installer. It imports a v2 state one time, and
+v2.3.0 is the supported source. An older machine runs Update tools with the
+v2.3.0 checkout first. The `v2_restore` state field, the `restore-v2` command
 and `installer/v2import` are temporary. Release v3.1.0 deletes them. It reads
 only a schema-2 state with a closed fallback, and its error for an older state
 names the v3.0.0 tag.

@@ -549,13 +549,16 @@ func (p *Sentinel) recordRollback(rec engine.Records) (func(error) error, error)
 		if !reflect.DeepEqual(before, rec.State().Targets[key]) {
 			return failure
 		}
+		var err error
 		if absent {
-			if err := os.Remove(p.record()); err != nil && !errors.Is(err, os.ErrNotExist) {
-				return errors.Join(failure, err)
-			}
-			return failure
+			err = os.Remove(p.record())
+		} else {
+			err = platform.SaveDocument(p.record(), earlier)
 		}
-		return errors.Join(failure, platform.SaveDocument(p.record(), earlier))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return errors.Join(failure, engine.ErrUnrecorded, err)
+		}
+		return failure
 	}, nil
 }
 
@@ -640,7 +643,7 @@ func (p *Sentinel) Apply(ctx context.Context, r catalog.Resource, approved engin
 		return err
 	}
 	if err := p.saveRecord(intent); err != nil {
-		return err
+		return giveBack(err)
 	}
 	checkout, err := p.prepare(ctx, release.Commit, rec)
 	if err != nil {
@@ -699,7 +702,7 @@ func (p *Sentinel) Remove(ctx context.Context, r catalog.Resource, _ engine.Find
 			return err
 		}
 		if err := p.saveRecord(intent); err != nil {
-			return err
+			return giveBack(err)
 		}
 		if len(intent.Hosts) != 0 {
 			checkout, err := p.prepare(ctx, release.Commit, rec)

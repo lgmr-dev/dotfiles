@@ -92,6 +92,10 @@ var ErrSwitching = errors.New("the import from release v2 is not complete; run s
 // stops before any change.
 var ErrPending = errors.New("an earlier step did not report its end")
 
+// ErrUnrecorded marks the failure of a step that left a change which the
+// state does not record. The engine then keeps the v2 fallback closed.
+var ErrUnrecorded = errors.New("the step left a change that the state does not record")
+
 // ReportedError marks a failure that the interaction already showed with its
 // result, so an entry point can fail without a second print.
 type ReportedError struct{ Err error }

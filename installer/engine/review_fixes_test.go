@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -565,5 +566,46 @@ func TestAFailedStepAfterANativeCommandKeepsTheFallbackClosed(t *testing.T) {
 	}
 	if saved(t, e).V2Restore != "" || strings.Contains(result.Message, "fallback stays open") {
 		t.Fatal("a failed step that ran a native command opened the fallback again", saved(t, e).V2Restore, result.Message)
+	}
+}
+
+func TestAStepWithAnUnrecordedChangeKeepsTheFallbackClosed(t *testing.T) {
+	e, w := fixture(t)
+	mustApply(t, e, selection("editor"))
+	setFallback(t, e, "open")
+	request := selection("editor", "other")
+	plan, err := e.Preview(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.resource("tool.other").applyErr = fmt.Errorf("the rollback failed: %w", engine.ErrUnrecorded)
+	result, err := e.Apply(context.Background(), request, plan)
+	if err == nil || saved(t, e).V2Restore != "" || strings.Contains(result.Message, "fallback stays open") {
+		t.Fatal("a step that left a change outside the state opened the fallback again", saved(t, e).V2Restore, result.Message, err)
+	}
+}
+
+func TestTheReportDoesNotKeepAnOpenFallbackClaimAfterALaterStepClosedIt(t *testing.T) {
+	e, w := fixture(t)
+	mustApply(t, e, selection("editor"))
+	setFallback(t, e, "open")
+	request := selection("editor", "other", "shell")
+	plan, err := e.Preview(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := ""
+	for _, op := range plan.Operations {
+		if first == "" && (op.Resource == "tool.other" || op.Resource == "tool.zsh") {
+			first = op.Resource
+		}
+	}
+	w.resource(first).applyErr = errors.New("permission denied")
+	result, err := e.Apply(context.Background(), request, plan)
+	if err == nil || !strings.Contains(result.Message, "permission denied") {
+		t.Fatal(result, err)
+	}
+	if saved(t, e).V2Restore != "" || strings.Contains(result.Message, "fallback stays open") {
+		t.Fatal("the report says that a closed fallback stays open", saved(t, e).V2Restore, result.Message)
 	}
 }

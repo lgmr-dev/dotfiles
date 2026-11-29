@@ -31,9 +31,9 @@ import (
 // v2: that run is permitted while v2_restore is "switching", and it does not
 // close the v2 fallback. Each other confirmed apply or update closes an open fallback
 // immediately before its first step that applies or removes; a run without
-// such a step leaves the fallback open, and a step that fails without a
-// change of the targets, the system records and the pending marks opens it
-// again. RestoreV2, when set, is the restore
+// such a step leaves the fallback open. A step that fails opens it again
+// when it set no pending mark, changed no target and no system record, and
+// its error is not ErrUnrecorded. RestoreV2, when set, is the restore
 // of release v2 that asks before it replaces a changed slot: the action menu
 // offers it while v2_restore is "open".
 type Engine struct {
@@ -388,6 +388,14 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 	}
 	blocked, held := map[string]string{}, map[string]string{}
 	failures, actions := []string{}, []string{}
+	reopened := false
+	report := func(lines ...string) string {
+		all := slices.Concat(failures, lines)
+		if reopened {
+			all = slices.Insert(all, len(failures), "Nothing changed, so the v2 fallback stays open.")
+		}
+		return strings.Join(all, "\n")
+	}
 	for index, op := range approved.Operations {
 		if err := ctx.Err(); err != nil {
 			return result, err
@@ -440,13 +448,13 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 		}
 		if err == nil && fresh.Token != op.Finding.Token {
 			ReportStep(ctx, "[%d/%d] %s changed after approval", step, total, r.Name)
-			result.Message = strings.Join(append(failures, r.Name+" changed after approval; review a new plan"), "\n")
+			result.Message = report(r.Name + " changed after approval; review a new plan")
 			return result, ErrPlanChanged
 		}
 		var closedAt *state.State
 		if err == nil && closeFallback {
 			err = store.Update(func(s *state.State) error { s.V2Restore = ""; return nil })
-			closeFallback = false
+			closeFallback, reopened = false, false
 			if err == nil {
 				before := store.View()
 				closedAt = &before
@@ -466,10 +474,9 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 		if err != nil {
 			ReportStep(ctx, "[%d/%d] %s failed after %s", step, total, r.Name, platform.FormatElapsed(time.Since(started)))
 			failure := r.Name + " (" + r.ID + "): " + err.Error()
-			if after := store.View(); closedAt != nil && !marked && reflect.DeepEqual(closedAt.Targets, after.Targets) && reflect.DeepEqual(closedAt.System, after.System) && slices.Equal(closedAt.Pending, after.Pending) {
+			if after := store.View(); closedAt != nil && !marked && !errors.Is(err, ErrUnrecorded) && reflect.DeepEqual(closedAt.Targets, after.Targets) && reflect.DeepEqual(closedAt.System, after.System) {
 				if reopenErr := store.Update(func(s *state.State) error { s.V2Restore = "open"; return nil }); reopenErr == nil {
-					closeFallback = true
-					failure += "\nNothing changed, so the v2 fallback stays open."
+					closeFallback, reopened = true, true
 				}
 			}
 			failures = append(failures, failure)
@@ -486,7 +493,7 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 				}
 			}
 			if ctxErr := ctx.Err(); ctxErr != nil {
-				result.Message = strings.Join(failures, "\n")
+				result.Message = report()
 				return result, ctxErr
 			}
 			continue
@@ -501,12 +508,12 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 		}
 		if replan {
 			result.Status = "needs-action"
-			result.Message = strings.TrimSpace(strings.Join(failures, "\n") + "\n" + r.Name + " is ready. Review the newly available provider inventory before continuing.")
+			result.Message = report(r.Name + " is ready. Review the newly available provider inventory before continuing.")
 			return result, ErrReplan
 		}
 	}
 	if len(failures) != 0 {
-		result.Message = strings.Join(append(failures, actions...), "\n") + e.disclosures(approved)
+		result.Message = report(actions...) + e.disclosures(approved)
 		return result, fmt.Errorf("%d of %d steps failed", len(failures), total)
 	}
 	if e.Sweep != nil {

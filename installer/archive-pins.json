@@ -3444,9 +3444,9 @@
     },
     "tool.t3-code-app": {
       "linux/amd64": {
-        "version": "0.1.11",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.11/T3-Code-0.1.11-amd64.deb",
-        "sha256": "ccd43f67f95ff416ddf76f31a876b8cb0ca64e7df7343deb5b5941936384e1d0",
+        "version": "0.1.12",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.12/T3-Code-0.1.12-amd64.deb",
+        "sha256": "c1ca3e656e12ba10377513e9bbe20a5112540cda9601e21c70b85ba7c53f1b29",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],
@@ -3460,9 +3460,9 @@
         "t3_code_launcher": true
       },
       "linux/arm64": {
-        "version": "0.1.11",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.11/T3-Code-0.1.11-arm64.deb",
-        "sha256": "3b02c131ec122f02e65cc901beb7d644e7160a1763b2fb4ac12f1b296ed1870f",
+        "version": "0.1.12",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.12/T3-Code-0.1.12-arm64.deb",
+        "sha256": "3ca1a4e548794e39fa11027d39f5e6a3510154c49bd771756b1744a1d5a804e0",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],

@@ -454,8 +454,8 @@ func (e *Engine) apply(ctx context.Context, request Request, approved Plan, conf
 		var closedAt *state.State
 		if err == nil && closeFallback {
 			err = store.Update(func(s *state.State) error { s.V2Restore = ""; return nil })
-			closeFallback, reopened = false, false
 			if err == nil {
+				closeFallback, reopened = false, false
 				before := store.View()
 				closedAt = &before
 			}

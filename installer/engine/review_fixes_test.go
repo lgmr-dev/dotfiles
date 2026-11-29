@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -607,5 +608,45 @@ func TestTheReportDoesNotKeepAnOpenFallbackClaimAfterALaterStepClosedIt(t *testi
 	}
 	if saved(t, e).V2Restore != "" || strings.Contains(result.Message, "fallback stays open") {
 		t.Fatal("the report says that a closed fallback stays open", saved(t, e).V2Restore, result.Message)
+	}
+}
+
+func TestAFailedFallbackCloseStopsEachStepUntilTheCloseIsSaved(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("a folder without write permission does not stop the state write for this account")
+	}
+	e, w := fixture(t)
+	mustApply(t, e, selection("editor"))
+	setFallback(t, e, "open")
+	request := selection("editor", "other", "shell")
+	plan, err := e.Preview(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	order := []string{}
+	for _, op := range plan.Operations {
+		if op.Resource == "tool.other" || op.Resource == "tool.zsh" {
+			order = append(order, op.Resource)
+		}
+	}
+	atStep := func(id string, mode os.FileMode) {
+		inspections := 0
+		w.resource(id).onInspect = func() {
+			if inspections++; inspections == 2 {
+				if err := os.Chmod(e.StateDir, mode); err != nil {
+					t.Error(err)
+				}
+			}
+		}
+	}
+	atStep(order[0], 0500)
+	atStep(order[1], 0700)
+	t.Cleanup(func() { os.Chmod(e.StateDir, 0700) })
+	result, err := e.Apply(context.Background(), request, plan)
+	if err == nil || len(w.calls("apply:"+order[0])) != 0 {
+		t.Fatal("the first step ran without a saved close of the fallback", result, err)
+	}
+	if len(w.calls("apply:"+order[1])) != 1 || saved(t, e).V2Restore != "" {
+		t.Fatal("a later step ran while the fallback was open", w.calls("apply:"), saved(t, e).V2Restore, result.Message)
 	}
 }

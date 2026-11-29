@@ -551,11 +551,13 @@ func (p *Sentinel) recordRollback(rec engine.Records) (func(error) error, error)
 		}
 		var err error
 		if absent {
-			err = os.Remove(p.record())
+			if err = os.Remove(p.record()); errors.Is(err, os.ErrNotExist) {
+				err = nil
+			}
 		} else {
 			err = platform.SaveDocument(p.record(), earlier)
 		}
-		if err != nil && !errors.Is(err, os.ErrNotExist) {
+		if err != nil {
 			return errors.Join(failure, engine.ErrUnrecorded, err)
 		}
 		return failure

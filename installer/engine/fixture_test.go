@@ -100,6 +100,7 @@ type fakeResource struct {
 	generation                                     int
 	applyErr, removeErr, inspectErr                error
 	afterApply                                     func()
+	onInspect                                      func()
 	native                                         bool
 }
 
@@ -141,6 +142,9 @@ func (w *world) Inspect(_ context.Context, r catalog.Resource, want engine.Want,
 	defer w.mutex.Unlock()
 	f := w.resource(r.ID)
 	w.log = append(w.log, "inspect:"+r.ID)
+	if f.onInspect != nil {
+		f.onInspect()
+	}
 	if rec.Update(func(*state.State) error { return nil }) == nil {
 		w.writableInspections++
 	}

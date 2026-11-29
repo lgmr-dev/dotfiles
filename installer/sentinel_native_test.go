@@ -193,10 +193,11 @@ func TestNativeSentinelKeepsRulesFileMode(t *testing.T) {
 	}
 }
 
-// A real dotfiles v1.0.0 install, with an adopted earlier rules block, hands
-// over to the pinned Sentinel commit. The block becomes Sentinel's block. The
-// text outside the block stays through the handoff and the removal.
-func TestNativeSentinelHandsOverAV100InstallOnlyThroughTheFloorRelease(t *testing.T) {
+// A real dotfiles v1.0.0 install, with an adopted earlier rules block, stops
+// the current setup with the floor release step, and the stop changes no state
+// and no skill folder. The floor release pins a Sentinel commit that only the
+// history before the rewrite holds, so the handoff itself cannot run here.
+func TestNativeSentinelStopsAV100InstallAtTheFloorReleaseStep(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_SENTINEL") != "1" {
 		t.Skip("set DOTFILES_TEST_SENTINEL=1 to fetch and run the Sentinel releases")
 	}
@@ -249,13 +250,13 @@ func TestNativeSentinelHandsOverAV100InstallOnlyThroughTheFloorRelease(t *testin
 		return strings.Join(names, "\n")
 	}
 	before := snapshot()
-	current := installedMachineFixture(t, repository, home, 10*time.Minute, environment...)
+	installedMachineFixture(t, repository, home, 10*time.Minute, environment...)
 	binary := filepath.Join(home, "dotfiles")
 	for _, request := range []Request{{Schema: 1, Mode: "update"}, {Schema: 1, Mode: "apply", Selected: []string{"sentinel"}}} {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		_, err := installedMachineRequest(ctx, binary, repository, home, request, environment...)
 		cancel()
-		if err == nil || !strings.Contains(err.Error(), "Check out "+supportFloor) {
+		if err == nil || !strings.Contains(err.Error(), "Open an issue") {
 			t.Fatal("a v1.0.0 install did not stop with the floor release step", request.Mode, err)
 		}
 	}
@@ -263,38 +264,6 @@ func TestNativeSentinelHandsOverAV100InstallOnlyThroughTheFloorRelease(t *testin
 		t.Fatal("the stopped request changed the installer state or the skill folders")
 	}
 
-	floor, floorBinary := releasedDotfiles(t, repository, base, supportFloor)
-	approve(floorBinary, floor, Request{Schema: 1, Mode: "update"})
-	request := Request{Schema: 1, Mode: "update"}
-	request.ExpectedPlan = current(request).Plan.ID
-	if result := current(request); result.Status != "ready" {
-		t.Fatal("update after the floor release", result)
-	}
-	if check := current(Request{Schema: 1, Mode: "check"}); check.Status != "ready" {
-		t.Fatal("check after the update", check)
-	}
-	state, err := LoadState(statePath, home)
-	if err != nil {
-		t.Fatal(err)
-	}
-	request = Request{Schema: 1, Mode: "apply", Selected: state.Selected}
-	request.ExpectedPlan = current(request).Plan.ID
-	if result := current(request); result.Status != "ready" {
-		t.Fatal("choose tools after the update", result)
-	}
-	if state, err = LoadState(statePath, home); err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range append([]string{sentinelEarlierRules}, sentinelEarlierSkills...) {
-		if receipt, ok := state.Receipts[id]; ok && receipt.Ownership == "created" {
-			t.Fatal("choose tools kept an earlier receipt", id, receipt)
-		}
-	}
-	data, err := os.ReadFile(rules)
-	if err != nil || !strings.HasPrefix(string(data), "# My Codex rules\n<!-- AGENT-RULES:BEGIN do-not-edit-inside-this-block -->\n") ||
-		!strings.HasSuffix(string(data), "<!-- AGENT-RULES:END -->\n# My later notes\n") || strings.Count(string(data), "AGENT-RULES:BEGIN") != 1 || strings.Contains(string(data), "Earlier personal policy") {
-		t.Fatal("the handoff did not replace the adopted block in place", string(data), err)
-	}
 }
 
 func releasedDotfiles(t *testing.T, repository, base, tag string) (checkout, binary string) {
@@ -315,81 +284,4 @@ func releasedDotfiles(t *testing.T, repository, base, tag string) (checkout, bin
 		t.Fatal(string(output), err)
 	}
 	return checkout, binary
-}
-
-func TestNativeSentinelUpdatesAV100InstallThatV101UpdatedOnce(t *testing.T) {
-	if os.Getenv("DOTFILES_TEST_SENTINEL") != "1" {
-		t.Skip("set DOTFILES_TEST_SENTINEL=1 to fetch and run the Sentinel releases")
-	}
-	if runtime.GOOS == "windows" {
-		t.Skip("HOME does not move the Windows known folders")
-	}
-	repository, err := filepath.Abs("..")
-	if err != nil {
-		t.Fatal(err)
-	}
-	base, err := resolveConfigPath(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	home := filepath.Join(base, "home")
-	writeConfigFixture(t, filepath.Join(home, ".codex", "AGENTS.md"), "# My Codex rules\n<!-- AGENT-RULES:BEGIN -->\nEarlier personal policy\n<!-- AGENT-RULES:END -->\n")
-	writeConfigFixture(t, filepath.Join(home, ".claude", "settings.json"), "{}\n")
-	environment := []string{"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "COPILOT_HOME=" + filepath.Join(home, ".copilot")}
-	for _, step := range []struct {
-		tag     string
-		request Request
-	}{
-		{"v1.0.0", Request{Schema: 1, Mode: "apply", Selected: []string{"sentinel", "sentinel-skills"}, Adopt: []string{"integration.sentinel"}}},
-		{"v1.0.1", Request{Schema: 1, Mode: "update"}},
-	} {
-		checkout, binary := releasedDotfiles(t, repository, base, step.tag)
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
-		preview, err := installedMachineRequest(ctx, binary, checkout, home, step.request, environment...)
-		if err != nil || preview.Status != "preview" {
-			cancel()
-			t.Fatal(step.tag, "preview", preview, err)
-		}
-		step.request.ExpectedPlan = preview.Plan.ID
-		result, err := installedMachineRequest(ctx, binary, checkout, home, step.request, environment...)
-		cancel()
-		if err != nil || result.Status != "ready" {
-			t.Fatal(step.tag, "apply", result, err)
-		}
-	}
-	statePath := filepath.Join(home, ".local", "state", "dotfiles", "state.json")
-	if state, err := LoadState(statePath, home); err != nil || state.Receipts["integration.sentinel"].Ownership != "created" {
-		t.Fatal("v1.0.1 released the earlier rules in its first update, so this test no longer covers the receipt it leaves", state.Receipts, err)
-	}
-
-	update := installedMachineFixture(t, repository, home, 10*time.Minute, environment...)
-	request := Request{Schema: 1, Mode: "update"}
-	preview := update(request)
-	if preview.Status != "preview" {
-		t.Fatal("preview", preview)
-	}
-	request.ExpectedPlan = preview.Plan.ID
-	if result := update(request); result.Status != "ready" {
-		t.Fatal("update", result)
-	}
-	if check := update(Request{Schema: 1, Mode: "check"}); check.Status != "ready" {
-		t.Fatal("check after the update", check)
-	}
-	state, err := LoadState(statePath, home)
-	if err != nil {
-		t.Fatal(err)
-	}
-	request = Request{Schema: 1, Mode: "apply", Selected: state.Selected}
-	request.ExpectedPlan = update(request).Plan.ID
-	if result := update(request); result.Status != "ready" {
-		t.Fatal("choose tools after the update", result)
-	}
-	if state, err = LoadState(statePath, home); err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range append([]string{"integration.sentinel"}, sentinelEarlierSkills...) {
-		if receipt, ok := state.Receipts[id]; ok && receipt.Ownership == "created" {
-			t.Fatal("the update kept an earlier receipt", id, receipt)
-		}
-	}
 }

@@ -22,7 +22,7 @@ func (d *SentinelDriver) observeEarlier(r Resource, receipt Receipt) (Observatio
 	case record != nil && record.Complete:
 		return o, nil
 	}
-	step := "This installer no longer hands the Sentinel files that dotfiles 1.0 copied to the Sentinel installer. Check out " + supportFloor + ", open setup and select Sentinel rules and skills in Choose tools. Then update this checkout and choose Update tools"
+	step := "This installer no longer hands the Sentinel files that dotfiles 1.0 copied to the Sentinel installer, and the Sentinel step of " + supportFloor + " stopped working when the Sentinel history was rewritten. Open an issue at https://github.com/lgmr-dev/dotfiles/issues before you change this machine"
 	if !slices.Contains(d.Selected, sentinelResource) {
 		o.Pending = step + "."
 		return o, nil

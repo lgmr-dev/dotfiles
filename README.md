@@ -5,7 +5,8 @@ Rose Pine configuration, and records what it owns so update and removal can make
 precise changes.
 
 **v2.2.0** reads the installer states of v1.2.0 and later. Coming from an older
-release? Update to v1.2.0 first. Follow [the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120).
+release, or from a checkout before the history rewrite? Read
+[the upgrade guide](docs/UPGRADING.md) first.
 
 ## Supported platforms
 
@@ -95,15 +96,16 @@ toolchain. Any change there rebuilds or reverifies as before.
 
 To move to a newer repository revision, first preserve your local changes, then
 update your checkout (for a branch, `git pull --ff-only`) and open setup again.
+A checkout from before the history rewrite of November 2026 cannot pull. Follow
+[From a checkout before the history rewrite](docs/UPGRADING.md#from-a-checkout-before-the-history-rewrite).
 The update menu uses that checkout's reviewed pins; it does not update Git or
 fetch arbitrary latest package versions. Sentinel is the one exception: Update
 installs its latest published and immutable release. Native providers update only the
 selected, proven-owned packages, never the entire machine.
 
-Coming from a release before v1.2.0? Check out `v1.2.0`, open setup and choose
-**Update tools**. Then update to `main` and choose **Update tools** again. A
-v0.4.x installation first runs migrate from the `v1.0.1` checkout. Read
-[the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120) for the steps.
+Coming from a release before v1.2.0, or from a checkout before the history
+rewrite of November 2026? Read [the upgrade guide](docs/UPGRADING.md) before you
+run setup. Some older installations have no tested path after the rewrite.
 
 ## Selectable tools
 
@@ -539,6 +541,15 @@ a note. A first install then stops. Repair, removal and an interrupted
 operation use the commit of the install. An install older than v0.4.0 fails
 Check, and repair installs the latest release, or v0.4.0 when the release
 lookup fails. Repair still needs Git access to GitHub.
+
+The Sentinel history was rewritten for Sentinel v0.6.0. A v0.4.0 or v0.5.0
+install from before the rewrite records a commit that GitHub no longer has.
+Repair and removal of such an install use that commit, so they work only while
+its checkout is complete. When Check finds no problem, **Update tools** moves
+the install to the latest release. When Check reports differences in the
+Sentinel files, **Update tools** repairs first. That repair works only with a
+complete checkout, and a second **Update tools** then installs the latest
+release.
 
 **Sentinel without attribution** adds `sentinel.attribution = off` to the
 marked block in your XDG Git config. It also installs Sentinel rules and

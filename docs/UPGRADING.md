@@ -1,10 +1,34 @@
 # Upgrading
 
+## From a checkout before the history rewrite
+
+In November 2026 the history of this repository and of Sentinel was
+rewritten. Each commit has a new ID, so a checkout from before the rewrite
+cannot pull. To move such a checkout:
+
+1. If the machine still runs the v0.4.x installation (Nix and chezmoi), do not
+   move the checkout: that installation links into it. Open an issue first.
+2. With the checkout that you have, finish or abandon each interrupted
+   operation.
+3. Save each local commit and change, for example as a patch.
+4. Move the old checkout away, and clone
+   `https://github.com/lgmr-dev/dotfiles.git` to the same location. The former
+   `luisgui1757/dotfiles` URL gives 404.
+5. Open setup. When setup names a step of an older release, such as `v1.2.0`,
+   follow [From a release before v1.2.0](#from-a-release-before-v120).
+   Otherwise choose **Update tools**.
+
 ## From a release before v1.2.0
 
 This release reads the installer states that v1.2.0 and later leave on a
 machine. Update an older machine to v1.2.0 first. The steps are the same on each
 platform. Use `setup.sh` on macOS and Linux, and `setup.ps1` on Windows.
+
+The Sentinel step of `v1.2.0` no longer works. That release asks for Sentinel
+at an address that now gives 404 and pins a commit that the rewritten Sentinel
+history does not have. A machine with the Sentinel files that dotfiles 1.0
+copied, or with a Sentinel install of dotfiles v1.0.1 or v1.1.0, has no tested
+path to this release. Open an issue before you update such a machine.
 
 From v1.0.0, v1.0.1 or v1.1.0:
 
@@ -14,7 +38,9 @@ From v1.0.0, v1.0.1 or v1.1.0:
    fix each problem that it reports.
 3. Check out `main`. Open setup and choose **Update tools**.
 
-From v0.4.x (Nix and chezmoi):
+From v0.4.x (Nix and chezmoi), after the history rewrite: keep the old
+checkout in place, because the v0.4.x installation links into it, and open an
+issue first. These were the steps before the rewrite:
 
 1. Preserve your local changes. Check out `v1.0.1` and run `./migrate.sh` or
    `.\migrate.ps1`. Finish all phases, also the runtime retirement and the final
@@ -22,12 +48,13 @@ From v0.4.x (Nix and chezmoi):
    describes each phase.
 2. Continue with step 2 above.
 
-Some records need a step that only v1.2.0 can do: the Sentinel files that
-dotfiles 1.0 copied, and the records of unreleased builds. Setup does not change
-such a record. It shows the resource and the v1.2.0 step. For most of these
-records, the whole request stops before any change. An old package generation
-and an unticked Sentinel only make their own resource wait. Do the step with the
-`v1.2.0` checkout, then update to `main` again.
+Some records need a step that only v1.2.0 can do: the records of unreleased
+builds. Setup does not change such a record. It shows the resource and the
+v1.2.0 step. For most of these records, the whole request stops before any
+change. An old package generation only makes its own resource wait. Do the step
+with the `v1.2.0` checkout, then update to `main` again. The Sentinel files that
+dotfiles 1.0 copied also stop setup, and an unticked Sentinel only makes its own
+resource wait. Their v1.2.0 step no longer works: see the start of this section.
 
 Setup releases its record of Flatpak, and Flatpak stays installed.
 
@@ -183,7 +210,7 @@ Both launchers isolate the compiler's module/build caches; personal Go settings
 remain intact when the installer starts.
 
 For historical v0.1.0-to-v0.4.4 procedures, read
-[the immutable former guide](https://github.com/lgmr-dev/dotfiles/blob/ae9a6446eb0a837a144d77d2a6345db967c61e4e/docs/UPGRADING.md).
+[the immutable former guide](https://github.com/lgmr-dev/dotfiles/blob/2ae8f3960e198bb12854627e980ad1903723e086/docs/UPGRADING.md).
 Those commands belong to their corresponding release, not this installer.
 
 Desktop app additions (2026-10-13 candidate): select each independently through
@@ -212,10 +239,9 @@ Sentinel release. Before you update the checkout, finish or abandon an
 interrupted Sentinel operation with the release that started it. Follow
 [Interruptions and conflicts](#interruptions-and-conflicts).
 
-The Sentinel files that dotfiles 1.0 copied need the handover of v1.2.0. See
-[From a release before v1.2.0](#from-a-release-before-v120). After that
-handover, **Update tools** keeps the old records, and a later **Choose tools**
-run releases them.
+The Sentinel files that dotfiles 1.0 copied needed the handover of v1.2.0, and
+that handover no longer works after the Sentinel history rewrite. See
+[From a release before v1.2.0](#from-a-release-before-v120).
 
 Sentinel puts skills for Codex, Copilot and OpenCode in `~/.agents/skills` and
 Kiro files in `${KIRO_HOME:-~/.kiro}`. Copilot CLI reads `~/.agents/skills` also

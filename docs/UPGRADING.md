@@ -6,6 +6,12 @@ This release reads the installer states that v1.2.0 and later leave on a
 machine. Update an older machine to v1.2.0 first. The steps are the same on each
 platform. Use `setup.sh` on macOS and Linux, and `setup.ps1` on Windows.
 
+The Sentinel step of `v1.2.0` no longer works. That release asks for Sentinel
+at an address that now gives 404 and pins a commit that the rewritten Sentinel
+history does not have. A machine with the Sentinel files that dotfiles 1.0
+copied has no tested path to this release. Open an issue before you update such
+a machine.
+
 From v1.0.0, v1.0.1 or v1.1.0:
 
 1. With the checkout that you have, finish or abandon each interrupted
@@ -28,11 +34,6 @@ such a record. It shows the resource and the v1.2.0 step. For most of these
 records, the whole request stops before any change. An old package generation
 and an unticked Sentinel only make their own resource wait. Do the step with the
 `v1.2.0` checkout, then update to `main` again.
-
-The Sentinel step of `v1.2.0` no longer works. That release asks for Sentinel
-at an address that now gives 404 and pins a commit that the rewritten Sentinel
-history does not have. A machine with the Sentinel files of dotfiles 1.0 has no
-tested path to this release. Open an issue before you update such a machine.
 
 Setup releases its record of Flatpak, and Flatpak stays installed.
 

@@ -540,10 +540,11 @@ operation use the commit of the install. An install older than v0.4.0 fails
 Check, and repair installs the latest release, or v0.4.0 when the release
 lookup fails. Repair still needs Git access to GitHub.
 
-The Sentinel history was rewritten for Sentinel v0.6.0, so GitHub no longer has
-the commits of the older releases. Repair and removal of an older install work
-only while its checkout is complete. Choose **Update tools** first: it moves
-the install to the latest release.
+The Sentinel history was rewritten for Sentinel v0.6.0. A v0.4.0 or v0.5.0
+install from before the rewrite records a commit that GitHub no longer has.
+Repair and removal of such an install use that commit, so they work only while
+its checkout is complete. Choose **Update tools** first: it moves the install
+to the latest release.
 
 **Sentinel without attribution** adds `sentinel.attribution = off` to the
 marked block in your XDG Git config. It also installs Sentinel rules and

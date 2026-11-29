@@ -256,7 +256,7 @@ func TestNativeSentinelStopsAV100InstallAtTheFloorReleaseStep(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		_, err := installedMachineRequest(ctx, binary, repository, home, request, environment...)
 		cancel()
-		if err == nil || !strings.Contains(err.Error(), "Check out "+supportFloor) {
+		if err == nil || !strings.Contains(err.Error(), "Open an issue") {
 			t.Fatal("a v1.0.0 install did not stop with the floor release step", request.Mode, err)
 		}
 	}

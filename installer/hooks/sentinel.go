@@ -537,12 +537,7 @@ func (p *Sentinel) Inspect(ctx context.Context, r catalog.Resource, want engine.
 
 var errSentinelNotStarted = errors.New("the Sentinel installer did not start")
 
-// earlierRecord reads the Sentinel record before an intent replaces it. The
-// function that it returns adds the result of a rollback to a failure: when
-// the checkout record in the state did not change, it writes the earlier
-// bytes back, or removes the record when there was none. Apply and Remove
-// call it only for a stop before the Sentinel installer starts.
-func (p *Sentinel) earlierRecord(rec engine.Records) (func(error) error, error) {
+func (p *Sentinel) recordRollback(rec engine.Records) (func(error) error, error) {
 	earlier, err := platform.ReadDocument(p.record())
 	absent := errors.Is(err, os.ErrNotExist)
 	if err != nil && !absent {
@@ -640,7 +635,7 @@ func (p *Sentinel) Apply(ctx context.Context, r catalog.Resource, approved engin
 	if record != nil {
 		intent.Hosts = sentinelUnion(record.Hosts, hosts)
 	}
-	giveBack, err := p.earlierRecord(rec)
+	giveBack, err := p.recordRollback(rec)
 	if err != nil {
 		return err
 	}
@@ -699,7 +694,7 @@ func (p *Sentinel) Remove(ctx context.Context, r catalog.Resource, _ engine.Find
 		if err != nil {
 			return err
 		}
-		giveBack, err := p.earlierRecord(rec)
+		giveBack, err := p.recordRollback(rec)
 		if err != nil {
 			return err
 		}

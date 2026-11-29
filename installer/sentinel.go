@@ -36,7 +36,7 @@ const (
 // installs and the commit of its tag. The tests install this release.
 const (
 	sentinelFloorTag = "v0.4.0"
-	sentinelCommit   = "4c24718612672ed31902d1f18c84361c2fcf6661"
+	sentinelCommit   = "c7dde3742b8772997b6746f7190871b410ec84b1"
 )
 
 // sentinelFixedRelease makes the latest release the floor. Only the build tag

@@ -76,7 +76,8 @@ CI has two workflows:
   - `lint` runs the static checks, the configuration tests, the Go race suite
     and the package boundary check.
   - `e2e` installs, runs, updates and removes each tool of a system. Then it
-    compares the home folder with its baseline.
+    compares the home folder with its baseline. The two Debian jobs leave out
+    Tailscale and the Mac keyboard shortcuts.
   - `clean` proves a fresh Homebrew, missing Apple developer tools and both
     Microsoft installers.
   - `migrate` installs with v2.3.0, imports, runs `check`, restores v2 and runs

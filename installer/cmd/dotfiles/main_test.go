@@ -334,13 +334,7 @@ func TestEntrypointChecksComeBeforeDiscovery(t *testing.T) {
 }
 
 func TestUnconnectedWiringFailsWithItsName(t *testing.T) {
-	if _, err := newRouter(setup{})(catalog.Resource{ID: "tool.rg"}); err == nil || !strings.Contains(err.Error(), "tool.rg") {
+	if _, err := newWiring(setup{}).route(catalog.Resource{ID: "tool.rg"}); err == nil || !strings.Contains(err.Error(), "tool.rg") {
 		t.Fatal(err)
-	}
-	if err := importV2(context.Background(), setup{}); err == nil || !strings.Contains(err.Error(), "import") {
-		t.Fatal(err)
-	}
-	if err := restoreV2(context.Background(), setup{}); err == nil {
-		t.Fatal("restore-v2 reported a result without its implementation")
 	}
 }

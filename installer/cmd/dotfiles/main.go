@@ -232,10 +232,10 @@ func run(ctx context.Context, args []string) error {
 		return err
 	}
 	if c.name == "restore-v2" {
-		return restoreV2(ctx, s)
+		return runRestoreV2(ctx, s)
 	}
 	if st, err := state.Peek(stateDir, s.target); errors.Is(err, state.ErrSchema1) || err == nil && st.V2Restore == "switching" {
-		return importV2(ctx, s)
+		return runImportV2(ctx, s)
 	}
 	if c.name != "" {
 		return execute(ctx, newEngine(s), c, s.output)

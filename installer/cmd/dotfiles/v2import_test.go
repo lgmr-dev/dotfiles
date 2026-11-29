@@ -65,7 +65,7 @@ func TestImportAndRestoreCommandsOfASchema1State(t *testing.T) {
 		}
 	}
 	for _, args := range [][]string{{"plan"}, {"apply"}, {"update"}} {
-		text, err := runV2(t, s, importV2, args...)
+		text, err := runV2(t, s, runImportV2, args...)
 		if err != nil || !strings.Contains(text, "Import from release v2 (v2.3.0) into release v3.") {
 			t.Fatalf("%v: %q %v", args, text, err)
 		}
@@ -74,17 +74,17 @@ func TestImportAndRestoreCommandsOfASchema1State(t *testing.T) {
 		}
 		unchanged(args[0])
 	}
-	if text, err := runV2(t, s, importV2, "check"); err == nil || !strings.Contains(err.Error(), "runs release v2") || !strings.Contains(text, "Import from release v2") {
+	if text, err := runV2(t, s, runImportV2, "check"); err == nil || !strings.Contains(err.Error(), "runs release v2") || !strings.Contains(text, "Import from release v2") {
 		t.Fatalf("check of a schema-1 state: %q %v", text, err)
 	}
-	if _, err := runV2(t, s, importV2, "apply", "--yes", "--select=zsh"); err == nil || !strings.Contains(err.Error(), "keeps the selection of release v2") {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes", "--select=zsh"); err == nil || !strings.Contains(err.Error(), "keeps the selection of release v2") {
 		t.Fatal(err)
 	}
-	if _, err := runV2(t, s, restoreV2, "restore-v2", "--yes"); err == nil || !strings.Contains(err.Error(), "nothing to restore") {
+	if _, err := runV2(t, s, runRestoreV2, "restore-v2", "--yes"); err == nil || !strings.Contains(err.Error(), "nothing to restore") {
 		t.Fatal(err)
 	}
 	unchanged("a refused command")
-	text, err := runV2(t, s, importV2, "apply", "--yes")
+	text, err := runV2(t, s, runImportV2, "apply", "--yes")
 	if err != nil || !strings.Contains(text, "The import from release v2 is complete.") {
 		t.Fatalf("%q %v", text, err)
 	}
@@ -92,14 +92,14 @@ func TestImportAndRestoreCommandsOfASchema1State(t *testing.T) {
 	if err != nil || st.Schema != 2 || st.V2Restore != "open" {
 		t.Fatalf("%+v %v", st, err)
 	}
-	text, err = runV2(t, s, restoreV2, "restore-v2")
+	text, err = runV2(t, s, runRestoreV2, "restore-v2")
 	if err != nil || !strings.Contains(text, "Nothing was changed. To restore release v2, run restore-v2 --yes.") {
 		t.Fatalf("%q %v", text, err)
 	}
 	if st, err := state.Peek(s.stateDir, s.target); err != nil || st.V2Restore != "open" {
 		t.Fatal("a restore preview changed the state")
 	}
-	text, err = runV2(t, s, restoreV2, "restore-v2", "--yes")
+	text, err = runV2(t, s, runRestoreV2, "restore-v2", "--yes")
 	if err != nil || !strings.Contains(text, "Check out v2.3.0 and run its setup.") {
 		t.Fatalf("%q %v", text, err)
 	}
@@ -195,7 +195,7 @@ func (r *restoreScreen) Close() error { r.closed = true; return nil }
 
 func TestTheRestoreMenuUsesTheReviewScreenWithTheFullListAndTheReplacementChoices(t *testing.T) {
 	s, original := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	edited, kept := filepath.Join(s.folders.Home, "edited.conf"), filepath.Join(s.folders.Home, "kept.conf")
@@ -298,7 +298,7 @@ func TestTheRestoreMenuUsesTheReviewScreenWithTheFullListAndTheReplacementChoice
 
 func TestADeclinedRestoreReviewGoesBackToTheMenuAndChangesNothing(t *testing.T) {
 	s, _ := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	options, _, err := importOptions(s)
@@ -360,7 +360,7 @@ var fontMark = hooks.FontResource + ":activate"
 
 func TestRestoreAndTheImportCommandsStopAtAPendingMarkLikeApply(t *testing.T) {
 	s, _ := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	marked := editV2State(t, s, func(st *state.State) { st.Mark(fontMark) })
@@ -375,13 +375,13 @@ func TestRestoreAndTheImportCommandsStopAtAPendingMarkLikeApply(t *testing.T) {
 		t.Fatalf("the fixture must stop a normal apply at the mark: %q %v", normal, normalErr)
 	}
 	unchanged("apply", marked)
-	text, err := runV2(t, s, restoreV2, "restore-v2", "--yes")
+	text, err := runV2(t, s, runRestoreV2, "restore-v2", "--yes")
 	if err == nil || err.Error() != normalErr.Error() || exitCode(context.Background(), err) != exitCode(context.Background(), normalErr) || reportPart(t, text) != reportPart(t, normal) {
 		t.Fatalf("restore-v2 --yes must stop like apply at a mark:\n%s\n%v\nwant:\n%s\n%v", text, err, normal, normalErr)
 	}
 	unchanged("restore-v2 --yes", marked)
 	switching := editV2State(t, s, func(st *state.State) { st.V2Restore = "switching" })
-	text, err = runV2(t, s, importV2, "apply", "--yes")
+	text, err = runV2(t, s, runImportV2, "apply", "--yes")
 	if err == nil || err.Error() != normalErr.Error() || exitCode(context.Background(), err) != exitCode(context.Background(), normalErr) || reportPart(t, text) != reportPart(t, normal) {
 		t.Fatalf("apply --yes during an import must stop like apply at a mark:\n%s\n%v\nwant:\n%s\n%v", text, err, normal, normalErr)
 	}
@@ -394,7 +394,7 @@ func pendingQuestion(mark string) string {
 
 func TestTheRestoreMenuAsksForEachPendingMarkBeforeTheRestore(t *testing.T) {
 	s, original := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	marked := editV2State(t, s, func(st *state.State) { st.Mark(fontMark); st.Mark("tool.zsh:install") })
@@ -429,7 +429,7 @@ func TestTheRestoreMenuAsksForEachPendingMarkBeforeTheRestore(t *testing.T) {
 
 func TestTheImportMenuAsksForEachPendingMarkBeforeTheSwitch(t *testing.T) {
 	s, _ := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	marked := editV2State(t, s, func(st *state.State) { st.Mark(fontMark); st.V2Restore = "switching" })
@@ -459,7 +459,7 @@ func TestTheImportMenuAsksForEachPendingMarkBeforeTheSwitch(t *testing.T) {
 
 func TestTheImportCommandsDuringTheSwitchNameEachUnfinishedTarget(t *testing.T) {
 	s, _ := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	first, second := filepath.Join(s.folders.Home, ".zshrc"), filepath.Join(s.folders.Home, ".zshenv")
@@ -470,7 +470,7 @@ func TestTheImportCommandsDuringTheSwitchNameEachUnfinishedTarget(t *testing.T) 
 	})
 	lines := []string{"unfinished change: " + first + " (config.zsh). Run setup again to finish it.", "unfinished change: " + second + " (config.zsh). Run setup again to finish it."}
 	for _, args := range [][]string{{"plan"}, {"apply"}, {"check"}} {
-		text, err := runV2(t, s, importV2, args...)
+		text, err := runV2(t, s, runImportV2, args...)
 		for _, line := range lines {
 			if !strings.Contains(text, line) {
 				t.Fatalf("%v must name each unfinished target:\n%s\n%v", args, text, err)
@@ -484,7 +484,7 @@ func TestTheImportCommandsDuringTheSwitchNameEachUnfinishedTarget(t *testing.T) 
 
 func TestCheckNamesEachSlotOfAnUnfinishedRestoreOfReleaseV2(t *testing.T) {
 	s, _ := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	slot := filepath.Join(s.folders.Home, ".config", "shells", "env.sh")
@@ -510,7 +510,7 @@ func TestCheckNamesEachSlotOfAnUnfinishedRestoreOfReleaseV2(t *testing.T) {
 		editV2State(t, s, func(st *state.State) { st.V2Restore = v2Restore })
 		run := check
 		if v2Restore == "switching" {
-			run = importV2
+			run = runImportV2
 		}
 		text, err := runV2(t, s, run, "check")
 		if err == nil || !strings.Contains(reportPart(t, text), "these items need your action") || !strings.Contains(text, line) {
@@ -537,7 +537,7 @@ func (a *actionScreen) ChooseTools(context.Context, engine.ToolMenu) ([]string, 
 
 func TestTheMenuAfterAnImportOffersTheRestoreOfReleaseV2(t *testing.T) {
 	s, _ := importFixture(t)
-	if _, err := runV2(t, s, importV2, "apply", "--yes"); err != nil {
+	if _, err := runV2(t, s, runImportV2, "apply", "--yes"); err != nil {
 		t.Fatal(err)
 	}
 	e := menuEngine(s)

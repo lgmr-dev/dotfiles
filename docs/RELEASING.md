@@ -60,7 +60,10 @@ at the first failure:
 2. If the version already has a published release, the workflow stops. It
    changes nothing when that release is immutable, and fails when it is not.
 3. The version must be newer than the latest GitHub release, and that release
-   must be immutable. It becomes the previous release.
+   must be immutable. It becomes the previous release. When the repository has
+   no published release (drafts do not count), as after the history rewrite,
+   the previous release is the newest older version tag. That tag must be on
+   the history of the merge commit.
 4. The merge commit must be the squash merge of one pull request into `main`.
    Each check on the head of that pull request must be complete, and no check
    can fail. Each required check must pass one time from GitHub Actions. The

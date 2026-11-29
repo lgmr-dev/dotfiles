@@ -42,8 +42,10 @@ On each machine:
       `./setup.sh restore-v2`, read the preview, then run
       `./setup.sh restore-v2 --yes`. Check out `v2.3.0` and make sure that its
       **Check installation** passes. Then check out v3 and import again.
-- [ ] **Close the fallback**: the first **Update tools** run after the import
-      shows the line that it closes the v2 fallback. After that run,
+- [ ] **Close the fallback**: the first confirmed **Update tools** or
+      **Choose tools** run that changes something shows the line that it
+      closes the v2 fallback. A run that changes nothing keeps the fallback
+      open. After the run that closes it,
       `state.json` has no `v2_restore` field, and **Check installation** names
       the v2 folders for your cleanup.
 - [ ] **Removal command**: untick one tool that has a recorded system package.

@@ -537,6 +537,33 @@ func (p *Sentinel) Inspect(ctx context.Context, r catalog.Resource, want engine.
 
 var errSentinelNotStarted = errors.New("the Sentinel installer did not start")
 
+// earlierRecord reads the Sentinel record before an intent replaces it. The
+// function that it returns adds the result of a rollback to a failure: when
+// the checkout record in the state did not change, it writes the earlier
+// bytes back, or removes the record when there was none. Apply and Remove
+// call it only for a stop before the Sentinel installer starts.
+func (p *Sentinel) earlierRecord(rec engine.Records) (func(error) error, error) {
+	earlier, err := platform.ReadDocument(p.record())
+	absent := errors.Is(err, os.ErrNotExist)
+	if err != nil && !absent {
+		return nil, err
+	}
+	key := SentinelCheckoutKey(p.StateDir)
+	before := rec.State().Targets[key]
+	return func(failure error) error {
+		if !reflect.DeepEqual(before, rec.State().Targets[key]) {
+			return failure
+		}
+		if absent {
+			if err := os.Remove(p.record()); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return errors.Join(failure, err)
+			}
+			return failure
+		}
+		return errors.Join(failure, platform.SaveDocument(p.record(), earlier))
+	}, nil
+}
+
 func (p *Sentinel) run(ctx context.Context, rec engine.Records, action string, c platform.Command) error {
 	if p.Runner == nil {
 		return errors.New("the Sentinel provider has no command runner")
@@ -613,23 +640,9 @@ func (p *Sentinel) Apply(ctx context.Context, r catalog.Resource, approved engin
 	if record != nil {
 		intent.Hosts = sentinelUnion(record.Hosts, hosts)
 	}
-	earlier, err := platform.ReadDocument(p.record())
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
+	giveBack, err := p.earlierRecord(rec)
+	if err != nil {
 		return err
-	}
-	key := SentinelCheckoutKey(p.StateDir)
-	before := rec.State().Targets[key]
-	giveBack := func(failure error) error {
-		if !reflect.DeepEqual(before, rec.State().Targets[key]) {
-			return failure
-		}
-		if record == nil {
-			if err := os.Remove(p.record()); err != nil && !errors.Is(err, os.ErrNotExist) {
-				return errors.Join(failure, err)
-			}
-			return failure
-		}
-		return errors.Join(failure, platform.SaveDocument(p.record(), earlier))
 	}
 	if err := p.saveRecord(intent); err != nil {
 		return err
@@ -658,7 +671,9 @@ func (p *Sentinel) Apply(ctx context.Context, r catalog.Resource, approved engin
 // the recorded folders. Then it deletes the record, and the checkout while
 // the checkout matches its target record. A checkout with other content
 // stays, its target record goes away, and SentinelLeftovers lists it.
-// Without a record the installer does not run.
+// Without a record the installer does not run. When Remove stops before the
+// Sentinel installer starts and the checkout record did not change, Remove
+// gives the earlier record back.
 func (p *Sentinel) Remove(ctx context.Context, r catalog.Resource, _ engine.Finding, rec engine.Records) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -684,19 +699,26 @@ func (p *Sentinel) Remove(ctx context.Context, r catalog.Resource, _ engine.Find
 		if err != nil {
 			return err
 		}
+		giveBack, err := p.earlierRecord(rec)
+		if err != nil {
+			return err
+		}
 		if err := p.saveRecord(intent); err != nil {
 			return err
 		}
 		if len(intent.Hosts) != 0 {
 			checkout, err := p.prepare(ctx, release.Commit, rec)
 			if err != nil {
-				return err
+				return giveBack(err)
 			}
 			command, err := p.installer(checkout, intent.Hosts, homes, "remove")
 			if err != nil {
-				return err
+				return giveBack(err)
 			}
 			if err := p.run(ctx, rec, "remove", command); err != nil {
+				if errors.Is(err, errSentinelNotStarted) {
+					err = giveBack(err)
+				}
 				return fmt.Errorf("the Sentinel installer could not remove its files; examine its output, run setup again and confirm that the command exited: %w", err)
 			}
 		}

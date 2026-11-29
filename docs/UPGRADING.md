@@ -524,8 +524,7 @@ cannot be reinterpreted as the new recipe.
 
 ### Windows legacy profile ownership
 
-This section applies only to a v2 checkout (`v2.3.0` or older). Release v3 has
-no such action.
+This section applies to release v3 and to a v2 checkout.
 
 An earlier elevated setup can leave Git configuration or a PowerShell profile
 owned by `BUILTIN\Administrators`. Windows may let your normal account edit its

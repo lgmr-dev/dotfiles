@@ -61,7 +61,8 @@ and `%LOCALAPPDATA%\dotfiles` on Windows.
 7. Choose **Apply changes**.
 8. When the report shows that the import is complete, run **Check
    installation**. Open a new terminal.
-9. To get later releases, check out `main` again after the import.
+9. To get later releases, check out `main` again after the fallback closes.
+   The first confirmed run that changes something closes it.
 
 Without the menu, `./setup.sh plan` prints the same review, and
 `./setup.sh apply --yes` runs the import. The import takes no `--select`,

@@ -94,7 +94,7 @@ func TestEachResourceOfEachSystemRoutesToItsProvider(t *testing.T) {
 	for _, target := range []platform.Context{{OS: "linux", Arch: "amd64"}, {OS: "linux", Arch: "arm64"}, {OS: "darwin", Arch: "arm64"}, {OS: "windows", Arch: "amd64"}} {
 		t.Run(target.OS+"/"+target.Arch, func(t *testing.T) {
 			s := wiredSetup(t, target.OS, target.Arch)
-			route := newRouter(s)
+			route := newWiring(s).route
 			routed := map[string]string{}
 			for _, r := range systemResources(t, s) {
 				want := everywhere[r.ID]
@@ -145,7 +145,7 @@ func TestEachResourceOfEachSystemRoutesToItsProvider(t *testing.T) {
 func TestMissingAPTToolsMakeOnlyTheAPTResourcesUnknown(t *testing.T) {
 	s := wiredSetup(t, "linux", "amd64")
 	s.apt, s.aptIssue = nil, "APT requires apt-mark"
-	route := newRouter(s)
+	route := newWiring(s).route
 	for _, id := range []string{"tool.git", "tool.clipboard", "library.libc6"} {
 		r, _ := s.catalog.Resource(id)
 		provider, err := route(r)
@@ -192,7 +192,7 @@ func TestSelectionOfTheRunReachesTheProfilesAndSentinel(t *testing.T) {
 
 func TestSweepKeepsUnknownContentAndCheckListsIt(t *testing.T) {
 	s := wiredSetup(t, "linux", "amd64")
-	if err := newSweep(s)(context.Background(), readRecords{}); err != nil {
+	if err := newWiring(s).sweep(context.Background(), readRecords{}); err != nil {
 		t.Fatal("a sweep without a tools folder failed", err)
 	}
 	stranger := filepath.Join(s.stateDir, "tools", "tool.rg", "notes.txt")
@@ -205,7 +205,7 @@ func TestSweepKeepsUnknownContentAndCheckListsIt(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := newSweep(s)(context.Background(), readRecords{state.State{}}); err != nil {
+	if err := newWiring(s).sweep(context.Background(), readRecords{state.State{}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Lstat(stranger); err != nil {

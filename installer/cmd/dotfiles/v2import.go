@@ -19,8 +19,6 @@ import (
 	"github.com/lgmr-dev/dotfiles/installer/v2import"
 )
 
-func init() { importV2, restoreV2 = runImportV2, runRestoreV2 }
-
 func legacyCommandDirectories(s setup) []string {
 	if s.host.OS != "darwin" {
 		return nil

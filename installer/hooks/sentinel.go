@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -534,6 +535,8 @@ func (p *Sentinel) Inspect(ctx context.Context, r catalog.Resource, want engine.
 	return f, nil
 }
 
+var errSentinelNotStarted = errors.New("the Sentinel installer did not start")
+
 func (p *Sentinel) run(ctx context.Context, rec engine.Records, action string, c platform.Command) error {
 	if p.Runner == nil {
 		return errors.New("the Sentinel provider has no command runner")
@@ -545,7 +548,7 @@ func (p *Sentinel) run(ctx context.Context, rec engine.Records, action string, c
 	clear := func() error { return rec.Update(func(s *state.State) error { s.Clear(mark); return nil }) }
 	if _, err := p.Runner.Run(ctx, c); err != nil {
 		if _, started := platform.ExitCode(err); !started {
-			return errors.Join(fmt.Errorf("the Sentinel installer did not start: %w", err), clear())
+			return errors.Join(fmt.Errorf("%w: %w", errSentinelNotStarted, err), clear())
 		}
 		return err
 	}
@@ -558,7 +561,10 @@ func (p *Sentinel) run(ctx context.Context, rec engine.Records, action string, c
 // fetches the latest release. Apply saves its intent in the record first.
 // Then it fetches and verifies the commit and runs the Sentinel installer
 // under the pending mark "<resource>:<action>". A failed fetch deletes
-// nothing. A run after an interruption runs the installer again.
+// nothing. When Apply stops before the Sentinel installer starts and the
+// checkout record did not change, Apply gives the earlier record back, so
+// that the stop leaves no unfinished intent. A run after an interruption
+// runs the installer again.
 func (p *Sentinel) Apply(ctx context.Context, r catalog.Resource, approved engine.Finding, rec engine.Records) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -607,18 +613,39 @@ func (p *Sentinel) Apply(ctx context.Context, r catalog.Resource, approved engin
 	if record != nil {
 		intent.Hosts = sentinelUnion(record.Hosts, hosts)
 	}
+	earlier, err := platform.ReadDocument(p.record())
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	key := SentinelCheckoutKey(p.StateDir)
+	before := rec.State().Targets[key]
+	giveBack := func(failure error) error {
+		if !reflect.DeepEqual(before, rec.State().Targets[key]) {
+			return failure
+		}
+		if record == nil {
+			if err := os.Remove(p.record()); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return errors.Join(failure, err)
+			}
+			return failure
+		}
+		return errors.Join(failure, platform.SaveDocument(p.record(), earlier))
+	}
 	if err := p.saveRecord(intent); err != nil {
 		return err
 	}
 	checkout, err := p.prepare(ctx, release.Commit, rec)
 	if err != nil {
-		return err
+		return giveBack(err)
 	}
 	command, err := p.installer(checkout, hosts, homes, "")
 	if err != nil {
-		return err
+		return giveBack(err)
 	}
 	if err := p.run(ctx, rec, action, command); err != nil {
+		if errors.Is(err, errSentinelNotStarted) {
+			err = giveBack(err)
+		}
 		return fmt.Errorf("the Sentinel installer failed; examine its output, run setup again and confirm that the command exited: %w", err)
 	}
 	intent.Complete = true

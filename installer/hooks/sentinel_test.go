@@ -1,6 +1,7 @@
 package hooks_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -80,6 +81,44 @@ func TestSentinelApplyInstallsTheReviewedReleaseWhenALaterOneAppears(t *testing.
 	}
 	if f.head() != reviewed {
 		t.Fatal("apply installed a release that the review did not show", f.head(), reviewed)
+	}
+}
+
+func TestSentinelFailedFetchLeavesTheRecordAsItWas(t *testing.T) {
+	f := newSentinelFixture(t)
+	record := filepath.Join(f.state, "sentinel", "record.json")
+	missing := "file://" + filepath.ToSlash(filepath.Join(f.home, "no-repository"))
+	sentinelWrite(t, filepath.Join(f.home, ".codex", "config.toml"), "", 0600)
+	first := f.provider()
+	approved := f.inspect(first, true)
+	first.Repository = missing
+	if err := first.Apply(context.Background(), sentinelResource, approved, f); err == nil || !strings.Contains(err.Error(), "cannot fetch") {
+		t.Fatal("the install did not stop at the fetch", err)
+	}
+	if _, err := os.Stat(record); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("a failed first fetch left a Sentinel record", err)
+	}
+	f.install()
+	before, err := os.ReadFile(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.repository.release("v0.5.0", "# Working rules, second release\n")
+	f.api.latest("v0.5.0")
+	p := f.provider()
+	finding, err := p.Inspect(context.Background(), sentinelResource, engine.Want{Present: true, Update: true}, f)
+	if err != nil || finding.Status != engine.Outdated {
+		t.Fatal("the newer release is not offered", finding, err)
+	}
+	p.Repository = missing
+	if err := p.Apply(context.Background(), sentinelResource, finding, f); err == nil || !strings.Contains(err.Error(), "cannot fetch") {
+		t.Fatal("the update did not stop at the fetch", err)
+	}
+	if after, err := os.ReadFile(record); err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("a failed fetch changed the Sentinel record: %v\n%s", err, after)
+	}
+	if again := f.inspect(f.provider(), true); again.Status != engine.Outdated {
+		t.Fatal("check reports an unfinished change after a fetch that changed nothing", again)
 	}
 }
 

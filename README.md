@@ -1323,6 +1323,7 @@ GitHub runs real native installation and removal on the supported targets.
 Each `e2e` job installs each tool of its system and runs its version command,
 or checks the required files of an app. Then it runs Check, Update and Check
 again, unticks each tool, and compares the home folder with its baseline. The
+two Debian jobs leave out Tailscale and the Mac keyboard shortcuts. The
 `clean` jobs start without Homebrew, without Apple developer tools and without
 the Microsoft runtimes. The `migrate` jobs import a v2.3.0 installation and
 restore it. No job opens a desktop app. Actual reboots, first-time permission

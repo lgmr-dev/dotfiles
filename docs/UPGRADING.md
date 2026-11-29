@@ -42,11 +42,12 @@ and `%LOCALAPPDATA%\dotfiles` on Windows.
    operation. Run **Check installation**, and fix each problem that it reports.
 3. Quit Neovim. Keep it closed until the import is complete. After step 4, the
    new configuration runs with the v2 runtime until the switch.
-4. Get release v3:
+4. Get release v3.0.0. Use the tag, because a later release on `main` no
+   longer has the import:
 
    ```bash
-   git checkout main
-   git pull --ff-only
+   git fetch --tags
+   git checkout v3.0.0
    ```
 
 5. Run setup with no argument. Setup finds the v2 state and shows the import
@@ -60,6 +61,7 @@ and `%LOCALAPPDATA%\dotfiles` on Windows.
 7. Choose **Apply changes**.
 8. When the report shows that the import is complete, run **Check
    installation**. Open a new terminal.
+9. To get later releases, check out `main` again after the import.
 
 Without the menu, `./setup.sh plan` prints the same review, and
 `./setup.sh apply --yes` runs the import. The import takes no `--select`,

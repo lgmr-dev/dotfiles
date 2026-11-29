@@ -167,6 +167,23 @@ class ReleaseTests(unittest.TestCase):
                     self.assertRaises(release.ReleaseError):
                 release.previous_release(self.manifest)
 
+    def test_the_first_release_of_a_repository_follows_its_newest_older_tag(self):
+        missing = subprocess.CompletedProcess([], 1, "", "HTTP 404")
+        ancestor = subprocess.CompletedProcess([], 0, "", "")
+        tags = "v1.0.0\nv1.1.0\n" + self.tag + "\nv9.0.0\nnot-a-tag\n"
+        with mock.patch.object(release, "run", side_effect=[missing, ancestor]), \
+                mock.patch.object(release, "load_json_from_gh", return_value=[]), \
+                mock.patch.object(release, "output", return_value=tags):
+            self.assertEqual(release.previous_release(self.manifest), "v1.1.0")
+        for label, listing, merged in (("no older tag", "v9.0.0\n", ancestor),
+                                       ("not on the release history", tags, missing)):
+            with self.subTest(label=label), \
+                    mock.patch.object(release, "run", side_effect=[missing, merged]), \
+                    mock.patch.object(release, "load_json_from_gh", return_value=[]), \
+                    mock.patch.object(release, "output", return_value=listing), \
+                    self.assertRaises(release.ReleaseError):
+                release.previous_release(self.manifest)
+
     def test_release_commit_must_be_the_checked_squash_merge_of_one_pull_request(self):
         commit, head = "2" * 40, "6" * 40
         required = json.loads((ROOT / ".github/check-identities.json").read_text(encoding="utf-8"))["required"]

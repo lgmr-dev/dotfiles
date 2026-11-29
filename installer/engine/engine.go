@@ -67,12 +67,9 @@ type storeRecords struct{ store *state.Store }
 func (s storeRecords) State() state.State                         { return s.store.View() }
 func (s storeRecords) Update(edit func(*state.State) error) error { return s.store.Update(edit) }
 
-// stepRecords notes when a step sets a pending mark. A mark means that a
-// native command had its start, so the step can have changed the system also
-// when the state is the same after it.
 type stepRecords struct {
 	storeRecords
-	marked *bool
+	setPendingMark *bool
 }
 
 func (s stepRecords) Update(edit func(*state.State) error) error {
@@ -80,7 +77,7 @@ func (s stepRecords) Update(edit func(*state.State) error) error {
 		before := slices.Clone(st.Pending)
 		err := edit(st)
 		if slices.ContainsFunc(st.Pending, func(mark string) bool { return !slices.Contains(before, mark) }) {
-			*s.marked = true
+			*s.setPendingMark = true
 		}
 		return err
 	})

@@ -548,9 +548,10 @@ The Sentinel history was rewritten for Sentinel v0.6.0. A v0.4.0 or v0.5.0
 install from before the rewrite records a commit that GitHub no longer has.
 Repair and removal of such an install use that commit, so they work only while
 its checkout is complete. When Check finds no problem, **Update tools** moves
-the install to the latest release. When Check fails, **Update tools** repairs
-first. That repair works only with a complete checkout, and a second **Update
-tools** then installs the latest release.
+the install to the latest release. When Check reports differences in the
+Sentinel files, **Update tools** repairs first. That repair works only with a
+complete checkout, and a second **Update tools** then installs the latest
+release.
 
 **Sentinel without attribution** adds `sentinel.attribution = off` to the
 marked block in your XDG Git config. It also installs Sentinel rules and

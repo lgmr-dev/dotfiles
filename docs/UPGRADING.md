@@ -12,10 +12,10 @@ cannot pull. To move such a checkout:
 3. Move the old checkout away, and clone
    `https://github.com/lgmr-dev/dotfiles.git` to the same location. The former
    `luisgui1757/dotfiles` URL gives 404.
-4. If the old checkout was at a release before v1.2.0 (also v0.4.x), follow
-   [From a release before v1.2.0](#from-a-release-before-v120) first.
-   Otherwise open setup and choose **Update tools**. If setup then asks for
-   `v1.0.1` or `v1.2.0`, follow that section too.
+4. Open setup. When setup names a step of an older release, such as
+   `v1.0.1` or `v1.2.0`, follow
+   [From a release before v1.2.0](#from-a-release-before-v120). Otherwise
+   choose **Update tools**.
 
 ## From a release before v1.2.0
 

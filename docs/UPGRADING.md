@@ -29,6 +29,11 @@ records, the whole request stops before any change. An old package generation
 and an unticked Sentinel only make their own resource wait. Do the step with the
 `v1.2.0` checkout, then update to `main` again.
 
+The Sentinel step of `v1.2.0` no longer works. That release asks for Sentinel
+at an address that now gives 404 and pins a commit that the rewritten Sentinel
+history does not have. A machine with the Sentinel files of dotfiles 1.0 has no
+tested path to this release. Open an issue before you update such a machine.
+
 Setup releases its record of Flatpak, and Flatpak stays installed.
 
 Setup reports the marks of an earlier installation that migrate did not retire.

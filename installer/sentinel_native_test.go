@@ -2,6 +2,7 @@ package installer
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -190,4 +191,97 @@ func TestNativeSentinelKeepsRulesFileMode(t *testing.T) {
 			t.Fatal("Sentinel changed the mode of the rules file", selected, info, err)
 		}
 	}
+}
+
+// A real dotfiles v1.0.0 install, with an adopted earlier rules block, stops
+// the current setup with the floor release step, and the stop changes no state
+// and no skill folder. The floor release pins a Sentinel commit that only the
+// history before the rewrite holds, so the handoff itself cannot run here.
+func TestNativeSentinelStopsAV100InstallAtTheFloorReleaseStep(t *testing.T) {
+	if os.Getenv("DOTFILES_TEST_SENTINEL") != "1" {
+		t.Skip("set DOTFILES_TEST_SENTINEL=1 to fetch and run the Sentinel releases")
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("HOME does not move the Windows known folders")
+	}
+	repository, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := resolveConfigPath(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := filepath.Join(base, "home")
+	rules := filepath.Join(home, ".codex", "AGENTS.md")
+	writeConfigFixture(t, rules, "# My Codex rules\n<!-- AGENT-RULES:BEGIN -->\nEarlier personal policy\n<!-- AGENT-RULES:END -->\n# My later notes\n")
+	writeConfigFixture(t, filepath.Join(home, ".claude", "settings.json"), "{}\n")
+	environment := []string{"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "COPILOT_HOME=" + filepath.Join(home, ".copilot")}
+	approve := func(binary, checkout string, request Request) {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+		defer cancel()
+		preview, err := installedMachineRequest(ctx, binary, checkout, home, request, environment...)
+		if err != nil || preview.Status != "preview" {
+			t.Fatal("preview", preview, err)
+		}
+		request.ExpectedPlan = preview.Plan.ID
+		if result, err := installedMachineRequest(ctx, binary, checkout, home, request, environment...); err != nil || result.Status != "ready" {
+			t.Fatal("apply", result, err)
+		}
+	}
+	earlier, earlierBinary := releasedDotfiles(t, repository, base, "v1.0.0")
+	approve(earlierBinary, earlier, Request{Schema: 1, Mode: "apply", Selected: []string{"sentinel", "sentinel-skills"}, Adopt: []string{sentinelEarlierRules}})
+	statePath := filepath.Join(home, ".local", "state", "dotfiles", "state.json")
+	snapshot := func() string {
+		t.Helper()
+		data, err := os.ReadFile(statePath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		entries, err := os.ReadDir(filepath.Join(home, ".agents", "skills"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		names := []string{string(data)}
+		for _, entry := range entries {
+			names = append(names, entry.Name())
+		}
+		return strings.Join(names, "\n")
+	}
+	before := snapshot()
+	installedMachineFixture(t, repository, home, 10*time.Minute, environment...)
+	binary := filepath.Join(home, "dotfiles")
+	for _, request := range []Request{{Schema: 1, Mode: "update"}, {Schema: 1, Mode: "apply", Selected: []string{"sentinel"}}} {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+		_, err := installedMachineRequest(ctx, binary, repository, home, request, environment...)
+		cancel()
+		if err == nil || !strings.Contains(err.Error(), "Check out "+supportFloor) {
+			t.Fatal("a v1.0.0 install did not stop with the floor release step", request.Mode, err)
+		}
+	}
+	if snapshot() != before {
+		t.Fatal("the stopped request changed the installer state or the skill folders")
+	}
+
+}
+
+func releasedDotfiles(t *testing.T, repository, base, tag string) (checkout, binary string) {
+	t.Helper()
+	checkout = filepath.Join(base, tag)
+	if err := os.Mkdir(checkout, 0700); err != nil {
+		t.Fatal(err)
+	}
+	extract := exec.Command("/bin/sh", "-c", `git -C "$1" archive "$2" | tar -x -C "$3"`, "sh", repository, tag, checkout)
+	extract.Env = slices.DeleteFunc(os.Environ(), func(value string) bool { return strings.HasPrefix(value, "GIT_") })
+	if output, err := extract.CombinedOutput(); err != nil {
+		t.Fatal("the "+tag+" tag is required", string(output), err)
+	}
+	binary = filepath.Join(base, "dotfiles-"+tag)
+	build := exec.Command("go", "build", "-trimpath", "-tags", "sentinelfixedrelease", "-o", binary, "./cmd/dotfiles")
+	build.Dir = filepath.Join(checkout, "installer")
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatal(string(output), err)
+	}
+	return checkout, binary
 }

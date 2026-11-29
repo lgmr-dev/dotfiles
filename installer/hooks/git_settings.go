@@ -113,7 +113,11 @@ func gitDefaultsIssue(source string) string {
 func (p *Profiles) gitUnits(selected []string) ([]targets.Desired, string, error) {
 	source, path := filepath.Join(p.Checkout, "git", "config"), p.gitConfigPath()
 	if !gitCanonicalPath(source) || !gitCanonicalPath(path) {
-		return nil, "", errors.New("Git settings require explicit canonical paths without control characters")
+		message := "Git settings require explicit canonical paths without control characters"
+		if p.Folders.GitIssue != "" {
+			message += ": " + p.Folders.GitIssue
+		}
+		return nil, "", errors.New(message)
 	}
 	guard := slices.Contains(selected, gitPrivacyGuardChoice)
 	script := gitIncludeScript(source, slices.Contains(selected, gitAttributionOffChoice), guard)

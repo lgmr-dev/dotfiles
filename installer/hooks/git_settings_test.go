@@ -535,3 +535,11 @@ func TestGitPrivacyGuardStopsPersonalAddressesAndRunsOwnHooks(t *testing.T) {
 		t.Fatal("unticking kept the privacy guard")
 	}
 }
+
+func TestGitPathErrorNamesTheCauseThatDiscoveryFound(t *testing.T) {
+	e, _, _ := gitEnv(t, "windows")
+	e.p.Folders.GitConfig, e.p.Folders.GitIssue = filepath.Join(".config", "git", "config"), "Git HOME must resolve to an absolute path."
+	if _, err := e.p.Desired(gitID, e); err == nil || !strings.Contains(err.Error(), "canonical paths") || !strings.Contains(err.Error(), "Git HOME must resolve to an absolute path.") {
+		t.Fatal("the path error does not name the cause that discovery found", err)
+	}
+}

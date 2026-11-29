@@ -165,6 +165,35 @@ func TestSentinelFailedMarkWriteLeavesTheRecordAsItWas(t *testing.T) {
 	}
 }
 
+type sentinelBlockedRecord struct {
+	platform.Runner
+	record string
+}
+
+func (r sentinelBlockedRecord) Run(context.Context, platform.Command) ([]byte, error) {
+	if err := os.Remove(r.record); err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(filepath.Join(r.record, "kept"), 0700); err != nil {
+		return nil, err
+	}
+	return nil, errors.New("fixture: the fetch failed")
+}
+
+func TestSentinelFailedRollbackReportsAnUnrecordedChange(t *testing.T) {
+	f := newSentinelFixture(t)
+	p := f.install()
+	if err := os.RemoveAll(f.checkout()); err != nil {
+		t.Fatal(err)
+	}
+	approved := f.inspect(p, true)
+	p.Runner = sentinelBlockedRecord{record: filepath.Join(f.state, "sentinel", "record.json")}
+	err := p.Apply(context.Background(), sentinelResource, approved, f)
+	if err == nil || !strings.Contains(err.Error(), "cannot fetch") || !errors.Is(err, engine.ErrUnrecorded) {
+		t.Fatal("a rollback that failed did not report the change that it left", err)
+	}
+}
+
 func TestSentinelTwoReleasesInSequenceLeaveNoPreservedCheckout(t *testing.T) {
 	f := newSentinelFixture(t)
 	f.install()

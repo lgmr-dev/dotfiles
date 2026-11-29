@@ -21,9 +21,8 @@ import (
 	"github.com/lgmr-dev/dotfiles/installer/platform"
 )
 
-// SourceRelease names the last release v2: the import reads
-// only a state that this release wrote, and restore-v2 hands the installation
-// back to it.
+// SourceRelease names the last release v2: it is the supported source of the
+// import, and restore-v2 hands the installation back to it.
 const SourceRelease = "v2.3.0"
 
 // Remedy is the action for a state that the import cannot read or that holds

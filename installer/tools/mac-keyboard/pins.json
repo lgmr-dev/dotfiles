@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.xremap": {
+      "linux/amd64": {
+        "version": "0.15.19",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.19/xremap-linux-x86_64-full.zip",
+        "sha256": "b4bbef724cf4366408415b29516c723c2b470fe87250d03fc1bfd83a16d78651",
+        "format": "zip",
+        "commands": {
+          "xremap": "xremap"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "linux/arm64": {
+        "version": "0.15.19",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.19/xremap-linux-aarch64-full.zip",
+        "sha256": "bdc0c0c9bf08ee3e7c87ece9a7092a00a232a088a799e28eff94a7d9ca56aaa3",
+        "format": "zip",
+        "commands": {
+          "xremap": "xremap"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      }
+    }
+  }
+}

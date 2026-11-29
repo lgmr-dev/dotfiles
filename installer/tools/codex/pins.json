@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.codex": {
+      "darwin/arm64": {
+        "version": "0.172.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-darwin-arm64.tgz",
+        "sha256": "49db4f169ecb69222b4bc20748e3b71eb8d8310dc497560b4ee3262cb076de51",
+        "format": "tar.gz",
+        "commands": {
+          "codex": "vendor/aarch64-apple-darwin/bin/codex",
+          "codex-code-mode-host": "vendor/aarch64-apple-darwin/bin/codex-code-mode-host"
+        },
+        "bin_dirs": [
+          "vendor/aarch64-apple-darwin/bin"
+        ],
+        "required_files": [
+          "package.json",
+          "README.md",
+          "vendor/aarch64-apple-darwin/codex-package.json",
+          "vendor/aarch64-apple-darwin/codex-path/rg"
+        ],
+        "strip_components": 1
+      },
+      "linux/amd64": {
+        "version": "0.172.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-linux-x64.tgz",
+        "sha256": "48a5ee5dba98c7745a48b8d72af84f91880fec5856269627328fd564f60d41a7",
+        "format": "tar.gz",
+        "commands": {
+          "codex": "vendor/x86_64-unknown-linux-musl/bin/codex",
+          "codex-code-mode-host": "vendor/x86_64-unknown-linux-musl/bin/codex-code-mode-host"
+        },
+        "bin_dirs": [
+          "vendor/x86_64-unknown-linux-musl/bin"
+        ],
+        "required_files": [
+          "package.json",
+          "README.md",
+          "vendor/x86_64-unknown-linux-musl/codex-package.json",
+          "vendor/x86_64-unknown-linux-musl/codex-path/rg",
+          "vendor/x86_64-unknown-linux-musl/codex-resources/bwrap"
+        ],
+        "strip_components": 1
+      },
+      "linux/arm64": {
+        "version": "0.172.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-linux-arm64.tgz",
+        "sha256": "426f39a5b6200ae6706a137a141912c8ebbdbdfc62021999d681c1fd39928a2a",
+        "format": "tar.gz",
+        "commands": {
+          "codex": "vendor/aarch64-unknown-linux-musl/bin/codex",
+          "codex-code-mode-host": "vendor/aarch64-unknown-linux-musl/bin/codex-code-mode-host"
+        },
+        "bin_dirs": [
+          "vendor/aarch64-unknown-linux-musl/bin"
+        ],
+        "required_files": [
+          "package.json",
+          "README.md",
+          "vendor/aarch64-unknown-linux-musl/codex-package.json",
+          "vendor/aarch64-unknown-linux-musl/codex-path/rg",
+          "vendor/aarch64-unknown-linux-musl/codex-resources/bwrap"
+        ],
+        "strip_components": 1
+      },
+      "windows/amd64": {
+        "version": "0.172.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-win32-x64.tgz",
+        "sha256": "4e45a12e8711a35ba9de65b45c49dc400e67a8bd0e2c18a7793673bddbe67b0d",
+        "format": "tar.gz",
+        "commands": {
+          "codex": "vendor/x86_64-pc-windows-msvc/bin/codex.exe",
+          "codex-code-mode-host": "vendor/x86_64-pc-windows-msvc/bin/codex-code-mode-host.exe"
+        },
+        "bin_dirs": [
+          "vendor/x86_64-pc-windows-msvc/bin"
+        ],
+        "required_files": [
+          "package.json",
+          "README.md",
+          "vendor/x86_64-pc-windows-msvc/codex-package.json",
+          "vendor/x86_64-pc-windows-msvc/codex-path/rg.exe",
+          "vendor/x86_64-pc-windows-msvc/codex-resources/codex-command-runner.exe",
+          "vendor/x86_64-pc-windows-msvc/codex-resources/codex-windows-sandbox-setup.exe"
+        ],
+        "strip_components": 1
+      }
+    }
+  }
+}

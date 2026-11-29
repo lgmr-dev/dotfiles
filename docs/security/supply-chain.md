@@ -176,6 +176,6 @@ immutable. Checked-in branch-protection policy is separate from live GitHub
 configuration; its cutover is documented in
 [branch protection](branch-protection.md).
 
-The [previous supply-chain guide](https://github.com/lgmr-dev/dotfiles/blob/ae9a6446eb0a837a144d77d2a6345db967c61e4e/docs/security/supply-chain.md)
+The [previous supply-chain guide](https://github.com/lgmr-dev/dotfiles/blob/2ae8f3960e198bb12854627e980ad1903723e086/docs/security/supply-chain.md)
 preserves Nix/chezmoi-era identities and enforcement for historical releases.
 Those installers and their fallback package-manager chains are retired.

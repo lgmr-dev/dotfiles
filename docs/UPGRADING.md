@@ -6,18 +6,17 @@ In November 2026 the history of this repository and of Sentinel was
 rewritten. Each commit has a new ID, so a checkout from before the rewrite
 cannot pull. To move such a checkout:
 
-1. With the checkout that you have, finish or abandon each interrupted
+1. If the machine still runs the v0.4.x installation (Nix and chezmoi), do not
+   move the checkout: that installation links into it. Open an issue first.
+2. With the checkout that you have, finish or abandon each interrupted
    operation.
-2. Save each local commit and change, for example as a patch.
-3. Move the old checkout away, and clone
+3. Save each local commit and change, for example as a patch.
+4. Move the old checkout away, and clone
    `https://github.com/lgmr-dev/dotfiles.git` to the same location. The former
    `luisgui1757/dotfiles` URL gives 404.
-4. If the machine still runs the v0.4.x installation (Nix and chezmoi), follow
-   the v0.4.x steps of
-   [From a release before v1.2.0](#from-a-release-before-v120) first, whatever
-   the tag of the old checkout.
 5. Open setup. When setup names a step of an older release, such as `v1.2.0`,
-   follow that section. Otherwise choose **Update tools**.
+   follow [From a release before v1.2.0](#from-a-release-before-v120).
+   Otherwise choose **Update tools**.
 
 ## From a release before v1.2.0
 
@@ -209,7 +208,7 @@ Both launchers isolate the compiler's module/build caches; personal Go settings
 remain intact when the installer starts.
 
 For historical v0.1.0-to-v0.4.4 procedures, read
-[the immutable former guide](https://github.com/lgmr-dev/dotfiles/blob/ae9a6446eb0a837a144d77d2a6345db967c61e4e/docs/UPGRADING.md).
+[the immutable former guide](https://github.com/lgmr-dev/dotfiles/blob/2ae8f3960e198bb12854627e980ad1903723e086/docs/UPGRADING.md).
 Those commands belong to their corresponding release, not this installer.
 
 Desktop app additions (2026-10-13 candidate): select each independently through

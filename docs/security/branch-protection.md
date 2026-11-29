@@ -10,7 +10,7 @@ owner gives the merge of bot PRs, of the PRs that replace them and of the PRs
 for the Renovate dashboard items to the scheduled maintenance agent in
 [archive pin proposals](supply-chain.md#archive-pin-proposals).
 Historical rollout evidence and the former Nix/chezmoi procedure remain
-in the [pre-retirement guide at an immutable commit](https://github.com/lgmr-dev/dotfiles/blob/ae9a6446eb0a837a144d77d2a6345db967c61e4e/docs/security/branch-protection.md).
+in the [pre-retirement guide at an immutable commit](https://github.com/lgmr-dev/dotfiles/blob/2ae8f3960e198bb12854627e980ad1903723e086/docs/security/branch-protection.md).
 
 | Layer | Bypass | Purpose |
 | --- | --- | --- |

@@ -28,12 +28,13 @@ From v0.4.x (Nix and chezmoi):
    describes each phase.
 2. Continue with step 2 above.
 
-Some records need a step that only v1.2.0 can do: the Sentinel files that
-dotfiles 1.0 copied, and the records of unreleased builds. Setup does not change
-such a record. It shows the resource and the v1.2.0 step. For most of these
-records, the whole request stops before any change. An old package generation
-and an unticked Sentinel only make their own resource wait. Do the step with the
-`v1.2.0` checkout, then update to `main` again.
+Some records need a step that only v1.2.0 can do: the records of unreleased
+builds. Setup does not change such a record. It shows the resource and the
+v1.2.0 step. For most of these records, the whole request stops before any
+change. An old package generation only makes its own resource wait. Do the step
+with the `v1.2.0` checkout, then update to `main` again. The Sentinel files that
+dotfiles 1.0 copied also stop setup, and an unticked Sentinel only makes its own
+resource wait. Their v1.2.0 step no longer works: see the start of this section.
 
 Setup releases its record of Flatpak, and Flatpak stays installed.
 
@@ -218,10 +219,9 @@ Sentinel release. Before you update the checkout, finish or abandon an
 interrupted Sentinel operation with the release that started it. Follow
 [Interruptions and conflicts](#interruptions-and-conflicts).
 
-The Sentinel files that dotfiles 1.0 copied need the handover of v1.2.0. See
-[From a release before v1.2.0](#from-a-release-before-v120). After that
-handover, **Update tools** keeps the old records, and a later **Choose tools**
-run releases them.
+The Sentinel files that dotfiles 1.0 copied needed the handover of v1.2.0, and
+that handover no longer works after the Sentinel history rewrite. See
+[From a release before v1.2.0](#from-a-release-before-v120).
 
 Sentinel puts skills for Codex, Copilot and OpenCode in `~/.agents/skills` and
 Kiro files in `${KIRO_HOME:-~/.kiro}`. Copilot CLI reads `~/.agents/skills` also

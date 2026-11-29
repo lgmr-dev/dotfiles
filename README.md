@@ -102,8 +102,10 @@ selected, proven-owned packages, never the entire machine.
 
 Coming from a release before v1.2.0? Check out `v1.2.0`, open setup and choose
 **Update tools**. Then update to `main` and choose **Update tools** again. A
-v0.4.x installation first runs migrate from the `v1.0.1` checkout. Read
-[the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120) for the steps.
+v0.4.x installation first runs migrate from the `v1.0.1` checkout. A machine
+with the Sentinel files that dotfiles 1.0 copied has no tested path: open an
+issue first. Read [the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120)
+for the steps.
 
 ## Selectable tools
 
@@ -543,8 +545,10 @@ lookup fails. Repair still needs Git access to GitHub.
 The Sentinel history was rewritten for Sentinel v0.6.0. A v0.4.0 or v0.5.0
 install from before the rewrite records a commit that GitHub no longer has.
 Repair and removal of such an install use that commit, so they work only while
-its checkout is complete. Choose **Update tools** first: it moves the install
-to the latest release.
+its checkout is complete. When Check finds no problem, **Update tools** moves
+the install to the latest release. When Check fails, **Update tools** repairs
+first. That repair works only with a complete checkout, and a second **Update
+tools** then installs the latest release.
 
 **Sentinel without attribution** adds `sentinel.attribution = off` to the
 marked block in your XDG Git config. It also installs Sentinel rules and

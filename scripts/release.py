@@ -608,12 +608,26 @@ def previous_release(manifest: dict[str, Any]) -> str | None:
         if json.loads(existing.stdout).get("immutable") is not True:
             fail(f"{tag} is published but not immutable")
         return None
+    pages = load_json_from_gh(["--paginate", "--slurp", f"repos/{manifest['repository']}/releases?per_page=100"])
+    if not any(not item.get("draft") for page in pages for item in page):
+        return newest_older_tag(tag)
     latest = load_json_from_gh([f"repos/{manifest['repository']}/releases/latest"])
     previous = str(latest.get("tag_name", ""))
     if latest.get("immutable") is not True:
         fail(f"the latest release {previous} is not immutable")
     if semver(tag) <= semver(previous):
         fail(f"{tag} is not newer than the latest release {previous}")
+    return previous
+
+
+def newest_older_tag(tag: str) -> str:
+    """Return the newest older version tag on the release history, for a repository with no release yet."""
+    older = [name for name in output(["git", "tag", "--list", "v*"]).split() if SEMVER.fullmatch(name) and semver(name) < semver(tag)]
+    if not older:
+        fail(f"the repository has no release and no version tag older than {tag}")
+    previous = max(older, key=semver)
+    if run(["git", "merge-base", "--is-ancestor", f"{previous}^{{commit}}", "HEAD"], check=False).returncode != 0:
+        fail(f"{previous} is not on the history of the release commit")
     return previous
 
 

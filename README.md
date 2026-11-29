@@ -95,6 +95,8 @@ toolchain. Any change there rebuilds or reverifies as before.
 
 To move to a newer repository revision, first preserve your local changes, then
 update your checkout (for a branch, `git pull --ff-only`) and open setup again.
+A checkout from before the history rewrite of November 2026 cannot pull. Follow
+[From a checkout before the history rewrite](docs/UPGRADING.md#from-a-checkout-before-the-history-rewrite).
 The update menu uses that checkout's reviewed pins; it does not update Git or
 fetch arbitrary latest package versions. Sentinel is the one exception: Update
 installs its latest published and immutable release. Native providers update only the
@@ -103,8 +105,8 @@ selected, proven-owned packages, never the entire machine.
 Coming from a release before v1.2.0? Check out `v1.2.0`, open setup and choose
 **Update tools**. Then update to `main` and choose **Update tools** again. A
 v0.4.x installation first runs migrate from the `v1.0.1` checkout. A machine
-with the Sentinel files that dotfiles 1.0 copied has no tested path: open an
-issue first. Read [the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120)
+with the Sentinel files that dotfiles 1.0 copied, or with a Sentinel install of
+v1.0.1 or v1.1.0, has no tested path: open an issue first. Read [the upgrade guide](docs/UPGRADING.md#from-a-release-before-v120)
 for the steps.
 
 ## Selectable tools

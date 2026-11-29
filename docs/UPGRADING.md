@@ -1,5 +1,19 @@
 # Upgrading
 
+## From a checkout before the history rewrite
+
+In November 2026 the history of this repository and of Sentinel was
+rewritten. Each commit has a new ID, so a checkout from before the rewrite
+cannot pull. To move such a checkout:
+
+1. With the checkout that you have, finish or abandon each interrupted
+   operation.
+2. Save each local commit and change, for example as a patch.
+3. Clone this repository again to the same location. In a checkout with no
+   local work, `git fetch --force --tags origin` and
+   `git reset --hard origin/main` do the same.
+4. Open setup and choose **Update tools**.
+
 ## From a release before v1.2.0
 
 This release reads the installer states that v1.2.0 and later leave on a
@@ -9,8 +23,8 @@ platform. Use `setup.sh` on macOS and Linux, and `setup.ps1` on Windows.
 The Sentinel step of `v1.2.0` no longer works. That release asks for Sentinel
 at an address that now gives 404 and pins a commit that the rewritten Sentinel
 history does not have. A machine with the Sentinel files that dotfiles 1.0
-copied has no tested path to this release. Open an issue before you update such
-a machine.
+copied, or with a Sentinel install of dotfiles v1.0.1 or v1.1.0, has no tested
+path to this release. Open an issue before you update such a machine.
 
 From v1.0.0, v1.0.1 or v1.1.0:
 

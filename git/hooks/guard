@@ -99,7 +99,7 @@ check_ssh_signature() {
 }
 
 check_signature() {
-  blocks=$(printf '%s\n' "$2" | awk '{ sub(/\r$/, "") } /^-----BEGIN SSH SIGNATURE-----/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----$/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/ /, ""); block = block $0 } END { if (inside) print "-" }') || refuse "$1 cannot be read"
+  blocks=$(printf '%s\n' "$2" | awk '{ sub(/\r$/, "") } /^-----BEGIN SSH SIGNATURE-----/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/[ \t]/, ""); block = block $0 } END { if (inside) print "-" }') || refuse "$1 cannot be read"
   for block in $blocks; do
     check_ssh_signature "$1" "${block#-}"
   done
@@ -155,7 +155,8 @@ check_ref() {
     check_address "the author of commit $short" "$(git log -1 --no-show-signature --format=%ae "$commit")"
     check_address "the committer of commit $short" "$(git log -1 --no-show-signature --format=%ce "$commit")"
     check_text "commit $short" "$(git log -1 --no-show-signature --format='%an%n%cn%n%B' "$commit")"
-    check_signature "the signature of commit $short" "$(git cat-file commit "$commit" | awk '/^$/ { exit } /^gpgsig(-sha256)? / { sig = 1; sub(/^gpgsig(-sha256)? /, ""); print; next } /^ / { if (sig) { sub(/^ /, ""); print }; next } { sig = 0 }')"
+    signature=$(git cat-file commit "$commit" | awk '/^$/ { exit } /^gpgsig(-sha256)? / { sig = 1; sub(/^gpgsig(-sha256)? /, ""); print; next } /^ / { if (sig) { sub(/^ /, ""); print }; next } { sig = 0 }')
+    check_signature "the signature of commit $short" "$signature"
     mergetag=$(git cat-file commit "$commit" | awk '/^$/ { exit } /^mergetag / { tag = 1; sub(/^mergetag /, ""); print; next } /^ / { if (tag) { sub(/^ /, ""); print }; next } { tag = 0 }')
     for tagger in $(printf '%s\n' "$mergetag" | sed -n 's/^tagger .*<\(.*\)> .*/\1/p'); do
       check_address "a merged tag of commit $short" "$tagger"

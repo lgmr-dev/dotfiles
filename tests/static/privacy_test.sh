@@ -194,10 +194,18 @@ ssh_case pass "no address and a namespaced extension" ssh-clean -I build -n depl
 ssh_case stop "a personal address in the key ID" ssh-key-id -I "$personal" -n deploy
 ssh_case stop "a personal address in a principal" ssh-principal -I build -n "deploy,$personal"
 ssh_case stop "a personal address on the second line of the key ID" ssh-key-id-line -I "$(printf 'build\n%s' "$personal")" -n deploy
-as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/ssh-key-id-cert.pub" commit -q -S --allow-empty -m crlf
-armor="$(git cat-file commit HEAD | sed -n '/^gpgsig /,/-----END SSH SIGNATURE-----$/p' | sed 's/$/\r/')"
-git reset -q --hard origin/main
-both_hooks stop "a personal SSH certificate signature with CRLF line ends" "$(signed_commit "$armor"):refs/heads/ssh-crlf"
+armor_of() {
+  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/$1-cert.pub" commit -q -S --allow-empty -m "$1"
+  git cat-file commit HEAD | sed -n '/^gpgsig /,/-----END SSH SIGNATURE-----$/p'
+  git reset -q --hard origin/main
+}
+personal_armor="$(armor_of ssh-key-id)"
+clean_armor="$(armor_of ssh-clean)"
+both_hooks stop "a personal SSH certificate signature with CRLF line ends" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed 's/$/\r/')"):refs/heads/ssh-crlf"
+both_hooks pass "a clean SSH certificate signature with CRLF line ends" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed 's/$/\r/')"):refs/heads/ssh-clean-crlf"
+both_hooks stop "an open personal SSH block before a clean block" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '$d'; printf '%s\n' "$clean_armor" | sed '1s/^gpgsig / /')"):refs/heads/ssh-open"
+both_hooks stop "a personal SSH block with no END line" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '$d')"):refs/heads/ssh-no-end"
+both_hooks stop "an SSHSIG version 2 block" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed '2s/^ U1NIU0lHAAAAAQ/ U1NIU0lHAAAAAg/')"):refs/heads/ssh-version"
 both_hooks stop "an empty SSH signature block" "$(signed_commit $'gpgsig -----BEGIN SSH SIGNATURE-----\n -----END SSH SIGNATURE-----'):refs/heads/ssh-empty"
 as "$noreply" "" git tag -a notes -m $'notes\n-----END SSH SIGNATURE-----'
 both_hooks pass "a tag message with a lone END line" refs/tags/notes

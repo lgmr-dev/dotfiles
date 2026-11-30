@@ -172,6 +172,74 @@ expect pass "a tag message with a header-like line" git push -q origin v1
 as "$noreply" "$personal" git tag -a v2 -m release
 expect stop "a personal tagger" git push -q origin v2
 
+ssh-keygen -q -t ed25519 -N '' -f "$work/ca"
+both_hooks() {
+  expect "$1" "$2, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin "$3"
+  expect "$1" "$2" git push -q --dry-run origin "$3"
+}
+ssh_case() {
+  local want="$1" label="$2" name="$3"
+  shift 3
+  ssh-keygen -q -t ed25519 -N '' -f "$work/$name"
+  ssh-keygen -q -s "$work/ca" "$@" "$work/$name.pub"
+  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/$name-cert.pub" commit -q -S --allow-empty -m "$name"
+  both_hooks "$want" "an SSH certificate signature with $label" "HEAD:refs/heads/$name"
+  git reset -q --hard origin/main
+}
+signed_commit() {
+  printf 'tree %s\nparent %s\nauthor T <%s> 1700000000 +0000\ncommitter T <%s> 1700000000 +0000\n%s\n\nsigned\n' \
+    "$(git rev-parse 'origin/main^{tree}')" "$(git rev-parse origin/main)" "$noreply" "$noreply" "$1" | git hash-object -t commit -w --stdin
+}
+ssh_case pass "no address and a namespaced extension" ssh-clean -I build -n deploy -O extension:login@github.com=a
+ssh_case stop "a personal address in the key ID" ssh-key-id -I "$personal" -n deploy
+ssh_case stop "a personal address in a principal" ssh-principal -I build -n "deploy,$personal"
+ssh_case stop "a personal address on the second line of the key ID" ssh-key-id-line -I "$(printf 'build\n%s' "$personal")" -n deploy
+armor_of() {
+  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/$1-cert.pub" commit -q -S --allow-empty -m "$1"
+  git cat-file commit HEAD | sed -n '/^gpgsig /,/-----END SSH SIGNATURE-----$/p'
+  git reset -q --hard origin/main
+}
+personal_armor="$(armor_of ssh-key-id)"
+clean_armor="$(armor_of ssh-clean)"
+both_hooks stop "a personal SSH certificate signature with CRLF line ends" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed 's/$/\r/')"):refs/heads/ssh-crlf"
+both_hooks pass "a clean SSH certificate signature with CRLF line ends" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed 's/$/\r/')"):refs/heads/ssh-clean-crlf"
+both_hooks stop "an open personal SSH block before a clean block" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '$d'; printf '%s\n' "$clean_armor" | sed '1s/^gpgsig / /')"):refs/heads/ssh-open"
+both_hooks stop "a personal SSH block with text after the BEGIN marker" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '1s/$/ x/')"):refs/heads/ssh-begin-suffix"
+both_hooks pass "a clean SSH block with a tab, a form feed and a vertical tab after a line and a space after the END marker" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed "2s/\$/$(printf '\t\f\v')/; \$s/\$/ /")"):refs/heads/ssh-clean-spaces"
+both_hooks stop "a personal SSH block with no END line" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '$d')"):refs/heads/ssh-no-end"
+both_hooks stop "an SSHSIG version 2 block" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed '2s/^ U1NIU0lHAAAAAQ/ U1NIU0lHAAAAAg/')"):refs/heads/ssh-version"
+security_key_signature() {
+  printf "SSHSIG\\0\\0\\0\\1\\0\\0\\0\\$(printf %03o $((70 + ${#1})))\\0\\0\\0\\032sk-ssh-ed25519@openssh.com\\0\\0\\0\\040%s\\0\\0\\0\\$(printf %03o ${#1})%s\\0\\0\\0\\003git\\0\\0\\0\\0\\0\\0\\0\\006sha512\\0\\0\\0\\001x" \
+    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk "$1" | base64 | tr -d '\n'
+}
+both_hooks pass "a security key signature with a clean application" "$(signed_commit "gpgsig -----BEGIN SSH SIGNATURE-----
+ $(security_key_signature ssh:)
+ -----END SSH SIGNATURE-----"):refs/heads/ssh-sk-clean"
+both_hooks stop "a security key signature with a personal application" "$(signed_commit "gpgsig -----BEGIN SSH SIGNATURE-----
+ $(security_key_signature "ssh:$personal")
+ -----END SSH SIGNATURE-----"):refs/heads/ssh-sk-personal"
+both_hooks stop "an empty SSH signature block" "$(signed_commit $'gpgsig -----BEGIN SSH SIGNATURE-----\n -----END SSH SIGNATURE-----'):refs/heads/ssh-empty"
+as "$noreply" "" git tag -a notes -m $'notes\n-----END SSH SIGNATURE-----'
+both_hooks pass "a tag message with a lone END line" refs/tags/notes
+git tag -d notes >/dev/null
+for cert in ssh-clean:pass ssh-key-id:stop; do
+  name=${cert%%:*}
+  git checkout -q -b "side-$name" origin/main
+  as "$noreply" "" git commit -q --allow-empty -m "side $name"
+  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/$name-cert.pub" tag -s -m release "tag-$name"
+  both_hooks "${cert#*:}" "an SSH-signed tag with the $name certificate" "refs/tags/tag-$name"
+  git checkout -q -B main origin/main
+  as "$noreply" "" git merge -q --no-ff -m merge "tag-$name"
+  both_hooks "${cert#*:}" "a merged SSH-signed tag with the $name certificate" "HEAD:refs/heads/merged-$name"
+  git reset -q --hard origin/main
+  git tag -d "tag-$name" >/dev/null
+done
+
+head -c 300000 /dev/zero | tr '\0' x | fold -w 70 > "$work/large.txt"
+as "$noreply" "" git commit -q --allow-empty -F "$work/large.txt"
+both_hooks pass "a clean commit that is larger than a pipe buffer" HEAD:refs/heads/large
+git reset -q --hard origin/main
+
 for pair in public:public_address email:email ssh_remote:ssh_remote url_user:url_user quotes:quotes not_address:not_address; do
   guard_value="$(sed -n "s/^${pair%%:*}=//p" "$REPO_ROOT/git/hooks/guard")"
   script_value="$(sed -n "s/^${pair##*:}=//p" "$REPO_ROOT/scripts/privacy.sh")"
@@ -180,6 +248,12 @@ for pair in public:public_address email:email ssh_remote:ssh_remote url_user:url
     failures=$((failures + 1))
   fi
 done
+
+guard_fields="$(sed -n '/^ssh_fields() {$/,/^}$/p' "$REPO_ROOT/git/hooks/guard")"
+if [[ -z "$guard_fields" || "$guard_fields" != "$(sed -n '/^ssh_fields() {$/,/^}$/p' "$REPO_ROOT/scripts/privacy.sh")" ]]; then
+  echo "FAIL: git/hooks/guard and scripts/privacy.sh must use the same ssh_fields function" >&2
+  failures=$((failures + 1))
+fi
 
 script_homes="$(sed -n "s/^synthetic_homes='^(\(.*\))\$'$/\1/p" "$REPO_ROOT/scripts/privacy.sh")"
 gitleaks_homes="$(sed -n 's/.*\[\/\\\\\](\([a-z|-]*\)).*/\1/p' "$REPO_ROOT/.gitleaks.toml")"

@@ -173,20 +173,35 @@ as "$noreply" "$personal" git tag -a v2 -m release
 expect stop "a personal tagger" git push -q origin v2
 
 ssh-keygen -q -t ed25519 -N '' -f "$work/ca"
+both_hooks() {
+  expect "$1" "$2, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin "$3"
+  expect "$1" "$2" git push -q --dry-run origin "$3"
+}
 ssh_case() {
   local want="$1" label="$2" name="$3"
   shift 3
   ssh-keygen -q -t ed25519 -N '' -f "$work/$name"
   ssh-keygen -q -s "$work/ca" "$@" "$work/$name.pub"
   as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/$name-cert.pub" commit -q -S --allow-empty -m "$name"
-  expect "$want" "an SSH certificate signature with $label, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin "HEAD:refs/heads/$name"
-  expect "$want" "an SSH certificate signature with $label" git push -q --dry-run origin "HEAD:refs/heads/$name"
+  both_hooks "$want" "an SSH certificate signature with $label" "HEAD:refs/heads/$name"
   git reset -q --hard origin/main
+}
+signed_commit() {
+  printf 'tree %s\nparent %s\nauthor T <%s> 1700000000 +0000\ncommitter T <%s> 1700000000 +0000\n%s\n\nsigned\n' \
+    "$(git rev-parse 'origin/main^{tree}')" "$(git rev-parse origin/main)" "$noreply" "$noreply" "$1" | git hash-object -t commit -w --stdin
 }
 ssh_case pass "no address and a namespaced extension" ssh-clean -I build -n deploy -O extension:login@github.com=a
 ssh_case stop "a personal address in the key ID" ssh-key-id -I "$personal" -n deploy
 ssh_case stop "a personal address in a principal" ssh-principal -I build -n "deploy,$personal"
 ssh_case stop "a personal address on the second line of the key ID" ssh-key-id-line -I "$(printf 'build\n%s' "$personal")" -n deploy
+as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/ssh-key-id-cert.pub" commit -q -S --allow-empty -m crlf
+armor="$(git cat-file commit HEAD | sed -n '/^gpgsig /,/-----END SSH SIGNATURE-----$/p' | sed 's/$/\r/')"
+git reset -q --hard origin/main
+both_hooks stop "a personal SSH certificate signature with CRLF line ends" "$(signed_commit "$armor"):refs/heads/ssh-crlf"
+both_hooks stop "an empty SSH signature block" "$(signed_commit $'gpgsig -----BEGIN SSH SIGNATURE-----\n -----END SSH SIGNATURE-----'):refs/heads/ssh-empty"
+as "$noreply" "" git tag -a notes -m $'notes\n-----END SSH SIGNATURE-----'
+both_hooks pass "a tag message with a lone END line" refs/tags/notes
+git tag -d notes >/dev/null
 
 head -c 300000 /dev/zero | tr '\0' x | fold -w 70 > "$work/large.txt"
 as "$noreply" "" git commit -q --allow-empty -F "$work/large.txt"

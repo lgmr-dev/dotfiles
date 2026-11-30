@@ -202,6 +202,12 @@ for pair in public:public_address email:email ssh_remote:ssh_remote url_user:url
   fi
 done
 
+guard_fields="$(sed -n '/^ssh_fields() {$/,/^}$/p' "$REPO_ROOT/git/hooks/guard")"
+if [[ -z "$guard_fields" || "$guard_fields" != "$(sed -n '/^ssh_fields() {$/,/^}$/p' "$REPO_ROOT/scripts/privacy.sh")" ]]; then
+  echo "FAIL: git/hooks/guard and scripts/privacy.sh must use the same ssh_fields function" >&2
+  failures=$((failures + 1))
+fi
+
 script_homes="$(sed -n "s/^synthetic_homes='^(\(.*\))\$'$/\1/p" "$REPO_ROOT/scripts/privacy.sh")"
 gitleaks_homes="$(sed -n 's/.*\[\/\\\\\](\([a-z|-]*\)).*/\1/p' "$REPO_ROOT/.gitleaks.toml")"
 script_system="$(sed -n "s/^system_homes=.*users.*(\([a-z|]*\)).*/\1/p" "$REPO_ROOT/scripts/privacy.sh")"

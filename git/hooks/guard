@@ -61,6 +61,7 @@ ssh_fields() {
     }
     { for (i = 1; i <= NF; i++) b[n++] = $i }
     END {
+      if (n < 10) exit 1
       for (i = 0; i < 6; i++) magic = magic sprintf("%c", b[i])
       if (magic != "SSHSIG" || b[6] != 0 || b[7] != 0 || b[8] != 0 || b[9] != 1) exit 1
       key = next_at(10, n)
@@ -155,7 +156,7 @@ check_ref() {
     check_address "the author of commit $short" "$(git log -1 --no-show-signature --format=%ae "$commit")"
     check_address "the committer of commit $short" "$(git log -1 --no-show-signature --format=%ce "$commit")"
     check_text "commit $short" "$(git log -1 --no-show-signature --format='%an%n%cn%n%B' "$commit")"
-    signature=$(git cat-file commit "$commit" | awk '/^$/ { exit } /^gpgsig(-sha256)? / { sig = 1; sub(/^gpgsig(-sha256)? /, ""); print; next } /^ / { if (sig) { sub(/^ /, ""); print }; next } { sig = 0 }')
+    signature=$(git cat-file commit "$commit" | awk '/^$/ { exit } /^gpgsig(-sha256)? / { sig = 1; sub(/^gpgsig(-sha256)? /, ""); print; next } /^ / { if (sig) { sub(/^ /, ""); print }; next } { sig = 0 }') || refuse "the signature of commit $short cannot be read"
     check_signature "the signature of commit $short" "$signature"
     mergetag=$(git cat-file commit "$commit" | awk '/^$/ { exit } /^mergetag / { tag = 1; sub(/^mergetag /, ""); print; next } /^ / { if (tag) { sub(/^ /, ""); print }; next } { tag = 0 }')
     for tagger in $(printf '%s\n' "$mergetag" | sed -n 's/^tagger .*<\(.*\)> .*/\1/p'); do

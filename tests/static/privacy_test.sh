@@ -186,6 +186,7 @@ ssh_case() {
 ssh_case pass "no address and a namespaced extension" ssh-clean -I build -n deploy -O extension:login@github.com=a
 ssh_case stop "a personal address in the key ID" ssh-key-id -I "$personal" -n deploy
 ssh_case stop "a personal address in a principal" ssh-principal -I build -n "deploy,$personal"
+ssh_case stop "a personal address on the second line of the key ID" ssh-key-id-line -I "$(printf 'build\n%s' "$personal")" -n deploy
 
 head -c 300000 /dev/zero | tr '\0' x | fold -w 70 > "$work/large.txt"
 as "$noreply" "" git commit -q --allow-empty -F "$work/large.txt"

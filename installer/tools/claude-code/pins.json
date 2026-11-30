@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.claude": {
+      "darwin/arm64": {
+        "version": "2.1.332",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.332.tgz",
+        "sha256": "5595da3b4ae283732a85a8588c5f8c6bc50ad39d0dd3de678c4d6307dd9a079d",
+        "format": "tar.gz",
+        "commands": {
+          "claude": "claude"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 1
+      },
+      "linux/amd64": {
+        "version": "2.1.332",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.332.tgz",
+        "sha256": "1c89f2f1e0bee93742cff8de9181fc07c702ce0651f1492bb3b97487d3a84af1",
+        "format": "tar.gz",
+        "commands": {
+          "claude": "claude"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "libc": "glibc",
+        "strip_components": 1
+      },
+      "linux/arm64": {
+        "version": "2.1.332",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.332.tgz",
+        "sha256": "171a15f1192f411094f606a6602d11617e20d69984733ded2a79e85d9f5cc236",
+        "format": "tar.gz",
+        "commands": {
+          "claude": "claude"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "libc": "glibc",
+        "strip_components": 1
+      },
+      "windows/amd64": {
+        "version": "2.1.332",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.332.tgz",
+        "sha256": "69362d15b1d9817a1b346b65be57e901ce581a1119a2cf1cf9ca448b62ed1f66",
+        "format": "tar.gz",
+        "commands": {
+          "claude": "claude.exe"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 1
+      }
+    }
+  }
+}

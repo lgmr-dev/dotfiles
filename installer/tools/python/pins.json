@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.python": {
+      "darwin/arm64": {
+        "version": "3.13.18",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
+        "sha256": "296f0903cccda15a5c9d3d8393cd2204718aeffd9b095a00f812d75c7b1c0967",
+        "format": "tar.gz",
+        "commands": {
+          "python3": "bin/python3"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "strip_components": 1,
+        "required_files": [
+          "lib/python3.13/os.py"
+        ],
+        "python_stdlib": "lib/python3.13"
+      },
+      "linux/amd64": {
+        "version": "3.13.18",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "b56ceb4fc1d8f0c49b7bd4dc91cd176bad7b86a88b9fc509bae6b10b3ee36692",
+        "format": "tar.gz",
+        "commands": {
+          "python3": "bin/python3"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "strip_components": 1,
+        "required_files": [
+          "lib/python3.13/os.py"
+        ],
+        "libc": "glibc",
+        "python_stdlib": "lib/python3.13"
+      },
+      "linux/arm64": {
+        "version": "3.13.18",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "300d388cef58ff23f101e1a41512dc51db9adae136b138c61af9ae1b1d9703a7",
+        "format": "tar.gz",
+        "commands": {
+          "python3": "bin/python3"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "strip_components": 1,
+        "required_files": [
+          "lib/python3.13/os.py"
+        ],
+        "libc": "glibc",
+        "python_stdlib": "lib/python3.13"
+      },
+      "windows/amd64": {
+        "version": "3.13.18",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+        "sha256": "a455077dd29dd8637b3ab6d745fc0a210d3504a0dd6bd31195ce1e11a81ec9ae",
+        "format": "tar.gz",
+        "commands": {
+          "python": "python.exe"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 1,
+        "required_files": [
+          "Lib/os.py",
+          "python313.dll",
+          "vcruntime140.dll",
+          "vcruntime140_1.dll"
+        ],
+        "python_stdlib": "Lib"
+      }
+    }
+  }
+}

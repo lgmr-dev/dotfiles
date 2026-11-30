@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.copilot": {
+      "darwin/arm64": {
+        "version": "1.0.116",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.116/copilot-darwin-arm64.tar.gz",
+        "sha256": "acaa227712860978d8a73a7a64395f64dba2c77fcab2304fa21a995f12355584",
+        "format": "tar.gz",
+        "commands": {
+          "copilot": "copilot"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "linux/amd64": {
+        "version": "1.0.116",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.116/copilot-linux-x64.tar.gz",
+        "sha256": "ffea833980a9767a18aff7fd8459085a044266c26ca6a9edafe59cdcff718c79",
+        "format": "tar.gz",
+        "commands": {
+          "copilot": "copilot"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "libc": "glibc"
+      },
+      "linux/arm64": {
+        "version": "1.0.116",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.116/copilot-linux-arm64.tar.gz",
+        "sha256": "ba3207afd858a93b63c5ccd83c53f43fdb20fc00fd43260a532fb14b5f8d0776",
+        "format": "tar.gz",
+        "commands": {
+          "copilot": "copilot"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "libc": "glibc"
+      },
+      "windows/amd64": {
+        "version": "1.0.116",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.116/copilot-win32-x64.zip",
+        "sha256": "5de1c201158582252f915cd375badfde7d54ff247cf15dc97db97f71d4a4e1a7",
+        "format": "zip",
+        "commands": {
+          "copilot": "copilot.exe"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      }
+    }
+  }
+}

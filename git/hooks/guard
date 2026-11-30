@@ -100,7 +100,8 @@ check_ssh_signature() {
 }
 
 check_signature() {
-  for block in $(printf '%s\n' "$2" | awk '{ sub(/\r$/, "") } /^-----BEGIN SSH SIGNATURE-----$/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----$/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/ /, ""); block = block $0 } END { if (inside) print "-" }'); do
+  blocks=$(printf '%s\n' "$2" | awk '{ sub(/\r$/, "") } /^-----BEGIN SSH SIGNATURE-----$/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----$/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/ /, ""); block = block $0 } END { if (inside) print "-" }') || refuse "$1 cannot be read"
+  for block in $blocks; do
     check_ssh_signature "$1" "${block#-}"
   done
   armored=$(printf '%s\n' "$2" | sed -n -E '/-----BEGIN (SIGNED MESSAGE|PKCS7|PGP SIGNATURE)-----/,/-----END (SIGNED MESSAGE|PKCS7|PGP SIGNATURE)-----/p')

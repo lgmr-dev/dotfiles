@@ -202,6 +202,18 @@ both_hooks stop "an empty SSH signature block" "$(signed_commit $'gpgsig -----BE
 as "$noreply" "" git tag -a notes -m $'notes\n-----END SSH SIGNATURE-----'
 both_hooks pass "a tag message with a lone END line" refs/tags/notes
 git tag -d notes >/dev/null
+for cert in ssh-clean:pass ssh-key-id:stop; do
+  name=${cert%%:*}
+  git checkout -q -b "side-$name" origin/main
+  as "$noreply" "" git commit -q --allow-empty -m "side $name"
+  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/$name-cert.pub" tag -s -m release "tag-$name"
+  both_hooks "${cert#*:}" "an SSH-signed tag with the $name certificate" "refs/tags/tag-$name"
+  git checkout -q -B main origin/main
+  as "$noreply" "" git merge -q --no-ff -m merge "tag-$name"
+  both_hooks "${cert#*:}" "a merged SSH-signed tag with the $name certificate" "HEAD:refs/heads/merged-$name"
+  git reset -q --hard origin/main
+  git tag -d "tag-$name" >/dev/null
+done
 
 head -c 300000 /dev/zero | tr '\0' x | fold -w 70 > "$work/large.txt"
 as "$noreply" "" git commit -q --allow-empty -F "$work/large.txt"

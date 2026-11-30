@@ -208,6 +208,16 @@ both_hooks stop "a personal SSH block with text after the BEGIN marker" "$(signe
 both_hooks pass "a clean SSH block with a tab after a line and a space after the END marker" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed "2s/\$/$(printf '\t')/; \$s/\$/ /")"):refs/heads/ssh-clean-spaces"
 both_hooks stop "a personal SSH block with no END line" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '$d')"):refs/heads/ssh-no-end"
 both_hooks stop "an SSHSIG version 2 block" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed '2s/^ U1NIU0lHAAAAAQ/ U1NIU0lHAAAAAg/')"):refs/heads/ssh-version"
+security_key_signature() {
+  printf "SSHSIG\\0\\0\\0\\1\\0\\0\\0\\$(printf %03o $((70 + ${#1})))\\0\\0\\0\\032sk-ssh-ed25519@openssh.com\\0\\0\\0\\040%s\\0\\0\\0\\$(printf %03o ${#1})%s\\0\\0\\0\\003git\\0\\0\\0\\0\\0\\0\\0\\006sha512\\0\\0\\0\\001x" \
+    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk "$1" | base64 | tr -d '\n'
+}
+both_hooks pass "a security key signature with a clean application" "$(signed_commit "gpgsig -----BEGIN SSH SIGNATURE-----
+ $(security_key_signature ssh:)
+ -----END SSH SIGNATURE-----"):refs/heads/ssh-sk-clean"
+both_hooks stop "a security key signature with a personal application" "$(signed_commit "gpgsig -----BEGIN SSH SIGNATURE-----
+ $(security_key_signature "ssh:$personal")
+ -----END SSH SIGNATURE-----"):refs/heads/ssh-sk-personal"
 both_hooks stop "an empty SSH signature block" "$(signed_commit $'gpgsig -----BEGIN SSH SIGNATURE-----\n -----END SSH SIGNATURE-----'):refs/heads/ssh-empty"
 as "$noreply" "" git tag -a notes -m $'notes\n-----END SSH SIGNATURE-----'
 both_hooks pass "a tag message with a lone END line" refs/tags/notes

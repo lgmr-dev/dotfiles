@@ -173,16 +173,19 @@ as "$noreply" "$personal" git tag -a v2 -m release
 expect stop "a personal tagger" git push -q origin v2
 
 ssh-keygen -q -t ed25519 -N '' -f "$work/ca"
-for cert in clean:build-key "personal:$personal"; do
-  ssh-keygen -q -t ed25519 -N '' -f "$work/${cert%%:*}"
-  ssh-keygen -q -s "$work/ca" -I "${cert#*:}" -n "${cert#*:}" "$work/${cert%%:*}.pub"
-  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/${cert%%:*}-cert.pub" commit -q -S --allow-empty -m "${cert%%:*}"
-done
-expect pass "an SSH certificate signature with no address, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin HEAD~1:refs/heads/ssh-clean
-expect pass "an SSH certificate signature with no address" git push -q --dry-run origin HEAD~1:refs/heads/ssh-clean
-expect stop "a personal address in an SSH certificate signature, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin HEAD:refs/heads/ssh-personal
-expect stop "a personal address in an SSH certificate signature" git push -q --dry-run origin HEAD:refs/heads/ssh-personal
-git reset -q --hard origin/main
+ssh_case() {
+  local want="$1" label="$2" name="$3"
+  shift 3
+  ssh-keygen -q -t ed25519 -N '' -f "$work/$name"
+  ssh-keygen -q -s "$work/ca" "$@" "$work/$name.pub"
+  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/$name-cert.pub" commit -q -S --allow-empty -m "$name"
+  expect "$want" "an SSH certificate signature with $label, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin "HEAD:refs/heads/$name"
+  expect "$want" "an SSH certificate signature with $label" git push -q --dry-run origin "HEAD:refs/heads/$name"
+  git reset -q --hard origin/main
+}
+ssh_case pass "no address and a namespaced extension" ssh-clean -I build -n deploy -O extension:login@github.com=a
+ssh_case stop "a personal address in the key ID" ssh-key-id -I "$personal" -n deploy
+ssh_case stop "a personal address in a principal" ssh-principal -I build -n "deploy,$personal"
 
 head -c 300000 /dev/zero | tr '\0' x | fold -w 70 > "$work/large.txt"
 as "$noreply" "" git commit -q --allow-empty -F "$work/large.txt"

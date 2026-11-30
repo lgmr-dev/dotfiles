@@ -30,15 +30,43 @@ check_text() {
   done
 }
 
+uint32_at() {
+  od -An -tu1 -j "$2" -N 4 "$1" | awk '{ print $1 * 16777216 + $2 * 65536 + $3 * 256 + $4 }'
+}
+
+check_ssh_signature() {
+  blob=$(mktemp)
+  key=$(mktemp)
+  readable=
+  listing=
+  if printf '%s\n' "$2" | base64 --decode >"$blob" 2>/dev/null && [ "$(head -c 6 "$blob")" = SSHSIG ]; then
+    size=$(uint32_at "$blob" 10)
+    type=$(dd if="$blob" bs=1 skip=18 count="$(uint32_at "$blob" 14)" 2>/dev/null)
+    case "$type" in
+      *-cert-v01@openssh.com)
+        printf '%s %s\n' "$type" "$(dd if="$blob" bs=1 skip=14 count="$size" 2>/dev/null | base64 | tr -d '\n')" >"$key"
+        listing=$(ssh-keygen -L -f "$key" 2>/dev/null) && readable=1
+        ;;
+      *) printf '%s\n' "$type" | grep -qE '^[a-z0-9-]+(@openssh\.com)?$' && readable=1 ;;
+    esac
+  fi
+  rm -f "$blob" "$key"
+  [ -n "$readable" ] || refuse "$1 cannot be read"
+  check_text "$1" "$(printf '%s\n' "$listing" | awk '/^ *Key ID: / { sub(/^ *Key ID: "/, ""); sub(/"$/, ""); print; next } /^ *Principals:/ { p = 1; next } /^ *Critical Options:/ { p = 0 } p { sub(/^ +/, ""); print }')"
+}
+
 check_signature() {
-  armored=$(printf '%s\n' "$2" | sed -n -E '/-----BEGIN (SIGNED MESSAGE|PKCS7|PGP SIGNATURE|SSH SIGNATURE)-----/,/-----END (SIGNED MESSAGE|PKCS7|PGP SIGNATURE|SSH SIGNATURE)-----/p')
+  for block in $(printf '%s\n' "$2" | awk '/^-----BEGIN SSH SIGNATURE-----$/ { block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----$/ { print block; inside = 0; next } inside { gsub(/ /, ""); block = block $0 }'); do
+    check_ssh_signature "$1" "$block"
+  done
+  armored=$(printf '%s\n' "$2" | sed -n -E '/-----BEGIN (SIGNED MESSAGE|PKCS7|PGP SIGNATURE)-----/,/-----END (SIGNED MESSAGE|PKCS7|PGP SIGNATURE)-----/p')
   check_text "$1" "$(printf '%s\n' "$armored" | grep ':' || true)"
   block=$(printf '%s\n' "$armored" | grep -v -e '^-----' -e '^=' -e ':' | tr -d ' ' || true)
   [ -n "$block" ] || return 0
   if ! printf '%s\n' "$block" | base64 --decode >/dev/null 2>&1; then
     refuse "$1 cannot be read"
   fi
-  for word in $(printf '%s\n' "$block" | base64 --decode | LC_ALL=C tr -c '[:print:]' '\n' | grep -oE "$email" | grep -vE '@openssh\.com$' | sort -u || true); do
+  for word in $(printf '%s\n' "$block" | base64 --decode | LC_ALL=C tr -c '[:print:]' '\n' | grep -oE "$email" | sort -u || true); do
     check_address "$1" "$word"
   done
 }

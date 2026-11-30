@@ -31,7 +31,7 @@ check_text() {
 }
 
 ssh_fields() {
-  od -An -v -tu1 | LC_ALL=C awk '
+  LC_ALL=C awk '
     function next_at(p, limit) {
       if (p + 4 > limit) exit 1
       p += 4 + ((b[p] * 256 + b[p + 1]) * 256 + b[p + 2]) * 256 + b[p + 3]
@@ -90,7 +90,7 @@ ssh_fields() {
 
 check_ssh_signature() {
   blob=$(mktemp)
-  if printf '%s\n' "$2" | base64 --decode >"$blob" 2>/dev/null && ssh_text=$(ssh_fields <"$blob"); then
+  if printf '%s\n' "$2" | base64 --decode >"$blob" 2>/dev/null && bytes=$(od -An -v -tu1 <"$blob") && ssh_text=$(printf '%s\n' "$bytes" | ssh_fields); then
     rm -f "$blob"
   else
     rm -f "$blob"
@@ -100,7 +100,7 @@ check_ssh_signature() {
 }
 
 check_signature() {
-  blocks=$(printf '%s\n' "$2" | awk '{ sub(/\r$/, "") } /^-----BEGIN SSH SIGNATURE-----/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/[[:space:]]/, ""); block = block $0 } END { if (inside) print "-" }') || refuse "$1 cannot be read"
+  blocks=$(printf '%s\n' "$2" | awk '/^-----BEGIN SSH SIGNATURE-----/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/[[:space:]]/, ""); block = block $0 } END { if (inside) print "-" }') || refuse "$1 cannot be read"
   for block in $blocks; do
     check_ssh_signature "$1" "${block#-}"
   done
@@ -156,9 +156,10 @@ check_ref() {
     check_address "the author of commit $short" "$(git log -1 --no-show-signature --format=%ae "$commit")"
     check_address "the committer of commit $short" "$(git log -1 --no-show-signature --format=%ce "$commit")"
     check_text "commit $short" "$(git log -1 --no-show-signature --format='%an%n%cn%n%B' "$commit")"
-    signature=$(git cat-file commit "$commit" | awk '/^$/ { exit } /^gpgsig(-sha256)? / { sig = 1; sub(/^gpgsig(-sha256)? /, ""); print; next } /^ / { if (sig) { sub(/^ /, ""); print }; next } { sig = 0 }') || refuse "the signature of commit $short cannot be read"
+    object=$(git cat-file commit "$commit") || refuse "commit $short cannot be read"
+    signature=$(printf '%s\n' "$object" | awk '/^$/ { exit } /^gpgsig(-sha256)? / { sig = 1; sub(/^gpgsig(-sha256)? /, ""); print; next } /^ / { if (sig) { sub(/^ /, ""); print }; next } { sig = 0 }') || refuse "the signature of commit $short cannot be read"
     check_signature "the signature of commit $short" "$signature"
-    mergetag=$(git cat-file commit "$commit" | awk '/^$/ { exit } /^mergetag / { tag = 1; sub(/^mergetag /, ""); print; next } /^ / { if (tag) { sub(/^ /, ""); print }; next } { tag = 0 }')
+    mergetag=$(printf '%s\n' "$object" | awk '/^$/ { exit } /^mergetag / { tag = 1; sub(/^mergetag /, ""); print; next } /^ / { if (tag) { sub(/^ /, ""); print }; next } { tag = 0 }') || refuse "the merged tags of commit $short cannot be read"
     for tagger in $(printf '%s\n' "$mergetag" | sed -n 's/^tagger .*<\(.*\)> .*/\1/p'); do
       check_address "a merged tag of commit $short" "$tagger"
     done

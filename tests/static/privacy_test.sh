@@ -237,7 +237,7 @@ done
 
 head -c 300000 /dev/zero | tr '\0' x | fold -w 70 > "$work/large.txt"
 as "$noreply" "" git commit -q --allow-empty -F "$work/large.txt"
-expect pass "a clean commit that is larger than a pipe buffer" git push -q --dry-run origin HEAD:refs/heads/large
+both_hooks pass "a clean commit that is larger than a pipe buffer" HEAD:refs/heads/large
 git reset -q --hard origin/main
 
 for pair in public:public_address email:email ssh_remote:ssh_remote url_user:url_user quotes:quotes not_address:not_address; do

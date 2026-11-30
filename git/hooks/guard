@@ -31,14 +31,14 @@ check_text() {
 }
 
 check_signature() {
-  armored=$(printf '%s\n' "$2" | sed -n -E '/-----BEGIN (SIGNED MESSAGE|PKCS7|PGP SIGNATURE)-----/,/-----END (SIGNED MESSAGE|PKCS7|PGP SIGNATURE)-----/p')
+  armored=$(printf '%s\n' "$2" | sed -n -E '/-----BEGIN (SIGNED MESSAGE|PKCS7|PGP SIGNATURE|SSH SIGNATURE)-----/,/-----END (SIGNED MESSAGE|PKCS7|PGP SIGNATURE|SSH SIGNATURE)-----/p')
   check_text "$1" "$(printf '%s\n' "$armored" | grep ':' || true)"
   block=$(printf '%s\n' "$armored" | grep -v -e '^-----' -e '^=' -e ':' | tr -d ' ' || true)
   [ -n "$block" ] || return 0
   if ! printf '%s\n' "$block" | base64 --decode >/dev/null 2>&1; then
     refuse "$1 cannot be read"
   fi
-  for word in $(printf '%s\n' "$block" | base64 --decode | LC_ALL=C tr -c '[:print:]' '\n' | grep -oE "$email" | sort -u || true); do
+  for word in $(printf '%s\n' "$block" | base64 --decode | LC_ALL=C tr -c '[:print:]' '\n' | grep -oE "$email" | grep -vE '@openssh\.com$' | sort -u || true); do
     check_address "$1" "$word"
   done
 }

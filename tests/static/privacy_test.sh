@@ -172,6 +172,23 @@ expect pass "a tag message with a header-like line" git push -q origin v1
 as "$noreply" "$personal" git tag -a v2 -m release
 expect stop "a personal tagger" git push -q origin v2
 
+ssh-keygen -q -t ed25519 -N '' -f "$work/ca"
+for cert in clean:build-key "personal:$personal"; do
+  ssh-keygen -q -t ed25519 -N '' -f "$work/${cert%%:*}"
+  ssh-keygen -q -s "$work/ca" -I "${cert#*:}" -n "${cert#*:}" "$work/${cert%%:*}.pub"
+  as "$noreply" "" git -c gpg.format=ssh -c user.signingKey="$work/${cert%%:*}-cert.pub" commit -q -S --allow-empty -m "${cert%%:*}"
+done
+expect pass "an SSH certificate signature with no address, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin HEAD~1:refs/heads/ssh-clean
+expect pass "an SSH certificate signature with no address" git push -q --dry-run origin HEAD~1:refs/heads/ssh-clean
+expect stop "a personal address in an SSH certificate signature, in the global guard" git -c core.hooksPath="$REPO_ROOT/git/hooks" push -q --dry-run origin HEAD:refs/heads/ssh-personal
+expect stop "a personal address in an SSH certificate signature" git push -q --dry-run origin HEAD:refs/heads/ssh-personal
+git reset -q --hard origin/main
+
+head -c 300000 /dev/zero | tr '\0' x | fold -w 70 > "$work/large.txt"
+as "$noreply" "" git commit -q --allow-empty -F "$work/large.txt"
+expect pass "a clean commit that is larger than a pipe buffer" git push -q --dry-run origin HEAD:refs/heads/large
+git reset -q --hard origin/main
+
 for pair in public:public_address email:email ssh_remote:ssh_remote url_user:url_user quotes:quotes not_address:not_address; do
   guard_value="$(sed -n "s/^${pair%%:*}=//p" "$REPO_ROOT/git/hooks/guard")"
   script_value="$(sed -n "s/^${pair##*:}=//p" "$REPO_ROOT/scripts/privacy.sh")"

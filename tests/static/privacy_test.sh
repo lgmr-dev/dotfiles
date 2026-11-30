@@ -205,7 +205,7 @@ both_hooks stop "a personal SSH certificate signature with CRLF line ends" "$(si
 both_hooks pass "a clean SSH certificate signature with CRLF line ends" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed 's/$/\r/')"):refs/heads/ssh-clean-crlf"
 both_hooks stop "an open personal SSH block before a clean block" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '$d'; printf '%s\n' "$clean_armor" | sed '1s/^gpgsig / /')"):refs/heads/ssh-open"
 both_hooks stop "a personal SSH block with text after the BEGIN marker" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '1s/$/ x/')"):refs/heads/ssh-begin-suffix"
-both_hooks pass "a clean SSH block with a tab after a line and a space after the END marker" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed "2s/\$/$(printf '\t')/; \$s/\$/ /")"):refs/heads/ssh-clean-spaces"
+both_hooks pass "a clean SSH block with a tab, a form feed and a vertical tab after a line and a space after the END marker" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed "2s/\$/$(printf '\t\f\v')/; \$s/\$/ /")"):refs/heads/ssh-clean-spaces"
 both_hooks stop "a personal SSH block with no END line" "$(signed_commit "$(printf '%s\n' "$personal_armor" | sed '$d')"):refs/heads/ssh-no-end"
 both_hooks stop "an SSHSIG version 2 block" "$(signed_commit "$(printf '%s\n' "$clean_armor" | sed '2s/^ U1NIU0lHAAAAAQ/ U1NIU0lHAAAAAg/')"):refs/heads/ssh-version"
 security_key_signature() {

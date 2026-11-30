@@ -99,7 +99,7 @@ check_ssh_signature() {
 }
 
 check_signature() {
-  blocks=$(printf '%s\n' "$2" | awk '{ sub(/\r$/, "") } /^-----BEGIN SSH SIGNATURE-----/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/[ \t]/, ""); block = block $0 } END { if (inside) print "-" }') || refuse "$1 cannot be read"
+  blocks=$(printf '%s\n' "$2" | awk '{ sub(/\r$/, "") } /^-----BEGIN SSH SIGNATURE-----/ { if (inside) print "-"; block = ""; inside = 1; next } /^-----END SSH SIGNATURE-----/ { if (inside) print "-" block; inside = 0; next } inside { gsub(/[[:space:]]/, ""); block = block $0 } END { if (inside) print "-" }') || refuse "$1 cannot be read"
   for block in $blocks; do
     check_ssh_signature "$1" "${block#-}"
   done

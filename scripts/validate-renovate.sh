@@ -2,7 +2,7 @@
 set -euo pipefail
 
 RENOVATE_NODE_VERSION="26.13.1"
-RENOVATE_VERSION="45.3.2"
+RENOVATE_VERSION="45.4.0"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$REPO_ROOT"

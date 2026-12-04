@@ -2,6 +2,7 @@ package installer
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -16,6 +17,7 @@ type t3ServiceFixture struct {
 	command, home     string
 	version           string
 	queries, installs int
+	fail              bool
 }
 
 func (f *t3ServiceFixture) install(version string) {
@@ -39,6 +41,9 @@ func (f *t3ServiceFixture) query(_ context.Context, command nativeCommand) ([]by
 func (f *t3ServiceFixture) run(_ context.Context, command nativeCommand) ([]byte, error) {
 	if command.Program != f.command || !slices.Equal(command.Arguments, []string{"service", "install", "--base-dir", f.home}) {
 		f.t.Errorf("unexpected T3 command %v", command)
+	}
+	if f.fail {
+		return nil, errors.New("t3 service install failed")
 	}
 	cli, err := os.ReadFile(command.Program)
 	if err != nil {
@@ -80,12 +85,14 @@ func TestT3UpdateMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T
 	for name, test := range map[string]struct {
 		service, pin, want string
 		installs           int
+		fail               bool
 	}{
-		"no service":               {"", "0.1.13", "", 0},
-		"older service, same pin":  {"0.1.10", "0.1.11", "0.1.11", 1},
-		"older service, newer pin": {"0.1.11", "0.1.13", "0.1.13", 1},
-		"same release":             {"0.1.13", "0.1.13", "0.1.13", 0},
-		"newer service":            {"0.1.14", "0.1.13", "0.1.14", 0},
+		"no service":               {"", "0.1.13", "", 0, false},
+		"older service, same pin":  {"0.1.10", "0.1.11", "0.1.11", 1, false},
+		"older service, newer pin": {"0.1.11", "0.1.13", "0.1.13", 1, false},
+		"same release":             {"0.1.13", "0.1.13", "0.1.13", 0, false},
+		"newer service":            {"0.1.14", "0.1.13", "0.1.14", 0, false},
+		"failed service install":   {"0.1.10", "0.1.13", "0.1.13", 1, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			c, d, service := t3ServiceController(t, "0.1.11")
@@ -94,10 +101,33 @@ func TestT3UpdateMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T
 				service.install(test.service)
 			}
 			setT3Pin(t, d, test.pin)
-			dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
-			check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
-			if err != nil || check.Status != "ready" {
-				t.Fatal("check after update", check, err)
+			service.fail = test.fail
+			if test.fail {
+				update := Request{Schema: 1, Mode: "update"}
+				preview, err := c.Dispatch(context.Background(), update)
+				if err != nil {
+					t.Fatal(err)
+				}
+				update.ExpectedPlan = preview.Plan.ID
+				result, err := c.Dispatch(context.Background(), update)
+				state, stateErr := LoadState(c.StatePath, c.Home)
+				if err != nil || stateErr != nil || result.Status != "needs-action" || state.Receipts["tool.t3"].Status != "needs-action" {
+					t.Fatal("failed service install did not ask for action", result, err, stateErr)
+				}
+				if command, err := os.ReadFile(service.command); err != nil || string(command) != test.pin {
+					t.Fatal("failed service install withheld the new t3", string(command), err)
+				}
+				service.fail = false
+				if state.Transaction == nil {
+					t.Fatal("failed service install left no operation to resume")
+				}
+				dispatchApproved(t, c, Request{Schema: 1, Mode: state.Transaction.Plan.Mode, Retry: true})
+			} else {
+				dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+				check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+				if err != nil || check.Status != "ready" {
+					t.Fatal("check after update", check, err)
+				}
 			}
 			if service.version != test.want || service.installs != test.installs {
 				t.Fatalf("service runs t3@%q after %d installs, want t3@%q after %d", service.version, service.installs, test.want, test.installs)

@@ -48,7 +48,7 @@ func (d *ArchiveDriver) observeT3Service(ctx context.Context, o *Observation) {
 	service, err := d.t3Service(ctx)
 	switch {
 	case err != nil:
-		o.Notes = append(o.Notes, "Setup could not read the T3 Code background service: "+err.Error())
+		o.Healthy, o.HealthIssue = false, "setup could not read the T3 Code background service: "+err.Error()
 	case service != "" && t3Older(service, release):
 		o.Healthy, o.HealthIssue = false, fmt.Sprintf("the T3 Code background service runs t3@%s, older than t3@%s", service, release)
 	case service != "" && service != release:
@@ -72,7 +72,7 @@ func (d *ArchiveDriver) syncT3Service(ctx context.Context, after Observation) Ob
 		}
 	}
 	if err != nil {
-		after.Pending = fmt.Sprintf("the T3 Code background service did not move to t3@%s: %v; repair tools to try again", after.Version, err)
+		after.Pending = fmt.Sprintf("the T3 Code background service did not move to t3@%s: %v; choose Resume interrupted operation to try again", after.Version, err)
 	}
 	return after
 }

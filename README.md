@@ -372,8 +372,10 @@ When `t3 service install` or `t3 up` added T3's background service for
 `~/.t3`, setup keeps that service on the installed `t3` release. If the service
 runs an older release, Check reports it, and the review of each change to `t3`
 says that setup moves the service. Setup then runs `t3 service install`, which
-restarts the service and stops its running agent turns. A service on the same
-or a newer release stays as it is.
+restarts the service and stops its running agent turns. That command downloads
+the same release again into `~/.t3/runtime` and checks it against the SHA-256
+list of the upstream release, not against the pin of this checkout. A service
+on the same or a newer release stays as it is.
 
 The pinned stable **v0.1.13** of the server includes Orchestrator V2. Updates
 follow the stable release pinned by the reviewed checkout.

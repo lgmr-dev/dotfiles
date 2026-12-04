@@ -246,7 +246,7 @@ func (d *ArchiveDriver) Observe(ctx context.Context, r Resource, receipt Receipt
 	if err != nil {
 		return Observation{Provider: "archive", Scope: "user", Unknown: true, Pending: err.Error()}, nil
 	}
-	if r.ID == t3Resource && o.Present && o.Pending == "" {
+	if r.ID == t3Resource && o.Healthy {
 		d.observeT3Service(ctx, &o)
 	}
 	o.Adoptable = o.Adoptable && receipt.Ownership == "created" && receipt.After.Identity == o.Identity
@@ -419,7 +419,11 @@ func (d *ArchiveDriver) ResumeResource(ctx context.Context, r Resource, op Opera
 	if intent.Action == "remove" {
 		return d.remove(ctx, intent)
 	}
-	return d.publishAndSync(ctx, intent)
+	after, err := d.publishAndSync(ctx, intent)
+	if err == nil && after.Pending != "" {
+		err = errors.New(after.Pending)
+	}
+	return after, err
 }
 
 func (d *ArchiveDriver) Remove(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {

@@ -47,6 +47,9 @@ func TestPortableGitRequiresCompleteOfficialRecipe(t *testing.T) {
 		func(p *ArchivePin) {
 			p.RequiredFiles = slices.DeleteFunc(p.RequiredFiles, func(s string) bool { return s == "usr/bin/msys-2.0.dll" })
 		},
+		func(p *ArchivePin) {
+			p.RequiredFiles = slices.DeleteFunc(p.RequiredFiles, func(s string) bool { return s == "ucrt64/bin/libssl-4-x64.dll" })
+		},
 		func(p *ArchivePin) { p.ExcludedFiles = []string{"README.portable"} },
 		func(p *ArchivePin) { p.PythonStdlib = "lib"; p.Commands["python"] = "python.exe" },
 		func(p *ArchivePin) { p.RustComponents = []ArchivePin{{}} },
@@ -56,6 +59,32 @@ func TestPortableGitRequiresCompleteOfficialRecipe(t *testing.T) {
 		if err := pin.Validate(); err == nil {
 			t.Fatal("unsafe or reduced PortableGit recipe accepted", pin)
 		}
+	}
+}
+
+func portableGitOpenSSL3RequiredFiles(files []string) []string {
+	openSSL3 := map[string]string{
+		"usr/bin/msys-crypto-4.dll":      "usr/bin/msys-crypto-3.dll",
+		"ucrt64/bin/libcrypto-4-x64.dll": "ucrt64/bin/libcrypto-3-x64.dll",
+		"ucrt64/bin/libssl-4-x64.dll":    "ucrt64/bin/libssl-3-x64.dll",
+	}
+	saved := slices.Clone(files)
+	for i, name := range saved {
+		if old, ok := openSSL3[name]; ok {
+			saved[i] = old
+		}
+	}
+	return saved
+}
+
+func TestPortableGitAcceptsSavedOpenSSL3Recipe(t *testing.T) {
+	pin := windowsArchiveRecipePins(t)["tool.git"]
+	pin.Version = "2.56.1.windows.1"
+	pin.URL = "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/PortableGit-2.56.1-64-bit.7z.exe"
+	pin.SHA256 = "9dd04a608ceb5f6ab32a73709e0ecb159d211da71b697c45ff81f6dd0c6b49c7"
+	pin.RequiredFiles = portableGitOpenSSL3RequiredFiles(pin.RequiredFiles)
+	if err := pin.Validate(); err != nil {
+		t.Fatal(err)
 	}
 }
 

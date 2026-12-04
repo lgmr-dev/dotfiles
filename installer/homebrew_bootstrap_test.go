@@ -200,8 +200,8 @@ func TestHomebrewBootstrapConstructorAndReleasedPins(t *testing.T) {
 	if err != nil || len(entries) != 0 {
 		t.Fatal("constructor performed IO", entries, err)
 	}
-	if homebrewBootstrapCommit != "e09ddecb4d4f4a3e776c00c62e010276133d1eed" ||
-		homebrewBootstrapSHA256 != "34090c61925f5d5c4caca7f1f7089efac33056b1603b4d62b4671d8d22f28fb3" {
+	if homebrewBootstrapCommit != "fd85e9884c1263aa12486391775880304aedf65c" ||
+		homebrewBootstrapSHA256 != "1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b" {
 		t.Fatal("Homebrew bootstrap pins changed without updating reviewed evidence")
 	}
 }

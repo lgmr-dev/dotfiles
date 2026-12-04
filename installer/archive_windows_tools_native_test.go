@@ -46,6 +46,7 @@ func TestNativeWindowsGitAndMakeLifecycle(t *testing.T) {
 	baseline.Version = "2.56.0.windows.1"
 	baseline.URL = "https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.1/PortableGit-2.56.0-64-bit.7z.exe"
 	baseline.SHA256 = "eceb5e061aa90df2f69ddd3e90f0030e1b8037a7829934bc40e4be1caa1accc1"
+	baseline.RequiredFiles = portableGitOpenSSL3RequiredFiles(latest.RequiredFiles)
 	d.Pins = map[string]ArchivePin{"tool.git": baseline, "tool.make": pins["tool.make"]}
 	c.Catalog = &Catalog{Schema: 1, Resources: []Resource{
 		{ID: "first", Name: "Git and GNU Make", Capability: true, Requires: []string{"tool.git", "tool.make"}},

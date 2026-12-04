@@ -24,13 +24,18 @@ var portableGitVersion = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+\.windows\.[
 var portableGitRequiredFiles = []string{
 	"cmd/git.exe", "cmd/git-gui.exe", "cmd/gitk.exe", "bin/bash.exe", "bin/sh.exe",
 	"git-bash.exe", "git-cmd.exe", "usr/bin/bash.exe", "usr/bin/ssh.exe", "usr/bin/ssh-keygen.exe",
-	"usr/bin/msys-2.0.dll", "usr/bin/msys-crypto-3.dll", "usr/bin/msys-z.dll",
+	"usr/bin/msys-2.0.dll", "usr/bin/msys-z.dll",
 	"usr/bin/msys-iconv-2.dll", "usr/bin/msys-intl-8.dll", "usr/bin/msys-readline8.dll", "usr/bin/msys-ncursesw6.dll",
 	"ucrt64/bin/git.exe", "ucrt64/bin/git-lfs.exe", "ucrt64/bin/git-credential-manager.exe",
 	"ucrt64/bin/libcurl-4.dll", "ucrt64/bin/libpcre2-8-0.dll", "ucrt64/bin/libiconv-2.dll", "ucrt64/bin/libintl-8.dll",
-	"ucrt64/bin/libcrypto-3-x64.dll", "ucrt64/bin/libssl-3-x64.dll", "ucrt64/bin/zlib1.dll",
+	"ucrt64/bin/zlib1.dll",
 	"ucrt64/bin/tcl86.dll", "ucrt64/bin/tk86.dll", "ucrt64/libexec/git-core/git-gui",
 	"etc/gitconfig", "etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", "README.portable",
+}
+
+var portableGitOpenSSLGenerations = [][]string{
+	{"usr/bin/msys-crypto-3.dll", "ucrt64/bin/libcrypto-3-x64.dll", "ucrt64/bin/libssl-3-x64.dll"},
+	{"usr/bin/msys-crypto-4.dll", "ucrt64/bin/libcrypto-4-x64.dll", "ucrt64/bin/libssl-4-x64.dll"},
 }
 
 func validatePortableGitPin(pin ArchivePin) error {
@@ -49,7 +54,12 @@ func validatePortableGitPin(pin ArchivePin) error {
 			return fmt.Errorf("PortableGit requires runtime file %s", name)
 		}
 	}
-	return nil
+	for _, generation := range portableGitOpenSSLGenerations {
+		if !slices.ContainsFunc(generation, func(name string) bool { return !slices.Contains(pin.RequiredFiles, name) }) {
+			return nil
+		}
+	}
+	return errors.New("PortableGit requires the runtime files of one OpenSSL generation")
 }
 
 // Run only the checksum-verified, fixed upstream self-extractor. Its documented

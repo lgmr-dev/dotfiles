@@ -2944,9 +2944,9 @@
     },
     "tool.claude": {
       "darwin/arm64": {
-        "version": "2.1.334",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.334.tgz",
-        "sha256": "1d3fdd519f9f5dd2cf9badfbaa0ba01db7642dbd1b4ae293147f19ce4d818550",
+        "version": "2.1.335",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.335.tgz",
+        "sha256": "37716c07aa6b44ea9bd131063cf9d7bfcfe56df093395bd7bcd35264ca3e6b8d",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2957,9 +2957,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "2.1.334",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.334.tgz",
-        "sha256": "7c9da03e96071b6ae1e235cd284e38ac88560270ad0edc3aeaf53eeb2e124511",
+        "version": "2.1.335",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.335.tgz",
+        "sha256": "9f43aaed22c75789d205bbe3fc6bea924aeefdbff411d95ae18fd1509d7e922f",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2971,9 +2971,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "2.1.334",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.334.tgz",
-        "sha256": "578fea6fba47c09d3ad563a7347d11855c3b9f7c6f89c487267b554f4696db54",
+        "version": "2.1.335",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.335.tgz",
+        "sha256": "fe94ef5729e60ebd3a2b7fa8a5d509b6e180353fd8f278ee9d868cf6847cfcd1",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2985,9 +2985,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "2.1.334",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.334.tgz",
-        "sha256": "b4b2b03ec6e746ee8c6a317b1b58d76066317213f3bbde13922eb82ff6f82618",
+        "version": "2.1.335",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.335.tgz",
+        "sha256": "515851aa1338965102007eab96df49badfd3f5c41bb2a9f226a655a7947f81df",
         "format": "tar.gz",
         "commands": {
           "claude": "claude.exe"
@@ -3000,9 +3000,9 @@
     },
     "tool.codex": {
       "darwin/arm64": {
-        "version": "0.172.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-darwin-arm64.tgz",
-        "sha256": "49db4f169ecb69222b4bc20748e3b71eb8d8310dc497560b4ee3262cb076de51",
+        "version": "0.173.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-darwin-arm64.tgz",
+        "sha256": "43c3ae2fe6a79054c6f89588653abe3c132d33ba688ac81d129d30dfbdbef9ff",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/aarch64-apple-darwin/bin/codex",
@@ -3020,9 +3020,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "0.172.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-linux-x64.tgz",
-        "sha256": "48a5ee5dba98c7745a48b8d72af84f91880fec5856269627328fd564f60d41a7",
+        "version": "0.173.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-linux-x64.tgz",
+        "sha256": "5e39afd7defd0a5b685fa2f44768a9d6df2ea758eb5e77a28acdf8e2cc465137",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/x86_64-unknown-linux-musl/bin/codex",
@@ -3041,9 +3041,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "0.172.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-linux-arm64.tgz",
-        "sha256": "426f39a5b6200ae6706a137a141912c8ebbdbdfc62021999d681c1fd39928a2a",
+        "version": "0.173.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-linux-arm64.tgz",
+        "sha256": "76d632d9a13ff76b37c88ec220d8601da26f23ac6aee4ca698d87c7f92f2994c",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/aarch64-unknown-linux-musl/bin/codex",
@@ -3062,9 +3062,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "0.172.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.172.0-win32-x64.tgz",
-        "sha256": "4e45a12e8711a35ba9de65b45c49dc400e67a8bd0e2c18a7793673bddbe67b0d",
+        "version": "0.173.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-win32-x64.tgz",
+        "sha256": "dccb3715301f80b6dd810594bd360a76a947a8eaa184dbc2ad2e188de4d5ee8f",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/x86_64-pc-windows-msvc/bin/codex.exe",
@@ -3206,9 +3206,9 @@
     },
     "tool.opencode": {
       "darwin/arm64": {
-        "version": "2.4.2",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.2/opencode-darwin-arm64.zip",
-        "sha256": "d5a8c9fb4b121ebd531d9369d7ba6ce8af91c9d4d51d6685dbb4e0c7224fa5f3",
+        "version": "2.4.3",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-darwin-arm64.zip",
+        "sha256": "81a7abcf4587e2d48ff814206a41ae9ff3937efec155eb4e74d4ba034e678233",
         "format": "zip",
         "commands": {
           "opencode": "opencode"
@@ -3218,9 +3218,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "2.4.2",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.2/opencode-linux-x64-baseline.tar.gz",
-        "sha256": "452912288f934d1771bd5bd0d8611ba3a6adc3db3ac3333c37facf373770ba66",
+        "version": "2.4.3",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-linux-x64-baseline.tar.gz",
+        "sha256": "1bf509e8055b00693bf14d1623fd74712a7c6c107565e2acf38044944e7535d7",
         "format": "tar.gz",
         "commands": {
           "opencode": "opencode"
@@ -3231,9 +3231,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "2.4.2",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.2/opencode-linux-arm64.tar.gz",
-        "sha256": "bf8d18dde87224629341ff398e76c7c17216b9b406affc728b6c1a5c136abf93",
+        "version": "2.4.3",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-linux-arm64.tar.gz",
+        "sha256": "6c7390a391917b0c241a1530b2efb40ac7255d9a2c49dd363f5c7dc8178adaeb",
         "format": "tar.gz",
         "commands": {
           "opencode": "opencode"
@@ -3244,9 +3244,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "2.4.2",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.2/opencode-windows-x64-baseline.zip",
-        "sha256": "f91dad3466d573dca1c359f1a9ba65801c4c4412a8ad619f2dc730db9f31c2db",
+        "version": "2.4.3",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-windows-x64-baseline.zip",
+        "sha256": "a065b729123d395d0d25816bc950e90b09008a2ed48cbce397f019b2711a1a53",
         "format": "zip",
         "commands": {
           "opencode": "opencode.exe"

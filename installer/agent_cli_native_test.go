@@ -32,7 +32,6 @@ func agentCLIEnvironment(home string) []string {
 		}
 		environment = append(environment, entry)
 	}
-	// The managed shell's update switches, as the generated environment sets them.
 	return append(environment, "HOME="+home, "USERPROFILE="+home,
 		"CODEX_HOME="+filepath.Join(home, ".codex"), "CLAUDE_CONFIG_DIR="+filepath.Join(home, ".claude"),
 		"XDG_CONFIG_HOME="+filepath.Join(home, ".config"), "XDG_DATA_HOME="+filepath.Join(home, ".local", "share"),
@@ -66,8 +65,6 @@ func exerciseAgentCLI(t *testing.T, command, product, home string) {
 		}
 		return
 	}
-	// Initialize the actual app-server protocol without invoking a model. This
-	// proves the installed binary starts its consumer runtime without credentials.
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, command, "app-server")
@@ -219,12 +216,14 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 	}
 	d := c.Driver.(*NativeDriver)
 	commands := map[string]string{}
-	for id, product := range map[string]string{"t3": "T3 Code", "claude": "Claude Code", "codex": "Codex"} {
-		commands[id], err = d.Archives.CommandPath("tool."+id, id)
+	// T3 starts a Codex probe, and a stopped probe can keep the Codex backfill lease:
+	// https://github.com/openai/codex/blob/rust-v0.173.0/codex-rs/rollout/src/metadata.rs#L34
+	for _, agent := range []struct{ command, product string }{{"codex", "Codex"}, {"claude", "Claude Code"}, {"t3", "T3 Code"}} {
+		commands[agent.command], err = d.Archives.CommandPath("tool."+agent.command, agent.command)
 		if err != nil {
 			t.Fatal(err)
 		}
-		exerciseAgentCLI(t, commands[id], product, home)
+		exerciseAgentCLI(t, commands[agent.command], agent.product, home)
 	}
 	agents := []string{"tool.t3", "tool.claude", "tool.codex", "tool.copilot", "tool.muse", "tool.opencode", "tool.pi"}
 	selected := []string{"t3-code", "claude-code", "codex", "copilot-cli"}
@@ -245,7 +244,6 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 		// must end empty for the later public migration fixture.
 		removeShared = append(removeShared, "tool.powershell")
 	} else {
-		// Kiro CLI is offered on macOS and Linux only.
 		commands["kiro"] = exerciseInstalledKiroCLI(t, d, home, witnesses, apply, selected)
 		agents = append(agents, "tool.kiro", kiroSettingsResource)
 	}
@@ -269,7 +267,6 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 		apply(Request{Schema: 1, Mode: "repair"})
 		exerciseAgentCLI(t, commands[agent.command], agent.product, home)
 	}
-	// Preserve the actual database (and any SQLite sidecars), not only fixtures.
 	databases, err := filepath.Glob(filepath.Join(home, ".t3", "userdata", "statev2.sqlite*"))
 	if err != nil || len(databases) == 0 {
 		t.Fatal("T3 database witness unavailable", err)
@@ -309,8 +306,6 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 	}
 }
 
-// Consume the bundled frontend and native server, without a provider login or
-// background service. The desktop smoke separately verifies browser interaction.
 func exerciseT3Server(t *testing.T, command, home string) {
 	t.Helper()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")

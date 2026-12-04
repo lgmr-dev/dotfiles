@@ -296,7 +296,7 @@ func PlanChanges(c *Catalog, ctx Context, state State, request Request, observed
 		if len(o.ApplyDetail) > 1024 {
 			return plan, fmt.Errorf("oversized apply detail for %s", id)
 		}
-		if o.ApplyDetail != "" && slices.Contains([]string{"install", "update", "repair"}, op.Action) {
+		if o.ApplyDetail != "" && slices.Contains([]string{"install", "update", "repair", "adopt"}, op.Action) {
 			op.Reason += "; " + o.ApplyDetail
 		}
 		if r.ReplanAfter && (op.Action == "install" || op.Action == "repair" || op.Action == "update") {

@@ -19,7 +19,9 @@ type ArchiveDriver struct {
 	Python              string
 	DpkgDeb             string
 	WindowsRustLauncher string
+	T3Home              string
 	Run                 func(context.Context, nativeCommand) ([]byte, error)
+	Query               func(context.Context, nativeCommand) ([]byte, error)
 }
 
 const archiveSchema = 2
@@ -165,6 +167,9 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	if id == obsidianPortable {
 		o.ApplyDetail = "official portable build; its launcher starts it without Chromium's sandbox, which needs user namespaces that Ubuntu restricts by default; vaults and settings are retained"
 	}
+	if id == t3Resource {
+		o.ApplyDetail = "if a T3 Code background service runs an older t3, setup moves it to this release and restarts it, which stops its running agent turns"
+	}
 	if id == "tool.t3-code-app" {
 		o.ApplyDetail = "official .deb unpacked privately without its install scripts; its launcher starts it without Chromium's sandbox and without automatic updates, and Update tools moves it to the reviewed release; T3 settings and threads are retained"
 	}
@@ -240,6 +245,9 @@ func (d *ArchiveDriver) Observe(ctx context.Context, r Resource, receipt Receipt
 	o, err := d.observe(r.ID)
 	if err != nil {
 		return Observation{Provider: "archive", Scope: "user", Unknown: true, Pending: err.Error()}, nil
+	}
+	if r.ID == t3Resource && o.Healthy {
+		d.observeT3Service(ctx, &o)
 	}
 	o.Adoptable = o.Adoptable && receipt.Ownership == "created" && receipt.After.Identity == o.Identity
 	o.Preserved = slices.Clone(receipt.After.Preserved)
@@ -319,7 +327,15 @@ func (d *ArchiveDriver) Apply(ctx context.Context, r Resource, op Operation, rec
 	if err := saveDocument(d.intentPath(r.ID, receipt.OperationID), intent); err != nil {
 		return Observation{}, err
 	}
-	return d.publish(ctx, intent)
+	return d.publishAndSync(ctx, intent)
+}
+
+func (d *ArchiveDriver) publishAndSync(ctx context.Context, intent archiveIntent) (Observation, error) {
+	after, err := d.publish(ctx, intent)
+	if err != nil || intent.Resource != t3Resource {
+		return after, err
+	}
+	return d.syncT3Service(ctx, after), nil
 }
 
 func (d *ArchiveDriver) publish(ctx context.Context, intent archiveIntent) (Observation, error) {
@@ -403,7 +419,11 @@ func (d *ArchiveDriver) ResumeResource(ctx context.Context, r Resource, op Opera
 	if intent.Action == "remove" {
 		return d.remove(ctx, intent)
 	}
-	return d.publish(ctx, intent)
+	after, err := d.publishAndSync(ctx, intent)
+	if err == nil && after.Pending != "" {
+		err = errors.New(after.Pending)
+	}
+	return after, err
 }
 
 func (d *ArchiveDriver) Remove(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {

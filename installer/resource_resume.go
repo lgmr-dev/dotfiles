@@ -61,6 +61,9 @@ func planResourceResume(c *Catalog, plan Plan, state State, observed map[string]
 		return plan, false, errors.Join(errors.New("resource recovery operation differs from its approved intent"), err)
 	}
 	original.Observed, original.Reason = o, "resume the exact saved resource operation; preserve its original baseline"
+	if o.ApplyDetail != "" && original.Action != "remove" {
+		original.Reason += "; " + o.ApplyDetail
+	}
 	if resource, _ := c.Resource(id); resource.Action == "retire" {
 		original.Privileged = operationPrivileged(resource, o)
 	}

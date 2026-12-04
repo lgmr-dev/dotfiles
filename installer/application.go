@@ -88,7 +88,7 @@ func NewNativeController(repository, source, stateDirectory string, platform Nat
 	driver.Sentinel = &SentinelDriver{Target: target, Home: folders.Home, Locations: platform.Sentinel, State: stateDirectory, Repository: sentinelRepository,
 		Releases: sentinelReleases, Token: platform.GitHubToken, Floor: sentinelRelease{sentinelFloorTag, sentinelCommit},
 		Git: git, Shell: shell, Run: driver.session.run, Query: querySentinel}
-	archives.Run = driver.session.run
+	archives.Run, archives.Query, archives.T3Home = driver.session.run, querySentinel, filepath.Join(folders.Home, ".t3")
 	driver.Desktop = &DesktopDriver{Target: target, Folders: folders, Directory: stateDirectory, Archives: archives, PowerShell: platform.WindowsPowerShell, Run: driver.session.run}
 	driver.Fonts = &FontDriver{Target: target, Folders: folders, Directory: stateDirectory, Archives: archives, PowerShell: platform.WindowsPowerShell, Run: driver.session.run, FontMatch: "/usr/bin/fc-match", FontCache: "/usr/bin/fc-cache"}
 	pythonCommand := "python3"

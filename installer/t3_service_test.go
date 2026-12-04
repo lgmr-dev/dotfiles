@@ -124,10 +124,10 @@ func TestT3UpdateMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T
 				dispatchApproved(t, c, Request{Schema: 1, Mode: state.Transaction.Plan.Mode, Retry: true})
 			} else {
 				dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
-				check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
-				if err != nil || check.Status != "ready" {
-					t.Fatal("check after update", check, err)
-				}
+			}
+			check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+			if err != nil || check.Status != "ready" {
+				t.Fatal("check after update", check, err)
 			}
 			if service.version != test.want || service.installs != test.installs {
 				t.Fatalf("service runs t3@%q after %d installs, want t3@%q after %d", service.version, service.installs, test.want, test.installs)

@@ -10,8 +10,8 @@ import (
 	"strings"
 )
 
-const homebrewBootstrapCommit = "e09ddecb4d4f4a3e776c00c62e010276133d1eed"
-const homebrewBootstrapSHA256 = "34090c61925f5d5c4caca7f1f7089efac33056b1603b4d62b4671d8d22f28fb3"
+const homebrewBootstrapCommit = "fd85e9884c1263aa12486391775880304aedf65c"
+const homebrewBootstrapSHA256 = "1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
 const homebrewBootstrapURL = "https://raw.githubusercontent.com/Homebrew/install/" + homebrewBootstrapCommit + "/install.sh"
 
 type homebrewBootstrapRecipe struct {

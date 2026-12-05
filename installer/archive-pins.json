@@ -789,9 +789,9 @@
     },
     "tool.lazygit": {
       "darwin/arm64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_darwin_arm64.tar.gz",
-        "sha256": "6873e6b7a538b521c4d7ff3f76ec49e6dcafa41e6053a6aae33c12f62663e163",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_darwin_arm64.tar.gz",
+        "sha256": "aa022063125f758ba32acde9f983d86cf61ed29251bc591e15c663ff9db97f08",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -801,9 +801,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_arm64.tar.gz",
-        "sha256": "ac0b48237f3d0283813e7154ec063237e519532feb0470c0881a1793ee78fd42",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_arm64.tar.gz",
+        "sha256": "9d526b51c288110f5bf5d799075ba877705d350ca19537d2b8d8a7c8e5c2b1db",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -813,9 +813,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz",
-        "sha256": "0a23f429a95f0d09db298b3c291536d818de066aa5a85c255806f0490ff6656b",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz",
+        "sha256": "0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -825,9 +825,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_windows_x86_64.zip",
-        "sha256": "a76fe17339fd387c20addc09060f07c240e4b20a9f55fee4ad7c86a251c0741e",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_windows_x86_64.zip",
+        "sha256": "beda3b6aa59d78224264d2b98748c231bb34b66525e5553b66af7c854a64a24e",
         "format": "zip",
         "commands": {
           "lazygit": "lazygit.exe"
@@ -3313,9 +3313,9 @@
     },
     "tool.copilot": {
       "darwin/arm64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-darwin-arm64.tar.gz",
-        "sha256": "f7368a2a2142b174a5d9cc8b400aff124032a03399fcd19ae0379ec9e8c3ca9e",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-darwin-arm64.tar.gz",
+        "sha256": "82190f6ef0b302002a32d3edbe9346e37920da3792b54f739a1eb0b49f726bb0",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3325,9 +3325,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-linux-x64.tar.gz",
-        "sha256": "71d6821a726f2ed911a5faecf5f8b26e9a288a6d31a8d6dfeae404177c3a33d7",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-linux-x64.tar.gz",
+        "sha256": "196e9265e0cc37308c99b9286244833bdc82db572284595b2ff08969fa745fce",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3338,9 +3338,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-linux-arm64.tar.gz",
-        "sha256": "1b61f524955f48a1dd1f7dd5d4a50483d24f21904e3a95e60df3a0be318eeb6c",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-linux-arm64.tar.gz",
+        "sha256": "e4559593be2846f894187ad960c31198816273307c3a8a7cd7800452efced5df",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3351,9 +3351,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-win32-x64.zip",
-        "sha256": "e4e93ea46f8d2062b5a6bc892ad8b768a4f84f203395e0e4ba314b1a37645e0b",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-win32-x64.zip",
+        "sha256": "48fb079c4c86b14aa7670cf7e53dd16ce2d84719574bcf47e0a2ce23d56de06d",
         "format": "zip",
         "commands": {
           "copilot": "copilot.exe"

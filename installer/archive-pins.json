@@ -1176,9 +1176,9 @@
     },
     "tool.gh-dash": {
       "darwin/arm64": {
-        "version": "4.26.3",
-        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.26.3/gh-dash_v4.26.3_darwin-arm64",
-        "sha256": "850c0f652f77837462ba4eba43513b10a63ac7e06646dbc80e00a9d7c1c959ab",
+        "version": "4.27.0",
+        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_darwin-arm64",
+        "sha256": "ed00ad658134bbdd1bbc30ab695a83c0e679c3c5576b834c43477921ed8a1e21",
         "format": "file",
         "commands": {
           "gh-dash": "gh-dash"
@@ -1189,9 +1189,9 @@
         "file": "gh-dash"
       },
       "linux/amd64": {
-        "version": "4.26.3",
-        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.26.3/gh-dash_v4.26.3_linux-amd64",
-        "sha256": "9178abe35621ebe0d03978db0601c1f1aa9e7d42437bf71a07b6f6e43a7e7b40",
+        "version": "4.27.0",
+        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_linux-amd64",
+        "sha256": "45f9765e1870e4b81c05b4ee7e87449a8222bf589b69f354484709377275ee5f",
         "format": "file",
         "commands": {
           "gh-dash": "gh-dash"
@@ -1202,9 +1202,9 @@
         "file": "gh-dash"
       },
       "linux/arm64": {
-        "version": "4.26.3",
-        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.26.3/gh-dash_v4.26.3_linux-arm64",
-        "sha256": "940e93c216dc7fdea5b0c6471ce44eb7f6199d5a3b015bf3ea8adc50e67cccd0",
+        "version": "4.27.0",
+        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_linux-arm64",
+        "sha256": "06628ac22ef30e9e94237b86fad59c4b04ca9154183e54bfc7b9eea105f2eb05",
         "format": "file",
         "commands": {
           "gh-dash": "gh-dash"
@@ -1215,9 +1215,9 @@
         "file": "gh-dash"
       },
       "windows/amd64": {
-        "version": "4.26.3",
-        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.26.3/gh-dash_v4.26.3_windows-amd64.exe",
-        "sha256": "972d49d0dddc2b47cb6d81f0e0a18638a4753776d38d130b13b1d0026f65ac3c",
+        "version": "4.27.0",
+        "url": "https://github.com/dlvhdr/gh-dash/releases/download/v4.27.0/gh-dash_v4.27.0_windows-amd64.exe",
+        "sha256": "7345f286b903ab3562c799735d2e0cae268728049971f01520d7aedddc2e0247",
         "format": "file",
         "commands": {
           "gh-dash": "gh-dash.exe"
@@ -2944,9 +2944,9 @@
     },
     "tool.claude": {
       "darwin/arm64": {
-        "version": "2.1.335",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.335.tgz",
-        "sha256": "37716c07aa6b44ea9bd131063cf9d7bfcfe56df093395bd7bcd35264ca3e6b8d",
+        "version": "2.1.337",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.337.tgz",
+        "sha256": "d5b8bd31f76cd5691b6f44fa313b6dcdd72031a98638be5cf7d8fe0cb6c17388",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2957,9 +2957,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "2.1.335",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.335.tgz",
-        "sha256": "9f43aaed22c75789d205bbe3fc6bea924aeefdbff411d95ae18fd1509d7e922f",
+        "version": "2.1.337",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.337.tgz",
+        "sha256": "707ad7e061a871d06bb8bc6ef2d0b8ea9b75402b106bfc31fae0b3e0806740e9",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2971,9 +2971,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "2.1.335",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.335.tgz",
-        "sha256": "fe94ef5729e60ebd3a2b7fa8a5d509b6e180353fd8f278ee9d868cf6847cfcd1",
+        "version": "2.1.337",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.337.tgz",
+        "sha256": "1911387cdcd5fa7ee40caa97705884d17e82e9f4f9dd7d7c94daea83eafcd20c",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2985,9 +2985,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "2.1.335",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.335.tgz",
-        "sha256": "515851aa1338965102007eab96df49badfd3f5c41bb2a9f226a655a7947f81df",
+        "version": "2.1.337",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.337.tgz",
+        "sha256": "e2eeba4ef886073167c0534adc70809ee95478008688e7f58df75ea499ca18dd",
         "format": "tar.gz",
         "commands": {
           "claude": "claude.exe"
@@ -3000,9 +3000,9 @@
     },
     "tool.codex": {
       "darwin/arm64": {
-        "version": "0.173.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-darwin-arm64.tgz",
-        "sha256": "43c3ae2fe6a79054c6f89588653abe3c132d33ba688ac81d129d30dfbdbef9ff",
+        "version": "0.174.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-darwin-arm64.tgz",
+        "sha256": "e5a1b67b210b12e19e9c4b2e6d4718900bf11c2807e893f50e18c7fec930c543",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/aarch64-apple-darwin/bin/codex",
@@ -3020,9 +3020,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "0.173.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-linux-x64.tgz",
-        "sha256": "5e39afd7defd0a5b685fa2f44768a9d6df2ea758eb5e77a28acdf8e2cc465137",
+        "version": "0.174.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-linux-x64.tgz",
+        "sha256": "8e5c8e15326c377a93e4fc713120dfe3c3bb0f29582ec89d053ac8c36fb29052",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/x86_64-unknown-linux-musl/bin/codex",
@@ -3041,9 +3041,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "0.173.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-linux-arm64.tgz",
-        "sha256": "76d632d9a13ff76b37c88ec220d8601da26f23ac6aee4ca698d87c7f92f2994c",
+        "version": "0.174.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-linux-arm64.tgz",
+        "sha256": "f31e3687226ad881b746dae00d8398c00883c694c69b5f8672bcf1ef0534b4f2",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/aarch64-unknown-linux-musl/bin/codex",
@@ -3062,9 +3062,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "0.173.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.173.0-win32-x64.tgz",
-        "sha256": "dccb3715301f80b6dd810594bd360a76a947a8eaa184dbc2ad2e188de4d5ee8f",
+        "version": "0.174.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-win32-x64.tgz",
+        "sha256": "75476ea16558f31a44873c515d70b0fdd8296b524f9ab9fbe417677da7969ffa",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/x86_64-pc-windows-msvc/bin/codex.exe",
@@ -3313,9 +3313,9 @@
     },
     "tool.copilot": {
       "darwin/arm64": {
-        "version": "1.0.117",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.117/copilot-darwin-arm64.tar.gz",
-        "sha256": "081e8b48ef046c7a1d1c1f3178fa0260998c2848fa720b600a27f24840e4f8bc",
+        "version": "1.0.118",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-darwin-arm64.tar.gz",
+        "sha256": "f7368a2a2142b174a5d9cc8b400aff124032a03399fcd19ae0379ec9e8c3ca9e",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3325,9 +3325,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.0.117",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.117/copilot-linux-x64.tar.gz",
-        "sha256": "d12052d8cb42c0ee4345fb625d3d65dfc6e19f65277e2a4827ee10723adce8aa",
+        "version": "1.0.118",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-linux-x64.tar.gz",
+        "sha256": "71d6821a726f2ed911a5faecf5f8b26e9a288a6d31a8d6dfeae404177c3a33d7",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3338,9 +3338,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "1.0.117",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.117/copilot-linux-arm64.tar.gz",
-        "sha256": "24591c89a6a155f26e97bd081ea20f55c12e8a423eaad01386e7c49a80990846",
+        "version": "1.0.118",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-linux-arm64.tar.gz",
+        "sha256": "1b61f524955f48a1dd1f7dd5d4a50483d24f21904e3a95e60df3a0be318eeb6c",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3351,9 +3351,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "1.0.117",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.117/copilot-win32-x64.zip",
-        "sha256": "57a7101fb6d7e3fc43b34f35c58a527c2a42762fb493a75630a17a47c3f115e7",
+        "version": "1.0.118",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-win32-x64.zip",
+        "sha256": "e4e93ea46f8d2062b5a6bc892ad8b768a4f84f203395e0e4ba314b1a37645e0b",
         "format": "zip",
         "commands": {
           "copilot": "copilot.exe"

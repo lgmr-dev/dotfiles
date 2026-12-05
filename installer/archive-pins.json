@@ -457,9 +457,9 @@
     },
     "tool.nvim": {
       "linux/amd64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz",
-        "sha256": "474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-x86_64.tar.gz",
+        "sha256": "bb488a65a18b75c4bf35f128ac91b962eab845ba0e89685f33609b70f6090a12",
         "format": "tar.gz",
         "commands": {
           "nvim": "bin/nvim"
@@ -474,9 +474,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-win64.zip",
-        "sha256": "4e12b7103b601ffc8f25954b4da100f339faa73dccb69a5b135e897fa3d893ed",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-win64.zip",
+        "sha256": "c487a2c4fbbe633b62e2c981dbd775c1fd01e11312043d15ca613532565e54ab",
         "format": "zip",
         "commands": {
           "nvim": "bin/nvim.exe"
@@ -490,9 +490,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-arm64.tar.gz",
-        "sha256": "8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-arm64.tar.gz",
+        "sha256": "30a7b798b35426f6d3197c6b780f6f3860125c14f8cc12d10df1d43e60aee4eb",
         "format": "tar.gz",
         "commands": {
           "nvim": "bin/nvim"
@@ -507,9 +507,9 @@
         "libc": "glibc"
       },
       "darwin/arm64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-macos-arm64.tar.gz",
-        "sha256": "1dbd148222b051ba6c307c4d17a318ed083df018a4f6a5a0ce46955ffc9ab87b",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-macos-arm64.tar.gz",
+        "sha256": "465d836c7a5bf950f026c4f2debc4764f5699a26e56f431da098bcbbfeab2c70",
         "format": "tar.gz",
         "commands": {
           "nvim": "bin/nvim"
@@ -633,9 +633,9 @@
     },
     "tool.glab": {
       "darwin/arm64": {
-        "version": "1.133.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_darwin_arm64.tar.gz",
-        "sha256": "d81ed2620b0d1374e2e0a8bfd90a3ef8945d177667d065a0945b301a1eada3e2",
+        "version": "1.134.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.134.0/downloads/glab_1.134.0_darwin_arm64.tar.gz",
+        "sha256": "a27ab6d53b5500e432fcbbd3eec48e4fdeb72b67c3cbb1f72f0739034df75d1c",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -645,9 +645,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.133.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_linux_amd64.tar.gz",
-        "sha256": "b17f858b8d700f1607f8ec02fe092a455da6a8dd18dac3eb6ccb09db1befd4bf",
+        "version": "1.134.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.134.0/downloads/glab_1.134.0_linux_amd64.tar.gz",
+        "sha256": "cf27589ab886285a89666d7e58dbd602ece1b54a0d98d99fad1b6b080aa4fa86",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -657,9 +657,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "1.133.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_linux_arm64.tar.gz",
-        "sha256": "a529fd254824b0f3f8d2350080c9b46633b67ff3e2b11455836d7a680c498b09",
+        "version": "1.134.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.134.0/downloads/glab_1.134.0_linux_arm64.tar.gz",
+        "sha256": "6947614392e2046ea25578bbe1c34ed1b4bd0a63ba7ad20b9a3e5a0759b8b403",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -669,9 +669,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.133.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_windows_amd64.zip",
-        "sha256": "0e8788d3d2f19e54745dae03a254d2b6726ecc033a6977e3b04e895ce8a48a0a",
+        "version": "1.134.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.134.0/downloads/glab_1.134.0_windows_amd64.zip",
+        "sha256": "2b0d6951b783fdb417a8a04979ecf0a6c408780a6aa7552cd59fbd947a028eec",
         "format": "zip",
         "commands": {
           "glab": "bin/glab.exe"
@@ -699,8 +699,8 @@
         "azure_cli": {
           "python": {
             "version": "3.14.10",
-            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
-            "sha256": "81fca81fcc8a715288fd12286b66bbdaaf4a0db6818bc91826ddbcffae2ac2cf",
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
+            "sha256": "3106ec6408d5b9ebbb759ca09a1206e5191223d571af57de5fb34fe8c30fa703",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -729,8 +729,8 @@
         "azure_cli": {
           "python": {
             "version": "3.14.10",
-            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
-            "sha256": "73ee0629c19e9f87077f318cd50d7e703137c274479ce8e8fd5723e75c86c9bc",
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+            "sha256": "5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -759,8 +759,8 @@
         "azure_cli": {
           "python": {
             "version": "3.14.10",
-            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
-            "sha256": "2f5df923b202f9054b665c4b4c6ee3fc08bf1ec46cc640bb68ec52aecc658d30",
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+            "sha256": "c621a9b25eeca6cd6f5d0d7c5b555c3a5d6035703986b0e14625cc181e83a34c",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -1414,8 +1414,8 @@
     "tool.python": {
       "darwin/arm64": {
         "version": "3.13.18",
-        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
-        "sha256": "296f0903cccda15a5c9d3d8393cd2204718aeffd9b095a00f812d75c7b1c0967",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
+        "sha256": "268742d897c489ab565f7d6d00079ddf27cf5960abae4901dfb9abe51a774474",
         "format": "tar.gz",
         "commands": {
           "python3": "bin/python3"
@@ -1431,8 +1431,8 @@
       },
       "linux/amd64": {
         "version": "3.13.18",
-        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
-        "sha256": "b56ceb4fc1d8f0c49b7bd4dc91cd176bad7b86a88b9fc509bae6b10b3ee36692",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "6b9a3ca15bd1a14613d89ad374d7bd2e020e7a5ac7df2ad0159fd10d8605a182",
         "format": "tar.gz",
         "commands": {
           "python3": "bin/python3"
@@ -1449,8 +1449,8 @@
       },
       "linux/arm64": {
         "version": "3.13.18",
-        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
-        "sha256": "300d388cef58ff23f101e1a41512dc51db9adae136b138c61af9ae1b1d9703a7",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "13df21530cd9a7b6eb08dc9ee3d8a20ddfc68bf4ab8b06c209d026d59a893291",
         "format": "tar.gz",
         "commands": {
           "python3": "bin/python3"
@@ -1467,8 +1467,8 @@
       },
       "windows/amd64": {
         "version": "3.13.18",
-        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
-        "sha256": "a455077dd29dd8637b3ab6d745fc0a210d3504a0dd6bd31195ce1e11a81ec9ae",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+        "sha256": "cf57a88854708ab4db73fbc025cad94bc690edf199302e64c6dcad5723417382",
         "format": "tar.gz",
         "commands": {
           "python": "python.exe"

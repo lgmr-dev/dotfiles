@@ -261,9 +261,9 @@
     },
     "tool.atuin": {
       "darwin/arm64": {
-        "version": "18.25.1",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.25.1/atuin-aarch64-apple-darwin.tar.gz",
-        "sha256": "c2d94ae74da55c644de08ce3eedb0abd5f4a32340f3e9b8e2dade29764ac524c",
+        "version": "18.26.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.26.0/atuin-aarch64-apple-darwin.tar.gz",
+        "sha256": "d339516ed61ea550b0bfd3c5376f54d1b33a76aadaa3afb8485720b9abdd1c97",
         "format": "tar.gz",
         "commands": {
           "atuin": "atuin"
@@ -274,9 +274,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "18.25.1",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.25.1/atuin-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "f2bc97588d5aa91f49b992298544e13776df044cb4baf606875c7cc8444e9e00",
+        "version": "18.26.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.26.0/atuin-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "3a5dfc6c8d627c3e21721c68f4705c6c50c579b6df5ca7c833d22b72a0e41c1f",
         "format": "tar.gz",
         "commands": {
           "atuin": "atuin"
@@ -287,9 +287,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "18.25.1",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.25.1/atuin-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "a76aff915be408f15eca033dfbd555bb8d1237e83b09562f7481636f7894555f",
+        "version": "18.26.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.26.0/atuin-aarch64-unknown-linux-musl.tar.gz",
+        "sha256": "00869644839922675c5ab9533a4a982bc0256d62d627f84b55ead35ebba4b911",
         "format": "tar.gz",
         "commands": {
           "atuin": "atuin"
@@ -300,9 +300,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "18.25.1",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.25.1/atuin-x86_64-pc-windows-msvc.zip",
-        "sha256": "8c1a4c51251fd79f93551dcb66d23e8e34b3d49df56e47dbf853418cfadc167a",
+        "version": "18.26.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.26.0/atuin-x86_64-pc-windows-msvc.zip",
+        "sha256": "1f2f5f2fdefa558841b11f34414679fafefb4537debe7087530e36b3b1f2ffeb",
         "format": "zip",
         "commands": {
           "atuin": "atuin.exe"
@@ -789,9 +789,9 @@
     },
     "tool.lazygit": {
       "darwin/arm64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_darwin_arm64.tar.gz",
-        "sha256": "6873e6b7a538b521c4d7ff3f76ec49e6dcafa41e6053a6aae33c12f62663e163",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_darwin_arm64.tar.gz",
+        "sha256": "aa022063125f758ba32acde9f983d86cf61ed29251bc591e15c663ff9db97f08",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -801,9 +801,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_arm64.tar.gz",
-        "sha256": "ac0b48237f3d0283813e7154ec063237e519532feb0470c0881a1793ee78fd42",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_arm64.tar.gz",
+        "sha256": "9d526b51c288110f5bf5d799075ba877705d350ca19537d2b8d8a7c8e5c2b1db",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -813,9 +813,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz",
-        "sha256": "0a23f429a95f0d09db298b3c291536d818de066aa5a85c255806f0490ff6656b",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz",
+        "sha256": "0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -825,9 +825,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "0.66.3",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_windows_x86_64.zip",
-        "sha256": "a76fe17339fd387c20addc09060f07c240e4b20a9f55fee4ad7c86a251c0741e",
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_windows_x86_64.zip",
+        "sha256": "beda3b6aa59d78224264d2b98748c231bb34b66525e5553b66af7c854a64a24e",
         "format": "zip",
         "commands": {
           "lazygit": "lazygit.exe"
@@ -1230,9 +1230,9 @@
     },
     "tool.shellcheck": {
       "darwin/arm64": {
-        "version": "0.11.0",
-        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.gz",
-        "sha256": "339b930feb1ea764467013cc1f72d09cd6b869ebf1013296ba9055ab2ffbd26f",
+        "version": "0.12.0",
+        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.aarch64.tar.gz",
+        "sha256": "c014f7e5f766d68c9ce6f2cd322f8c2b7e531dc7ad7f008b30ec76b6d606a307",
         "format": "tar.gz",
         "commands": {
           "shellcheck": "shellcheck"
@@ -1243,9 +1243,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "0.11.0",
-        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.gz",
-        "sha256": "b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6",
+        "version": "0.12.0",
+        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.gz",
+        "sha256": "11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e",
         "format": "tar.gz",
         "commands": {
           "shellcheck": "shellcheck"
@@ -1256,9 +1256,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "0.11.0",
-        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.gz",
-        "sha256": "68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc",
+        "version": "0.12.0",
+        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.aarch64.tar.gz",
+        "sha256": "67c620344c90f87fe229844d537bc45499c9e6bb93efeb136d0ccf05b6f51aed",
         "format": "tar.gz",
         "commands": {
           "shellcheck": "shellcheck"
@@ -1269,9 +1269,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "0.11.0",
-        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.zip",
-        "sha256": "8a4e35ab0b331c85d73567b12f2a444df187f483e5079ceffa6bda1faa2e740e",
+        "version": "0.12.0",
+        "url": "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.zip",
+        "sha256": "42c9b96f4fe8a066c2895af28eb6ddfc95cc90ec17d0b7ddb8ced40237418507",
         "format": "zip",
         "commands": {
           "shellcheck": "shellcheck.exe"
@@ -3206,9 +3206,9 @@
     },
     "tool.opencode": {
       "darwin/arm64": {
-        "version": "2.4.3",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-darwin-arm64.zip",
-        "sha256": "81a7abcf4587e2d48ff814206a41ae9ff3937efec155eb4e74d4ba034e678233",
+        "version": "2.4.4",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.4/opencode-darwin-arm64.zip",
+        "sha256": "c625fe4af6a9351b80f11eecb3932a58484bd3c83dd71dfe4428fbe327317b7b",
         "format": "zip",
         "commands": {
           "opencode": "opencode"
@@ -3218,9 +3218,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "2.4.3",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-linux-x64-baseline.tar.gz",
-        "sha256": "1bf509e8055b00693bf14d1623fd74712a7c6c107565e2acf38044944e7535d7",
+        "version": "2.4.4",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.4/opencode-linux-x64-baseline.tar.gz",
+        "sha256": "c70a43cb2fbbf9724aaba2c7fa47124f5af434f382083fab01508e08ed51c93c",
         "format": "tar.gz",
         "commands": {
           "opencode": "opencode"
@@ -3231,9 +3231,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "2.4.3",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-linux-arm64.tar.gz",
-        "sha256": "6c7390a391917b0c241a1530b2efb40ac7255d9a2c49dd363f5c7dc8178adaeb",
+        "version": "2.4.4",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.4/opencode-linux-arm64.tar.gz",
+        "sha256": "dabc62db332545a43a8fa176fefd99294527ddf44d882772a6a9b527430a2e9a",
         "format": "tar.gz",
         "commands": {
           "opencode": "opencode"
@@ -3244,9 +3244,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "2.4.3",
-        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/opencode-windows-x64-baseline.zip",
-        "sha256": "a065b729123d395d0d25816bc950e90b09008a2ed48cbce397f019b2711a1a53",
+        "version": "2.4.4",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.4/opencode-windows-x64-baseline.zip",
+        "sha256": "d4bfb040fc558f7fa7ebd77319e2aa2fdea9f847cce765a77b852b25d70b12ae",
         "format": "zip",
         "commands": {
           "opencode": "opencode.exe"
@@ -3313,9 +3313,9 @@
     },
     "tool.copilot": {
       "darwin/arm64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-darwin-arm64.tar.gz",
-        "sha256": "f7368a2a2142b174a5d9cc8b400aff124032a03399fcd19ae0379ec9e8c3ca9e",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-darwin-arm64.tar.gz",
+        "sha256": "82190f6ef0b302002a32d3edbe9346e37920da3792b54f739a1eb0b49f726bb0",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3325,9 +3325,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-linux-x64.tar.gz",
-        "sha256": "71d6821a726f2ed911a5faecf5f8b26e9a288a6d31a8d6dfeae404177c3a33d7",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-linux-x64.tar.gz",
+        "sha256": "196e9265e0cc37308c99b9286244833bdc82db572284595b2ff08969fa745fce",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3338,9 +3338,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-linux-arm64.tar.gz",
-        "sha256": "1b61f524955f48a1dd1f7dd5d4a50483d24f21904e3a95e60df3a0be318eeb6c",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-linux-arm64.tar.gz",
+        "sha256": "e4559593be2846f894187ad960c31198816273307c3a8a7cd7800452efced5df",
         "format": "tar.gz",
         "commands": {
           "copilot": "copilot"
@@ -3351,9 +3351,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "1.0.118",
-        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.118/copilot-win32-x64.zip",
-        "sha256": "e4e93ea46f8d2062b5a6bc892ad8b768a4f84f203395e0e4ba314b1a37645e0b",
+        "version": "1.0.119",
+        "url": "https://github.com/github/copilot-cli/releases/download/v1.0.119/copilot-win32-x64.zip",
+        "sha256": "48fb079c4c86b14aa7670cf7e53dd16ce2d84719574bcf47e0a2ce23d56de06d",
         "format": "zip",
         "commands": {
           "copilot": "copilot.exe"

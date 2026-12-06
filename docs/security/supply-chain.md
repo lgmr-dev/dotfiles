@@ -120,7 +120,8 @@ can list release tags that the bot ignores, such as the stray xremap `v0.16.6`.
 A GitHub recipe release and a Copilot release must be at least three days old.
 Renovate waits three days for each release that has a publication date.
 
-The PR must pass the native checks that protect `main`. The bot never merges.
+The PR must pass the native checks that protect `main`. The pins bot never
+merges.
 
 A scheduled maintenance agent merges the pin and Renovate PRs for the owner. It
 merges a bot PR without a change only when the bot verified each tool and the
@@ -130,12 +131,23 @@ the digest of the publisher, moves coupled pins together and must pass the same
 native checks. For a file pinned by commit, the commit is the reference. This
 verification is the review of a pin change. The agent never pushes to a bot
 branch. It marks a PR that it cannot fix with the `needs-owner` label.
+Exception: Renovate merges its weekly validator-constants PR itself through the
+integrity ruleset. After one rerun with a red required check, the agent replaces
+that PR. The agent merges it with `--match-head-commit` only when all of these
+conditions are true: (1) the PR is open 24 hours or more. (2) It is green and
+current. (3) The newest `renovate/stability-days` status of its head is
+`success` from `renovate[bot]`. (4) Its last required check completed more than
+12 hours ago. (5) No comment of the owner's login on the pull request that added
+this exception starts with `Pilot gate: fail`. The agent never refreshes it:
+Renovate rebases it. A weekly PR with `needs-owner` stays with the owner.
 
 The agent also clears the Renovate dashboard. For each item under Pending
 Approval or PR Closed (Blocked) that no bot PR covers, it opens its own PR with
 the same checks. A major update also needs a model review, and the agent
 changes the code that the major needs. The agent never approves a dashboard
-item. When `main` has the update, Renovate removes the item. For an item that
+item. The agent never takes over an item of the branch
+`renovate/weekly-validator-constants` from the dashboard. It notifies the owner.
+When `main` has the update, Renovate removes the item. For an item that
 needs an owner decision or still fails after one fix, the agent opens an issue
 with the `needs-owner` label.
 

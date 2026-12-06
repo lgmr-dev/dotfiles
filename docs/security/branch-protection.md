@@ -9,6 +9,15 @@ layers, with unrelated policy preserved. Release remains an owner action. The
 owner gives the merge of bot PRs, of the PRs that replace them and of the PRs
 for the Renovate dashboard items to the scheduled maintenance agent in
 [archive pin proposals](supply-chain.md#archive-pin-proposals).
+Exception: Renovate merges its weekly validator-constants PR itself through the
+integrity ruleset. After one rerun with a red required check, the agent replaces
+that PR. The agent merges it with `--match-head-commit` only when all of these
+conditions are true: (1) the PR is open 24 hours or more. (2) It is green and
+current. (3) The newest `renovate/stability-days` status of its head is
+`success` from `renovate[bot]`. (4) Its last required check completed more than
+12 hours ago. (5) No comment of the owner's login on the pull request that added
+this exception starts with `Pilot gate: fail`. The agent never refreshes it:
+Renovate rebases it. A weekly PR with `needs-owner` stays with the owner.
 Historical rollout evidence and the former Nix/chezmoi procedure remain
 in the [pre-retirement guide at an immutable commit](https://github.com/lgmr-dev/dotfiles/blob/2ae8f3960e198bb12854627e980ad1903723e086/docs/security/branch-protection.md).
 
@@ -31,6 +40,13 @@ only while the review and owner-updates
 layers are disabled. It never uses an administration action, `--admin` or a
 bypass. Branch protection does not prevent the organization owner from
 deleting the repository.
+
+Exception: Renovate merges the weekly validator-constants PR with its own App
+identity. The Renovate App has read-only administration permission, which the
+App requests at installation, and no bypass. The integrity layer gates the
+merge. When the review layer is active, the merge waits for its requirements.
+When the owner-updates layer is active, the App cannot update `main`, and the
+agent notifies the owner.
 
 The integrity and review payloads explicitly preserve the live API's
 `require_extra_approval_for_unattributed_changes: true`. GitHub documents the

@@ -14,17 +14,14 @@ import sys
 with open("renovate.json", encoding="utf-8") as fh:
     config = json.load(fh)
 
-# Strict branch protection blocks the merge of a pull request that is behind main.
-# Renovate rebases only on a conflict, so a merge to main does not restart all its checks.
 if config.get("rebaseWhen") != "conflicted":
-    raise SystemExit("FAIL: Renovate must rebase only on a conflict")
+    raise SystemExit("FAIL: top-level rebaseWhen must be conflicted")
 
 tracked_files = [pathlib.Path(path) for path in subprocess.check_output(["git", "ls-files"], text=True).splitlines() if pathlib.Path(path).is_file()]
 failures = []
 
 
 def renovate_regex_to_python(pattern):
-    # Renovate regex managers use ECMAScript-style named groups.
     return re.sub(r"\(\?<([A-Za-z_][A-Za-z0-9_]*)>", r"(?P<\1>", pattern)
 
 

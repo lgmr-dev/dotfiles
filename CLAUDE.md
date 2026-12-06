@@ -102,6 +102,16 @@ of each step. All of these checks must pass on the final head.
   to you. The owner gives all Renovate work to the scheduled maintenance agent:
   the merge of bot PRs (the pins App and Renovate), of the PRs that replace
   them, and of the PRs that update the items of the Renovate dashboard.
+  Exception: Renovate merges its weekly validator-constants PR itself through
+  the integrity ruleset. After one rerun with a red required check, the agent
+  replaces that PR. The agent merges it with `--match-head-commit` only when all
+  of these conditions are true: (1) the PR is open 24 hours or more. (2) It is
+  green and current. (3) The newest `renovate/stability-days` status of its head
+  is `success` from `renovate[bot]`. (4) Its last required check completed more
+  than 12 hours ago. (5) No comment of the owner's login on the pull request
+  that added this exception starts with `Pilot gate: fail`. The agent never
+  refreshes it: Renovate rebases it. A weekly PR with `needs-owner` stays with
+  the owner.
 
 ## Installer invariants
 

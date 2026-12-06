@@ -561,7 +561,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.14.1",
+      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.16.0",
       "asset": {
         "file": "salesforcedx-vscode-apex-{{ version | strip_prefix \"v\" }}.vsix"
       }
@@ -10873,7 +10873,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/markuplint@5.6.1"
+      "id": "pkg:npm/markuplint@5.7.0"
     },
     "bin": {
       "markuplint": "npm:markuplint"
@@ -18768,7 +18768,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/textlint@16.1.3"
+      "id": "pkg:npm/textlint@16.1.4"
     },
     "bin": {
       "textlint": "npm:textlint"
@@ -19955,7 +19955,7 @@
     ],
     "categories": [],
     "source": {
-      "id": "pkg:github/astral-sh/uv@0.13.11",
+      "id": "pkg:github/astral-sh/uv@0.13.12",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20412,7 +20412,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/veryl-lang/veryl@v0.22.1",
+      "id": "pkg:github/veryl-lang/veryl@v0.23.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -20576,7 +20576,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.14.1",
+      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.16.0",
       "asset": {
         "file": "salesforcedx-vscode-visualforce-{{ version | strip_prefix \"v\" }}.vsix"
       }

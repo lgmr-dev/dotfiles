@@ -1,6 +1,6 @@
 {
   "repository": "mason-org/mason-registry",
-  "version": "2026-12-02-lone-jaguar",
-  "archive_sha256": "b17e8ea6b3405f093282cde959c1c88da6c57b1e7698d6a9db2c892c43a4e2e8",
-  "registry_sha256": "d972734ce46a256ed7eb3038868d32b4526b2008edaaf40962a2a5de89bd32f3"
+  "version": "2026-12-03-old-white",
+  "archive_sha256": "9409b2b05527f896f4e0e5ca928b83609f5bf024b338db077a036b7ea337cbc4",
+  "registry_sha256": "08ad0ed47d4839a1bdd0d41084b5495b21dadb5d75620e94caa4a32ff4a25808"
 }

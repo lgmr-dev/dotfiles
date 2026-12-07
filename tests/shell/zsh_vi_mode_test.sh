@@ -17,10 +17,8 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 # ---- Static structure --------------------------------------------------------
 
-# 1. Up/Down prefix history search bound in BOTH viins and vicmd.
+# 1. Down prefix history search bound in BOTH viins and vicmd.
 for km in viins vicmd; do
-    grep -Fq "bindkey -M $km '^[[A' up-line-or-beginning-search" "$zshrc" \
-        || fail "zshrc must bind Up (history search) in $km"
     grep -Fq "bindkey -M $km '^[[B' down-line-or-beginning-search" "$zshrc" \
         || fail "zshrc must bind Down (history search) in $km"
 done

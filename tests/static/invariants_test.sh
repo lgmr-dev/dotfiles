@@ -59,6 +59,12 @@ check_absent "no Invoke-Expression/iex in PowerShell profiles (cached dot-source
     "Invoke-Expression|(^|[^[:alnum:]_])iex([^[:alnum:]_]|\$)" \
     installer/shells/*.ps1
 
+# Only the active configuration carries current terminal behavior.
+if ! grep -Fx "set -as terminal-features ',*:extkeys'" tmux/tmux.conf >/dev/null; then
+    echo "FAIL: tmux/tmux.conf must keep extended-key terminal-features on macOS/Linux"
+    fail=1
+fi
+
 # The Rose Pine bar is a single repo-owned generated config sourced by tmux. It must own only multiplexer context (session/windows/directory);
 # date/time, user, host stay with Starship. The old rose-pine/tmux plugin is
 # retired -- POSIX must not reference it.

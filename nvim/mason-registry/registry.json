@@ -3248,7 +3248,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/cronstrue@3.51.0"
+      "id": "pkg:npm/cronstrue@3.53.0"
     },
     "bin": {
       "cronstrue": "npm:cronstrue"
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.2"
+      "id": "pkg:pypi/djlint@1.54.3"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -11762,7 +11762,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261130180843-dae38444ff72#cmd/nilaway"
+      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261202182446-ebc0be1f5d12#cmd/nilaway"
     },
     "bin": {
       "nilaway": "golang:nilaway"
@@ -11960,7 +11960,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/nlpplus-language-server@4.3.19"
+      "id": "pkg:npm/nlpplus-language-server@4.3.20"
     },
     "bin": {
       "nlpplus-language-server": "npm:nlpplus-language-server"
@@ -12632,7 +12632,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/oxfmt@0.80.0"
+      "id": "pkg:npm/oxfmt@0.81.0"
     },
     "bin": {
       "oxfmt": "npm:oxfmt"
@@ -12657,7 +12657,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/oxlint@1.95.0"
+      "id": "pkg:npm/oxlint@1.96.0"
     },
     "bin": {
       "oxlint": "npm:oxlint"
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.67.2"
+      "id": "pkg:pypi/pymobiledevice3@11.69.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -15798,7 +15798,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/semgrep@1.187.0",
+      "id": "pkg:pypi/semgrep@1.188.0",
       "supported_platforms": [
         "unix"
       ]
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13734",
+      "id": "pkg:gem/sorbet@0.6.13737",
       "supported_platforms": [
         "unix"
       ]
@@ -17845,7 +17845,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/svelte-language-server@0.18.6",
+      "id": "pkg:npm/svelte-language-server@0.18.8",
       "extra_packages": [
         "typescript-svelte-plugin"
       ]
@@ -18512,7 +18512,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:generic/hashicorp/terraform@v1.17.2",
+      "id": "pkg:generic/hashicorp/terraform@v1.17.3",
       "download": [
         {
           "target": "darwin_arm64",
@@ -19654,7 +19654,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/friendsoftwig/twigcs@6.5.0",
+      "id": "pkg:github/friendsoftwig/twigcs@v6.7.0",
       "asset": {
         "file": "twigcs.phar"
       }

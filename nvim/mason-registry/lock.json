@@ -1,6 +1,6 @@
 {
   "repository": "mason-org/mason-registry",
-  "version": "2026-12-03-old-white",
-  "archive_sha256": "9409b2b05527f896f4e0e5ca928b83609f5bf024b338db077a036b7ea337cbc4",
-  "registry_sha256": "08ad0ed47d4839a1bdd0d41084b5495b21dadb5d75620e94caa4a32ff4a25808"
+  "version": "2026-12-04-unsung-bigeye",
+  "archive_sha256": "0db0d8ba639824cc0182035f7f065a7ba04252fd2b6177e3c4a81b483651da4a",
+  "registry_sha256": "503c6d63465331d55556406be30013d58bbe9c04398c9ccf8e8a84a643df9b4d"
 }

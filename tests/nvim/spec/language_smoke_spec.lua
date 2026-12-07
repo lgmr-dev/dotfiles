@@ -14,7 +14,7 @@ local matrix = dofile(repo_root .. "/tests/nvim/language_matrix.lua")
 local fixtures = repo_root .. "/tests/nvim/fixtures/"
 
 -- The parser list the production config installs (source of truth in
--- treesitter.lua; this is the same list treesitter_spec mirrors).
+-- treesitter.lua).
 local function installed_parsers()
   local fh = assert(io.open(repo_root .. "/nvim/lua/plugins/treesitter.lua", "r"))
   local src = fh:read("*a")

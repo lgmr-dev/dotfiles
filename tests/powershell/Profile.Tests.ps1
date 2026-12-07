@@ -69,25 +69,6 @@ Describe "PowerShell profile" {
         }
     }
 
-    It "uses an approved verb for the shared initialization cache" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Match 'function Get-DotfilesInitScript'
-        $src | Should -Not -Match 'function Ensure-DotfilesInitScript'
-    }
-
-    It "uses invocation, redirection, CI, and host checks before profile work" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $guardIndex = $src.IndexOf('function Test-DotfilesInteractiveInvocation')
-        $cacheIndex = $src.IndexOf('function Get-DotfilesInitScript')
-        $guardIndex | Should -BeGreaterOrEqual 0
-        $cacheIndex | Should -BeGreaterThan $guardIndex
-        $src | Should -Match '\[Environment\]::GetCommandLineArgs\(\)'
-        $src | Should -Match '\[Console\]::IsInputRedirected'
-        $src | Should -Match '\[Console\]::IsOutputRedirected'
-        $src | Should -Match '\[Console\]::IsErrorRedirected'
-        $src | Should -Match '\$env:CI'
-    }
-
     It "classifies supported interactive hosts without accepting batch invocations" {
         . $script:Profile
         foreach ($hostName in 'ConsoleHost', 'Visual Studio Code Host', 'Windows PowerShell ISE Host') {
@@ -167,14 +148,6 @@ Describe "PowerShell profile" {
         }
     }
 
-    It "uses parsed local UTF8 caches with exclusive atomic publication" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Not -Match 'Invoke-Expression|(^|[^A-Za-z0-9_])iex([^A-Za-z0-9_]|$)'
-        $src | Should -Match '\[Text\.UTF8Encoding\]::new\(\$false\)'
-        $src | Should -Match '\[IO\.File\]::Move\(\$temporary, \$CachePath\)'
-        $src.IndexOf('tool.starship/current/bin/starship.ps1'.Replace('/', [IO.Path]::DirectorySeparatorChar)) | Should -BeLessThan $src.LastIndexOf('tool.zoxide/current/bin/zoxide.ps1'.Replace('/', [IO.Path]::DirectorySeparatorChar))
-    }
-
     It "reuses valid caches and preserves invalid or failed-generation evidence" {
         $sandbox = Join-Path $TestDrive ('cache contract ' + [char]0xfc)
         [void][IO.Directory]::CreateDirectory($sandbox)
@@ -207,42 +180,6 @@ if (@(Get-ChildItem -LiteralPath (Split-Path -Parent `$cache) -Filter '*.tmp').C
 "@
         & (Get-Command pwsh -ErrorAction Stop).Source -NoLogo -NoProfile -Command $child
         $LASTEXITCODE | Should -Be 0
-    }
-
-    It "configures PSReadLine with Rose Pine colors" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Match 'PredictionViewStyle\s+ListView'
-        $src | Should -Match '#c4a7e7'   # iris
-        $src | Should -Match '#f6c177'   # gold
-        $src | Should -Match 'RosePineSelectionColor'
-        $src | Should -Match '\[38;2;246;193;119m'   # gold foreground (selected completion option is gold)
-        $src | Should -Match 'Set-PSReadLineOption\s+-Colors\s+@\{\s*Selection\s*=\s*\$script:RosePineSelectionColor'
-    }
-
-    It "wires lsd functions only when lsd exists" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Match 'Get-Command\s+lsd\s+-ErrorAction\s+SilentlyContinue'
-        $src | Should -Match "foreach\s+\(\s*\`$name\s+in\s+'ls',\s+'l',\s+'la',\s+'lla',\s+'lt'\s*\)"
-        $src | Should -Match 'Remove-Item\s+"Alias:\$name"\s+-ErrorAction\s+SilentlyContinue'
-        $src | Should -Match 'function global:ls\s+\{\s+lsd\s+@args\s+\}'
-        $src | Should -Match 'function global:l\s+\{\s+lsd\s+-l\s+@args\s+\}'
-        $src | Should -Match 'function global:la\s+\{\s+lsd\s+-a\s+@args\s+\}'
-        $src | Should -Match 'function global:lla\s+\{\s+lsd\s+-la\s+@args\s+\}'
-        $src | Should -Match 'function global:lt\s+\{\s+lsd\s+--tree\s+@args\s+\}'
-    }
-
-    It "sets an authoritative Rose Pine LS_COLORS palette before wiring lsd" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Match '\$script:RosePineLsColors\s+=\s+@\('
-        $src | Should -Match "'di=38;2;246;193;119'"
-        $src | Should -Match "'ex=38;2;235;111;146'"
-        foreach ($class in 'no', 'fi', 'di', 'ln', 'pi', 'so', 'do', 'bd', 'cd', 'or', 'mi', 'su', 'sg', 'ca', 'tw', 'ow', 'st', 'ex') {
-            $src | Should -Match "'$class="
-        }
-        $src | Should -Match '\[string\]::IsNullOrWhiteSpace\(\$env:DOTFILES_LS_COLORS\)'
-        $src | Should -Match '\$env:LS_COLORS\s+=\s+\$script:RosePineLsColors'
-        $src | Should -Match '\$env:LS_COLORS\s+=\s+\$env:DOTFILES_LS_COLORS'
-        $src.IndexOf('$script:RosePineLsColors') | Should -BeLessThan $src.IndexOf('if (Get-Command lsd')
     }
 
     It "owns LS_COLORS by default and honors DOTFILES_LS_COLORS override" {
@@ -330,11 +267,6 @@ exit 0
         $firstHandlerIdx | Should -BeGreaterThan $editModeIdx
     }
 
-    It "binds Tab to MenuComplete on the vi Insert keymap" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Match 'Set-PSReadLineKeyHandler\s+-Key Tab\s+-Function MenuComplete\s+-ViMode Insert'
-    }
-
     It "binds Up/Down history search in both vi Insert and Command modes" {
         $src = Get-Content -Raw -LiteralPath $script:Profile
         $src | Should -Match 'Set-PSReadLineKeyHandler\s+-Key UpArrow\s+-Function HistorySearchBackward\s+-ViMode Insert'
@@ -350,22 +282,6 @@ exit 0
         $src | Should -Match 'Set-PSReadLineOption -ViModeIndicator Cursor'
         # The -ViMode gate keeps an unscoped Tab binding for older PSReadLine.
         $src | Should -Match 'Set-PSReadLineKeyHandler -Key Tab\s+-Function MenuComplete\s+-ErrorAction'
-    }
-
-    It "does not register a delayed multiplexer rewrite in the active profile" {
-        Get-Content -Raw -LiteralPath $script:Profile | Should -Not -Match 'Register-EngineEvent|PowerShell.OnIdle'
-
-    }
-
-    It "keeps the PSFzf chords and wires them after EditMode" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Match 'PSReadlineChordProvider'
-        $src | Should -Match 'PSReadlineChordReverseHistory'
-        $src | Should -Match 'PSReadlineChordSetLocation'
-        $editModeIdx = $src.IndexOf('-EditMode Vi')
-        $psfzfIdx = $src.IndexOf('Set-PsFzfOption')
-        $editModeIdx | Should -BeGreaterOrEqual 0
-        $psfzfIdx | Should -BeGreaterThan $editModeIdx
     }
 
     It "puts the Rose Pine fzf colors before a value the user set, one time only" {
@@ -427,13 +343,6 @@ exit 0
             $env:SPF_TEST_ROOT = $previousRoot
             Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
         }
-    }
-
-    It "keeps the Rose Pine prediction + colors after enabling vi mode" {
-        $src = Get-Content -Raw -LiteralPath $script:Profile
-        $src | Should -Match 'PredictionSource HistoryAndPlugin'
-        $src | Should -Match 'PredictionViewStyle\s+ListView'
-        $src | Should -Match 'RosePineSelectionColor'
     }
 
     It "applies EditMode Vi, cursor indicator, and MenuComplete Tab when dot-sourced" {

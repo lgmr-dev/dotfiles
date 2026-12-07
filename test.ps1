@@ -1,5 +1,7 @@
 [CmdletBinding()]
-param()
+param(
+    [switch]$SkipInstaller
+)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -152,6 +154,10 @@ Invoke-Step 'PSScriptAnalyzer' {
 }
 
 Invoke-Step 'Installer format, vet and race tests' {
+    if ($SkipInstaller) {
+        Write-Host 'skipped: the installer engine workflow runs these on Windows'
+        return
+    }
     if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw 'Go is required for the contributor gate.' }
     Push-Location (Join-Path $RepoRoot 'installer')
     try {

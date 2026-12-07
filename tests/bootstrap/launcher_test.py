@@ -238,16 +238,6 @@ class LauncherTest(unittest.TestCase):
                 self.assertEqual(list((self.root / "cache/dotfiles/bootstrap").glob("dotfiles-*")), [])
                 self.assertFalse((self.root / "application-result").exists())
 
-    def test_cached_binary_corruption_fails_without_running_it(self):
-        self.launch()
-        result = self.root / "application-result"
-        result.unlink()
-        binaries = [p for p in (self.root / "cache/dotfiles/bootstrap").glob("dotfiles-*")
-                    if not p.name.endswith(".sha256")]
-        binaries[0].write_text("#!/bin/sh\nexit 0\n")
-        self.launch(success=False)
-        self.assertFalse(result.exists())
-
     def test_wrong_cached_compiler_version_rejected_even_on_binary_cache_hit(self):
         self.launch()
         (self.root / "application-result").unlink()

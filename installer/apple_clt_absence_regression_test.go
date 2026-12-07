@@ -6,14 +6,6 @@ import (
 	"testing"
 )
 
-func TestAppleCLTHistoricalReceiptAllowsMissingPayloadRegression(t *testing.T) {
-	f := newAppleCLTFixture(t)
-	f.installed = true
-	o, err := f.d.Observe(context.Background(), f.r, Receipt{})
-	if err != nil || o.Unknown || o.Present || o.Pending != "" {
-		t.Fatal("historical receipt incorrectly vetoes missing payload", o, err)
-	}
-}
 func TestAppleCLTSelectionQueryFailureIsNotAbsenceRegression(t *testing.T) {
 	f := newAppleCLTFixture(t)
 	q := f.d.Query

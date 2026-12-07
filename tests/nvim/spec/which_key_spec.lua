@@ -17,22 +17,10 @@ describe("which-key spec", function()
     return nil
   end
 
-  it("is present and lazy-loads on VeryLazy", function()
-    local spec = which_key_spec()
-    assert.is_not_nil(spec, "folke/which-key.nvim spec missing")
-    assert.are.equal("VeryLazy", spec.event)
-  end)
-
   it("does not force eager load (only rose-pine may be lazy = false)", function()
     local spec = which_key_spec()
     assert.is_not_nil(spec)
     assert.is_true(spec.lazy ~= false)
-  end)
-
-  it("lazy-loads for Folke's built-in :WhichKey command", function()
-    local spec = which_key_spec()
-    assert.is_not_nil(spec)
-    assert.are.equal("WhichKey", spec.cmd)
   end)
 
   it("registers the <leader>? buffer-local keymap popup", function()

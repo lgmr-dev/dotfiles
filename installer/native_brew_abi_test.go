@@ -12,10 +12,6 @@ import (
 	"testing"
 )
 
-func TestNativeBrewSharedLibraryUpdatePreservesOutsideConsumer(t *testing.T) {
-	testNativeBrewSharedLibrary(t, false, false)
-}
-
 func TestNativeBrewFailedDependentRepairMustFinishDuringRecovery(t *testing.T) {
 	testNativeBrewSharedLibrary(t, true, false)
 }

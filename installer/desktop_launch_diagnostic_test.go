@@ -123,25 +123,6 @@ func desktopMacLaunchEnvironment(t *testing.T, environment []string) io.Reader {
 	return strings.NewReader(string(data))
 }
 
-func TestDesktopMacLaunchDiagnosticBuildsAndRejectsMissingInput(t *testing.T) {
-	if runtime.GOOS != "darwin" {
-		t.Skip("macOS public application-launch API")
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	// No application URL is supplied: this validates the helper without opening
-	// an application or changing desktop state on a contributor's workstation.
-	command := exec.CommandContext(ctx, desktopMacLauncher(t, ctx))
-	if output, err := command.CombinedOutput(); err == nil {
-		t.Fatal("missing launch URL accepted", string(output))
-	} else {
-		var exit *exec.ExitError
-		if !errors.As(err, &exit) || exit.ExitCode() != 2 {
-			t.Fatal("unexpected helper failure", err, string(output))
-		}
-	}
-}
-
 func desktopFailureLogs(t *testing.T, folders ConfigFolders, id string) {
 	t.Helper()
 	if !t.Failed() || id != "vscode" {

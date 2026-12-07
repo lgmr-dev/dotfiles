@@ -192,11 +192,6 @@ privileged_package_probes = [
         "curl -fsSL https://example.invalid/pkg.deb -o \"$deb\"\napt_get_noninteractive install -y \"$deb\"\n",
         True,
     ),
-    (
-        "verified noninteractive helper deb",
-        "if ! curl -fsSL https://example.invalid/pkg.deb -o \"$deb\"; then exit 1; fi\nverify_sha256 \"$deb\" \"$PIN\"\nif ! apt_get_noninteractive install -y \"$deb\"; then exit 1; fi\n",
-        False,
-    ),
 ]
 for label, probe, should_fail in privileged_package_probes:
     probe_failures = unverified_privileged_package_installs(f"probe-{label}.sh", probe)

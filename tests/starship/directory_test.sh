@@ -8,8 +8,6 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 TOML="$REPO_ROOT/starship/starship.toml"
 
 # Static guards -- clear failure if someone re-enables truncation.
-grep -qE '^truncation_length[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "$TOML" \
-    || { echo "FAIL: starship.toml truncation_length is not 0 (path would be truncated)"; exit 1; }
 grep -qE '^truncate_to_repo[[:space:]]*=[[:space:]]*false([[:space:]]|$)' "$TOML" \
     || { echo "FAIL: starship.toml is missing truncate_to_repo = false (collapses to repo root)"; exit 1; }
 

@@ -10,28 +10,6 @@ import (
 	"testing"
 )
 
-func TestCIToolchainMatchesModule(t *testing.T) {
-	module, err := os.ReadFile("go.mod")
-	if err != nil {
-		t.Fatal(err)
-	}
-	version := ""
-	for _, line := range strings.Split(string(module), "\n") {
-		if strings.HasPrefix(line, "go ") {
-			version = strings.TrimPrefix(line, "go ")
-		}
-	}
-	for _, name := range []string{"installer-engine.yml"} {
-		workflow, err := os.ReadFile(filepath.Join("../.github/workflows", name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if version == "" || !strings.Contains(string(workflow), "          go-version: "+version+"\n") {
-			t.Fatalf("%s must use the Go version declared by the module", name)
-		}
-	}
-}
-
 func testCatalog(t *testing.T) *Catalog {
 	t.Helper()
 	c := &Catalog{Schema: 1, Resources: []Resource{

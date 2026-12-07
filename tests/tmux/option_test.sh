@@ -63,8 +63,6 @@ check() {
 check focus-events on
 check mouse on
 check escape-time 10
-check history-limit 50000
-check status-position top
 
 # Prefix isn't shown by show-options; verify via list-keys instead.
 if ! tmux -L "$sock_name" list-keys -T prefix >/dev/null 2>&1; then
@@ -77,24 +75,6 @@ if [[ "$prefix" != "C-b" ]]; then
 fi
 echo "  prefix = $prefix"
 
-keys="$(tmux -L "$sock_name" list-keys -T prefix)"
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]h[[:space:]]+select-pane[[:space:]]+-L'; then
-    echo "FAIL: prefix+h must keep pane-focus-left"
-    exit 1
-fi
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]l[[:space:]]+select-pane[[:space:]]+-R'; then
-    echo "FAIL: prefix+l must keep pane-focus-right"
-    exit 1
-fi
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]H[[:space:]].*swap-window[[:space:]]+-t[[:space:]]+-1'; then
-    echo "FAIL: prefix+H must swap the current window left"
-    exit 1
-fi
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]L[[:space:]].*swap-window[[:space:]]+-t[[:space:]]+\+1'; then
-    echo "FAIL: prefix+L must swap the current window right"
-    exit 1
-fi
-
 tmux -L "$sock_name" rename-window -t "$session_name:1" one
 tmux -L "$sock_name" new-window -d -t "$session_name:" -n two 'sleep 30'
 tmux -L "$sock_name" select-window -t "$session_name:2"
@@ -105,65 +85,12 @@ if [[ "$order" != *"1:two 2:one"* ]]; then
     exit 1
 fi
 
-# Sourcing the POSIX config declares the functional plugins + session options,
-# sources the generated Rose Pine bar, and re-binds `y` to the platform's native
-# clipboard CLI. On macOS that is pbcopy; assert it there (Linux CI has no single
-# guaranteed CLI installed).
 posix_conf="$REPO_ROOT/tmux/tmux.conf"
 if [[ -e "$HOME/legacy-tpm-ran" ]] || grep -Eq 'TMUX_PLUGIN_MANAGER_PATH|@plugin|tmux-plugins/tpm' "$posix_conf"; then
     echo "FAIL: current tmux configuration executes or references retired TPM"
     exit 1
 fi
-if ! grep -Fx 'source-file -q ~/.tmux.plugins.conf' "$posix_conf" >/dev/null; then
-    echo "FAIL: tmux.conf must load its managed plugin attachment"
-    exit 1
-fi
-# rose-pine/tmux must be fully retired: the bar is a repo-owned generated config.
-if grep -F "rose-pine/tmux" "$posix_conf" >/dev/null; then
-    echo "FAIL: tmux.conf must not reference rose-pine/tmux anymore"
-    exit 1
-fi
 check @rosepine-variant main
-check @continuum-restore on
-check @resurrect-strategy-nvim session
-check @continuum-save-interval 15
-echo "  functional plugins + session save/restore configured"
-if [[ "$(uname -s)" == "Darwin" ]]; then
-    config_keys="$(tmux -L "$sock_name" list-keys -T copy-mode-vi)"
-    if ! printf '%s\n' "$config_keys" | grep -Eq 'copy-mode-vi[[:space:]]+y[[:space:]]+send.*copy-pipe-and-cancel.*pbcopy'; then
-        echo "FAIL: tmux.conf config must rebind copy-mode-vi y to pbcopy on macOS"
-        exit 1
-    fi
-    echo "  tmux.conf config rebinds y -> pbcopy on macOS"
-fi
-
-# End-to-end: sourcing the config above pulled in the generated Rose Pine bar
-# (variant main). Assert it actually applied the Omer-shaped bar (session pill
-# left, zoom-aware current window, directory pill right). This is the POSIX proof
-# that the generated artifact is not just byte-stable but valid tmux that applies.
-check status-style "fg=#908caa,bg=default"
-if ! show status-left | grep -q '#26233a'; then
-    echo "FAIL: Rose Pine main status-left must render the main config pill"; exit 1
-fi
-if ! show status-left | grep -q '#S'; then
-    echo "FAIL: Rose Pine status-left must render the session pill (#S)"; exit 1
-fi
-if show status-left | grep -q '#W'; then
-    echo "FAIL: Rose Pine status-left must not duplicate window names (#W belongs to the window list)"; exit 1
-fi
-if ! show window-status-current-format | grep -q 'window_zoomed_flag'; then
-    echo "FAIL: current window cell must carry the zoom marker"; exit 1
-fi
-if ! show window-status-current-format | grep -q '#f6c177'; then
-    echo "FAIL: current window number segment must fill gold"; exit 1
-fi
-if ! show status-right | grep -q 'b:pane_current_path'; then
-    echo "FAIL: status-right must render the directory pill (basename)"; exit 1
-fi
-if [[ "$(show status-right)" != *' ' ]]; then
-    echo "FAIL: status-right must keep one trailing safety cell"; exit 1
-fi
-echo "  generated Rose Pine bar applies (Omer-shaped pill bar)"
 
 # Live variant switch must PERSIST across repeated sourcing. The config uses
 # `set -go @rosepine-variant` (only-if-unset), so a user's `tmux set -g

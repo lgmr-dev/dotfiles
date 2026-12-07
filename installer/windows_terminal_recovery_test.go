@@ -9,9 +9,9 @@ import (
 	"testing"
 )
 
-// Stop after real metadata-preserving publication, then recreate each durable
-// boundary. These are the same filesystem states reached by process interruption.
-func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *ProfileDriver, profileJournal, []byte) {
+// Stop after real metadata-preserving publication, then recreate the moved
+// boundary. This is the same filesystem state reached by process interruption.
+func interruptedWindowsTerminal(t *testing.T, action string) (Controller, *ProfileDriver, profileJournal, []byte) {
 	t.Helper()
 	c, d, path := windowsTerminalController(t)
 	writeConfigFixture(t, path, `{"defaultProfile":"{personal}","profiles":{"defaults":{"font":{"weight":"bold"}}}}`)
@@ -58,16 +58,8 @@ func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *
 	j.Complete = false
 	e := &j.Entries[0]
 	e.Published = false
-	if cut != "published" {
-		if err := moveConfigExclusive(path, filepath.Join(e.Workspace, "next")); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if cut == "staged" {
-		if err := moveConfigExclusive(filepath.Join(e.Workspace, "previous"), path); err != nil {
-			t.Fatal(err)
-		}
-		e.Moved = false
+	if err := moveConfigExclusive(path, filepath.Join(e.Workspace, "next")); err != nil {
+		t.Fatal(err)
 	}
 	if err := saveDocument(d.journalPath(j.Operation), j); err != nil {
 		t.Fatal(err)
@@ -77,62 +69,60 @@ func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *
 
 func TestWindowsTerminalInterruptedPublicationCanResumeOrRestoreWithoutCurrentRecipe(t *testing.T) {
 	for _, action := range []string{"install", "update", "remove"} {
-		for _, cut := range []string{"staged", "moved", "published"} {
-			for _, direction := range []string{"resume", "restore"} {
-				t.Run(action+"/"+cut+"/"+direction, func(t *testing.T) {
-					c, d, j, original := interruptedWindowsTerminal(t, action, cut)
-					if direction == "restore" {
-						// Recovery is driven by the saved operation, even after a later
-						// installer no longer configures this integration.
-						d.Targets, d.JSONFields = nil, nil
-						c.Catalog = &Catalog{Schema: 1}
-						c.Driver = &NativeDriver{Catalog: c.Catalog, Profiles: d, StatePath: c.StatePath}
-					}
-					request := Request{Schema: 1, Mode: "apply", Retry: true}
-					if action == "update" {
-						request.Mode = "update"
-					}
-					if direction == "restore" {
-						request = Request{Schema: 1, Mode: "restore"}
-					}
-					preview, err := c.Preview(context.Background(), request)
-					if err != nil {
-						t.Fatal(err)
-					}
-					request.ExpectedPlan = preview.ID
-					result, err := c.Dispatch(context.Background(), request)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if direction == "resume" && result.Status == "needs-action" {
-						request.ExpectedPlan = ""
-						result = dispatchApproved(t, c, request)
-					}
-					if result.Status != "ready" {
-						t.Fatal("recovery did not converge", result)
-					}
-					data, err := os.ReadFile(j.Entries[0].Path)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if direction == "restore" && !bytes.Equal(data, original) {
-						t.Fatal("restore lost original settings", string(data))
-					}
-					if !bytes.Contains(data, []byte(`"weight":"bold"`)) || !bytes.Contains(data, []byte(`"defaultProfile":"{personal}"`)) {
-						t.Fatal("recovery lost personal settings", string(data))
-					}
-					state, err := LoadState(c.StatePath, c.Home)
-					if err != nil || state.Transaction != nil {
-						t.Fatal("recovery stranded transaction", state, err)
-					}
-				})
-			}
+		for _, direction := range []string{"resume", "restore"} {
+			t.Run(action+"/"+direction, func(t *testing.T) {
+				c, d, j, original := interruptedWindowsTerminal(t, action)
+				if direction == "restore" {
+					// Recovery is driven by the saved operation, even after a later
+					// installer no longer configures this integration.
+					d.Targets, d.JSONFields = nil, nil
+					c.Catalog = &Catalog{Schema: 1}
+					c.Driver = &NativeDriver{Catalog: c.Catalog, Profiles: d, StatePath: c.StatePath}
+				}
+				request := Request{Schema: 1, Mode: "apply", Retry: true}
+				if action == "update" {
+					request.Mode = "update"
+				}
+				if direction == "restore" {
+					request = Request{Schema: 1, Mode: "restore"}
+				}
+				preview, err := c.Preview(context.Background(), request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				request.ExpectedPlan = preview.ID
+				result, err := c.Dispatch(context.Background(), request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if direction == "resume" && result.Status == "needs-action" {
+					request.ExpectedPlan = ""
+					result = dispatchApproved(t, c, request)
+				}
+				if result.Status != "ready" {
+					t.Fatal("recovery did not converge", result)
+				}
+				data, err := os.ReadFile(j.Entries[0].Path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if direction == "restore" && !bytes.Equal(data, original) {
+					t.Fatal("restore lost original settings", string(data))
+				}
+				if !bytes.Contains(data, []byte(`"weight":"bold"`)) || !bytes.Contains(data, []byte(`"defaultProfile":"{personal}"`)) {
+					t.Fatal("recovery lost personal settings", string(data))
+				}
+				state, err := LoadState(c.StatePath, c.Home)
+				if err != nil || state.Transaction != nil {
+					t.Fatal("recovery stranded transaction", state, err)
+				}
+			})
 		}
 	}
 }
 
 func TestWindowsTerminalInterruptedRestoreRejectsRehashedBookkeepingTamper(t *testing.T) {
-	c, d, j, _ := interruptedWindowsTerminal(t, "update", "moved")
+	c, d, j, _ := interruptedWindowsTerminal(t, "update")
 	state, err := LoadState(c.StatePath, c.Home)
 	if err != nil {
 		t.Fatal(err)

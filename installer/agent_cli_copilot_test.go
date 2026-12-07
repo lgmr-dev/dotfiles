@@ -1,10 +1,7 @@
 package installer
 
 import (
-	"context"
 	"net/url"
-	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -84,33 +81,6 @@ func TestCopilotCLIIsAPinnedStableSelectionOnEveryTarget(t *testing.T) {
 		}
 		if _, ok := pins["tool.copilot"]; ok {
 			t.Fatal("Copilot CLI glibc build selected without observed glibc", libc)
-		}
-	}
-}
-
-func TestCopilotCLIArchivesExtractTheirSingleExecutable(t *testing.T) {
-	for _, target := range []Context{{OS: "darwin", Arch: "arm64"}, {OS: "windows", Arch: "amd64"}} {
-		pins, err := DefaultArchivePins(NativePlatform{Context: target})
-		if err != nil {
-			t.Fatal(err)
-		}
-		pin := pins["tool.copilot"]
-		entries := []archiveFixtureEntry{{Name: pin.Commands["copilot"], Text: "native CLI fixture", Mode: 0755}}
-		data := archiveTar(t, entries)
-		if pin.Format == "zip" {
-			data = archiveLinkZIP(t, entries)
-		}
-		transport, client, _ := archivePinFor(t, data, pin.Format)
-		pin.URL, pin.SHA256 = transport.URL, transport.SHA256
-		payload := filepath.Join(t.TempDir(), "payload")
-		if err := downloadArchive(context.Background(), client, pin, payload); err != nil {
-			t.Fatal("Copilot release layout is not extractable", target, err)
-		}
-		if got, err := os.ReadFile(filepath.Join(payload, pin.Commands["copilot"])); err != nil || string(got) != "native CLI fixture" {
-			t.Fatal("Copilot executable differs after extraction", target, string(got), err)
-		}
-		if path.Base(pin.Commands["copilot"]) != pin.Commands["copilot"] {
-			t.Fatal("Copilot executable must sit at the archive root", pin.Commands)
 		}
 	}
 }

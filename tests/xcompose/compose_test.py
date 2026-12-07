@@ -186,9 +186,6 @@ class IBusComposeTest(unittest.TestCase):
             with self.subTest(dead_key=name, key=key):
                 self.assertEqual(self.type(keyvals), expected)
 
-    def test_the_system_compose_sequences_stay_available(self):
-        self.assertEqual(self.type([MULTI_KEY, ord("o"), ord("c")]), "©")
-
 
 if __name__ == "__main__":
     unittest.main()

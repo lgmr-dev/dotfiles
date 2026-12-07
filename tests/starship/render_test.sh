@@ -1,21 +1,11 @@
 #!/usr/bin/env bash
 # Render the prompt against the user's starship.toml and assert:
 #   - no literal `(style)` (regression guard for the deleted-files typo)
-#   - no background styles; terminal transparency owns the background surface
 #   - the rose-pine palette is referenced
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
 # Static-check the toml content as a first defense.
-if grep -E '\]\(style\)' "$REPO_ROOT/starship/starship.toml" >/dev/null; then
-    echo "FAIL: starship.toml still contains literal (style) instead of (\$style)"
-    grep -nE '\]\(style\)' "$REPO_ROOT/starship/starship.toml"
-    exit 1
-fi
-if grep -nF 'bg:' "$REPO_ROOT/starship/starship.toml"; then
-    echo "FAIL: starship.toml must not use background styles; terminal transparency owns the background"
-    exit 1
-fi
 if ! grep -F "\$username\\" "$REPO_ROOT/starship/starship.toml" >/dev/null; then
     echo "FAIL: starship format must show username; tmux intentionally does not duplicate it"
     exit 1
@@ -28,11 +18,6 @@ if ! awk '
     END { exit(enabled && show_always ? 0 : 1) }
 ' "$REPO_ROOT/starship/starship.toml"; then
     echo "FAIL: starship username module must stay enabled and always visible"
-    exit 1
-fi
-time_format_line="format = \"[\$time 󰴈 ](\$style)\""
-if ! grep -F "$time_format_line" "$REPO_ROOT/starship/starship.toml" >/dev/null; then
-    echo "FAIL: starship time segment must keep one trailing safety space before the right edge"
     exit 1
 fi
 

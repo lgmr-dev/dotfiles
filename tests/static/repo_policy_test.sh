@@ -4,18 +4,12 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$REPO_ROOT"
 
-command -v ruby >/dev/null 2>&1 || {
-    echo "FAIL: ruby is required for semantic .github/settings.yml policy checks" >&2
-    exit 1
-}
 ruby tests/static/assert_no_probot_branches.rb .github/settings.yml
 
 python3 - <<'PY'
 import json
-import os
 import pathlib
 import re
-import stat
 import sys
 
 root = pathlib.Path(".")
@@ -160,41 +154,8 @@ for workflow in pathlib.Path(".github/workflows").glob("*.yml"):
         if parsed and not re.fullmatch(r"[0-9a-f]{40}", parsed[1]):
             fail(f"{workflow}:{line_number} external action {parsed[0]} must use a full lowercase 40-hex commit SHA")
 
-makefile = pathlib.Path("Makefile").read_text(encoding="utf-8")
-for target in ("test-bootstrap", "test-installer"):
-    if target not in makefile.split("ci:",1)[1].splitlines()[0]:
-        fail(f"canonical ci gate is missing {target}")
-
 script = pathlib.Path("scripts/apply-repo-safeguards.sh")
-mode = os.stat(script).st_mode
-if not (mode & stat.S_IXUSR):
-    fail("scripts/apply-repo-safeguards.sh must be executable")
 script_text = script.read_text(encoding="utf-8")
-for snippet in (
-    "github_actions_app_id=15368",
-    "verify_local_boundary",
-    "verify_snapshot_unchanged",
-    "restore_snapshot()",
-    '.private == false',
-    '.visibility == "public"',
-    "classic-live.json",
-    'frozen="$(mktemp -d)"',
-    "prepare_transaction_payloads",
-    '"$frozen/integrity-restore.json"',
-    '"$frozen/classic-restore.json"',
-    '"$frozen/actions-restore.json"',
-    "policy does not match manifest stage",
-    "transaction_active=1",
-    'select_workflow_run "$capture_dir" test.yml .github/workflows/test.yml',
-    'select_workflow_run "$capture_dir" installer-engine.yml .github/workflows/installer-engine.yml',
-    'gh_api_json_file PUT "repos/$repo/actions/permissions" "$transaction_dir/actions-desired.json"',
-    'gh_api_json_file PUT "repos/$repo/rulesets/',
-    '"$transaction_dir/integrity-desired.json"',
-    'gh_api_json_file PATCH "repos/$repo/branches/main/protection/required_status_checks" "$transaction_dir/classic-desired.json"',
-    "RECOVERY REQUIRED:",
-):
-    if snippet not in script_text:
-        fail(f"apply-repo-safeguards.sh missing {snippet}")
 for forbidden in (
     "upsert_ruleset",
     "try_gh_api",

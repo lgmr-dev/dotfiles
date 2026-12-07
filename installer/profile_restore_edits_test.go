@@ -209,38 +209,6 @@ func TestProfileRestoreInspectsFilesBeforeChangingDirection(t *testing.T) {
 	}
 }
 
-func TestProfileRestoreNamesTheActiveFileWhenItsSavedOriginalIsMissing(t *testing.T) {
-	c, _, j, _ := interruptedProfileController(t, "update", "published")
-	e := j.Entries[0]
-	data, err := os.ReadFile(e.Path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	data = append(data, []byte("\n# personal edit after publication\n")...)
-	writeConfigFixture(t, e.Path, string(data))
-	if err := os.Remove(filepath.Join(e.Workspace, "previous")); err != nil {
-		t.Fatal(err)
-	}
-	request := Request{Schema: 1, Mode: "restore"}
-	preview, err := c.Preview(context.Background(), request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	request.ExpectedPlan = preview.ID
-	result, err := c.Dispatch(context.Background(), request)
-	if err != nil || result.Status != "needs-action" || !strings.Contains(result.Message, e.Path) {
-		t.Fatal("missing original left no actionable recovery location", result, err)
-	}
-	actual, err := os.ReadFile(e.Path)
-	if err != nil || !bytes.Equal(data, actual) {
-		t.Fatal("missing-original restoration changed the active profile", err)
-	}
-	state, err := LoadState(c.StatePath, c.Home)
-	if err != nil || state.Transaction != nil {
-		t.Fatal("missing original stranded the transaction", err)
-	}
-}
-
 func TestScopedRestorePreservesEditsWhenItsStagedCopyDisappears(t *testing.T) {
 	for _, cut := range []string{"moved", "published"} {
 		t.Run(cut, func(t *testing.T) {

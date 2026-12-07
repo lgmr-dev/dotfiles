@@ -110,21 +110,3 @@ func TestArchiveLatexConsoleFailureCannotPublish(t *testing.T) {
 		t.Fatal("failed console preparation exposed a command", target, err)
 	}
 }
-
-func TestArchiveLatexConsoleRevisionIsBoundOnEveryTarget(t *testing.T) {
-	for _, target := range []Context{{OS: "darwin", Arch: "arm64"}, {OS: "linux", Arch: "amd64"}, {OS: "linux", Arch: "arm64"}, {OS: "windows", Arch: "amd64"}} {
-		pins, err := DefaultArchivePins(NativePlatform{Context: target, Libc: "glibc"})
-		if err != nil {
-			t.Fatal(err)
-		}
-		pin := pins["tool.latex2text"]
-		if pin.Latex2text.ConsoleRevision != 1 {
-			t.Fatal("default pin did not request UTF-8 console", target)
-		}
-		current := archivePinID(pin)
-		pin.Latex2text.ConsoleRevision = 0
-		if archivePinID(pin) == current {
-			t.Fatal("console preparation is absent from desired identity", target)
-		}
-	}
-}

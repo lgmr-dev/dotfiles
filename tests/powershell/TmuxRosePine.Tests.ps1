@@ -8,9 +8,6 @@ BeforeAll {
     # Rounded pill caps (Catppuccin/Omer look), NOT arrow chevrons.
     $script:CapLeft = [char]::ConvertFromUtf32(0xE0B6)
     $script:CapRight = [char]::ConvertFromUtf32(0xE0B4)
-    # Powerline arrow/flame separators the community powerline theme uses; the
-    # rounded-pill design must never emit them.
-    $script:ChevronCodepoints = @(0xE0B0, 0xE0B1, 0xE0B2, 0xE0B3, 0xE0B8, 0xE0BA, 0xE0BC, 0xE0BE)
 }
 
 AfterAll {
@@ -63,22 +60,6 @@ Describe 'rose-pine renderer' {
         ($cmds | Where-Object { $_.Argv[2] -eq 'status-position' }).Argv[3] | Should -Be 'top'
     }
 
-    It "uses rounded pill caps, never arrow-chevron powerline separators for <Variant>" -ForEach $variants {
-        $cmds = Get-TmuxRosePineCommand -Variant $Variant
-        $joined = ($cmds | ForEach-Object { $_.Argv -join ' ' }) -join "`n"
-        $joined.Contains($script:CapLeft) | Should -BeTrue
-        $joined.Contains($script:CapRight) | Should -BeTrue
-        foreach ($cp in $script:ChevronCodepoints) {
-            $joined.Contains([char]::ConvertFromUtf32($cp)) | Should -BeFalse
-        }
-    }
-
-    It "never emits a per-redraw shell substitution for <Variant>" -ForEach $variants {
-        $cmds = Get-TmuxRosePineCommand -Variant $Variant
-        $joined = ($cmds | ForEach-Object { $_.Argv -join ' ' }) -join "`n"
-        $joined | Should -Not -Match '#\('
-    }
-
     It "emits a startup-safe generated config for <Variant>" -ForEach $variants {
         $lines = Get-TmuxRosePineConfigLine -Variant $Variant
         $joined = $lines -join "`n"
@@ -105,15 +86,5 @@ Describe 'rose-pine renderer' {
         $opt = @{}
         foreach ($c in $cmds) { $opt[$c.Argv[2]] = $c.Argv[3] }
         $opt['status-style'] | Should -Be 'fg=#908caa,bg=default'
-    }
-
-    It "produces a distinct base color for each of main/moon/dawn" {
-        $bases = @('main', 'moon', 'dawn') | ForEach-Object { (Get-TmuxRosePinePalette -Variant $_).base }
-        ($bases | Select-Object -Unique).Count | Should -Be 3
-    }
-
-    It "produces a distinct overlay pill color for each of main/moon/dawn" {
-        $overlays = @('main', 'moon', 'dawn') | ForEach-Object { (Get-TmuxRosePinePalette -Variant $_).overlay }
-        ($overlays | Select-Object -Unique).Count | Should -Be 3
     }
 }

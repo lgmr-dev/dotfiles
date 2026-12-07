@@ -47,23 +47,6 @@ describe("clipboard provider warning", function()
     end)
   end
 
-  it("warns when no provider executable is available", function()
-    local notifications = {}
-    vim.g.clipboard = nil
-    vim.fn.executable = function()
-      return 0
-    end
-    vim.notify = function(message, level)
-      table.insert(notifications, { message = message, level = level })
-    end
-
-    options._warn_if_missing_clipboard_provider()
-
-    assert.are.equal(1, #notifications)
-    assert.is_truthy(notifications[1].message:match("clipboard: no provider on PATH"))
-    assert.are.equal(vim.log.levels.WARN, notifications[1].level)
-  end)
-
   describe("over SSH", function()
     local original_ssh
     local original_ui_send

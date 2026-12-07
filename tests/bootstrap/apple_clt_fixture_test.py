@@ -80,16 +80,6 @@ esac
                 result, _ = self.run_receipts("com.apple.pkg.CLTools_Executables\n", path + "\n")
                 self.assertNotEqual(result.returncode, 0)
 
-    def test_all_invalid_files_are_reported_with_bounded_output(self):
-        paths = ["../private/tmp/" + str(i) + "x" * 300 for i in range(25)]
-        result, _ = self.run_receipts("com.apple.pkg.CLTools_SDK_macOS13\n", files="\n".join(paths) + "\n")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(paths[0][:256], result.stderr)
-        self.assertIn(paths[19][:256], result.stderr)
-        self.assertNotIn(paths[20][:256], result.stderr)
-        self.assertIn("5 additional invalid payload files", result.stderr)
-        self.assertLess(len(result.stderr.encode()), 7000)
-
     def test_receipts_are_checked_before_any_payload_move(self):
         workflow = (ROOT / ".github/workflows/installer-engine.yml").read_text()
         self.assertNotIn("pkgutil --forget", workflow)

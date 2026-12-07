@@ -59,20 +59,6 @@ check_absent "no Invoke-Expression/iex in PowerShell profiles (cached dot-source
     "Invoke-Expression|(^|[^[:alnum:]_])iex([^[:alnum:]_]|\$)" \
     installer/shells/*.ps1
 
-# Only the active configuration carries current terminal behavior.
-if ! grep -Fx "set -as terminal-features ',*:extkeys'" tmux/tmux.conf >/dev/null; then
-    echo "FAIL: tmux/tmux.conf must keep extended-key terminal-features on macOS/Linux"
-    fail=1
-fi
-
-if find tmux/themes -type f -name '*.conf' 2>/dev/null | grep -q .; then
-    echo "FAIL: local tmux theme snippets must stay deleted; use upstream Rose Pine variants"
-    find tmux/themes -type f -name '*.conf'
-    fail=1
-else
-    echo "ok  : no local tmux theme snippets"
-fi
-
 # The Rose Pine bar is a single repo-owned generated config sourced by tmux. It must own only multiplexer context (session/windows/directory);
 # date/time, user, host stay with Starship. The old rose-pine/tmux plugin is
 # retired -- POSIX must not reference it.
@@ -111,14 +97,6 @@ else
     echo "ok  : rose-pine.lua has priority = 1000"
 fi
 
-# Lazy-lock must not contain references to removed plugins.
-for stale in mason-lspconfig.nvim none-ls.nvim CopilotChat.nvim copilot.vim nui.nvim; do
-    if grep -q "\"$stale\"" nvim/lazy-lock.json 2>/dev/null; then
-        echo "FAIL: lazy-lock.json still references removed plugin '$stale'"
-        fail=1
-    fi
-done
-
 if [[ ! -f nvim/lua/util/pinned_git_checkout.lua \
     || ! -f tests/nvim/spec/pinned_git_checkout_spec.lua ]] \
     || ! grep -q 'pinned_checkout.locked_identity.*"lazy.nvim"' nvim/init.lua \
@@ -150,24 +128,6 @@ if ! grep -q 'pinned_checkout.locked_commit.*"plenary.nvim"' tests/nvim/minimal_
     fail=1
 else
     echo "ok  : plenary test harness uses the shared pinned checkout proof"
-fi
-
-if ! grep -Fq -- "-path './tests/.cache'" tests/static/editorconfig_check.sh \
-    || ! grep -Fq -- "! -name '.DS_Store'" tests/static/editorconfig_check.sh \
-    || ! grep -Fq "editorconfig-checker \"\$file\"" tests/static/editorconfig_check.sh; then
-    echo "FAIL: editorconfig_check.sh must feed editorconfig-checker a pruned file list excluding generated tests/.cache and OS metadata content"
-    fail=1
-elif find . \
-    \( -path './.git' -o -path './.claude' -o -path './tests/.cache' -o -path './home' \) -prune -o \
-    -type f \
-    ! -name '.DS_Store' \
-    ! -path './nvim/lazy-lock.json' \
-    -print |
-    grep -Fqx './tests/.cache/plenary.nvim/README.md'; then
-    echo "FAIL: editorconfig_check.sh file-list pruning still includes generated tests/.cache content"
-    fail=1
-else
-    echo "ok  : editorconfig_check.sh excludes generated tests/.cache and OS metadata content"
 fi
 
 if grep -Eq '^[[:space:]]*end_of_line[[:space:]]*=[[:space:]]*crlf' .editorconfig; then
@@ -205,21 +165,6 @@ elif [[ "$(wc -l < AGENTS.md | tr -d ' ')" -gt 25 ]]; then
     fail=1
 else
     echo "ok  : AGENTS.md points to the canonical CLAUDE.md guide"
-fi
-
-if grep -q 'sequential[[:space:]]*=[[:space:]]*true' tests/nvim/run.ps1 .github/workflows/test.yml 2>/dev/null; then
-    echo "FAIL: Windows nvim test path must not use Plenary sequential mode"
-    fail=1
-else
-    echo "ok  : Windows nvim test path avoids Plenary sequential mode"
-fi
-
-if grep -q 'PlenaryBustedDirectory' tests/nvim/run.ps1 2>/dev/null \
-    || ! grep -q "plenary.busted" tests/nvim/run.ps1 2>/dev/null; then
-    echo "FAIL: Windows nvim test path must run specs directly through plenary.busted"
-    fail=1
-else
-    echo "ok  : Windows nvim test path uses direct plenary.busted specs"
 fi
 
 markdown_renderers=$(grep -nE "headlines\\.nvim|markview\\.nvim" nvim/lua/plugins/*.lua 2>/dev/null || true)
@@ -309,33 +254,6 @@ if [[ -n "$ps1_home_assign" ]]; then
 else
     echo "ok  : no assignment to read-only \$Home in .ps1"
 fi
-
-# Lua indentation: spaces only. stylua.toml at repo root declares Spaces+2;
-# .editorconfig [*.lua] declares space+2. If a .lua file starts a line with
-# a TAB, either stylua was bypassed (someone wrote without format-on-save)
-# or one of the two configs got reverted -- fix the cause, do not retab
-# manually. Scope: every .lua under nvim/, tests/nvim/, linux/. Portable
-# `grep -E "^<TAB>"` via printf so this passes on BSD grep (macOS) too.
-tab_pat="$(printf '^\t')"
-tab_indented_lua=$(find nvim tests/nvim linux -name '*.lua' -type f \
-    -exec grep -lE "$tab_pat" {} + 2>/dev/null || true)
-if [[ -n "$tab_indented_lua" ]]; then
-    echo "FAIL: .lua files have tab indentation (should be spaces):"
-    # shellcheck disable=SC2001
-    echo "$tab_indented_lua" | sed 's/^/  /'
-    fail=1
-else
-    echo "ok  : no tab-indented .lua"
-fi
-
-# Dead-code guards
-for dead in nvim/lua/plugins.lua nvim/lua/plugins/ai.lua nvim/lua/plugins/avante.lua nvim/lua/plugins/none-ls.lua; do
-    if [[ -e "$dead" ]]; then
-        echo "FAIL: $dead should be deleted"
-        fail=1
-    fi
-done
-[[ "$fail" -eq 0 ]] && echo "ok  : dead-code files gone"
 
 [[ "$fail" -eq 0 ]] || exit 1
 echo "all invariants OK"

@@ -602,3 +602,22 @@ func TestHomebrewBootstrapCompletionBindsCurrentCreationRecord(t *testing.T) {
 		t.Fatal("historical operation claimed a different creation record", o, err)
 	}
 }
+
+func TestHomebrewBootstrapResumedVerificationLeavesNewPackagesUnowned(t *testing.T) {
+	f := newHomebrewBootstrapFixture(t)
+	f.beforeRun = func(kind string) {
+		if kind == "install" {
+			f.inventory = bootstrapOutsideInventory
+		}
+	}
+	if _, err := f.apply("install", "a"); err == nil {
+		t.Fatal("unexpected concurrent package inventory was not disclosed")
+	}
+	o, err := f.d.ResumeResource(context.Background(), f.r, Operation{Action: "install"}, bootstrapReceipt("a"))
+	if err != nil || !o.Healthy || !slices.Equal(f.kinds, []string{"reserve", "install", "verify"}) {
+		t.Fatal("read-only recovery did not preserve outside packages", o, err, f.kinds)
+	}
+	if f.inventory != bootstrapOutsideInventory {
+		t.Fatal("outside package changed")
+	}
+}

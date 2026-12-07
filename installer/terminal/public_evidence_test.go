@@ -50,10 +50,6 @@ func TestPublicMachineDecodesExpectedUnhealthyExit(t *testing.T) {
 	}
 }
 
-type irregularLinkInfo struct{ os.FileInfo }
-
-func (i irregularLinkInfo) Mode() os.FileMode { return os.ModeIrregular | i.FileInfo.Mode().Perm() }
-
 func TestPublicEvidenceDoesNotFollowNativeDirectoryLinks(t *testing.T) {
 	root, outside := t.TempDir(), t.TempDir()
 	var err error

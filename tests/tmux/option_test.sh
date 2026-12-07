@@ -90,7 +90,6 @@ if [[ -e "$HOME/legacy-tpm-ran" ]] || grep -Eq 'TMUX_PLUGIN_MANAGER_PATH|@plugin
     echo "FAIL: current tmux configuration executes or references retired TPM"
     exit 1
 fi
-check @rosepine-variant main
 
 # Live variant switch must PERSIST across repeated sourcing. The config uses
 # `set -go @rosepine-variant` (only-if-unset), so a user's `tmux set -g

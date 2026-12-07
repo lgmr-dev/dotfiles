@@ -9,9 +9,9 @@ import (
 	"testing"
 )
 
-// Stop after real metadata-preserving publication, then recreate the moved
-// boundary. This is the same filesystem state reached by process interruption.
-func interruptedWindowsTerminal(t *testing.T, action string) (Controller, *ProfileDriver, profileJournal, []byte) {
+// Stop after real metadata-preserving publication, then recreate the moved or
+// staged boundary. These are the same filesystem states reached by process interruption.
+func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *ProfileDriver, profileJournal, []byte) {
 	t.Helper()
 	c, d, path := windowsTerminalController(t)
 	writeConfigFixture(t, path, `{"defaultProfile":"{personal}","profiles":{"defaults":{"font":{"weight":"bold"}}}}`)
@@ -61,6 +61,12 @@ func interruptedWindowsTerminal(t *testing.T, action string) (Controller, *Profi
 	if err := moveConfigExclusive(path, filepath.Join(e.Workspace, "next")); err != nil {
 		t.Fatal(err)
 	}
+	if cut == "staged" {
+		if err := moveConfigExclusive(filepath.Join(e.Workspace, "previous"), path); err != nil {
+			t.Fatal(err)
+		}
+		e.Moved = false
+	}
 	if err := saveDocument(d.journalPath(j.Operation), j); err != nil {
 		t.Fatal(err)
 	}
@@ -69,9 +75,10 @@ func interruptedWindowsTerminal(t *testing.T, action string) (Controller, *Profi
 
 func TestWindowsTerminalInterruptedPublicationCanResumeOrRestoreWithoutCurrentRecipe(t *testing.T) {
 	for _, action := range []string{"install", "update", "remove"} {
-		for _, direction := range []string{"resume", "restore"} {
-			t.Run(action+"/"+direction, func(t *testing.T) {
-				c, d, j, original := interruptedWindowsTerminal(t, action)
+		for _, recovery := range []struct{ cut, direction string }{{"moved", "resume"}, {"moved", "restore"}, {"staged", "resume"}} {
+			cut, direction := recovery.cut, recovery.direction
+			t.Run(action+"/"+cut+"/"+direction, func(t *testing.T) {
+				c, d, j, original := interruptedWindowsTerminal(t, action, cut)
 				if direction == "restore" {
 					// Recovery is driven by the saved operation, even after a later
 					// installer no longer configures this integration.
@@ -122,7 +129,7 @@ func TestWindowsTerminalInterruptedPublicationCanResumeOrRestoreWithoutCurrentRe
 }
 
 func TestWindowsTerminalInterruptedRestoreRejectsRehashedBookkeepingTamper(t *testing.T) {
-	c, d, j, _ := interruptedWindowsTerminal(t, "update")
+	c, d, j, _ := interruptedWindowsTerminal(t, "update", "moved")
 	state, err := LoadState(c.StatePath, c.Home)
 	if err != nil {
 		t.Fatal(err)

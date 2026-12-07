@@ -20,7 +20,7 @@ local function strip_comments(s)
 end
 local code_only = strip_comments(src)
 
-describe("LSP server coverage", function()
+describe("LSP setup commands", function()
   -- setup.{sh,ps1} invoke these through util.mason_tools.run_checked. The
   -- upstream command still has to lazy-load mason-tool-installer, and the
   -- wrapper must turn command errors or missing postconditions into a nonzero

@@ -1,4 +1,4 @@
--- Read the LSP plugin spec and check the headless Mason setup commands.
+-- Read the LSP plugin spec and check the Mason setup commands and the neocmake resolver.
 
 local repo_root = _G.TEST_REPO_ROOT
 local fh = assert(io.open(repo_root .. "/nvim/lua/plugins/lsp-config.lua", "r"))
@@ -20,7 +20,7 @@ local function strip_comments(s)
 end
 local code_only = strip_comments(src)
 
-describe("LSP setup commands", function()
+describe("LSP setup", function()
   -- setup.{sh,ps1} invoke these through util.mason_tools.run_checked. The
   -- upstream command still has to lazy-load mason-tool-installer, and the
   -- wrapper must turn command errors or missing postconditions into a nonzero
@@ -61,6 +61,22 @@ describe("LSP setup commands", function()
     assert.is_truthy(
       mason_src:find('vim.cmd("cquit 1")', 1, true),
       "checked Mason sync must produce a nonzero headless exit on failure"
+    )
+  end)
+
+  it("starts neocmake from the real Mason package binary before PATH shims", function()
+    assert.is_truthy(code_only:find("get_neocmake_cmd", 1, true), "neocmake command resolver missing")
+    assert.is_truthy(
+      code_only:find("cmd = get_neocmake_cmd()", 1, true),
+      "neocmake must use the package-binary command resolver"
+    )
+    assert.is_truthy(
+      code_only:find('managed_runtime").path("mason/packages/neocmakelsp/', 1, true),
+      "neocmake resolver must prefer Mason's package directory over mason/bin shims"
+    )
+    assert.is_truthy(
+      code_only:find("neocmakelsp.exe", 1, true),
+      "neocmake resolver must handle Windows' real neocmakelsp.exe binary"
     )
   end)
 end)

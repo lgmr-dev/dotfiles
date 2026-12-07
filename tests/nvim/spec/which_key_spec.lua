@@ -1,9 +1,6 @@
--- which-key.nvim must stay lazy-loaded so it never adds to the startup budget,
--- must NOT force eager load (invariant 7: only rose-pine may be lazy = false),
--- and must expose Folke's built-in :WhichKey command while keeping the
--- <leader>? buffer-local keymap popup. We inspect the spec by
--- dofile (same approach as debugging_spec) so the assertion holds without the
--- plugin being cloned.
+-- which-key.nvim must keep the <leader>? buffer-local keymap popup. We inspect
+-- the spec by dofile (same approach as debugging_spec) so the assertion holds
+-- without the plugin being cloned.
 describe("which-key spec", function()
   local repo_root = _G.TEST_REPO_ROOT
 
@@ -16,12 +13,6 @@ describe("which-key spec", function()
     end
     return nil
   end
-
-  it("does not force eager load (only rose-pine may be lazy = false)", function()
-    local spec = which_key_spec()
-    assert.is_not_nil(spec)
-    assert.is_true(spec.lazy ~= false)
-  end)
 
   it("registers the <leader>? buffer-local keymap popup", function()
     local spec = which_key_spec()

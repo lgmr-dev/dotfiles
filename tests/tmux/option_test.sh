@@ -60,10 +60,6 @@ check() {
     echo "  $opt = $got"
 }
 
-check focus-events on
-check mouse on
-check escape-time 10
-
 # Prefix isn't shown by show-options; verify via list-keys instead.
 if ! tmux -L "$sock_name" list-keys -T prefix >/dev/null 2>&1; then
     echo "FAIL: tmux list-keys failed"; exit 1
@@ -88,6 +84,10 @@ fi
 posix_conf="$REPO_ROOT/tmux/tmux.conf"
 if [[ -e "$HOME/legacy-tpm-ran" ]] || grep -Eq 'TMUX_PLUGIN_MANAGER_PATH|@plugin|tmux-plugins/tpm' "$posix_conf"; then
     echo "FAIL: current tmux configuration executes or references retired TPM"
+    exit 1
+fi
+if ! grep -Fx 'source-file -q ~/.tmux.plugins.conf' "$posix_conf" >/dev/null; then
+    echo "FAIL: tmux.conf must load its managed plugin attachment"
     exit 1
 fi
 

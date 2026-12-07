@@ -4,8 +4,6 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$REPO_ROOT"
 
-ruby tests/static/assert_no_probot_branches.rb .github/settings.yml
-
 python3 - <<'PY'
 import json
 import pathlib

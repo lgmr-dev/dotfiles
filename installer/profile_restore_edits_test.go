@@ -209,33 +209,6 @@ func TestProfileRestoreInspectsFilesBeforeChangingDirection(t *testing.T) {
 	}
 }
 
-func TestScopedRestorePreservesEditsWhenItsStagedCopyDisappears(t *testing.T) {
-	for _, cut := range []string{"moved", "published"} {
-		t.Run(cut, func(t *testing.T) {
-			c, _, j, expected := interruptedScopedRestore(t, cut)
-			e := j.Restoration[0]
-			if cut == "moved" {
-				if err := os.Remove(filepath.Join(e.Workspace, "next")); err != nil {
-					t.Fatal(err)
-				}
-			} else {
-				edit := []byte("\n# edit after inverse publication\n")
-				data, err := os.ReadFile(e.Path)
-				if err != nil {
-					t.Fatal(err)
-				}
-				writeConfigFixture(t, e.Path, string(append(data, edit...)))
-				expected = append(expected, edit...)
-			}
-			result := dispatchApproved(t, c, Request{Schema: 1, Mode: "restore"})
-			actual, err := os.ReadFile(e.Path)
-			if err != nil || !bytes.Equal(actual, expected) || result.Status != "ready" {
-				t.Fatal("missing inverse stage lost personal settings", string(actual), result, err)
-			}
-		})
-	}
-}
-
 func TestProfileRestoreNamesTheActiveFileWhenItsSavedOriginalIsMissing(t *testing.T) {
 	c, _, j, _ := interruptedProfileController(t, "update", "published")
 	e := j.Entries[0]
@@ -265,5 +238,32 @@ func TestProfileRestoreNamesTheActiveFileWhenItsSavedOriginalIsMissing(t *testin
 	state, err := LoadState(c.StatePath, c.Home)
 	if err != nil || state.Transaction != nil {
 		t.Fatal("missing original stranded the transaction", err)
+	}
+}
+
+func TestScopedRestorePreservesEditsWhenItsStagedCopyDisappears(t *testing.T) {
+	for _, cut := range []string{"moved", "published"} {
+		t.Run(cut, func(t *testing.T) {
+			c, _, j, expected := interruptedScopedRestore(t, cut)
+			e := j.Restoration[0]
+			if cut == "moved" {
+				if err := os.Remove(filepath.Join(e.Workspace, "next")); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				edit := []byte("\n# edit after inverse publication\n")
+				data, err := os.ReadFile(e.Path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				writeConfigFixture(t, e.Path, string(append(data, edit...)))
+				expected = append(expected, edit...)
+			}
+			result := dispatchApproved(t, c, Request{Schema: 1, Mode: "restore"})
+			actual, err := os.ReadFile(e.Path)
+			if err != nil || !bytes.Equal(actual, expected) || result.Status != "ready" {
+				t.Fatal("missing inverse stage lost personal settings", string(actual), result, err)
+			}
+		})
 	}
 }

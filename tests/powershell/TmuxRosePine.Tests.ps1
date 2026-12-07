@@ -16,9 +16,9 @@ AfterAll {
 
 Describe 'rose-pine renderer' {
     $variants = @(
-        @{ Variant = 'main'; Base = '#191724'; Surface = '#1f1d2e'; Overlay = '#26233a'; Gold = '#f6c177'; Foam = '#9ccfd8'; Muted = '#6e6a86'; Rose = '#ebbcba'; Subtle = '#908caa'; Love = '#eb6f92'; Text = '#e0def4' }
-        @{ Variant = 'moon'; Base = '#232136'; Surface = '#2a273f'; Overlay = '#393552'; Gold = '#f6c177'; Foam = '#9ccfd8'; Muted = '#6e6a86'; Rose = '#ea9a97'; Subtle = '#908caa'; Love = '#eb6f92'; Text = '#e0def4' }
-        @{ Variant = 'dawn'; Base = '#faf4ed'; Surface = '#fffaf3'; Overlay = '#f2e9e1'; Gold = '#ea9d34'; Foam = '#56949f'; Muted = '#9893a5'; Rose = '#d7827e'; Subtle = '#797593'; Love = '#b4637a'; Text = '#575279' }
+        @{ Variant = 'main'; Gold = '#f6c177'; Foam = '#9ccfd8'; Muted = '#6e6a86'; Rose = '#ebbcba'; Subtle = '#908caa'; Love = '#eb6f92' }
+        @{ Variant = 'moon'; Gold = '#f6c177'; Foam = '#9ccfd8'; Muted = '#6e6a86'; Rose = '#ea9a97'; Subtle = '#908caa'; Love = '#eb6f92' }
+        @{ Variant = 'dawn'; Gold = '#ea9d34'; Foam = '#56949f'; Muted = '#9893a5'; Rose = '#d7827e'; Subtle = '#797593'; Love = '#b4637a' }
     )
 
     It "paints the <Variant> palette on the flat pill bar" -ForEach $variants {

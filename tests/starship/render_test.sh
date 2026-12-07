@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Render the prompt against the user's starship.toml and assert:
 #   - no literal `(style)` (regression guard for the deleted-files typo)
-#   - the rose-pine palette is referenced
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 

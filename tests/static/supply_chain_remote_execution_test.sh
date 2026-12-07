@@ -286,7 +286,6 @@ excluded_roots = {
 }
 excluded_files = {
     pathlib.Path("tests/static/supply_chain_remote_execution_test.sh"),
-    pathlib.Path("tests/static/setup_local_only_test.sh"),
 }
 
 

@@ -584,25 +584,6 @@ func TestHomebrewBootstrapRecoveryUsesOriginalVerifiedPin(t *testing.T) {
 	}
 }
 
-func TestHomebrewBootstrapCompletionBindsCurrentCreationRecord(t *testing.T) {
-	f := newHomebrewBootstrapFixture(t)
-	if _, err := f.apply("install", "a"); err != nil {
-		t.Fatal(err)
-	}
-	record, err := f.d.record()
-	if err != nil {
-		t.Fatal(err)
-	}
-	record.CreatedBy = bootstrapReceipt("b").OperationID
-	if err := saveDocument(filepath.Join(f.d.Directory, "created.json"), record); err != nil {
-		t.Fatal(err)
-	}
-	o, err := f.d.Observe(context.Background(), f.r, bootstrapReceipt("a"))
-	if err != nil || o.CompletedOperation != "" {
-		t.Fatal("historical operation claimed a different creation record", o, err)
-	}
-}
-
 func TestHomebrewBootstrapResumedVerificationLeavesNewPackagesUnowned(t *testing.T) {
 	f := newHomebrewBootstrapFixture(t)
 	f.beforeRun = func(kind string) {
@@ -619,5 +600,24 @@ func TestHomebrewBootstrapResumedVerificationLeavesNewPackagesUnowned(t *testing
 	}
 	if f.inventory != bootstrapOutsideInventory {
 		t.Fatal("outside package changed")
+	}
+}
+
+func TestHomebrewBootstrapCompletionBindsCurrentCreationRecord(t *testing.T) {
+	f := newHomebrewBootstrapFixture(t)
+	if _, err := f.apply("install", "a"); err != nil {
+		t.Fatal(err)
+	}
+	record, err := f.d.record()
+	if err != nil {
+		t.Fatal(err)
+	}
+	record.CreatedBy = bootstrapReceipt("b").OperationID
+	if err := saveDocument(filepath.Join(f.d.Directory, "created.json"), record); err != nil {
+		t.Fatal(err)
+	}
+	o, err := f.d.Observe(context.Background(), f.r, bootstrapReceipt("a"))
+	if err != nil || o.CompletedOperation != "" {
+		t.Fatal("historical operation claimed a different creation record", o, err)
 	}
 }

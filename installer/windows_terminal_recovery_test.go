@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-// Stop after real metadata-preserving publication, then recreate the moved or
-// staged boundary. These are the same filesystem states reached by process interruption.
+// Stop after real metadata-preserving publication, then recreate each durable
+// boundary. These are the same filesystem states reached by process interruption.
 func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *ProfileDriver, profileJournal, []byte) {
 	t.Helper()
 	c, d, path := windowsTerminalController(t)
@@ -58,8 +58,10 @@ func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *
 	j.Complete = false
 	e := &j.Entries[0]
 	e.Published = false
-	if err := moveConfigExclusive(path, filepath.Join(e.Workspace, "next")); err != nil {
-		t.Fatal(err)
+	if cut != "published" {
+		if err := moveConfigExclusive(path, filepath.Join(e.Workspace, "next")); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if cut == "staged" {
 		if err := moveConfigExclusive(filepath.Join(e.Workspace, "previous"), path); err != nil {
@@ -75,7 +77,11 @@ func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *
 
 func TestWindowsTerminalInterruptedPublicationCanResumeOrRestoreWithoutCurrentRecipe(t *testing.T) {
 	for _, action := range []string{"install", "update", "remove"} {
-		for _, recovery := range []struct{ cut, direction string }{{"moved", "resume"}, {"moved", "restore"}, {"staged", "resume"}} {
+		recoveries := []struct{ cut, direction string }{{"moved", "resume"}, {"moved", "restore"}, {"staged", "resume"}}
+		if action == "update" {
+			recoveries = append(recoveries, struct{ cut, direction string }{"published", "restore"})
+		}
+		for _, recovery := range recoveries {
 			cut, direction := recovery.cut, recovery.direction
 			t.Run(action+"/"+cut+"/"+direction, func(t *testing.T) {
 				c, d, j, original := interruptedWindowsTerminal(t, action, cut)

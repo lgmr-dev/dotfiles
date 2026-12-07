@@ -65,3 +65,17 @@ func TestZenLauncherKeepsProfileSelectionAndPayloadStable(t *testing.T) {
 		}
 	}
 }
+
+func TestZenPreparationRevisionBoundToPlatform(t *testing.T) {
+	pins, err := DefaultArchivePins(NativePlatform{Context: linux, Libc: "glibc"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for revision := 0; revision <= 3; revision++ {
+		pin := pins["tool.zen"]
+		pin.ZenProfileRevision = revision
+		if err := validateZenPin(pin); (err == nil) != (revision == 1) {
+			t.Fatal(revision, err)
+		}
+	}
+}

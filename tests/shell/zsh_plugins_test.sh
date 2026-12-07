@@ -10,6 +10,8 @@ zshrc="$ACTIVE_ZSH"
 grep -F '__DOTFILES_FZF_TAB=' "$zshrc" >/dev/null
 grep -F '__DOTFILES_AUTOSUGGESTIONS=' "$zshrc" >/dev/null
 grep -F '/plugin.zsh-autosuggestions/current/zsh-autosuggestions.zsh' "$zshrc" >/dev/null
+grep -F 'zmodload -i zsh/complist' "$zshrc" >/dev/null \
+    || { echo "FAIL: zshrc must load zsh/complist (native menu-select fallback)"; exit 1; }
 
 # The selected managed executable initializes zoxide after native completion.
 awk '

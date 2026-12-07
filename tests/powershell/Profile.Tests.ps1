@@ -69,6 +69,19 @@ Describe "PowerShell profile" {
         }
     }
 
+    It "uses invocation, redirection, CI, and host checks before profile work" {
+        $src = Get-Content -Raw -LiteralPath $script:Profile
+        $guardIndex = $src.IndexOf('function Test-DotfilesInteractiveInvocation')
+        $cacheIndex = $src.IndexOf('function Get-DotfilesInitScript')
+        $guardIndex | Should -BeGreaterOrEqual 0
+        $cacheIndex | Should -BeGreaterThan $guardIndex
+        $src | Should -Match '\[Environment\]::GetCommandLineArgs\(\)'
+        $src | Should -Match '\[Console\]::IsInputRedirected'
+        $src | Should -Match '\[Console\]::IsOutputRedirected'
+        $src | Should -Match '\[Console\]::IsErrorRedirected'
+        $src | Should -Match '\$env:CI'
+    }
+
     It "classifies supported interactive hosts without accepting batch invocations" {
         . $script:Profile
         foreach ($hostName in 'ConsoleHost', 'Visual Studio Code Host', 'Windows PowerShell ISE Host') {

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Regression guard for PR-2: command-line vi mode in zshrc.
 #
-# The static half proves the source binds Up/Down and Ctrl-R on both vi keymaps
-# and registers the cursor hooks. The functional half sources the real zshrc
-# under `zsh -i` with fzf deliberately off PATH, then inspects the LIVE keymaps
-# so a future edit that silently reverts to emacs mode, or drops a keymap, fails
-# here.
+# The static half proves the source binds Down and Ctrl-R on both vi keymaps,
+# keeps the KEYTIMEOUT override and registers the cursor hooks. The functional
+# half sources the real zshrc under `zsh -i` with fzf deliberately off PATH, then
+# inspects the LIVE keymaps, Up included, so a future edit that silently reverts
+# to emacs mode, or drops a keymap, fails here.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -23,13 +23,17 @@ for km in viins vicmd; do
         || fail "zshrc must bind Down (history search) in $km"
 done
 
-# 2. Ctrl-R history fallback bound in viins+vicmd (fzf overrides when present).
+# 2. KEYTIMEOUT set explicitly, with a documented local override path.
+grep -Eq 'KEYTIMEOUT="\$\{DOTFILES_KEYTIMEOUT:-[0-9]+\}"' "$zshrc" \
+    || fail "zshrc must set KEYTIMEOUT explicitly with a DOTFILES_KEYTIMEOUT override"
+
+# 3. Ctrl-R history fallback bound in viins+vicmd (fzf overrides when present).
 for km in viins vicmd; do
     grep -Fq "bindkey -M $km '^R' history-incremental-search-backward" "$zshrc" \
         || fail "zshrc must bind a Ctrl-R history fallback in $km"
 done
 
-# 3. Cursor-shape handling registered via add-zle-hook-widget on keymap-select
+# 4. Cursor-shape handling registered via add-zle-hook-widget on keymap-select
 #    AND line-init (composes with zsh-autosuggestions / starship instead of
 #    clobbering their hooks).
 grep -Eq 'add-zle-hook-widget[[:space:]]+keymap-select[[:space:]]+_dotfiles_vi_cursor_shape' "$zshrc" \

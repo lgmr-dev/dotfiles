@@ -36,4 +36,12 @@ set -e
 grep -F "FAIL: found 2 rulesets named 'Protect main: integrity'" <<<"$err" >/dev/null \
     || fail "duplicate ruleset error was unclear: $err"
 
+gh() {
+    [[ "${1:-}" == "api" ]] || fail "unexpected gh command: $*"
+    printf '%s\n' 303
+}
+
+id="$(ruleset_id_by_name "Protect main: integrity")"
+[[ "$id" == "303" ]] || fail "single matching ruleset id was not returned: $id"
+
 echo "OK"

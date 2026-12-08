@@ -130,8 +130,6 @@ fi
 if [[ "$(show status-left)" != *"#393552"* ]]; then
     echo "FAIL: re-sourcing repainted the main bar; moon must persist"; exit 1
 fi
-# Restore the default so downstream assertions (if any) see main again.
-tmux -L "$sock_name" set -g @rosepine-variant main
 echo "  @rosepine-variant persists across repeated source (set -go, not clobbered)"
 
 # Obsolete Windows configuration must never be sourced, even if still present.

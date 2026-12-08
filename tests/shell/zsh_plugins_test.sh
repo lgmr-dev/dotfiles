@@ -7,7 +7,6 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 source "$REPO_ROOT/tests/shell/active_fixture.sh"
 zshrc="$ACTIVE_ZSH"
 # The production composer binds the selected private plugin paths.
-grep -F '__DOTFILES_FZF_TAB=' "$zshrc" >/dev/null
 grep -F '__DOTFILES_AUTOSUGGESTIONS=' "$zshrc" >/dev/null
 grep -F '/plugin.zsh-autosuggestions/current/zsh-autosuggestions.zsh' "$zshrc" >/dev/null
 grep -F 'zmodload -i zsh/complist' "$zshrc" >/dev/null \

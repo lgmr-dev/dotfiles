@@ -4,7 +4,8 @@
 -- For each fixture this asserts:
 --   * Neovim detects the expected filetype,
 --   * conform's formatters_by_ft matches the matrix,
---   * the matrix's parser is one the repo actually installs (treesitter_parsers).
+--   * a parser that Neovim does not bundle is one the repo installs
+--     (treesitter_parsers).
 --
 -- The Tier-2 production smoke (needs Mason servers + runtimes) is a separate
 -- script gated on DOTFILES_LSP_SMOKE and only runs in the e2e jobs; it covers

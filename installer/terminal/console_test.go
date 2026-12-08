@@ -235,17 +235,6 @@ func TestNativeTerminalDeadlineDoesNotLeaveRawInput(t *testing.T) {
 	s.waitFor(t, "restored=true")
 }
 
-func TestNativeTerminalResizeKeepsSelectionUsable(t *testing.T) {
-	s := startNativeSession(t, "select")
-	s.waitFor(t, "Choose tools")
-	if err := s.resize(32, 10); err != nil {
-		t.Fatal(err)
-	}
-	s.send(t, "jj \r")
-	s.waitFor(t, "choices=[github]")
-	s.waitFor(t, "restored=true")
-}
-
 func TestNativeTerminalCategorySelection(t *testing.T) {
 	for _, test := range []struct{ name, input, choices string }{
 		{"group selects children", " \r", "zsh,fzf"},

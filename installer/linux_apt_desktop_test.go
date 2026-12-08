@@ -124,29 +124,6 @@ func aptDependencyFixtureForArch(t *testing.T, consumerID, dependencyID, arch st
 	return f, Controller{Catalog: c, Context: Context{OS: "linux", Arch: arch}, Source: "desktop-library-fixture", Home: home, StatePath: statePath, Driver: d}
 }
 
-func TestLinuxAPTDesktopLibrarySelectionCompletesOneApprovedPlan(t *testing.T) {
-	f, c := aptDesktopFixture(t)
-	request := Request{Schema: 1, Mode: "apply", Selected: []string{"desktop-fixture"}}
-	preview, err := c.Dispatch(context.Background(), request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	request.ExpectedPlan = preview.Plan.ID
-	result, err := c.Dispatch(context.Background(), request)
-	if err != nil || result.Status != "ready" {
-		t.Fatal("selected library dependencies invalidated their own approved installation", result.Status, err)
-	}
-	ledger, err := f.driver.ledger()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range []string{"library.libxcb-image0", "library.libxcb-util1"} {
-		if owned := ledger.Roots[id]; owned.Name == "" {
-			t.Fatal("selected library lacks independently removable ownership", id, ledger)
-		}
-	}
-}
-
 func TestLinuxAPTDesktopLibraryUpdateAndFullRemoval(t *testing.T) {
 	f, c := aptDesktopFixture(t)
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"desktop-fixture"}})

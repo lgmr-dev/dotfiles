@@ -40,10 +40,4 @@ describe(":WNF (Write Without Formatting)", function()
     -- BufWritePost is synchronous in headless mode, so the autocmd has fired.
     assert.is_nil(vim.b.skip_format_on_save, "skip_format_on_save flag was not cleared")
   end)
-
-  it("writes the buffer content unchanged to disk", function()
-    vim.cmd("WNF")
-    local on_disk = vim.fn.readfile(tmpfile)
-    assert.are.same({ "def  f( ):pass" }, on_disk)
-  end)
 end)

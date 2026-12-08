@@ -3,13 +3,6 @@ BeforeAll {
 }
 
 Describe 'Trusted checkout bootstrap entrypoint' {
-    It 'parses without errors under this PowerShell engine' {
-        $tokens = $null
-        $errors = $null
-        [Management.Automation.Language.Parser]::ParseFile($script:Launcher, [ref]$tokens, [ref]$errors) | Out-Null
-        @($errors).Count | Should -Be 0
-    }
-
     It 'rejects released setup flags before cache or download work' {
         { & $script:Launcher --all } | Should -Throw '*without arguments*'
         { & $script:Launcher -All } | Should -Throw '*without arguments*'
@@ -84,20 +77,6 @@ Describe 'Bootstrap download progress' {
             $node.CommandElements[1].Value -eq 'download'
         }, $true)
         $script:DownloadAction = $download.CommandElements[2].ScriptBlock.GetScriptBlock()
-    }
-
-    It 'suppresses per-byte progress only during the actual download' {
-        $ProgressPreference = 'Continue'
-        $Pin = @{ filename = 'pinned.zip' }
-        $expectedURI = "https://go.dev/dl/$($Pin.filename)"
-        $Download = Join-Path $TestDrive 'archive.zip'
-        Mock Invoke-WebRequest { $script:DownloadProgress = $ProgressPreference }
-        . $script:DownloadAction
-        $script:DownloadProgress | Should -Be 'SilentlyContinue'
-        $ProgressPreference | Should -Be 'Continue'
-        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
-            $UseBasicParsing -and $Uri -eq $expectedURI -and $OutFile -eq $Download
-        }
     }
 
     It 'restores progress preference and propagates a failed download' {

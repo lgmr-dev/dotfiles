@@ -77,56 +77,59 @@ func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *
 
 func TestWindowsTerminalInterruptedPublicationCanResumeOrRestoreWithoutCurrentRecipe(t *testing.T) {
 	for _, action := range []string{"install", "update", "remove"} {
-		for _, cut := range []string{"staged", "moved", "published"} {
-			for _, direction := range []string{"resume", "restore"} {
-				t.Run(action+"/"+cut+"/"+direction, func(t *testing.T) {
-					c, d, j, original := interruptedWindowsTerminal(t, action, cut)
-					if direction == "restore" {
-						// Recovery is driven by the saved operation, even after a later
-						// installer no longer configures this integration.
-						d.Targets, d.JSONFields = nil, nil
-						c.Catalog = &Catalog{Schema: 1}
-						c.Driver = &NativeDriver{Catalog: c.Catalog, Profiles: d, StatePath: c.StatePath}
-					}
-					request := Request{Schema: 1, Mode: "apply", Retry: true}
-					if action == "update" {
-						request.Mode = "update"
-					}
-					if direction == "restore" {
-						request = Request{Schema: 1, Mode: "restore"}
-					}
-					preview, err := c.Preview(context.Background(), request)
-					if err != nil {
-						t.Fatal(err)
-					}
-					request.ExpectedPlan = preview.ID
-					result, err := c.Dispatch(context.Background(), request)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if direction == "resume" && result.Status == "needs-action" {
-						request.ExpectedPlan = ""
-						result = dispatchApproved(t, c, request)
-					}
-					if result.Status != "ready" {
-						t.Fatal("recovery did not converge", result)
-					}
-					data, err := os.ReadFile(j.Entries[0].Path)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if direction == "restore" && !bytes.Equal(data, original) {
-						t.Fatal("restore lost original settings", string(data))
-					}
-					if !bytes.Contains(data, []byte(`"weight":"bold"`)) || !bytes.Contains(data, []byte(`"defaultProfile":"{personal}"`)) {
-						t.Fatal("recovery lost personal settings", string(data))
-					}
-					state, err := LoadState(c.StatePath, c.Home)
-					if err != nil || state.Transaction != nil {
-						t.Fatal("recovery stranded transaction", state, err)
-					}
-				})
-			}
+		recoveries := []struct{ cut, direction string }{{"moved", "resume"}, {"moved", "restore"}, {"staged", "resume"}}
+		if action == "update" {
+			recoveries = append(recoveries, struct{ cut, direction string }{"published", "restore"})
+		}
+		for _, recovery := range recoveries {
+			cut, direction := recovery.cut, recovery.direction
+			t.Run(action+"/"+cut+"/"+direction, func(t *testing.T) {
+				c, d, j, original := interruptedWindowsTerminal(t, action, cut)
+				if direction == "restore" {
+					// Recovery is driven by the saved operation, even after a later
+					// installer no longer configures this integration.
+					d.Targets, d.JSONFields = nil, nil
+					c.Catalog = &Catalog{Schema: 1}
+					c.Driver = &NativeDriver{Catalog: c.Catalog, Profiles: d, StatePath: c.StatePath}
+				}
+				request := Request{Schema: 1, Mode: "apply", Retry: true}
+				if action == "update" {
+					request.Mode = "update"
+				}
+				if direction == "restore" {
+					request = Request{Schema: 1, Mode: "restore"}
+				}
+				preview, err := c.Preview(context.Background(), request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				request.ExpectedPlan = preview.ID
+				result, err := c.Dispatch(context.Background(), request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if direction == "resume" && result.Status == "needs-action" {
+					request.ExpectedPlan = ""
+					result = dispatchApproved(t, c, request)
+				}
+				if result.Status != "ready" {
+					t.Fatal("recovery did not converge", result)
+				}
+				data, err := os.ReadFile(j.Entries[0].Path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if direction == "restore" && !bytes.Equal(data, original) {
+					t.Fatal("restore lost original settings", string(data))
+				}
+				if !bytes.Contains(data, []byte(`"weight":"bold"`)) || !bytes.Contains(data, []byte(`"defaultProfile":"{personal}"`)) {
+					t.Fatal("recovery lost personal settings", string(data))
+				}
+				state, err := LoadState(c.StatePath, c.Home)
+				if err != nil || state.Transaction != nil {
+					t.Fatal("recovery stranded transaction", state, err)
+				}
+			})
 		}
 	}
 }

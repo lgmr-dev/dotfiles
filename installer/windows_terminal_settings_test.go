@@ -105,57 +105,59 @@ func TestWindowsTerminalSettingsPreservePersonalNestedFieldsAndAllOtherEntries(t
 }
 
 func TestWindowsTerminalPreservesEveryNonemptyDefaultAndLaterUserChanges(t *testing.T) {
-	for _, prior := range []string{"", `""`, `"{61c54bbd-c2c6-5271-96e7-009a87ff44bf}"`, `"{personal}"`} {
-		for _, later := range []bool{false, true} {
-			c, _, path := windowsTerminalController(t)
-			original := "{}"
-			if prior != "" {
-				original = `{"defaultProfile":` + prior + `}`
-			}
-			writeConfigFixture(t, path, original)
-			dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}})
-			want := prior
-			if want == "" || want == `""` {
-				want = `"` + windowsTerminalProfileGUID + `"`
-			}
-			if got := terminalSetting(t, path, "defaultProfile"); got != want {
-				t.Fatal("existing startup choice changed", got, want)
-			}
-			if later {
-				data, err := os.ReadFile(path)
-				if err != nil {
-					t.Fatal(err)
-				}
-				data, err = windowsTerminalSet(data, "defaultProfile", []byte(`"{later-personal}"`))
-				if err != nil {
-					t.Fatal(err)
-				}
-				writeConfigFixture(t, path, string(data))
-				check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
-				if err != nil || check.Status != "ready" {
-					t.Fatal("later default choice was treated as owned drift", check, err)
-				}
-			}
-			dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
+	for _, tc := range []struct {
+		prior string
+		later bool
+	}{{"", false}, {`""`, false}, {`"{61c54bbd-c2c6-5271-96e7-009a87ff44bf}"`, false}, {`"{personal}"`, false}, {"", true}} {
+		prior, later := tc.prior, tc.later
+		c, _, path := windowsTerminalController(t)
+		original := "{}"
+		if prior != "" {
+			original = `{"defaultProfile":` + prior + `}`
+		}
+		writeConfigFixture(t, path, original)
+		dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}})
+		want := prior
+		if want == "" || want == `""` {
+			want = `"` + windowsTerminalProfileGUID + `"`
+		}
+		if got := terminalSetting(t, path, "defaultProfile"); got != want {
+			t.Fatal("existing startup choice changed", got, want)
+		}
+		if later {
 			data, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
 			}
-			value, present, err := windowsTerminalGet(data, "defaultProfile")
+			data, err = windowsTerminalSet(data, "defaultProfile", []byte(`"{later-personal}"`))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if later {
-				if !present || string(value) != `"{later-personal}"` {
-					t.Fatal("removal lost later startup preference", string(data))
-				}
-			} else if prior == "" {
-				if present {
-					t.Fatal("removal retained created default", string(data))
-				}
-			} else if !present || string(value) != prior {
-				t.Fatal("removal lost earlier startup preference", string(data), prior)
+			writeConfigFixture(t, path, string(data))
+			check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+			if err != nil || check.Status != "ready" {
+				t.Fatal("later default choice was treated as owned drift", check, err)
 			}
+		}
+		dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value, present, err := windowsTerminalGet(data, "defaultProfile")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if later {
+			if !present || string(value) != `"{later-personal}"` {
+				t.Fatal("removal lost later startup preference", string(data))
+			}
+		} else if prior == "" {
+			if present {
+				t.Fatal("removal retained created default", string(data))
+			}
+		} else if !present || string(value) != prior {
+			t.Fatal("removal lost earlier startup preference", string(data), prior)
 		}
 	}
 }

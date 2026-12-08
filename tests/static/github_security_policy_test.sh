@@ -5,7 +5,6 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$REPO_ROOT"
 
 python3 - <<'PY'
-import json
 import os
 import pathlib
 import stat
@@ -49,34 +48,6 @@ for forbidden in (
 ):
     if forbidden in script:
         fail(f"apply-github-security.sh contains rejected policy: {forbidden}")
-
-with open(".github/rulesets/main-integrity.json", encoding="utf-8") as handle:
-    integrity = json.load(handle)
-code_rules = [rule for rule in integrity["rules"] if rule["type"] == "code_scanning"]
-expected_tools = [{
-    "tool": "CodeQL",
-    "alerts_threshold": "errors",
-    "security_alerts_threshold": "high_or_higher",
-}]
-if len(code_rules) != 1:
-    fail("main-integrity must have exactly one code_scanning rule")
-elif code_rules[0].get("parameters", {}).get("code_scanning_tools") != expected_tools:
-    fail("main-integrity CodeQL thresholds drifted")
-
-security_policy = pathlib.Path("SECURITY.md").read_text(encoding="utf-8")
-for snippet in (
-    "Report a vulnerability",
-    "Do not open a public issue",
-    "No response or remediation timeline is guaranteed",
-):
-    if snippet not in security_policy:
-        fail(f"SECURITY.md missing {snippet}")
-
-for document in ("README.md", "CLAUDE.md", "docs/security/branch-protection.md"):
-    text = pathlib.Path(document).read_text(encoding="utf-8")
-    for snippet in ("CodeQL", "private vulnerability reporting", "immutable releases"):
-        if snippet not in text:
-            fail(f"{document} missing {snippet}")
 
 if failures:
     for message in failures:

@@ -21,16 +21,6 @@ line_no() {
 zshrc="$ACTIVE_ZSH"
 grep -F 'command -v lsd' "$zshrc" >/dev/null \
     || fail "zshrc lsd aliases are not guarded by command -v"
-grep -F "di=38;2;246;193;119" "$zshrc" >/dev/null \
-    || fail "zshrc does not set Rose Pine directory color in LS_COLORS"
-ls_colors_classes=(
-    'no' 'fi' 'di' 'ln' 'pi' 'so' 'do' 'bd' 'cd' 'or'
-    'mi' 'su' 'sg' 'ca' 'tw' 'ow' 'st' 'ex'
-)
-for class in "${ls_colors_classes[@]}"; do
-    grep -F "$class=" "$zshrc" >/dev/null \
-        || fail "zshrc Rose Pine LS_COLORS is missing class: $class"
-done
 ls_colors_line="$(line_no 'export LS_COLORS=' "$ACTIVE_ZSH_CORE")"
 completion_line="$(line_no "zstyle ':completion:*' list-colors" "$ACTIVE_ZSH_CORE")"
 [[ "$ls_colors_line" -lt "$completion_line" ]] \

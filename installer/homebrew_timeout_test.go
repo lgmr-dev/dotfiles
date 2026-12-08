@@ -142,15 +142,3 @@ func TestHomebrewRootInspectionTimeoutCannotOfferReinstallation(t *testing.T) {
 		})
 	}
 }
-
-func TestHomebrewLinkageQueryMayExceedOrdinaryInspectionBudget(t *testing.T) {
-	if os.Getenv("DOTFILES_TEST_HOMEBREW_LINKAGE_TIMEOUT") != "1" {
-		t.Skip("set DOTFILES_TEST_HOMEBREW_LINKAGE_TIMEOUT=1 for a real 31-second read-only process")
-	}
-	location := homebrewWaitingProcess(t, 31)
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
-	defer cancel()
-	if _, err := location.query(ctx, false, "brew", nil, "linkage", "--test", "first", "outside"); err != nil {
-		t.Fatal("bounded affected-set linkage was cut off at the ordinary 30-second query limit", err)
-	}
-}

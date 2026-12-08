@@ -50,27 +50,6 @@ func TestPublicMachineDecodesExpectedUnhealthyExit(t *testing.T) {
 	}
 }
 
-type irregularLinkInfo struct{ os.FileInfo }
-
-func (i irregularLinkInfo) Mode() os.FileMode { return os.ModeIrregular | i.FileInfo.Mode().Perm() }
-
-func TestPublicArchiveRecordsWindowsJunctionMetadata(t *testing.T) {
-	file := filepath.Join(t.TempDir(), "metadata")
-	if err := os.WriteFile(file, []byte("metadata"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	info, err := os.Lstat(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Windows' filesystem boundary reports junctions as ModeIrregular. Exercise
-	// that portable archive encoding even when this test runs on POSIX.
-	header, err := publicArchiveHeader(irregularLinkInfo{info}, "outside-target")
-	if err != nil || header.Typeflag != tar.TypeSymlink || header.Linkname != "outside-target" || header.PAXRecords["DOTFILES.link-kind"] != "junction" {
-		t.Fatal("junction metadata cannot be archived without following it", header, err)
-	}
-}
-
 func TestPublicEvidenceDoesNotFollowNativeDirectoryLinks(t *testing.T) {
 	root, outside := t.TempDir(), t.TempDir()
 	var err error

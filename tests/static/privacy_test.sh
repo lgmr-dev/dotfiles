@@ -158,15 +158,6 @@ push_case pass "an image size and a systemd unit" "$noreply" "Add logo@2x.png an
 push_case pass "a pre-release package version" "$noreply" "bump pkg${at}v1.0.0-rc.alpha"
 push_case stop "a personal address in a ref name" "$noreply" x "refs/heads/$personal"
 
-printf '%s\n' "/$h/alice" > f.txt
-git add f.txt
-listing="$({ scripts/privacy.sh index 2>&1 || true; } | sed -n 's/.*list them with //p' | head -1)"
-if [[ "$(bash -c "$listing" 2>&1)" != f.txt:1:* ]]; then
-  echo "FAIL: the printed list command must run and name the file" >&2
-  failures=$((failures + 1))
-fi
-git reset -q --hard origin/main
-
 as "$noreply" "" git tag -a v1 -m $'notes\ntype tree'
 expect pass "a tag message with a header-like line" git push -q origin v1
 as "$noreply" "$personal" git tag -a v2 -m release

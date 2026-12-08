@@ -7,8 +7,7 @@
 -- Goals:
 --   * Make the repo's `nvim/lua/...` requireable as if it were $XDG_CONFIG_HOME/nvim.
 --   * Install + register plenary so PlenaryBustedDirectory/Plenary's busted exist.
---   * Set the same options/keymaps/commands that `nvim/init.lua` sets, so
---     tests that ask "is vim.g.mapleader space?" see the production state.
+--   * Set the same options, keymaps and commands that `nvim/init.lua` sets.
 
 local function script_path()
   -- debug.getinfo(1, "S").source is "@/abs/or/relative/path"

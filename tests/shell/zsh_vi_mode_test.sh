@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Regression guard for PR-2: command-line vi mode in zshrc.
 #
-# The static half proves the source keeps the load-bearing structure (vi mode
-# enabled BEFORE the completion/keybinding region, explicit KEYTIMEOUT with a
-# local override, and Tab/Up/Down/Ctrl-R bound on the right vi keymaps). The
-# functional half sources the real zshrc under `zsh -i` with fzf deliberately off
-# PATH, then inspects the LIVE keymaps so a future edit that silently reverts to
-# emacs mode, or drops a keymap, fails here.
+# The static half proves the source enables vi mode before the completion and
+# key bindings, binds Down and Ctrl-R on both vi keymaps, keeps the KEYTIMEOUT
+# override and registers the cursor hooks. The functional half sources the real
+# zshrc under `zsh -i` in three legs (no fzf, fzf with fzf-tab, and Atuin) and
+# inspects the LIVE keymaps, Up included, so a future edit that silently reverts
+# to emacs mode, or drops a keymap, fails here.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -18,13 +18,9 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 # ---- Static structure --------------------------------------------------------
 
-# 1. vi mode is enabled.
-grep -Eq '^[[:space:]]*bindkey -v[[:space:]]*$' "$zshrc" \
-    || fail "zshrc must enable vi mode with 'bindkey -v'"
-
-# 2. `bindkey -v` must run BEFORE the completion/keybinding region, so later
-#    unqualified `bindkey ...` calls (Tab reclaim, Up/Down) land on the active vi
-#    insert keymap. Prove it precedes compinit and every Tab/Up-Down binding.
+# 1. `bindkey -v` must run BEFORE the completion/keybinding region, so later
+#    unqualified `bindkey ...` calls (Tab reclaim, Up) land on the active vi
+#    insert keymap. Prove it precedes compinit, the Tab bindings and the Up binding.
 awk '
     /^[[:space:]]*bindkey -v[[:space:]]*$/ { viv = NR }
     /autoload -Uz compinit/                { if (!compinit) compinit = NR }
@@ -37,34 +33,25 @@ awk '
         if (!(viv < up))       { print "bindkey -v not before Up bind";   exit 1 }
     }
 ' "$zshrc" \
-    || fail "zshrc: 'bindkey -v' must precede compinit and the Tab/Up-Down bindings"
+    || fail "zshrc: 'bindkey -v' must precede compinit and the Tab and Up bindings"
+
+# 2. Down prefix history search bound in BOTH viins and vicmd.
+for km in viins vicmd; do
+    grep -Fq "bindkey -M $km '^[[B' down-line-or-beginning-search" "$zshrc" \
+        || fail "zshrc must bind Down (history search) in $km"
+done
 
 # 3. KEYTIMEOUT set explicitly, with a documented local override path.
 grep -Eq 'KEYTIMEOUT="\$\{DOTFILES_KEYTIMEOUT:-[0-9]+\}"' "$zshrc" \
     || fail "zshrc must set KEYTIMEOUT explicitly with a DOTFILES_KEYTIMEOUT override"
 
-# 4. Up/Down prefix history search bound in BOTH viins and vicmd.
-for km in viins vicmd; do
-    grep -Fq "bindkey -M $km '^[[A' up-line-or-beginning-search" "$zshrc" \
-        || fail "zshrc must bind Up (history search) in $km"
-    grep -Fq "bindkey -M $km '^[[B' down-line-or-beginning-search" "$zshrc" \
-        || fail "zshrc must bind Down (history search) in $km"
-done
-
-# 5. Tab: vicmd reclaim is explicit; viins reclaim rides the unqualified (main)
-#    binding, which the plugins test already asserts runs AFTER the fzf source.
-grep -Fq "bindkey -M vicmd '^I' fzf-tab-complete" "$zshrc" \
-    || fail "zshrc must bind Tab (fzf-tab-complete) in vicmd"
-grep -Fq "bindkey '^I' fzf-tab-complete" "$zshrc" \
-    || fail "zshrc must keep the unqualified Tab reclaim (viins via main keymap)"
-
-# 6. Ctrl-R history fallback bound in viins+vicmd (fzf overrides when present).
+# 4. Ctrl-R history fallback bound in viins+vicmd (fzf overrides when present).
 for km in viins vicmd; do
     grep -Fq "bindkey -M $km '^R' history-incremental-search-backward" "$zshrc" \
         || fail "zshrc must bind a Ctrl-R history fallback in $km"
 done
 
-# 7. Cursor-shape handling registered via add-zle-hook-widget on keymap-select
+# 5. Cursor-shape handling registered via add-zle-hook-widget on keymap-select
 #    AND line-init (composes with zsh-autosuggestions / starship instead of
 #    clobbering their hooks).
 grep -Eq 'add-zle-hook-widget[[:space:]]+keymap-select[[:space:]]+_dotfiles_vi_cursor_shape' "$zshrc" \

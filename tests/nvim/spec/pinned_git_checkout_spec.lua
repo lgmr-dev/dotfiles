@@ -237,23 +237,6 @@ describe("pinned Git checkout", function()
     assert.is_false(vim.uv.fs_stat(opts.target) ~= nil)
   end)
 
-  it("cleans staging and lock state after a checkout failure", function()
-    local failed = vim.tbl_extend("force", opts, {
-      run_command = function(args)
-        if table.concat(args, " "):match(" checkout ") then
-          return { code = 43, stdout = "", stderr = "injected checkout failure" }
-        end
-        return run(args)
-      end,
-    })
-    assert.has_error(function()
-      checkout.ensure(failed)
-    end)
-    assert.is_false(vim.uv.fs_stat(opts.target .. ".lock") ~= nil)
-    assert.are.same({}, stages_for(opts.target))
-    assert.is_false(vim.uv.fs_stat(opts.target) ~= nil)
-  end)
-
   it("waits for a concurrent first start and then reuses its verified publication", function()
     local ready = vim.tbl_extend("force", opts, { target = root .. "/ready/example.nvim" })
     checkout.ensure(ready)

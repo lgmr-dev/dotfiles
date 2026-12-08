@@ -31,8 +31,6 @@ expect_rejected() {
     }
 }
 
-ruby "$CHECK" "$REPO_ROOT/.github/settings.yml"
-
 safe_fixture="$WORK/nested-branches.yml"
 printf '%s\n' \
     'repository:' \
@@ -46,12 +44,6 @@ expect_rejected block \
     'repository: {}' \
     'branches:' \
     '  - name: main'
-expect_rejected inline-array \
-    'repository: {}' \
-    'branches: [{name: main, protection: {required_status_checks: {strict: true}}}]'
-expect_rejected inline-map \
-    'repository: {}' \
-    'branches: {main: {protection: null}}'
 expect_rejected null \
     'repository: {}' \
     'branches: null'

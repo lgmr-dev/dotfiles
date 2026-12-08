@@ -103,7 +103,7 @@ jobs:
             HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install tmux
           fi
       - name: Check formatting and dependencies
-        if: matrix.part != 'packages'
+        if: ${{ !cancelled() && matrix.part != 'packages' }}
         run: |
           set -euo pipefail
           formatting=$(gofmt -l .)
@@ -114,7 +114,7 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
       - name: Vet and exercise the engine against the native filesystem
-        if: matrix.part != 'packages'
+        if: ${{ !cancelled() && matrix.part != 'packages' }}
         run: |
           set -euo pipefail
           go vet ./...

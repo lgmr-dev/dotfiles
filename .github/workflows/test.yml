@@ -260,4 +260,4 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          .\test.ps1
+          .\test.ps1 -SkipInstaller

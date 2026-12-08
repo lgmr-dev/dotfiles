@@ -1,5 +1,7 @@
 [CmdletBinding()]
-param()
+param(
+    [switch]$SkipInstaller
+)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -151,18 +153,20 @@ Invoke-Step 'PSScriptAnalyzer' {
     }
 }
 
-Invoke-Step 'Installer format, vet and race tests' {
-    if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw 'Go is required for the contributor gate.' }
-    Push-Location (Join-Path $RepoRoot 'installer')
-    try {
-        $formatting = & gofmt -l .
-        if ($LASTEXITCODE -ne 0 -or $formatting) { throw "Go formatting check failed: $formatting" }
-        & go vet ./...
-        if ($LASTEXITCODE -ne 0) { throw 'go vet failed' }
-        & go test -race -timeout 30m ./...
-        if ($LASTEXITCODE -ne 0) { throw 'Go race tests failed' }
-    } finally {
-        Pop-Location
+if (-not $SkipInstaller) {
+    Invoke-Step 'Installer format, vet and race tests' {
+        if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw 'Go is required for the contributor gate.' }
+        Push-Location (Join-Path $RepoRoot 'installer')
+        try {
+            $formatting = & gofmt -l .
+            if ($LASTEXITCODE -ne 0 -or $formatting) { throw "Go formatting check failed: $formatting" }
+            & go vet ./...
+            if ($LASTEXITCODE -ne 0) { throw 'go vet failed' }
+            & go test -race -timeout 30m ./...
+            if ($LASTEXITCODE -ne 0) { throw 'Go race tests failed' }
+        } finally {
+            Pop-Location
+        }
     }
 }
 

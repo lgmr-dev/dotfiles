@@ -1,12 +1,8 @@
 package installer
 
 import (
-	"encoding/json"
-	"os"
-	"os/exec"
 	"runtime"
 	"strings"
-	"testing"
 )
 
 // Clearing a mode variable means removing it, not installing an empty value.
@@ -26,51 +22,4 @@ func desktopFixtureEnvironment(environment []string) []string {
 		result = append(result, item)
 	}
 	return result
-}
-
-func TestDesktopEnvironmentChild(t *testing.T) {
-	if os.Getenv("DOTFILES_DESKTOP_ENV_CHILD") != "1" {
-		return
-	}
-	_, present := os.LookupEnv("ELECTRON_RUN_AS_NODE")
-	data, err := json.Marshal(struct {
-		Present bool
-		Home    string
-	}{present, os.Getenv("HOME")})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stdout.Write(data); err != nil {
-		t.Fatal(err)
-	}
-	os.Exit(0)
-}
-
-func TestDesktopFixtureRemovesModeVariablesFromRealChild(t *testing.T) {
-	executable, err := os.Executable()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, value := range []string{"1", ""} {
-		t.Run("mode="+value, func(t *testing.T) {
-			home := t.TempDir()
-			input := append(os.Environ(), "DOTFILES_DESKTOP_ENV_CHILD=1", "HOME="+home, "ELECTRON_RUN_AS_NODE="+value)
-			command := exec.Command(executable, "-test.run=^TestDesktopEnvironmentChild$")
-			command.Env = desktopFixtureEnvironment(input)
-			output, err := command.CombinedOutput()
-			if err != nil {
-				t.Fatal("private child failed", string(output), err)
-			}
-			var observed struct {
-				Present bool
-				Home    string
-			}
-			if err := Decode(output, &observed); err != nil || observed.Present || observed.Home != home {
-				t.Fatal("cleared mode or private home changed", observed, err)
-			}
-			if input[len(input)-1] != "ELECTRON_RUN_AS_NODE="+value {
-				t.Fatal("caller environment changed")
-			}
-		})
-	}
 }

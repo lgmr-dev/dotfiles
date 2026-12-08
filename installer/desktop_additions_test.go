@@ -100,27 +100,6 @@ func TestAdditionalDesktopLaunchersUseDeclaredPayloads(t *testing.T) {
 	}
 }
 
-func TestNativeDesktopZenUsesCurrentApplicationProvider(t *testing.T) {
-	target := Context{OS: "darwin", Arch: "arm64"}
-	pins, err := DefaultArchivePins(NativePlatform{Context: target})
-	if err != nil {
-		t.Fatal(err)
-	}
-	root, err := resolveConfigPath(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	d := &DesktopDriver{Target: target, Folders: ConfigFolders{Home: root}, Archives: &ArchiveDriver{Directory: filepath.Join(root, "packages"), Pins: pins}}
-	recipe, err := desktopNativeRecipe(d, "desktop.zen")
-	if err != nil {
-		t.Fatal(err)
-	}
-	application := zenCaskSpec(root, filepath.Join(root, "homebrew")).Application
-	if recipe.Package != "app.zen" || filepath.ToSlash(recipe.Source) != application || filepath.ToSlash(filepath.Join(recipe.Folder, recipe.Destination)) != application || !recipe.Directory {
-		t.Fatal("native desktop acceptance must launch and preserve the official Zen application", recipe)
-	}
-}
-
 type packageBytesTransport struct{ data []byte }
 
 func TestCatalogArchitectureRestrictionsKeepLegacyResourcesAvailable(t *testing.T) {

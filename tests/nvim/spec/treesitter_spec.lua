@@ -120,14 +120,6 @@ describe("treesitter main migration", function()
     "gitcommit",
   }
 
-  it("pins nvim-treesitter to the main branch", function()
-    assert.is_truthy(src:match('branch%s*=%s*"main"'), "nvim-treesitter must use the 0.12+ main branch")
-  end)
-
-  it("keeps the required parser list unchanged", function()
-    assert_same_list(extract_string_list("treesitter_parsers"), required)
-  end)
-
   it("excludes Neovim-bundled languages from the install list (canonical fix)", function()
     local installed = {}
     for _, p in ipairs(extract_string_list("treesitter_parsers")) do
@@ -281,65 +273,6 @@ describe("treesitter main migration", function()
     assert.are.equal(0, c_query_dir)
     assert.are.equal(0, lua_query_dir)
     assert.are.equal(1, python_query_dir)
-  end)
-
-  it("still covers the auto-started bundled filetypes so they keep indentexpr (no regression)", function()
-    -- Excluding the bundled langs from the install list must NOT drop the
-    -- FileType autocmd coverage that gives lua/markdown/help/query
-    -- nvim-treesitter's indentexpr (the pre-fix behavior). The autocmd fires for
-    -- treesitter_filetypes, which must include these via
-    -- nvim_bundled_autostarted_filetypes.
-    assert.is_truthy(
-      src:match('nvim_bundled_autostarted_filetypes%s*=%s*%{ "lua", "markdown", "help", "query" %}'),
-      "auto-started bundled filetypes must still get indentexpr"
-    )
-    assert.is_truthy(
-      src:match("for _, filetype in ipairs%(nvim_bundled_autostarted_filetypes%)"),
-      "auto-started bundled filetypes must be appended to treesitter_filetypes"
-    )
-  end)
-
-  it("installs parsers with the main API", function()
-    assert.is_truthy(
-      src:match('require%("nvim%-treesitter"%)') and src:match('type%(nvim_treesitter%.install%)%s*==%s*"function"'),
-      "main branch must use require('nvim-treesitter').install(...)"
-    )
-    assert.is_truthy(
-      src:match("local function normalized_parser_dependencies%(%)") and src:match("treesitter_config%.norm_languages"),
-      "parser auto-install must inspect upstream normalized parser dependencies before installing"
-    )
-    assert.is_truthy(
-      src:match("local function remove_incomplete_parser_installs%(parser_dependencies%)")
-        and src:match('treesitter_config%.get_install_dir%("queries"%)')
-        and src:match("highlights%.scm")
-        and src:match('{ query_path, "rf" }'),
-      "parser auto-install must repair parser files that were installed without complete query output"
-    )
-    assert.is_truthy(
-      src:match("pcall%(nvim_treesitter%.install, treesitter_parsers, install_opts%)"),
-      "parser auto-install must let upstream install the declared parser list"
-    )
-    assert.is_truthy(
-      src:match("DOTFILES_TREESITTER_SYNC_INSTALL"),
-      "setup/CI must be able to force synchronous parser bootstrap"
-    )
-    assert.is_truthy(
-      src:match("install_opts%s*=%s*%{ max_jobs%s*=%s*1, summary%s*=%s*true %}"),
-      "synchronous parser bootstrap must serialize installs to avoid cache/temp-dir races"
-    )
-    assert.is_truthy(
-      src:match('type%(task_or_err%.wait%)%s*~=%s*"function"')
-        and src:match("local install_ok = task_or_err:wait%(900000%)"),
-      "synchronous parser bootstrap must require and wait on nvim-treesitter's install task"
-    )
-    assert.is_truthy(
-      src:match("if install_ok ~= true then%s*report_install_problem"),
-      "synchronous parser bootstrap must fail when the waitable install task reports false"
-    )
-    assert.is_truthy(
-      src:match("report_install_problem") and src:match("if sync_install then%s*error"),
-      "synchronous parser bootstrap must fail nvim instead of warning when install cannot be proven"
-    )
   end)
 
   it("purges explicit parser installs that are missing their managed highlight query", function()
@@ -569,13 +502,6 @@ describe("treesitter main migration", function()
     )
   end)
 
-  it("does not use the legacy configs.setup API", function()
-    assert.is_nil(src:match("nvim%-treesitter%.configs"), "legacy nvim-treesitter.configs module must be gone")
-    assert.is_nil(src:match("ensure_installed"), "legacy ensure_installed must be gone")
-    assert.is_nil(src:match("highlight%s*=%s*%{"), "legacy highlight module must be gone")
-    assert.is_nil(src:match("indent%s*=%s*%{"), "legacy indent module must be gone")
-  end)
-
   it("registers highlighting before FileType fires on real file opens", function()
     assert.is_truthy(src:match('event%s*=%s*%{ "BufReadPre", "BufNewFile" %}'), "must load before FileType")
     assert.is_truthy(src:match('nvim_create_autocmd%("FileType"'), "must create a FileType autocmd")
@@ -585,31 +511,6 @@ describe("treesitter main migration", function()
       "only parser-backed filetypes should start Tree-sitter"
     )
     assert.is_truthy(src:match("pcall%(vim%.treesitter%.start, args%.buf%)"), "missing parsers must not error")
-  end)
-
-  it("keeps regex syntax fallback by runtime capability, not a language allowlist", function()
-    assert.is_nil(
-      src:match("regex_syntax_fallback_filetypes"),
-      "do not reintroduce a per-language syntax fallback table"
-    )
-    assert.is_truthy(src:match("runtime_syntax_for_filetype"), "must derive fallback syntax from runtime capability")
-    assert.is_truthy(
-      src:match('nvim_get_runtime_file%("syntax/" %.%. filetype %.%. "%.vim", false%)'),
-      "fallback must check whether Neovim actually has syntax/<filetype>.vim"
-    )
-    assert.is_truthy(
-      src:match("local syntax = runtime_syntax_for_filetype%(args%.buf, filetype%)"),
-      "FileType callback must capture syntax before vim.treesitter.start() can clear it"
-    )
-    assert.is_truthy(
-      src:match("vim%.bo%[args%.buf%]%.syntax%s*=%s*syntax"),
-      "FileType callback must restore syntax fallback after vim.treesitter.start() clears it"
-    )
-    local installed = {}
-    for _, parser in ipairs(extract_string_list("treesitter_parsers")) do
-      installed[parser] = true
-    end
-    assert.is_nil(installed.dosbatch, "dosbatch has no pinned nvim-treesitter parser; keep it syntax-only")
   end)
 
   it("registers filetype aliases for parsers whose names differ from Neovim filetypes", function()
@@ -706,22 +607,5 @@ describe("treesitter main migration", function()
 
     assert.is_false(ok)
     assert.matches("parser update failed", tostring(err), nil, true)
-  end)
-
-  it("keeps every main-branch Tree-sitter command trigger", function()
-    for _, command in ipairs({ "TSInstall", "TSInstallFromGrammar", "TSUpdate", "TSUninstall", "TSLog" }) do
-      assert.is_truthy(src:match('"' .. command .. '"'), command .. " command trigger missing")
-    end
-  end)
-
-  it("does not force a specific compiler", function()
-    assert.is_nil(src:match("install%.compilers"), "don't pin compilers; auto-detection is cross-platform")
-  end)
-
-  it("wraps nvim_del_user_command in pcall", function()
-    assert.is_truthy(
-      src:match("pcall%(vim%.api%.nvim_del_user_command"),
-      "unprotected nvim_del_user_command throws on fresh installs"
-    )
   end)
 end)

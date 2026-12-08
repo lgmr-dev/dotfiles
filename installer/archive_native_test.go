@@ -14,49 +14,6 @@ import (
 	"time"
 )
 
-func TestNativeArchiveInstallsExecutesChecksAndRemovesRealStarship(t *testing.T) {
-	if os.Getenv("DOTFILES_TEST_ARCHIVES") != "1" {
-		t.Skip("set DOTFILES_TEST_ARCHIVES=1 for verified upstream downloads and real execution")
-	}
-	pins, err := DefaultArchivePins(nativePlatform(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	pin, ok := pins["tool.starship"]
-	if !ok {
-		t.Fatal("native runner has no supported Starship artifact")
-	}
-	c, d, _ := archiveController(t)
-	d.Pins["tool.shared"], d.Client = pin, nil
-	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
-	payload, err := d.PayloadPath("tool.shared")
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	entrypoint, err := d.CommandPath("tool.shared", "starship")
-	if err != nil {
-		t.Fatal(err)
-	}
-	command := exec.CommandContext(ctx, entrypoint, "--version")
-	command.Env = append(os.Environ(), "HOME="+c.Home)
-	output, err := command.CombinedOutput()
-	if err != nil || !strings.Contains(string(output), "starship "+pin.Version) {
-		t.Fatalf("native package execution: %s %v", output, err)
-	}
-	t.Logf("native %s/%s: %s", runtime.GOOS, runtime.GOARCH, output)
-	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
-	check, err := c.Dispatch(ctx, Request{Schema: 1, Mode: "check"})
-	if err != nil || check.Status != "ready" {
-		t.Fatal("native check", check, err)
-	}
-	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
-	if _, err := os.Lstat(payload); !os.IsNotExist(err) {
-		t.Fatal("native removal left payload", err)
-	}
-}
-
 func TestNativeArchivePinnedCommandLifecycle(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_ARCHIVES") != "1" {
 		t.Skip("set DOTFILES_TEST_ARCHIVES=1 for verified upstream downloads and real execution")

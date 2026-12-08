@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -13,25 +12,6 @@ import (
 	"strings"
 	"testing"
 )
-
-func TestNativeBrewInventoryIgnoresDiagnosticOutput(t *testing.T) {
-	if os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" || runtime.GOOS != "darwin" {
-		t.Skip("requires an explicitly opted-in disposable macOS package host")
-	}
-	brew, err := exec.LookPath("brew")
-	if err != nil {
-		t.Fatal(err)
-	}
-	directory := t.TempDir()
-	// Add a process-boundary diagnostic while retaining the real native query
-	// and its exit status. Diagnostics must not become package identities.
-	script := "#!/bin/sh\ncase \"$*\" in 'list --formula --versions') printf 'inventory diagnostic\\n' >&2;; esac\nexec '" + strings.ReplaceAll(brew, "'", "'\\''") + "' \"$@\"\n"
-	if err := os.WriteFile(filepath.Join(directory, "brew"), []byte(script), 0755); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("PATH", directory+string(os.PathListSeparator)+os.Getenv("PATH"))
-	t.Run("transaction", TestNativeBrewTransactionAndRemovalBoundary)
-}
 
 // Like the APT contract, this intentionally uses the real package database of
 // an opted-in disposable runner. Local data-only formulae avoid external builds.

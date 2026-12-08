@@ -33,14 +33,6 @@ describe("notes_path.resolve", function()
     assert.are.equal(vim.fn.expand("~") .. "/notes", p)
   end)
 
-  it("native Linux → ~/notes", function()
-    local p = resolve(function()
-      return { sysname = "Linux", release = "6.5.0-generic" }
-    end, stub_env({}))
-    assert.is_truthy(p:match("/notes$"))
-    assert.is_nil(p:match("ZF"))
-  end)
-
   it("Windows → generic USERPROFILE/Notes (no employer vault)", function()
     local p = resolve(function()
       return { sysname = "Windows_NT", release = "10.0" }

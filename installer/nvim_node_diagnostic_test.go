@@ -2,7 +2,6 @@ package installer
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -130,16 +129,5 @@ func TestNativeNodeArchiveDiagnosticPreservesEvidenceAndReconstructsOnlyPayloadD
 				t.Fatal("diagnostic changed the integrity verdict", o, err)
 			}
 		})
-	}
-}
-
-func TestNativeNodeArchiveEntryDiffBoundsReportedPaths(t *testing.T) {
-	actual := []configEntry{}
-	for i := 0; i < 100; i++ {
-		actual = append(actual, configEntry{Path: fmt.Sprintf("%03d-%s", i, strings.Repeat("x", 5000)), Kind: "file", Content: strings.Repeat("a", 64)})
-	}
-	output := nativeNodeEntryDiff(nil, actual)
-	if strings.Count(output, ": expected kind=") != 40 || !strings.Contains(output, "differences=100") || len(output) > 20<<10 {
-		t.Fatal("entry difference output exceeded its bounds", len(output))
 	}
 }

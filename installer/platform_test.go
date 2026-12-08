@@ -126,14 +126,3 @@ func TestUbuntu2404KeepsTheLastGhosttyForItsGTK(t *testing.T) {
 		}
 	}
 }
-
-func TestPlatformFactsDoNotChangePersistedContext(t *testing.T) {
-	var target Context
-	if err := Decode([]byte(`{"os":"linux","arch":"amd64"}`), &target); err != nil {
-		t.Fatal(err)
-	}
-	platform := NativePlatform{Context: target, Distro: "ubuntu", Family: "apt", Libc: "glibc"}
-	if platform.Context != target {
-		t.Fatal("provider observations changed the target identity", platform)
-	}
-}

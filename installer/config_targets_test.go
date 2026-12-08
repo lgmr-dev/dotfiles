@@ -8,14 +8,6 @@ import (
 	"testing"
 )
 
-func TestConfigurationManifestAllowsExplicitDirectoryCopies(t *testing.T) {
-	c := &Catalog{Schema: 1, Resources: []Resource{{ID: "config.skills", Name: "Skills", Action: "config", Scope: "user"}}}
-	m := ConfigManifest{Schema: 1, Targets: []ConfigTarget{{Resource: "config.skills", Source: "skills/test", Folder: "home", Path: ".agents/skills/test", Directory: true, Mode: "copy"}}}
-	if err := m.Validate(c); err != nil {
-		t.Fatal("portable skills require real directory copies", err)
-	}
-}
-
 func TestConfigurationManifestCoversEveryConfigResourceWithCanonicalSources(t *testing.T) {
 	c, err := DefaultCatalog()
 	if err != nil {

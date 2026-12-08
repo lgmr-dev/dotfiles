@@ -75,18 +75,3 @@ func TestWindowsTerminalManagedDiffExcludesPersonalAndEquivalentValues(t *testin
 		t.Fatal("owned change diagnostic", diff, err)
 	}
 }
-
-func TestWindowsTerminalManagedDiffBoundsChangedValuesAndCount(t *testing.T) {
-	p := windowsTerminalProjection{Values: map[string][]byte{}}
-	for _, field := range windowsTerminalScalars {
-		p.Values[field] = []byte(`"` + strings.Repeat("x", 500) + `"`)
-	}
-	after, err := windowsTerminalProjectionData(p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	diff, err := windowsTerminalManagedDiff(nil, after)
-	if err != nil || len(diff) != 17 || !strings.Contains(diff[0], "(truncated)") || !strings.Contains(diff[16], "additional changed owned fields") || len(strings.Join(diff, "\n")) > 6000 {
-		t.Fatal("unbounded owned diagnostic", diff, err)
-	}
-}

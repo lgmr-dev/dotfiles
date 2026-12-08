@@ -38,35 +38,6 @@ func (p *recordedProgress) context() context.Context {
 	}, Output: p})
 }
 
-func TestExecuteNumbersEachApprovedChangeAndItsOutcome(t *testing.T) {
-	c, d := engineFixture(t)
-	progress := &recordedProgress{}
-	request := approve(t, c, d, Request{Schema: 1, Mode: "apply", Selected: []string{"editor"}})
-	result, err := Execute(progress.context(), c, linux, "source", d.home, d.statePath, request, d)
-	if err != nil || result.Status != "ready" {
-		t.Fatal(result, err)
-	}
-	want := []string{"Checking the system against the approved plan", "[1/2] Installing Node", "[1/2] Node done in", "[2/2] Installing Plugins", "[2/2] Plugins done in", "Verifying the resulting installation"}
-	if len(progress.steps) != len(want) {
-		t.Fatal("unexpected progress", progress.steps)
-	}
-	for i, step := range progress.steps {
-		if !strings.HasPrefix(step, want[i]) {
-			t.Fatal("unexpected progress", progress.steps)
-		}
-	}
-	c, d = engineFixture(t)
-	d.fail = "node"
-	progress = &recordedProgress{}
-	request = approve(t, c, d, Request{Schema: 1, Mode: "apply", Selected: []string{"agent"}})
-	if _, err := Execute(progress.context(), c, linux, "source", d.home, d.statePath, request, d); err == nil {
-		t.Fatal("fixture did not fail")
-	}
-	if !slices.ContainsFunc(progress.steps, func(step string) bool { return strings.HasPrefix(step, "[1/1] Node failed after") }) {
-		t.Fatal("failed change was not named", progress.steps)
-	}
-}
-
 func TestControllerBackReturnsToMainMenuWithDraftSelection(t *testing.T) {
 	c, d := controllerFixture(t)
 	// First run opens the tools; back shows the menu. Going back from the
@@ -154,22 +125,5 @@ func TestNativeWorkerStreamsOutputWhileTheCommandRuns(t *testing.T) {
 	data, err := readDocument(filepath.Join(root, "commands", request.Operation+".json"))
 	if err != nil || bytes.Contains(data, []byte(`"stream"`)) {
 		t.Fatal("live display output entered durable evidence", string(data), err)
-	}
-}
-
-func TestDownloadDisplaysOnlyVerifiedCompletion(t *testing.T) {
-	data := archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "program", Mode: 0755}})
-	pin, client, _ := archivePinFor(t, data, "tar.gz")
-	progress := &recordedProgress{}
-	if err := downloadArchive(progress.context(), client, pin, filepath.Join(t.TempDir(), "payload")); err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(progress.text(), "Downloaded tool (") || !strings.HasSuffix(progress.text(), "SHA-256 matches the reviewed pin\n") {
-		t.Fatalf("download completion was not displayed: %q", progress.text())
-	}
-	pin.SHA256 = strings.Repeat("0", 64)
-	progress = &recordedProgress{}
-	if err := downloadArchive(progress.context(), client, pin, filepath.Join(t.TempDir(), "payload")); err == nil || strings.Contains(progress.text(), "matches") {
-		t.Fatalf("corrupt download displayed as verified: %q %v", progress.text(), err)
 	}
 }

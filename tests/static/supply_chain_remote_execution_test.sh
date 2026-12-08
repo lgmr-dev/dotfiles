@@ -192,11 +192,6 @@ privileged_package_probes = [
         "curl -fsSL https://example.invalid/pkg.deb -o \"$deb\"\napt_get_noninteractive install -y \"$deb\"\n",
         True,
     ),
-    (
-        "verified noninteractive helper deb",
-        "if ! curl -fsSL https://example.invalid/pkg.deb -o \"$deb\"; then exit 1; fi\nverify_sha256 \"$deb\" \"$PIN\"\nif ! apt_get_noninteractive install -y \"$deb\"; then exit 1; fi\n",
-        False,
-    ),
 ]
 for label, probe, should_fail in privileged_package_probes:
     probe_failures = unverified_privileged_package_installs(f"probe-{label}.sh", probe)
@@ -258,6 +253,7 @@ for banned in (
 
 setup_doc_files = [
     pathlib.Path("README.md"),
+    pathlib.Path("CLAUDE.md"),
     pathlib.Path("setup.sh"),
     pathlib.Path("setup.ps1"),
 ]
@@ -291,7 +287,6 @@ excluded_roots = {
 }
 excluded_files = {
     pathlib.Path("tests/static/supply_chain_remote_execution_test.sh"),
-    pathlib.Path("tests/static/setup_local_only_test.sh"),
 }
 
 

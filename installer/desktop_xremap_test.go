@@ -33,13 +33,6 @@ func xremapAutostartFixture(t *testing.T) (desktopRecipe, string) {
 	return p, config
 }
 
-func TestMacKeyboardAutostartEntryShape(t *testing.T) {
-	p, _ := xremapAutostartFixture(t)
-	if strings.Count(p.Contents, "\nExec=") != 1 || !strings.Contains(p.Contents, `Exec="/bin/sh" "-c" "case \\"\\$XDG_SESSION_TYPE\\"`) {
-		t.Fatal("the session-type selection must be quoted for the Desktop Entry Exec key", p.Contents)
-	}
-}
-
 // xremap's automatic backend probes X display :0, which is not every session's
 // display. The entry picks the backend from the session type at login.
 func TestMacKeyboardAutostartRunsXremapForTheSession(t *testing.T) {

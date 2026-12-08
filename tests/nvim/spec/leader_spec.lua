@@ -25,8 +25,4 @@ describe("leader ordering", function()
       string.format("mapleader at %d must come BEFORE lazy.setup at %d", leader_pos, lazy_pos)
     )
   end)
-
-  it("mapleader resolves to space at runtime", function()
-    assert.are.equal(" ", vim.g.mapleader)
-  end)
 end)

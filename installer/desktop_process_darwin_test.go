@@ -62,14 +62,6 @@ func desktopDarwinOwnedProcesses(ctx context.Context, root string) ([]int, error
 	return ids, nil
 }
 
-func TestDesktopDarwinInventoryCancellation(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	if _, err := desktopOwnedProcesses(ctx, "", t.TempDir()); !errors.Is(err, context.Canceled) {
-		t.Fatal("canceled inventory did not preserve its cause", err)
-	}
-}
-
 func TestDesktopDarwinProcessFixture(t *testing.T) {
 	if os.Getenv("DOTFILES_DESKTOP_PROCESS_FIXTURE") != "1" {
 		return

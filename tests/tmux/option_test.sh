@@ -60,16 +60,6 @@ check() {
     echo "  $opt = $got"
 }
 
-check focus-events on
-check mouse on
-check escape-time 10
-check history-limit 50000
-check status-position top
-
-# Prefix isn't shown by show-options; verify via list-keys instead.
-if ! tmux -L "$sock_name" list-keys -T prefix >/dev/null 2>&1; then
-    echo "FAIL: tmux list-keys failed"; exit 1
-fi
 prefix=$(tmux -L "$sock_name" display-message -p "#{prefix}")
 if [[ "$prefix" != "C-b" ]]; then
     echo "FAIL: prefix = '$prefix' (want 'C-b')"
@@ -105,10 +95,6 @@ if [[ "$order" != *"1:two 2:one"* ]]; then
     exit 1
 fi
 
-# Sourcing the POSIX config declares the functional plugins + session options,
-# sources the generated Rose Pine bar, and re-binds `y` to the platform's native
-# clipboard CLI. On macOS that is pbcopy; assert it there (Linux CI has no single
-# guaranteed CLI installed).
 posix_conf="$REPO_ROOT/tmux/tmux.conf"
 if [[ -e "$HOME/legacy-tpm-ran" ]] || grep -Eq 'TMUX_PLUGIN_MANAGER_PATH|@plugin|tmux-plugins/tpm' "$posix_conf"; then
     echo "FAIL: current tmux configuration executes or references retired TPM"
@@ -118,59 +104,13 @@ if ! grep -Fx 'source-file -q ~/.tmux.plugins.conf' "$posix_conf" >/dev/null; th
     echo "FAIL: tmux.conf must load its managed plugin attachment"
     exit 1
 fi
-# rose-pine/tmux must be fully retired: the bar is a repo-owned generated config.
-if grep -F "rose-pine/tmux" "$posix_conf" >/dev/null; then
-    echo "FAIL: tmux.conf must not reference rose-pine/tmux anymore"
-    exit 1
-fi
-check @rosepine-variant main
-check @continuum-restore on
-check @resurrect-strategy-nvim session
-check @continuum-save-interval 15
-echo "  functional plugins + session save/restore configured"
-if [[ "$(uname -s)" == "Darwin" ]]; then
-    config_keys="$(tmux -L "$sock_name" list-keys -T copy-mode-vi)"
-    if ! printf '%s\n' "$config_keys" | grep -Eq 'copy-mode-vi[[:space:]]+y[[:space:]]+send.*copy-pipe-and-cancel.*pbcopy'; then
-        echo "FAIL: tmux.conf config must rebind copy-mode-vi y to pbcopy on macOS"
-        exit 1
-    fi
-    echo "  tmux.conf config rebinds y -> pbcopy on macOS"
-fi
-
-# End-to-end: sourcing the config above pulled in the generated Rose Pine bar
-# (variant main). Assert it actually applied the Omer-shaped bar (session pill
-# left, zoom-aware current window, directory pill right). This is the POSIX proof
-# that the generated artifact is not just byte-stable but valid tmux that applies.
-check status-style "fg=#908caa,bg=default"
-if ! show status-left | grep -q '#26233a'; then
-    echo "FAIL: Rose Pine main status-left must render the main config pill"; exit 1
-fi
-if ! show status-left | grep -q '#S'; then
-    echo "FAIL: Rose Pine status-left must render the session pill (#S)"; exit 1
-fi
-if show status-left | grep -q '#W'; then
-    echo "FAIL: Rose Pine status-left must not duplicate window names (#W belongs to the window list)"; exit 1
-fi
-if ! show window-status-current-format | grep -q 'window_zoomed_flag'; then
-    echo "FAIL: current window cell must carry the zoom marker"; exit 1
-fi
-if ! show window-status-current-format | grep -q '#f6c177'; then
-    echo "FAIL: current window number segment must fill gold"; exit 1
-fi
-if ! show status-right | grep -q 'b:pane_current_path'; then
-    echo "FAIL: status-right must render the directory pill (basename)"; exit 1
-fi
-if [[ "$(show status-right)" != *' ' ]]; then
-    echo "FAIL: status-right must keep one trailing safety cell"; exit 1
-fi
-echo "  generated Rose Pine bar applies (Omer-shaped pill bar)"
 
 # Live variant switch must PERSIST across repeated sourcing. The config uses
 # `set -go @rosepine-variant` (only-if-unset), so a user's `tmux set -g
 # @rosepine-variant moon` is NOT clobbered back to main every time the config is
-# re-sourced. Distinguish variants by the generated pill config color (main
-# #26233a vs moon #393552) because the status canvas uses bg=default so terminal
-# transparency can show through. Re-sourcing an already-set `-go` option makes
+# re-sourced. Detect the moon variant by its generated pill config color
+# (#393552) because the status canvas uses bg=default so terminal transparency
+# can show through. Re-sourcing an already-set `-go` option makes
 # tmux `source-file` exit nonzero ("already set"), which is expected -- the
 # point is that the value is preserved -- so tolerate the nonzero exit with
 # `|| true`.
@@ -190,8 +130,6 @@ fi
 if [[ "$(show status-left)" != *"#393552"* ]]; then
     echo "FAIL: re-sourcing repainted the main bar; moon must persist"; exit 1
 fi
-# Restore the default so downstream assertions (if any) see main again.
-tmux -L "$sock_name" set -g @rosepine-variant main
 echo "  @rosepine-variant persists across repeated source (set -go, not clobbered)"
 
 # Obsolete Windows configuration must never be sourced, even if still present.

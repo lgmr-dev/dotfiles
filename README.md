@@ -18,8 +18,12 @@ Debian 13 and Windows Server 2025.
 
 Clone to a folder that you keep. On macOS and Linux, the managed configuration
 links back to the checkout. On Windows, setup copies it, and Neovim uses a
-junction to the checkout. Run setup as your normal user, not with `sudo`. Setup asks for the
-administrator password only when a change that you approved needs it.
+junction to the checkout.
+
+Run setup as your normal user, not with `sudo` or as administrator. When a
+change that you approved needs administrator rights, setup asks for the `sudo`
+password on macOS and Linux. On Windows, the vendor installer shows the
+Windows elevation prompt.
 
 ```bash
 git clone https://github.com/lgmr-dev/dotfiles.git ~/dotfiles

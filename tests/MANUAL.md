@@ -46,12 +46,15 @@ proves what GNOME does with them.
 
 ## Herdr
 
-Run `herdr` and do the key steps in the
-[Herdr cheat sheet](../README.md#herdr) with two agents open. Herdr shows both
-agents with their state. The navigator focuses the pane that you select.
-Open a third agent and focus agent 2. `Ctrl+B`, then `a`, focuses agent 3.
-Focus agent 2 again. `Ctrl+B`, then `Shift+A`, focuses agent 1. `Ctrl+B`, then
-`Ctrl+2`, focuses agent 2.
+Run `herdr` and start three agents in separate panes.
+
+1. Herdr shows each agent with its state.
+2. Press `Ctrl+B`, then `w`. Select a pane and press Enter. Herdr focuses that
+   pane.
+3. Press `Ctrl+B`, then `Ctrl+2`. Herdr focuses agent 2.
+4. Press `Ctrl+B`, then `a`. Herdr focuses agent 3.
+5. Press `Ctrl+B`, then `Ctrl+2`. Then press `Ctrl+B`, then `Shift+A`. Herdr
+   focuses agent 1.
 
 ## Clipboard
 
@@ -77,7 +80,10 @@ sessions and sign-in stay.
 
 ## Windows
 
-- On a machine with redirected known folders, such as Documents in OneDrive,
-  the managed profile and the apps use the redirected paths.
+- Redirect Documents, local AppData and roaming AppData to different folders.
+  Put one on another drive and use a path with spaces. Run setup. Neovim,
+  lazygit, Herdr, PowerShell and VS Code use the redirected paths, and the
+  standard folders under your profile stay unchanged. Remove the tools.
+  Setup restores the original files in the redirected folders.
 - With Windows Terminal Store, Preview or Canary installed, setup leaves their
   settings unchanged.

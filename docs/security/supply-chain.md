@@ -52,8 +52,6 @@ old. The workflow pushes with the
 GitHub App in `AGENT_PINS_APP_CLIENT_ID` and `AGENT_PINS_APP_PRIVATE_KEY`, so
 that its push starts the required checks.
 
-Renovate lists each new release of a pin under Pending Approval on its
-dashboard. Do not approve these items: Renovate cannot verify the checksums.
 Renovate has no source for Build Tools, the VC++ runtime and the Neovim plugin
 lock. A person reviews those.
 [Update a manual pin](../RELEASING.md#update-a-manual-pin) lists the pins that
@@ -78,6 +76,8 @@ Approval or PR Closed (Blocked) that no bot PR covers, it opens its own PR.
 
 Each PR of the agent verifies each new pin in one of these ways:
 
+- For an agent CLI, the vendor check in the docstring of
+  `scripts/update-agent-cli-pins.py` passes.
 - The SHA-256 equals the digest that the publisher gives.
 - For a pin that names a commit, the commit is the reference.
 - For the Ghostty DMG, the Sparkle signature proves the bytes, as described
@@ -89,6 +89,5 @@ the code that the major update needs. The agent never approves a dashboard
 item. It opens a `needs-owner` issue for an item that needs the owner or that
 still fails after one fix.
 
-Renovate merges its weekly validator-constants PR itself. The conditions for
-the agent to replace and merge that PR are in
-[CLAUDE.md](../../CLAUDE.md#merges).
+[CLAUDE.md](../../CLAUDE.md#merges) has the rules for the weekly
+validator-constants PR.

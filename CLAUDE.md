@@ -59,8 +59,8 @@ a red required check, the agent replaces that PR. The agent merges it with
 3. The newest `renovate/stability-days` status of its head is `success` from
    `renovate[bot]`.
 4. Its last required check completed more than 12 hours ago.
-5. No comment of the owner's login on the PR that added this exception starts
-   with `Pilot gate: fail`.
+5. No comment of the owner's login on PR #37, which added this exception,
+   starts with `Pilot gate: fail`.
 
 The agent never refreshes that PR, because Renovate rebases it. When its item
 shows on the Renovate dashboard, the agent tells the owner and does not take

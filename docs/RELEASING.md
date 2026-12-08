@@ -56,8 +56,8 @@ their checksums. Update each one with upstream provenance and runtime proof:
 
 - The release needs a first-attempt run of `installer-engine.yml` at the
   release commit that passes. If the push run on `main` fails or GitHub
-  cancels it, the workflow starts a run on the tag. The release then takes
-  longer.
+  cancels it, the workflow uses a passed or running run on the tag, or starts
+  one. The release then takes longer.
 - Re-run the failed run of the release workflow. It keeps the tag, the draft
   and a valid native run.
 - Never move or delete a release tag.

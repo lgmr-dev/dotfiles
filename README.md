@@ -51,8 +51,8 @@ instead.
    interrupted operation**, finish it before you change the checkout. Resume
    needs the checkout that started the operation.
 2. Commit or save your local changes in the checkout.
-3. On a branch, pull with `git pull --ff-only`. On a tag, check out the target
-   revision.
+3. On a branch, pull with `git pull --ff-only`. On a tag, run `git fetch
+   --tags` and check out the target tag.
 4. Open setup again and choose **Update tools**.
 
 Update installs the versions that this checkout pins. It does not get the
@@ -65,9 +65,9 @@ its tools.
 
 ## Remove
 
-Untick a tool in **Choose tools**. Setup removes only what it installed and
-what no other selected tool uses. It restores the configuration that it
-replaced. Tools that were there before, personal data, histories and
+Untick a tool in **Choose tools**. Setup removes only what it installed, what
+you did not change and what nothing else uses. When you did not change the
+managed configuration, setup restores the configuration that it replaced. Tools that were there before, personal data, histories and
 credentials stay. The removal of an unused machine-wide dependency is a
 separate checkbox in the review.
 
@@ -497,10 +497,6 @@ Put zsh changes in `~/.zshrc.local` and login settings in `~/.zprofile.local`.
 Setup does not change these files. The managed folders come first on `PATH`.
 To override one, add the entry below the managed block in `.zshrc` or
 `.bashrc`, or in `~/.zshrc.local`.
-
-Atuin keeps history on the machine. It syncs only to
-`http://127.0.0.1:8888`, where no server runs unless you start
-`atuin-server`.
 
 For lazydocker with Podman on Linux, run
 `systemctl --user enable --now podman.socket` one time. Then add this line to

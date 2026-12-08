@@ -112,9 +112,8 @@ Get-ChildItem -LiteralPath $cache -Filter 'dotfiles-*.exe' -File |
     }
 ```
 
-Run that executable with its original checkout. For a migrate operation, use
-the v1.0.1 executable and checkout, and change `DOTFILES_ENTRYPOINT` from
-`setup` to `migrate`:
+Run that executable with its original checkout. The commands below resume a
+setup operation:
 
 ```bash
 DOTFILES_CHECKOUT='/absolute/path/to/original-checkout' DOTFILES_ENTRYPOINT=setup \
@@ -131,6 +130,9 @@ try {
     $env:DOTFILES_CHECKOUT, $env:DOTFILES_ENTRYPOINT = $oldCheckout, $oldEntrypoint
 }
 ```
+
+For a migrate operation, use the v1.0.1 executable and checkout, and change
+`DOTFILES_ENTRYPOINT` from `setup` to `migrate` in the command.
 
 If no cached executable matches, keep the transaction. Get the original binary
 back, or rebuild it exactly, and check its SHA-256 before you resume. A

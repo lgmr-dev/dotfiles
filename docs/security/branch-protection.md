@@ -43,10 +43,11 @@ read. It does not tell you the live state.
 To change the required checks:
 
 1. Get each new check green on the exact head of the PR.
-2. With the owner's approval, replace the required checks in the integrity
+2. Save the live settings of both layers, so that you can restore them.
+3. With the owner's approval, replace the required checks in the integrity
    ruleset and in the classic branch protection. Keep all other rules.
-3. Read back both layers. The owner decides about the merge.
-4. After the merge, and only while all three rulesets are active, run
+4. Read back both layers. The owner decides about the merge.
+5. After the merge, and only while all three rulesets are active, run
    `scripts/apply-repo-safeguards.sh` on `main`. Its preflight fails when a
    ruleset is disabled.
 

@@ -185,15 +185,15 @@ can point to a removed version. Open a new terminal and run
 Kiro CLI is not available on Windows, because Kiro ships it there only as an
 MSI installer.
 
-Setup never changes your login shell. The `zsh from bash terminals` option
+Setup never changes your login shell. The **zsh from bash terminals** option
 starts zsh from an interactive bash, for accounts that cannot use `chsh`. Bash
 functions and aliases do not carry over. Put zsh versions in `~/.zshrc.local`.
 
-The Git selection sets `pull.rebase = true` and `fetch.prune = true`. Your own
-values in `~/.gitconfig`, or below the managed lines in `git/config` in
+The **Git** selection sets `pull.rebase = true` and `fetch.prune = true`. Your
+own values in `~/.gitconfig`, or below the managed lines in `git/config` in
 `$XDG_CONFIG_HOME` (by default `~/.config`), take precedence.
 
-On macOS and Linux, the Neovim selection makes Neovim `EDITOR` and `VISUAL`.
+On macOS and Linux, the **Neovim** selection makes Neovim `EDITOR` and `VISUAL`.
 Edit root-owned files with `sudo -e <file>`, not `sudo nvim`.
 
 ## Git privacy guard
@@ -395,9 +395,11 @@ run = 'move-node-to-workspace 1'
 Linux sees Cmd as Alt and Option as Super. The xremap remapper makes the keys
 act as they do on macOS. In a GNOME Wayland session, xremap needs its GNOME
 Shell extension to identify a window, and setup does not install it. Without it,
-the keys stay unchanged. Setup adds one udev rule that gives keyboard access to
-the account that is logged in at the screen. Each program of that account can
-then read keystrokes, also a program from an SSH login.
+the keys stay unchanged.
+
+Setup adds one udev rule that gives keyboard access to the account that is
+logged in at the screen. Each program of that account can then read keystrokes,
+also a program from an SSH login.
 
 | Keys (Mac labels) | Result |
 |---|---|
@@ -534,29 +536,28 @@ zsh on macOS and Linux, and PowerShell 7 on Windows, share these keys. The
 |---|---|---|
 | Tab | Completion menu. | |
 | Up, Down | History search with the typed prefix. | |
-| `Ctrl+R` | History search. The picker is fzf, or Atuin when you select it. | fzf or Atuin for the picker |
+| `Ctrl+R` | History search. Without fzf and Atuin, zsh uses its plain search. | fzf, or Atuin, which takes `Ctrl+R` from fzf |
 | `Ctrl+T` | Insert a file path. | fzf |
 | `Alt+C` | Change to a folder. | fzf |
 | `Esc` | vi normal mode. | |
 | `z <name>` | Go to a folder that you used before. | zoxide |
-| `zi` | Pick a known folder. | zoxide |
+| `zi` | Pick a known folder. | zoxide and fzf |
 | `spf` | superfile file manager. | superfile |
 
-In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`,
-`Cmd+Backspace` and `Option+Backspace` move and delete as on macOS. With the
-lsd selection, `ls`, `l`, `la`, `lla` and `lt` use `lsd`.
+In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`, `Cmd+Backspace`
+and `Option+Backspace` move and delete as on macOS. With the **lsd** selection,
+`ls`, `l`, `la`, `lla` and `lt` use `lsd`.
 
-Put zsh changes in `~/.zshrc.local`, which the managed `.zshrc` reads when the
-zsh configuration is selected. Put login settings in `~/.zprofile.local`.
-Setup does not change these files. Keep `~/.zprofile.local` silent and free of
-prompts.
+Put zsh changes in `~/.zshrc.local`, which the managed `.zshrc` reads when
+**zsh** is selected. Put login settings in `~/.zprofile.local`. Setup does not
+change these files. Keep `~/.zprofile.local` silent and free of prompts.
 
-The managed folders come first on `PATH`. To use another copy of a managed
-tool, add its folder to the start of `PATH` in the startup file of the shell
-that stays open. With `zsh from bash terminals`, a bash that a terminal starts
+The managed folders come first on `PATH`. To use another copy of a managed tool,
+add its folder to the start of `PATH` in the startup file of the shell that
+stays open. With **zsh from bash terminals**, a bash that a terminal starts
 changes to zsh inside the managed block, so use the zsh file.
 
-- zsh: `~/.zshrc.local` when the zsh configuration is selected. Otherwise,
+- zsh: `~/.zshrc.local` when **zsh** is selected. Otherwise,
   below the managed block in `.zshrc`.
 - Interactive bash: below the managed block in `.bashrc`.
 - Login bash: in the login profile that bash reads, below the line that loads

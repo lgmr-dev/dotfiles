@@ -32,10 +32,12 @@ The first heading is the release title. The release body is the text from
 `## Highlights` to the end. Do not claim that a native, owner-host or visual
 check passed when it did not run.
 
-Merge the release as the squash merge of one pull request into `main`.
+If Gitleaks finds a reviewed false positive, add it to `.gitleaksignore` in the
+release pull request, with the reason, in the form that the header of that file
+gives. The release scans the release commit, so after the merge such an entry
+needs a newer version.
 
-If Gitleaks finds a reviewed false positive, add it to `.gitleaksignore` with
-the reason, in the form that the header of that file gives.
+Merge the release as the squash merge of one pull request into `main`.
 
 ## Update a manual pin
 

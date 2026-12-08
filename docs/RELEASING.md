@@ -34,8 +34,10 @@ check passed when it did not run.
 `scripts/release.py publish` runs the release and stops at the first failure.
 It needs these conditions:
 
-- The merge is the squash merge of one pull request into `main`. Each check on
-  that head completed as success, neutral or skipped.
+- The merge is the squash merge of one pull request into `main`.
+- On the head of that pull request, each required check has exactly one
+  successful GitHub Actions run. Each other check completed as success,
+  neutral or skipped.
 - The latest GitHub release is immutable and older than the new version.
 - Gitleaks finds nothing from the previous release to the merge commit. Put a
   reviewed false positive in `.gitleaksignore` as its exact fingerprint

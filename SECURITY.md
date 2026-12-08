@@ -7,4 +7,5 @@ tab, select **Advisories**, then **Report a vulnerability**. Do not open a
 public issue.
 
 Give the file or workflow, the impact, the steps to reproduce, the platform and
-the revision. No response time is promised.
+the revision. The maintainer triages the report in private and coordinates the
+disclosure after a fix exists. No response time is promised.

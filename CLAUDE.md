@@ -15,8 +15,8 @@
 
 Run one Go test with `cd installer && go test -run TestName ./...`.
 
-`make ci` needs the Go version in `installer/go.mod` and Ruby. The other
-sub-targets skip with a message when their tool is missing. A skip is not a
+`make ci` needs the Go version in `installer/go.mod`, Ruby and Python. Some
+optional checks skip with a message when their tool is missing. A skip is not a
 pass.
 
 `.github/check-identities.json` lists the checks that must pass on the final
@@ -142,5 +142,4 @@ it over. A weekly PR with `needs-owner` stays with the owner.
 ## Releases
 
 Follow `docs/RELEASING.md`. The rulesets in `.github/rulesets/` do not prove
-the live GitHub settings. When a version cannot pass certification, release a
-newer version. Never move a tag.
+the live GitHub settings.

@@ -1,7 +1,7 @@
 # Supply chain
 
-This page tells you what proves the bytes that setup installs, and who may
-change a pin. A package name or a version string never proves the bytes.
+A package name or a version string never proves the bytes that setup
+installs.
 
 ## Pins
 
@@ -69,7 +69,8 @@ the owner. It merges a bot PR without a change only when the bot verified each
 tool. The required checks must also pass on a head that is current with `main`.
 
 When a bot PR fails, the agent replaces it with its own PR. That PR checks each
-new SHA-256 against the publisher's digest, moves coupled pins together and
+new SHA-256 against the publisher's digest, or against the commit for a pin
+that names a commit. It moves coupled pins together and
 must pass the same native checks. The agent never pushes to a bot branch. It
 puts the `needs-owner` label on a PR that it cannot fix.
 

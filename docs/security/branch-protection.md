@@ -7,8 +7,8 @@ protection of `main`. A checked-in file does not prove the live settings.
 
 | Ruleset | Bypass | Rules |
 |---|---|---|
-| `Protect main: integrity` | None | Required checks, pull requests, squash merges, linear history, no deletion or force push, CodeQL alerts |
-| `Protect main: review` | The owner, on pull requests | One approval, code owner review, approval of the last push, resolved threads |
+| `Protect main: integrity` | None | Required checks, pull requests, squash merges, linear history, no deletion or force push, no CodeQL error alert or security alert of high or higher severity |
+| `Protect main: review` | The owner, on pull requests | One approval, stale approvals dismissed on push, code owner review, approval of the last push, resolved threads |
 | `Protect main: owner updates` | The owner, on pull requests | Only the owner updates `main` |
 
 Keep the layers separate. A review bypass must never bypass the integrity
@@ -46,9 +46,9 @@ To change the required checks:
 2. With the owner's approval, replace the required checks in the integrity
    ruleset and in the classic branch protection. Keep all other rules.
 3. Read back both layers. The owner decides about the merge.
-4. After the merge, run `scripts/apply-repo-safeguards.sh` on `main`. The
-   script needs all three rulesets active. While only the integrity ruleset is
-   active, its preflight fails.
+4. After the merge, and only while all three rulesets are active, run
+   `scripts/apply-repo-safeguards.sh` on `main`. Its preflight fails when a
+   ruleset is disabled.
 
 Do not add no-op jobs and do not disable checks to get past this.
 
@@ -57,6 +57,8 @@ Do not add no-op jobs and do not disable checks to get past this.
 Run each script from a clean checkout of the live `main`. Run
 `--preflight-only` first. It reads the live state and changes nothing. Apply
 only with the owner's approval. `--help` describes snapshots and recovery.
+Keep the snapshot of a successful apply until an independent readback is
+complete.
 
 - `scripts/apply-repo-safeguards.sh` sets Actions SHA pinning and the required
   checks of both layers.

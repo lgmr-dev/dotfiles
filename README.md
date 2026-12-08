@@ -11,8 +11,8 @@ records what it owns, so that Update and removal change only those things.
 - Windows 10 or later, or Windows Server 2016 or later, on amd64.
 
 WSL uses the Ubuntu and Debian choices. The menu shows only the tools that your
-platform supports. CI tests the native lifecycle on Ubuntu 26.04, Debian 13 and
-Windows Server 2025. Older distribution releases are not tested.
+platform supports. CI runs the native install tests on macOS 26, Ubuntu 26.04,
+Debian 13 and Windows Server 2025.
 
 ## Install
 
@@ -43,22 +43,25 @@ state folder, for example `~/.local/state/dotfiles/logs/`.
 
 ## Update
 
-If the menu offers **Resume interrupted operation**, finish it first. Resume
-needs the checkout that started the operation. Then pull and open setup:
-
-```bash
-git pull --ff-only
-./setup.sh
-```
-
-On Windows, run `.\setup.ps1` after the pull. Choose **Update tools**. Update
-installs the versions that this checkout pins. It does not get the latest
-version of a tool. The one exception is Sentinel: Update installs its latest
-release.
-
 If you come from a release before v1.2.0, or from a checkout made before the
-history rewrite of November 2026, read [the upgrade guide](docs/UPGRADING.md)
-first.
+history rewrite of November 2026, follow [the upgrade guide](docs/UPGRADING.md)
+instead.
+
+1. If the menu offers **Resume interrupted operation**, finish it first. Resume
+   needs the checkout that started the operation.
+2. Commit or save your local changes in the checkout.
+3. Pull and open setup. On Windows, run `.\setup.ps1` instead of `./setup.sh`.
+
+   ```bash
+   git pull --ff-only
+   ./setup.sh
+   ```
+
+4. Choose **Update tools**.
+
+Update installs the versions that this checkout pins. It does not get the
+latest version of a tool. The one exception is Sentinel: Update installs its
+latest release.
 
 After a checkout update that changes the Neovim pins, run **Update tools**
 before you open Neovim. Until then, Lazy stops at startup and Mason disables
@@ -95,6 +98,7 @@ the source, then resume.
 | Agent CLIs, `gh`, `glab`, `az` | Sign in. Setup never writes credentials. |
 | T3 Code | Turn on a signed-in provider in Settings, Providers. |
 | Atuin | Run `atuin import auto` one time to copy your shell history. |
+| OpenWhispr | Choose the microphone and the model. On Wayland, auto-paste also needs `ydotool`, its `ydotoold` daemon and access to input devices. Setup does not give that access. |
 | Git | Set your name and email. Setup does not. |
 
 Homebrew changes the owner of the Tailscale formula paths when it starts the
@@ -103,8 +107,8 @@ cleanup for those exact paths. Do not change the owner of the whole prefix.
 
 ## Behavior that setup changes
 
-Auto-updates are off for the tools that setup pins. Use **Update tools**
-instead.
+Setup turns off the auto-updates of these tools. Use **Update tools**
+instead. Other tools, such as T3 Code on macOS and Windows, update themselves.
 
 | Tool | Switch |
 |---|---|
@@ -154,9 +158,10 @@ with `sudo -e <file>`, not `sudo nvim`.
 ## Git privacy guard
 
 The guard sets `user.useConfigOnly = true` and points `core.hooksPath` to
-`git/hooks` in the checkout. In a clone with a remote, it stops a commit or a
-push that has an address that is not public. It checks the author, committer,
-tagger, message and ref name. Public addresses are the GitHub and GitLab
+`git/hooks` in the checkout. In a clone with a remote, it stops a commit when
+the author or committer address is not public. Before a push, it checks each
+new commit and tag: the author, committer, tagger, message and ref name. Public
+addresses are the GitHub and GitLab
 noreply addresses, the Anthropic and OpenAI noreply addresses, the GitHub
 web-flow committer and the reserved example domains.
 
@@ -359,8 +364,8 @@ with any key remapper, your own programs can then read keystrokes.
 | `Ctrl+Cmd+Space` | Emoji picker. |
 | `Cmd+Option+Esc` | Open Resources or System Monitor. |
 
-In a terminal, only these `Cmd` keys work, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D`
-stay distinct:
+In a terminal, these `Cmd` keys and the line keys above work. Other `Cmd` keys
+do nothing, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay distinct:
 
 | Keys | Result |
 |---|---|
@@ -530,16 +535,10 @@ needs a terminal that allows it.
 
 ## Development
 
-Run `make hooks` one time in each clone. Then run the local gate before a pull
-request:
-
-```bash
-make ci
-```
-
-On Windows, run `.\test.ps1`. [CLAUDE.md](CLAUDE.md) lists the commands and the
-rules for changes. [docs/RELEASING.md](docs/RELEASING.md) describes a release.
-Report a vulnerability as [SECURITY.md](SECURITY.md) describes.
+Run `make hooks` one time in each clone. [CLAUDE.md](CLAUDE.md) lists the test
+commands and the rules for changes. [docs/RELEASING.md](docs/RELEASING.md)
+describes a release. Report a vulnerability as [SECURITY.md](SECURITY.md)
+describes.
 
 ## License
 

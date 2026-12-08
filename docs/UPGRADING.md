@@ -1,8 +1,12 @@
 # Upgrading
 
-Use this guide when **Update tools** cannot move your machine. The causes are
-an old checkout, an old release or an interrupted operation. For a normal
-update, see the [README](../README.md).
+Use this guide in one of these cases:
+
+- Your checkout is from before the history rewrite of November 2026.
+- Your machine runs a release before v1.2.0.
+- An operation stopped, and you already updated the checkout.
+
+For a normal update, see the [README](../README.md).
 
 ## From a checkout before the history rewrite
 
@@ -108,7 +112,9 @@ Get-ChildItem -LiteralPath $cache -Filter 'dotfiles-*.exe' -File |
     }
 ```
 
-Run that executable with its original checkout:
+Run that executable with its original checkout. For a migrate operation, use
+the v1.0.1 executable and checkout, and change `setup` to `migrate` in the
+command:
 
 ```bash
 DOTFILES_CHECKOUT='/absolute/path/to/original-checkout' DOTFILES_ENTRYPOINT=setup \
@@ -125,9 +131,6 @@ try {
     $env:DOTFILES_CHECKOUT, $env:DOTFILES_ENTRYPOINT = $oldCheckout, $oldEntrypoint
 }
 ```
-
-For a migrate operation, use the v1.0.1 executable and checkout, and set
-`DOTFILES_ENTRYPOINT=migrate`.
 
 If no cached executable matches, keep the transaction. Get the original binary
 back, or rebuild it exactly, and check its SHA-256 before you resume. A

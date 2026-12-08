@@ -6,9 +6,9 @@ code must keep and the test commands are in [CLAUDE.md](../CLAUDE.md).
 
 ## Native tests
 
-Most tests named `TestNative*` change the real machine: packages, fonts, known
-folders or GUI apps. Each one skips unless an opt-in `DOTFILES_TEST_*`
-variable is set. `.github/workflows/installer-engine.yml` shows which job sets
+Tests that install packages, fonts or GUI apps, or change known folders, skip
+unless an opt-in `DOTFILES_TEST_*` variable is set. Most of them are named
+`TestNative*`. `.github/workflows/installer-engine.yml` shows which job sets
 which variable.
 
 Do not set these variables on a workstation. Some tests remove packages from

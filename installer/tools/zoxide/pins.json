@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.zoxide": {
+      "darwin/arm64": {
+        "version": "0.11.0",
+        "url": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "9839424d03dd917b1042f5a2382d23f8681d190542a3983c81a653265db3b1a8",
+        "format": "tar.gz",
+        "commands": {
+          "zoxide": "zoxide"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "linux/arm64": {
+        "version": "0.11.0",
+        "url": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-aarch64-unknown-linux-musl.tar.gz",
+        "sha256": "e45793bd38b9ef8aedfda080180a8e34a34ff09a66b0c01f4c610d7ef0ee1bf5",
+        "format": "tar.gz",
+        "commands": {
+          "zoxide": "zoxide"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "windows/amd64": {
+        "version": "0.11.0",
+        "url": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-pc-windows-msvc.zip",
+        "sha256": "cfc6e70f4daa794502023f90eb810756e678e90c7c98d8b95e55c26daa25c6e8",
+        "format": "zip",
+        "commands": {
+          "zoxide": "zoxide.exe"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "linux/amd64": {
+        "version": "0.11.0",
+        "url": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "566b8401ac2bf1bb8e3c7f823fc7061624b86ad330862ba99bcebd478dce19b0",
+        "format": "tar.gz",
+        "commands": {
+          "zoxide": "zoxide"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      }
+    }
+  }
+}

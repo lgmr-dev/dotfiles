@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.lazygit": {
+      "darwin/arm64": {
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_darwin_arm64.tar.gz",
+        "sha256": "aa022063125f758ba32acde9f983d86cf61ed29251bc591e15c663ff9db97f08",
+        "format": "tar.gz",
+        "commands": {
+          "lazygit": "lazygit"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "linux/arm64": {
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_arm64.tar.gz",
+        "sha256": "9d526b51c288110f5bf5d799075ba877705d350ca19537d2b8d8a7c8e5c2b1db",
+        "format": "tar.gz",
+        "commands": {
+          "lazygit": "lazygit"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "linux/amd64": {
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz",
+        "sha256": "0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87",
+        "format": "tar.gz",
+        "commands": {
+          "lazygit": "lazygit"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "windows/amd64": {
+        "version": "0.67.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_windows_x86_64.zip",
+        "sha256": "beda3b6aa59d78224264d2b98748c231bb34b66525e5553b66af7c854a64a24e",
+        "format": "zip",
+        "commands": {
+          "lazygit": "lazygit.exe"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      }
+    }
+  }
+}

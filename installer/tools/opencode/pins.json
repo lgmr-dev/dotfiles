@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.opencode": {
+      "darwin/arm64": {
+        "version": "2.4.5",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.5/opencode-darwin-arm64.zip",
+        "sha256": "97077ee772f5ec5f6a5ab9c8365b1022c3fe83368f4aec83d38eb544dfb3400e",
+        "format": "zip",
+        "commands": {
+          "opencode": "opencode"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      },
+      "linux/amd64": {
+        "version": "2.4.5",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.5/opencode-linux-x64-baseline.tar.gz",
+        "sha256": "51a439e5522d4dd05c2ac8e97cf3cfddeffdc3d4116f644acb901741d940fdff",
+        "format": "tar.gz",
+        "commands": {
+          "opencode": "opencode"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "libc": "glibc"
+      },
+      "linux/arm64": {
+        "version": "2.4.5",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.5/opencode-linux-arm64.tar.gz",
+        "sha256": "d9728b00903624972871c9c19d5c66a1851f8499d532c93666acf5a465454a5e",
+        "format": "tar.gz",
+        "commands": {
+          "opencode": "opencode"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "libc": "glibc"
+      },
+      "windows/amd64": {
+        "version": "2.4.5",
+        "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.5/opencode-windows-x64-baseline.zip",
+        "sha256": "ed2ae9dc00d7f268bc96f456eb4d61297a0001a12d3eeaf87dd115bffc9bb0a8",
+        "format": "zip",
+        "commands": {
+          "opencode": "opencode.exe"
+        },
+        "bin_dirs": [
+          "."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.superfile": {
+      "darwin/arm64": {
+        "version": "1.6.1",
+        "url": "https://github.com/yorukot/superfile/releases/download/v1.6.1/superfile-darwin-v1.6.1-arm64.tar.gz",
+        "sha256": "4d2e4c028b5cc870d0b3afcef88dd501fcf0d4d982ea3301f687ffd446821cb9",
+        "format": "tar.gz",
+        "commands": {
+          "spf": "spf"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 2
+      },
+      "linux/amd64": {
+        "version": "1.6.1",
+        "url": "https://github.com/yorukot/superfile/releases/download/v1.6.1/superfile-linux-v1.6.1-amd64.tar.gz",
+        "sha256": "2ab6872fee8fb2d6d120503f964cc693cf5ce328afedbe3988729593870c570e",
+        "format": "tar.gz",
+        "commands": {
+          "spf": "spf"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 2
+      },
+      "linux/arm64": {
+        "version": "1.6.1",
+        "url": "https://github.com/yorukot/superfile/releases/download/v1.6.1/superfile-linux-v1.6.1-arm64.tar.gz",
+        "sha256": "643d123cc957b23f871cf9fca873e7bf22452640b8dc0fb87d2bd51722ddf5ed",
+        "format": "tar.gz",
+        "commands": {
+          "spf": "spf"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 2
+      },
+      "windows/amd64": {
+        "version": "1.6.1",
+        "url": "https://github.com/yorukot/superfile/releases/download/v1.6.1/superfile-windows-v1.6.1-amd64.zip",
+        "sha256": "dd7156c51bbbba7a0a0d1fcb10ebf60560762c4917729c40450641e27e2cb7c5",
+        "format": "zip",
+        "commands": {
+          "spf": "spf.exe"
+        },
+        "bin_dirs": [
+          "."
+        ],
+        "strip_components": 2
+      }
+    }
+  }
+}

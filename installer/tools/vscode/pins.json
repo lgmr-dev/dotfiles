@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.vscode": {
+      "windows/amd64": {
+        "version": "1.149.0",
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/fd90a6deb021003d28f232fd2199a70348aa3d28/VSCode-win32-x64-1.149.0.zip",
+        "sha256": "91bf0866248dbcfef83a948e41e5c35b9e3c22b2b94563ec5af8b8fa6fcb47db",
+        "format": "zip",
+        "commands": {
+          "code": "bin/code.cmd"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "required_files": [
+          "Code.exe",
+          "fd90a6deb0/resources/app/product.json",
+          "fd90a6deb0/resources/app/out/cli.js",
+          "fd90a6deb0/ffmpeg.dll",
+          "fd90a6deb0/libEGL.dll",
+          "fd90a6deb0/icudtl.dat"
+        ]
+      }
+    },
+    "vscode.rose-pine": {
+      "darwin/arm64": {
+        "version": "2.15.2",
+        "url": "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/mvllow/vsextensions/rose-pine/2.15.2/vspackage",
+        "sha256": "e635e508593ff3a04bd72a234d1ba14734b75ea730702a65fe0980a5c4dd941c",
+        "format": "zip",
+        "commands": {},
+        "bin_dirs": [],
+        "required_files": [
+          "extension/package.json",
+          "extension/LICENSE.txt",
+          "extension/themes/rose-pine-color-theme.json",
+          "extension/themes/rose-pine-no-italics-color-theme.json",
+          "extension/themes/rose-pine-moon-color-theme.json",
+          "extension/themes/rose-pine-moon-no-italics-color-theme.json",
+          "extension/themes/rose-pine-dawn-color-theme.json",
+          "extension/themes/rose-pine-dawn-no-italics-color-theme.json",
+          "extension/icons/rose-pine-icon-theme.json"
+        ]
+      },
+      "linux/amd64": {
+        "version": "2.15.2",
+        "url": "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/mvllow/vsextensions/rose-pine/2.15.2/vspackage",
+        "sha256": "e635e508593ff3a04bd72a234d1ba14734b75ea730702a65fe0980a5c4dd941c",
+        "format": "zip",
+        "commands": {},
+        "bin_dirs": [],
+        "required_files": [
+          "extension/package.json",
+          "extension/LICENSE.txt",
+          "extension/themes/rose-pine-color-theme.json",
+          "extension/themes/rose-pine-no-italics-color-theme.json",
+          "extension/themes/rose-pine-moon-color-theme.json",
+          "extension/themes/rose-pine-moon-no-italics-color-theme.json",
+          "extension/themes/rose-pine-dawn-color-theme.json",
+          "extension/themes/rose-pine-dawn-no-italics-color-theme.json",
+          "extension/icons/rose-pine-icon-theme.json"
+        ]
+      },
+      "linux/arm64": {
+        "version": "2.15.2",
+        "url": "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/mvllow/vsextensions/rose-pine/2.15.2/vspackage",
+        "sha256": "e635e508593ff3a04bd72a234d1ba14734b75ea730702a65fe0980a5c4dd941c",
+        "format": "zip",
+        "commands": {},
+        "bin_dirs": [],
+        "required_files": [
+          "extension/package.json",
+          "extension/LICENSE.txt",
+          "extension/themes/rose-pine-color-theme.json",
+          "extension/themes/rose-pine-no-italics-color-theme.json",
+          "extension/themes/rose-pine-moon-color-theme.json",
+          "extension/themes/rose-pine-moon-no-italics-color-theme.json",
+          "extension/themes/rose-pine-dawn-color-theme.json",
+          "extension/themes/rose-pine-dawn-no-italics-color-theme.json",
+          "extension/icons/rose-pine-icon-theme.json"
+        ]
+      },
+      "windows/amd64": {
+        "version": "2.15.2",
+        "url": "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/mvllow/vsextensions/rose-pine/2.15.2/vspackage",
+        "sha256": "e635e508593ff3a04bd72a234d1ba14734b75ea730702a65fe0980a5c4dd941c",
+        "format": "zip",
+        "commands": {},
+        "bin_dirs": [],
+        "required_files": [
+          "extension/package.json",
+          "extension/LICENSE.txt",
+          "extension/themes/rose-pine-color-theme.json",
+          "extension/themes/rose-pine-no-italics-color-theme.json",
+          "extension/themes/rose-pine-moon-color-theme.json",
+          "extension/themes/rose-pine-moon-no-italics-color-theme.json",
+          "extension/themes/rose-pine-dawn-color-theme.json",
+          "extension/themes/rose-pine-dawn-no-italics-color-theme.json",
+          "extension/icons/rose-pine-icon-theme.json"
+        ]
+      }
+    }
+  }
+}

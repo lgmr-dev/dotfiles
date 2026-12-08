@@ -1,0 +1,348 @@
+{
+  "schema": 1,
+  "resources": {
+    "tool.rust": {
+      "windows/amd64": {
+        "version": "1.100.1",
+        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.gz",
+        "sha256": "a7b9a26622f73a766420dfda1537b9db46e8bb824f61cad5723e2084353bfc20",
+        "format": "tar.gz",
+        "strip_components": 1,
+        "commands": {
+          "rustc": "bin/rustc.exe",
+          "cargo": "bin/cargo.exe",
+          "rustfmt": "bin/rustfmt.exe",
+          "cargo-fmt": "bin/cargo-fmt.exe",
+          "cargo-clippy": "bin/cargo-clippy.exe",
+          "clippy-driver": "bin/clippy-driver.exe"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "required_files": [
+          "lib/rustlib/src/rust/library/core/src/lib.rs"
+        ],
+        "rust_target": "x86_64-pc-windows-msvc",
+        "windows_rust_launcher": {
+          "revision": 1
+        },
+        "rust_components": [
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "3c798b63cca76130374776b2d766aa54a12ce76f869b426e0e8eea333babf07c",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "cargo/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "9c84d2c6d08edc061bb86653995dc371d15a2a698b6f7c2b2f05f8e4bc591dbb",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-std-x86_64-pc-windows-msvc/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "289b04844a70ca878ba4a9708ca0dc3f0f6b1d77b9093c0ecdfbe14f5443a3b1",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rustfmt-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "38e228a5f77319680d394be0be1178a0d7e29b816f911697096405975ac5d711",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "clippy-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
+            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-src/manifest.in"
+            ]
+          }
+        ]
+      },
+      "darwin/arm64": {
+        "version": "1.100.1",
+        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-aarch64-apple-darwin.tar.gz",
+        "sha256": "587b18cf659f0e559485c4cf37eae773bba70b416b6cb9d5a5ce54dcd128fd20",
+        "format": "tar.gz",
+        "strip_components": 1,
+        "commands": {
+          "rustc": "bin/rustc",
+          "cargo": "bin/cargo",
+          "rustfmt": "bin/rustfmt",
+          "cargo-fmt": "bin/cargo-fmt",
+          "cargo-clippy": "bin/cargo-clippy",
+          "clippy-driver": "bin/clippy-driver"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "required_files": [
+          "lib/rustlib/src/rust/library/core/src/lib.rs"
+        ],
+        "rust_target": "aarch64-apple-darwin",
+        "rust_components": [
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-aarch64-apple-darwin.tar.gz",
+            "sha256": "38746e6966b59952ef65d26ecf0a43739674c0f66e9864b0c326259c9ddbb4b7",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "cargo/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-aarch64-apple-darwin.tar.gz",
+            "sha256": "ef8d90d82e0b10592f1408c5626be69db3b2f84d08cd2ad972d86393eb63df99",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-std-aarch64-apple-darwin/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-aarch64-apple-darwin.tar.gz",
+            "sha256": "9c843275f2b1ed136ac5333b514dad7ca34c0834408f45ea07285cf94ca964cc",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rustfmt-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-aarch64-apple-darwin.tar.gz",
+            "sha256": "a537fa8ff572b61852114c2af1245b2104617d3a8cadaa0736010d47411ba476",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "clippy-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
+            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-src/manifest.in"
+            ]
+          }
+        ]
+      },
+      "linux/amd64": {
+        "version": "1.100.1",
+        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "11c38d8d8e935a7ad871227d51053eb7f8d0a9e3c998b6f500d7ad35eb4120d9",
+        "format": "tar.gz",
+        "strip_components": 1,
+        "commands": {
+          "rustc": "bin/rustc",
+          "cargo": "bin/cargo",
+          "rustfmt": "bin/rustfmt",
+          "cargo-fmt": "bin/cargo-fmt",
+          "cargo-clippy": "bin/cargo-clippy",
+          "clippy-driver": "bin/clippy-driver"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "required_files": [
+          "lib/rustlib/src/rust/library/core/src/lib.rs"
+        ],
+        "rust_target": "x86_64-unknown-linux-gnu",
+        "rust_components": [
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "965d154ea193f8f446482b627bf636690923ea05acebc95a54ffc9545065ed96",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "cargo/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "ceaa1fd4662ec04a1d3008f3d4bfe9f781773ae6e25eedb3419b348a72a9db40",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-std-x86_64-unknown-linux-gnu/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "e73a3fd54bc05f9924f8ba7307409aede3ce58752f70f58582ed6f2e0f44cb16",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rustfmt-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "ff6f7b4a63c62382e26d5cf7c85e73d95a53014851086034aa0ed1c0cf815160",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "clippy-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
+            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-src/manifest.in"
+            ]
+          }
+        ],
+        "libc": "glibc"
+      },
+      "linux/arm64": {
+        "version": "1.100.1",
+        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
+        "sha256": "c7d99abaedc213b0d0f2671d1fab706547e54f88f1682d62d777f2cca80fd751",
+        "format": "tar.gz",
+        "strip_components": 1,
+        "commands": {
+          "rustc": "bin/rustc",
+          "cargo": "bin/cargo",
+          "rustfmt": "bin/rustfmt",
+          "cargo-fmt": "bin/cargo-fmt",
+          "cargo-clippy": "bin/cargo-clippy",
+          "clippy-driver": "bin/clippy-driver"
+        },
+        "bin_dirs": [
+          "bin"
+        ],
+        "required_files": [
+          "lib/rustlib/src/rust/library/core/src/lib.rs"
+        ],
+        "rust_target": "aarch64-unknown-linux-gnu",
+        "rust_components": [
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "f5093f119f1390caea4acbc7d97476e53b88f959964ebfe57718773c7ed693b7",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "cargo/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "49d26d5591cb129588397dfb4fd3156206a9f5ab8323bb189533536f0fc88ba0",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-std-aarch64-unknown-linux-gnu/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "06258630c287f2eec499aa6d4bee8c5ad0f74540454b241efa58520990174492",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rustfmt-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "fb0a050057051b2a507b8f1bc63f994bb096ff96c2796e1365911fac5ca19868",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "clippy-preview/manifest.in"
+            ]
+          },
+          {
+            "version": "1.100.1",
+            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
+            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "format": "tar.gz",
+            "strip_components": 1,
+            "commands": {},
+            "bin_dirs": [],
+            "required_files": [
+              "rust-src/manifest.in"
+            ]
+          }
+        ],
+        "libc": "glibc"
+      }
+    }
+  }
+}

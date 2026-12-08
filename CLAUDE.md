@@ -124,7 +124,7 @@ it over. A weekly PR with `needs-owner` stays with the owner.
   and fzf own them.
 - Do not pin applications to AeroSpace workspaces.
 - Archive and Linux Code DEB pins change only with review and native runtime
-  proof. The archive pin workflow never merges.
+  proof.
 - Do not suppress `PSUseSingularNouns`. PowerShell helpers use singular nouns.
 - Other distributions, Linuxbrew, musl and Intel macOS are out of scope.
 

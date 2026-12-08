@@ -46,9 +46,11 @@ To change the required checks:
    each new check.
 2. Save the live settings of both layers, so that you can restore them.
 3. With the owner's approval, replace the required checks in the integrity
-   ruleset and in the classic branch protection. Keep all other rules.
-4. Read back both layers. Make sure that each new check now gates the PR. The
-   owner decides about the merge.
+   ruleset and in the classic branch protection. Keep all other rules, also
+   strict mode.
+4. Read back both layers. Make sure that strict mode is on, that GitHub
+   Actions is the source of each required check and that each new check gates
+   the PR. The owner decides about the merge.
 5. After the merge, and only while all three rulesets are active, run
    `scripts/apply-repo-safeguards.sh` on `main`. Its preflight fails when a
    ruleset is disabled.

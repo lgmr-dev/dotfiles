@@ -1,7 +1,8 @@
 # Releasing dotfiles
 
-A merge that changes `version` in `release/manifest.json` publishes that
-version through [release.yml](../.github/workflows/release.yml). Merge is an
+A merge that changes `version` in `release/manifest.json` starts
+[release.yml](../.github/workflows/release.yml), which certifies and publishes
+that version. Merge is an
 owner action. Nobody runs a release command by hand.
 
 ## Release a version

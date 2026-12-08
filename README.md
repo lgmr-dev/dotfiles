@@ -56,9 +56,8 @@ instead.
    --tags` and check out the target tag.
 4. Open setup again and choose **Update tools**.
 
-Update installs the versions that this checkout pins. It does not get the
-latest version of a tool. The one exception is Sentinel: Update installs its
-latest release.
+Update installs the versions that this checkout pins. Sentinel is the one
+exception: Update installs its latest release.
 
 After a checkout update that changes the Neovim pins, run **Update tools**
 before you open Neovim. Until then, Lazy stops at startup and Mason disables
@@ -71,12 +70,13 @@ conditions are true:
 
 - Setup installed it.
 - You did not change it.
-- No other tool uses it.
+- Setup finds no other tool that uses it.
 
 When you did not change a managed configuration, setup restores the
 configuration that it replaced. Tools that were there before stay. Personal
-data, histories and credentials stay. The removal of an unused machine-wide
-dependency is a separate checkbox in the review.
+data, histories and credentials stay. A shared or machine-wide dependency goes
+only when you tick its checkbox in the review, because setup cannot see each
+outside use.
 
 ## If a run stops
 

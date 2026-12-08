@@ -69,15 +69,16 @@ A scheduled maintenance agent merges the PRs of the pin bot and Renovate for
 the owner. It merges a bot PR without a change only when the bot verified each
 tool. The required checks must also pass on a head that is current with `main`.
 
-When a bot PR fails, the agent replaces it with its own PR. That PR checks each
-new SHA-256 against the publisher's digest, or against the commit for a pin
-that names a commit. It moves coupled pins together and
-must pass the same native checks. The agent never pushes to a bot branch. It
-puts the `needs-owner` label on a PR that it cannot fix.
+When a bot PR fails, the agent replaces it with its own PR. The agent never
+pushes to a bot branch. It puts the `needs-owner` label on a PR that it cannot
+fix.
 
 The agent also clears the Renovate dashboard. For each item under Pending
-Approval or PR Closed (Blocked) that no bot PR covers, it opens its own PR. A
-major update also needs a review by a second AI model, and the agent changes
+Approval or PR Closed (Blocked) that no bot PR covers, it opens its own PR.
+
+Each PR of the agent checks each new SHA-256 against the publisher's digest, or
+against the commit for a pin that names a commit. It moves coupled pins
+together and must pass the same native checks as a bot PR. A major update also needs a review by a second AI model, and the agent changes
 the code that the major update needs. The agent never approves a dashboard
 item. It opens a `needs-owner` issue for an item that needs the owner or that
 still fails after one fix.

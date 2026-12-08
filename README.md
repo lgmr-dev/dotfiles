@@ -167,12 +167,13 @@ with `sudo -e <file>`, not `sudo nvim`.
 
 The guard sets `user.useConfigOnly = true` and points `core.hooksPath` to
 `git/hooks` in the checkout. In a clone with a remote, it stops a commit when
-the author or committer has an address that is not public, also inside the
-name. Before a push, it checks
-each new commit and tag: the author, committer, tagger, signature, message and
-ref name. Public addresses include the GitHub and GitLab noreply addresses, the
-Anthropic and OpenAI noreply addresses, the GitHub web-flow committer and the
-reserved example domains. `git/hooks/guard` has the full list.
+the author or committer has an address that is not on its allowlist, also
+inside the name. Before a push, it checks each new commit and tag: the author,
+committer, tagger, signature, message and ref name. The allowlist has the
+GitHub and GitLab noreply addresses, `noreply`, `support` and `web-flow` at
+`github.com`, the Anthropic and OpenAI noreply addresses and the reserved
+example domains. A real work address fails, also when it is public.
+`git/hooks/guard` has the exact patterns.
 
 After its check, the guard runs the hook of the same name in the `hooks`
 folder of the repository. Git does not run the `reference-transaction`,
@@ -236,8 +237,8 @@ Start it with `herdr`. Herdr runs on macOS, Linux and Windows.
 
 A named Herdr session is a separate server. Attach to it from a normal shell.
 
-Config: `~/.config/herdr/config.toml`, or `%APPDATA%\herdr\config.toml` on
-Windows.
+Config: `herdr/config.toml` in the config folder: `$XDG_CONFIG_HOME`, by
+default `~/.config`. On Windows, `%APPDATA%\herdr\config.toml`.
 
 ### tmux (macOS and Linux)
 
@@ -258,8 +259,8 @@ start. The first start can say `Tmux resurrect file not found!`.
 | Prefix, `w` | Session, window and pane tree. |
 | Prefix, `d` | Detach. |
 | Prefix, `r` | Reload the config. |
-| Prefix, `Ctrl+S` | Save the session. |
-| Prefix, `Ctrl+R` | Restore the session. |
+| Prefix, `Ctrl+S` | Save the session layout. |
+| Prefix, `Ctrl+R` | Restore the session layout. |
 
 To copy: press prefix, `[`. Move with vi keys, press `v` to select and `y` to
 copy to the system clipboard. Prefix, `]` pastes.
@@ -482,8 +483,8 @@ The leader is Space. Press `<leader>?` to see the keys of the current buffer.
 `:w` formats the file, with a 10-second limit. If a save fails, `:ConformInfo`
 shows the formatter.
 
-Config: `~/.config/nvim`, or `%LOCALAPPDATA%\nvim` on Windows. Both point to
-`nvim/`.
+Config: `nvim` in the config folder: `$XDG_CONFIG_HOME`, by default
+`~/.config`. On Windows, `%LOCALAPPDATA%\nvim`. Both point to `nvim/`.
 
 ### Shell
 
@@ -507,8 +508,8 @@ In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`,
 
 Put zsh changes in `~/.zshrc.local` and login settings in `~/.zprofile.local`.
 Setup does not change these files. The managed folders come first on `PATH`.
-To override one, add the entry below the managed block in `.zshrc` or
-`.bashrc`, or in `~/.zshrc.local`.
+To use another copy of a managed tool, add its folder to the start of `PATH`
+in `~/.zshrc.local`, or below the managed block in `.zshrc` or `.bashrc`.
 
 lazydocker reads the first config folder that applies:
 

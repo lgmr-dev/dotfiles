@@ -2,8 +2,8 @@
 
 A merge that changes `version` in `release/manifest.json` starts
 [release.yml](../.github/workflows/release.yml), which certifies and publishes
-that version. Merge is an
-owner action. Nobody runs a release command by hand.
+that version. The owner merges, unless the owner gives the merge to an agent
+([CLAUDE.md](../CLAUDE.md#merges)). Nobody runs a release command by hand.
 
 ## Release a version
 

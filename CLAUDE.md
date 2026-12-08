@@ -90,7 +90,7 @@ it over. A weekly PR with `needs-owner` stays with the owner.
 - Saved recipes, schemas and command encodings stay readable in the support
   window. Never change or rewrite them. Run a saved recipe again only to resume
   its own operation. A new recipe gets a new revision.
-- `main` reads each state that a release from v1.2.0 (`supportFloor`) can
+- `main` reads each state that any release from v1.2.0 (`supportFloor`) on can
   leave. Do not remove a reader. `retiredResources` lists the resources that
   only older states hold.
 - State is strict schema-1 JSON. An unknown field fails and does not change the

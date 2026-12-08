@@ -15,6 +15,7 @@ Keep the layers separate. A review bypass must never bypass the integrity
 checks.
 
 On GitHub, only the integrity ruleset is active. The other two are disabled.
+Classic branch protection of `main` is not set.
 
 Automation uses its own GitHub App or bot identity without the administration
 permission. One exception exists: the owner's scheduled maintenance agent
@@ -44,13 +45,22 @@ To change the required checks:
 
 1. On the exact head of the PR, get a successful run from GitHub Actions for
    each new check.
-2. Save the live settings of both layers, so that you can restore them.
+2. Save the live settings of the integrity ruleset and of the classic branch
+   protection, when it is set, so that you can restore them.
 3. With the owner's approval, replace the required checks in the integrity
-   ruleset and in the classic branch protection. Keep all other rules, also
-   strict mode.
-4. Read back both layers. Make sure that strict mode is on, that GitHub
-   Actions is the source of each required check and that each new check gates
-   the PR. The owner decides about the merge.
+   ruleset, and in the classic branch protection when it is set. Keep all
+   other rules, also strict mode.
+4. Read back each layer that is set. Make sure that strict mode is on, that
+   GitHub Actions is the source of each required check and that each new check
+   gates the PR. The owner decides about the merge. These commands only read. The
+   last one returns HTTP 404 when classic branch protection is not set.
+
+   ```bash
+   gh api repos/lgmr-dev/dotfiles/rulesets --jq '.[] | {id, name, enforcement}'
+   gh api repos/lgmr-dev/dotfiles/rulesets/<integrity-id>
+   gh api repos/lgmr-dev/dotfiles/branches/main/protection/required_status_checks
+   ```
+
 5. After the merge, and only while all three rulesets are active, run
    `scripts/apply-repo-safeguards.sh` on `main`. Its preflight fails when a
    ruleset is disabled.

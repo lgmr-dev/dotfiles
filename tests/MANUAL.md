@@ -88,8 +88,8 @@ sessions and sign-in stay.
   1. Run setup and adopt the personal file. In Neovim,
      `:echo stdpath('config')` shows `nvim` in the redirected local AppData.
      `lazygit --print-config-dir` shows `lazygit` in the redirected local
-     AppData. Herdr starts with `herdr\config.toml` from the redirected roaming
-     AppData. Open PowerShell in ConsoleHost, in the PowerShell ISE and in the
+     AppData. In Herdr, `Ctrl+B`, then `g` opens the navigator, so Herdr reads
+     `herdr\config.toml` from the redirected roaming AppData. Open PowerShell in ConsoleHost, in the PowerShell ISE and in the
      PowerShell Integrated Console of VS Code. In each host,
      `$PROFILE.CurrentUserAllHosts` is in the redirected Documents and
      `$global:DotfilesShellReady` is `$true`. The standard folders are
@@ -97,5 +97,6 @@ sessions and sign-in stay.
   2. Remove the tools. Setup restores the personal file and deletes the
      managed files that it created. Compare the files with the record from
      before setup.
-- With Windows Terminal Store, Preview or Canary installed, setup leaves their
-  settings unchanged.
+- Install Windows Terminal Store, Preview or Canary. Give each installed one
+  different personal settings and record them. After setup, each settings file
+  is unchanged.

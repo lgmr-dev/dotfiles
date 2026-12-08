@@ -508,16 +508,18 @@ In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`,
 `la`, `lla` and `lt` use `lsd`.
 
 Put zsh changes in `~/.zshrc.local` and login settings in `~/.zprofile.local`.
-Setup does not change these files. The managed `.zshrc` reads `~/.zshrc.local`
-only when the zsh configuration is selected. Keep `~/.zprofile.local` silent
-and free of prompts.
+Setup does not change these files. Keep `~/.zprofile.local` silent and free of
+prompts.
 
 The managed folders come first on `PATH`. To use another copy of a managed
-tool, add its folder to the start of `PATH`:
+tool, add its folder to the start of `PATH` in the startup file of the shell
+that stays open:
 
-- zsh: in `~/.zshrc.local`, or below the managed block in `.zshrc`.
+- zsh: `~/.zshrc.local` when the zsh configuration is selected. Otherwise,
+  below the managed block in `.zshrc`.
 - bash: below the managed block in `.bashrc`. With `zsh from bash terminals`,
-  an interactive bash becomes zsh inside the managed block, so use a zsh file.
+  a bash that a terminal starts changes to zsh inside the managed block. That
+  bash never reads your line, so use the zsh file.
 
 lazydocker reads the first config folder that applies:
 

@@ -65,7 +65,6 @@ To change the required checks:
 
 5. After the merge, and only while all three rulesets are active and classic
    branch protection is set, run `scripts/apply-repo-safeguards.sh` on `main`.
-   Its preflight fails in each other case.
 
 Do not add no-op jobs and do not disable checks to get past this.
 

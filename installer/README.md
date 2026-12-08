@@ -7,13 +7,13 @@ code must keep and the test commands are in [CLAUDE.md](../CLAUDE.md).
 ## Native tests
 
 Tests that install packages, fonts or GUI apps, or change known folders, skip
-unless an opt-in `DOTFILES_TEST_*` variable is set. Most of them are named
-`TestNative*`. `.github/workflows/installer-engine.yml` shows which job sets
-which variable.
+unless an opt-in variable is set. The variables start with `DOTFILES_TEST_` or
+`DOTFILES_NATIVE_`. Most of these tests are named `TestNative*`.
+`.github/workflows/installer-engine.yml` shows which job sets which variable.
 
-Do not set these variables on a workstation. Some tests remove packages from
-the runner to get a clean baseline. `DOTFILES_TEST_NATIVE_PACKAGES=1` with
-`GITHUB_ACTIONS=true` is one example.
+Do not run the tests that change the host on a workstation. Some remove
+packages from the runner to get a clean baseline.
+`DOTFILES_TEST_NATIVE_PACKAGES=1` with `GITHUB_ACTIONS=true` is one example.
 
 Two groups are safe to run on a development machine. Run them from the
 repository root:

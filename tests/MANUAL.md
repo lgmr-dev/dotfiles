@@ -80,10 +80,13 @@ sessions and sign-in stay.
 
 ## Windows
 
-- Redirect Documents, local AppData and roaming AppData to different folders.
-  Put one on another drive and use a path with spaces. Run setup. Neovim,
-  lazygit, Herdr, PowerShell and VS Code use the redirected paths, and the
-  standard folders under your profile stay unchanged. Remove the tools.
-  Setup restores the original files in the redirected folders.
+- Use a disposable Windows account. Redirect Documents, local AppData and
+  roaming AppData to different folders. Put one on another drive and use a
+  path with spaces. Put one personal configuration file in a redirected folder
+  and record its content. Record the standard folders under your profile.
+  1. Run setup and adopt the personal file. Neovim, lazygit, Herdr, PowerShell
+     and VS Code use the redirected paths. The standard folders are unchanged.
+  2. Remove the tools. Setup restores the personal file and deletes the
+     managed files that it created.
 - With Windows Terminal Store, Preview or Canary installed, setup leaves their
   settings unchanged.

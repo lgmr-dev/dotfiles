@@ -21,9 +21,9 @@ links back to the checkout. On Windows, setup copies it, and Neovim uses a
 junction to the checkout.
 
 Run setup as your normal user, not with `sudo` or as administrator. When a
-change that you approved needs administrator rights, setup asks for the `sudo`
-password on macOS and Linux. On Windows, the vendor installer shows the
-Windows elevation prompt.
+change that you approved needs administrator rights, setup can ask for the
+`sudo` password on macOS and Linux. On Windows, setup asks Windows to elevate
+the vendor installer, and Windows shows its elevation prompt.
 
 ```bash
 git clone https://github.com/lgmr-dev/dotfiles.git ~/dotfiles
@@ -507,6 +507,9 @@ Put zsh changes in `~/.zshrc.local` and login settings in `~/.zprofile.local`.
 Setup does not change these files. The managed folders come first on `PATH`.
 To override one, add the entry below the managed block in `.zshrc` or
 `.bashrc`, or in `~/.zshrc.local`.
+
+lazydocker does not read the managed config when `CONFIG_DIR` is set, or when
+a `jesseduffield/lazydocker` folder exists next to the managed config folder.
 
 For lazydocker with Podman on Linux, run
 `systemctl --user enable --now podman.socket` one time. Then add this line to

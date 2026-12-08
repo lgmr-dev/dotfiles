@@ -47,8 +47,7 @@ opens one grouped PR with each verified update. The PR must pass the native
 checks that protect `main`. The workflow never merges.
 
 The bot stays in the pinned major version, never moves a pin back and skips
-prereleases. A GitHub recipe release and a Copilot release must be three days
-old. The workflow pushes with the
+prereleases. The workflow pushes with the
 GitHub App in `AGENT_PINS_APP_CLIENT_ID` and `AGENT_PINS_APP_PRIVATE_KEY`, so
 that its push starts the required checks.
 

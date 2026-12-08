@@ -60,7 +60,8 @@ Run `herdr` and start three agents in separate panes.
    focuses agent 1.
 6. On Windows, run `Write-Output dotfiles-check` in PowerShell 7. Open a new
    Herdr pane and type `Write-Output dot`. The prediction list shows the
-   earlier command.
+   earlier command. In that pane, `Esc` makes the cursor a block, `i` makes it
+   a beam again, and `Ctrl+R` opens the history picker.
 
 ## Clipboard
 

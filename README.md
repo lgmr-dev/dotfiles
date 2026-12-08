@@ -75,12 +75,16 @@ Untick a tool in **Choose tools**. Setup removes a resource only when these
 conditions are true:
 
 - Setup installed it.
-- You did not change it.
+- Its recorded identity still matches. For most resources, this means that you
+  did not change it.
 - Setup finds no other tool that uses it.
 
-Zen and T3 Code on macOS update themselves. For these apps, setup checks the
-developer signature at the recorded path, not the bytes. It cannot tell a copy
-that you install again from the same developer from an app update.
+Zen and T3 Code update themselves, so setup does not compare their bytes:
+
+- On macOS, setup checks the developer signature at the recorded path. If you
+  install the app again from the same developer, setup removes that copy.
+- On Windows, setup runs the signed T3 Code uninstaller. It treats an edit of
+  the unsigned app files as an app update.
 
 When you did not change a managed configuration, setup restores the
 configuration that it replaced. Tools that were there before stay. Personal
@@ -124,8 +128,9 @@ Then retry the removal in setup. Do not change the owner of the whole prefix.
 
 ## Behavior that setup changes
 
-Setup turns off the auto-updates of these tools. Use **Update tools**
-instead. Other tools, such as T3 Code on macOS and Windows, update themselves.
+Setup turns off the auto-updates of these tools. Use **Update tools** instead.
+Other tools, such as Zen on macOS and T3 Code on macOS and Windows, update
+themselves.
 
 | Tool | Where setup turns it off |
 |---|---|
@@ -393,7 +398,7 @@ from an SSH login.
 
 | Keys (Mac labels) | Result |
 |---|---|
-| `Cmd` with a letter, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click` | The same key with `Ctrl`, so `Cmd+C` copies. The result of other keys depends on the app. |
+| `Cmd` with a letter, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click`, outside a terminal | The same key with `Ctrl`, so `Cmd+C` copies. The app decides what that key does. `Cmd+H` and `Cmd+M` hide the window. |
 | `Cmd+Left`, `Cmd+Right` | Line start, line end. Add `Shift` to select. |
 | `Cmd+Up`, `Cmd+Down` | Document start, document end. Add `Shift` to select. |
 | `Option+Left`, `Option+Right` | Previous word, next word. |

@@ -30,14 +30,16 @@ pins prove them.
 
 ## Sentinel release
 
-Sentinel has no pin. Setup asks the GitHub API for the latest release, so the
-trust moves to the Sentinel release process. Immutable releases keep each tag on
-its commit. A tag ruleset lets only the owner create, move or delete a `v*`
-tag. An existing, healthy install moves to a new release only through
-**Update tools**.
+Setup installs the latest Sentinel release that the GitHub API reports, so the
+trust moves to the Sentinel release process. `installer/sentinel.go` pins one
+floor release and its commit. Setup uses it only for an install older than the
+floor: to repair it when GitHub cannot be reached, and to remove it. Immutable
+releases keep each tag on its commit. A tag ruleset lets only the owner create,
+move or delete a `v*` tag. An existing, healthy install moves to a new release
+only through **Update tools**.
 
 When `GITHUB_TOKEN` is set, setup sends it only to `https://api.github.com`.
-A redirect to another host does not get it. Setup never writes the token.
+Setup never writes the token.
 
 ## Archive pin proposals
 

@@ -11,14 +11,14 @@ unless an opt-in variable is set. The variables start with `DOTFILES_TEST_` or
 `DOTFILES_NATIVE_`.
 `.github/workflows/installer-engine.yml` shows which job sets which variable.
 
-Do not run the tests that change the host on a workstation. On Linux,
-`DOTFILES_TEST_NATIVE_PACKAGES=1` alone installs and removes APT packages. With
-`GITHUB_ACTIONS=true`, some tests also remove packages from the runner to get a
-clean baseline.
+Do not run the tests that change the host on a workstation.
+`DOTFILES_TEST_NATIVE_PACKAGES=1` alone installs and removes packages. On Linux
+it uses APT. On macOS it adds a fixture tap and installs and removes fixture
+formulas and casks in your Homebrew. With `GITHUB_ACTIONS=true`, some tests also
+remove packages from the runner to get a clean baseline.
 
-Two groups are safe to run on a macOS or Linux development machine. On Windows,
-run them only on a disposable account. Run them from the
-repository root:
+Two groups are safe to run on a macOS or Linux development machine. Run them
+from the repository root:
 
 ```bash
 # Download, install and remove the pinned archives in temporary folders.
@@ -27,3 +27,5 @@ DOTFILES_TEST_ARCHIVES=1 go -C installer test -v -count=1 -run '^TestNativeArchi
 # Read the Homebrew inventory without a change (macOS).
 DOTFILES_TEST_NATIVE_INVENTORY=1 go -C installer test -v -count=1 -run '^TestNativeBrewInventoryReadOnly$' ./...
 ```
+
+On Windows, run these groups only on a disposable account.

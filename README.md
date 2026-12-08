@@ -54,9 +54,9 @@ If you come from a release before v1.2.0, or from a checkout made before the
 history rewrite of November 2026, follow [the upgrade guide](docs/UPGRADING.md)
 instead.
 
-1. Open setup in your current checkout. If the menu offers **Resume
-   interrupted operation**, finish it before you change the checkout. Resume
-   needs the checkout that started the operation.
+1. Open setup in your current checkout. Finish the interrupted operation, if
+   there is one, as [If a run stops](#if-a-run-stops) says. Resume needs the
+   checkout that started the operation.
 2. Commit or save your local changes in the checkout.
 3. On a branch, pull with `git pull --ff-only`. On a tag, run `git fetch
    --tags` and check out the target tag.
@@ -87,9 +87,11 @@ outside use.
 ## If a run stops
 
 Open setup again and choose **Resume interrupted operation**. If setup offers
-**Restore interrupted files** in its place, finish that first. Do not delete the
-state folder to start again. If you already updated the checkout, follow
-[Resume an interrupted operation](docs/UPGRADING.md#resume-an-interrupted-operation).
+**Restore interrupted files** in place of Resume, choose it. It puts back the
+earlier files and cancels the operation. Then make the change again. Do not
+delete the state folder to start again. If you already updated the checkout,
+follow [Resume an interrupted
+operation](docs/UPGRADING.md#resume-an-interrupted-operation).
 
 ## Steps that setup does not do
 
@@ -316,7 +318,7 @@ shortcuts option.
 | `Option+Tab` | Previous workspace | Previous window |
 | `Ctrl+Option+L` or `H` | Focus the window right or left | Next or previous window |
 
-GNOME does not tile windows. On macOS, ``Ctrl+Option+` `` opens and closes the
+On macOS, ``Ctrl+Option+` `` opens and closes the
 Ghostty quick terminal from any app.
 
 #### One-time GNOME setup
@@ -362,7 +364,7 @@ The workspace keys are in [Navigation](#navigation-macos-and-linux).
 | `Ctrl+Option+/` | Tiles. Press again to change the direction. |
 | `Ctrl+Option+,` | Stacked windows. Press again to change the direction. |
 | `Ctrl+Option+F` | Full screen. |
-| `Ctrl+Option+Shift+;` | Service mode: `Esc` reloads, `r` resets the layout, `f` floats the window, Backspace closes the other windows. |
+| `Ctrl+Option+Shift+;` | Service mode: `Esc` reloads, `r` resets the layout, `f` switches the window between floating and tiling, Backspace closes the other windows. |
 
 Do not use the green full-screen button. It moves the window to a macOS Space
 that AeroSpace does not manage.
@@ -546,6 +548,7 @@ changes to zsh inside the managed block, so use the zsh file.
 - Interactive bash: below the managed block in `.bashrc`.
 - Login bash: in the login profile that bash reads, below the line that loads
   the managed shell integration.
+- PowerShell: below the managed block in `$PROFILE.CurrentUserAllHosts`.
 
 lazydocker reads the first config folder that applies:
 

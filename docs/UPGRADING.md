@@ -82,10 +82,10 @@ used before the update, for example from `git reflog`. Restore each local edit
 of a configuration source that you had when you approved the operation. Keep
 the same location, account and state settings.
 
-The diagnostic names an executable SHA-256. It is the hash of the executable
-bytes, not a Git revision and not the cache file name. Find the matching
-executable in the bootstrap cache. Replace the placeholder with the full
-64-character digest:
+When resume cannot start, setup shows an error that names an executable SHA-256.
+It is the hash of the executable bytes, not a Git revision and not the cache
+file name. Find the matching executable in the bootstrap cache. Replace the
+placeholder with the full 64-character digest:
 
 ```bash
 wanted='EXECUTABLE_SHA256_FROM_DIAGNOSTIC'

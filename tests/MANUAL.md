@@ -57,8 +57,9 @@ Run `herdr` and start three agents in separate panes.
 4. Press `Ctrl+B`, then `a`. Herdr focuses agent 3.
 5. Press `Ctrl+B`, then `Ctrl+2`. Then press `Ctrl+B`, then `Shift+A`. Herdr
    focuses agent 1.
-6. On Windows, open a new pane and type the start of an earlier command. The
-   PowerShell prediction list shows that command.
+6. On Windows, run `Write-Output dotfiles-check` in PowerShell 7. Open a new
+   Herdr pane and type `Write-Output dot`. The prediction list shows the
+   earlier command.
 
 ## Clipboard
 

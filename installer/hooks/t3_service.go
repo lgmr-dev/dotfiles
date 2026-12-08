@@ -96,7 +96,7 @@ func (p *T3Service) status(ctx context.Context) (string, error) {
 		return "", nil
 	}
 	if status.Service.InstalledVersion == nil {
-		return "", errors.New("T3 reports an installed service without its release")
+		return "", errors.New("T3 reports an installed service without its release; run `t3 status`, then `t3 service install`")
 	}
 	return *status.Service.InstalledVersion, nil
 }
@@ -152,16 +152,20 @@ func (p *T3Service) move(ctx context.Context, rec engine.Records) error {
 	clear := func() error { return rec.Update(func(s *state.State) error { s.Clear(t3ServiceMark); return nil }) }
 	if _, err := p.Runner.Run(ctx, platform.Command{Path: p.Command, Args: []string{"service", "install", "--base-dir", p.Home}}); err != nil {
 		if _, started := platform.ExitCode(err); !started {
-			return errors.Join(err, clear())
+			return errors.Join(fmt.Errorf("%w; run setup again to repeat the move", err), clear())
 		}
-		return err
+		return fmt.Errorf("%w; run setup again, confirm that the command exited, and setup repeats the move", err)
 	}
 	service, err := p.service(ctx)
 	if err != nil {
-		return err
+		return fmt.Errorf("setup could not read the service after the command: %w; run setup again and confirm that the command exited", err)
 	}
 	if service != p.Release {
-		return fmt.Errorf("T3 reports the service on t3@%q", service)
+		reported := "no installed service"
+		if service != "" {
+			reported = "the service on t3@" + service
+		}
+		return fmt.Errorf("T3 still reports %s. T3 queues the move when setup runs in a T3 Code session: wait until the service restarts, then run setup again and confirm that the command exited", reported)
 	}
 	return clear()
 }
@@ -169,7 +173,9 @@ func (p *T3Service) move(ctx context.Context, rec engine.Records) error {
 // Apply applies the t3 build. Then it moves a background service on an older
 // release to the installed release with `t3 service install`, and reads the
 // service again. The pending mark stays until that read gives the installed
-// release, because T3 queues the move when setup runs in a T3 Code session.
+// release. On Linux, T3 queues the move when setup runs in a T3 Code session,
+// and the read then gives the earlier release. On Windows, T3 records the new
+// release before the queued restart, so the read cannot show that queue.
 // A service on the same or a newer release stays as it is. When the approved
 // review did not name the restart, the service stays and Apply fails, so that
 // the next review names it.
@@ -188,7 +194,7 @@ func (p *T3Service) Apply(ctx context.Context, r catalog.Resource, approved engi
 		return fmt.Errorf("the review did not name the restart of the T3 Code background service on t3@%s; run setup again to review its move to t3@%s", service, p.Release)
 	}
 	if err := p.move(ctx, rec); err != nil {
-		return fmt.Errorf("the T3 Code background service did not move to t3@%s: %w. T3 queues the move when setup runs in a T3 Code session. Run setup again and confirm that the command exited", p.Release, err)
+		return fmt.Errorf("the T3 Code background service did not move to t3@%s: %w", p.Release, err)
 	}
 	return nil
 }

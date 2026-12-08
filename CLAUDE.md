@@ -25,9 +25,9 @@ each step.
 
 ## Safety
 
-- Do not run native package, font or GUI tests on a workstation. Set the
-  `DOTFILES_TEST_*` and `DOTFILES_NATIVE_*` variables on disposable runners
-  only.
+- Do not run native tests that change the host on a workstation.
+  [installer/README.md](installer/README.md#native-tests) names the groups
+  that are safe there.
 - Do not delete state, journals, locks or receipts to get a clean install.
 - Ownership comes only from a provider proof of a recorded operation. Equal
   bytes, a package name or an inventory difference never prove ownership.

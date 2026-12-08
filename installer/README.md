@@ -12,9 +12,8 @@ unless an opt-in variable is set. The variables start with `DOTFILES_TEST_` or
 `.github/workflows/installer-engine.yml` shows which job sets which variable.
 
 Do not run the tests that change the host on a workstation. Some remove
-packages from the runner to get a clean baseline. For example,
-`DOTFILES_TEST_NATIVE_PACKAGES=1` with `GITHUB_ACTIONS=true` removes
-packages.
+packages from the runner to get a clean baseline.
+`DOTFILES_TEST_NATIVE_PACKAGES=1` with `GITHUB_ACTIONS=true` is one of them.
 
 Two groups are safe to run on a development machine. Run them from the
 repository root:

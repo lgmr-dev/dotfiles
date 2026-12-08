@@ -14,9 +14,8 @@ protection of `main`. A checked-in file does not prove the live settings.
 Keep the layers separate. A review bypass must never bypass the integrity
 checks.
 
-On GitHub, only the integrity ruleset is active. The other two are disabled.
-Classic branch protection of `main` is not set. The first command of step 4
-below shows the live state.
+The commands in step 4 below read the live rulesets and the classic branch
+protection.
 
 Automation uses its own GitHub App or bot identity without the administration
 permission. One exception exists: the owner's scheduled maintenance agent
@@ -61,7 +60,7 @@ To change the required checks:
    id=$(gh api repos/lgmr-dev/dotfiles/rulesets \
      --jq '.[] | select(.name == "Protect main: integrity") | .id')
    gh api "repos/lgmr-dev/dotfiles/rulesets/$id"
-   gh api repos/lgmr-dev/dotfiles/branches/main/protection/required_status_checks
+   gh api repos/lgmr-dev/dotfiles/branches/main/protection
    ```
 
 5. After the merge, run `scripts/apply-repo-safeguards.sh` on `main`. The

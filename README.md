@@ -111,9 +111,9 @@ That runtime does not need a separate Codex CLI. See the
 [T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers).
 
 Homebrew changes the owner of the Tailscale formula paths when it starts the
-root service. If a removal then fails on those paths, run only the commands
-that Homebrew prints for those paths. Then open setup again. Do not change the
-owner of the whole prefix.
+root service. If a removal then fails on those paths, fix the owner of only
+the paths that the Homebrew warning lists. Then open setup and retry the
+removal. Do not change the owner of the whole prefix.
 
 ## Behavior that setup changes
 
@@ -135,8 +135,8 @@ installation** reports it, and **Update tools** puts the pinned version back.
 VS Code Settings Sync copies `update.mode` to your other machines. Exclude it
 from sync if those machines must update on their own.
 
-Setup writes these T3 Code settings to `~/.t3/userdata/settings.json`, also
-when `T3CODE_HOME` names another folder:
+Setup writes these T3 Code settings to `~/.t3/userdata/settings.json`. A T3
+server that uses another `T3CODE_HOME` does not read them.
 
 | Setting | Value |
 |---|---|
@@ -173,8 +173,9 @@ Setup never changes your login shell. The `zsh from bash terminals` option
 starts zsh from an interactive bash, for accounts that cannot use `chsh`. Bash
 functions and aliases do not carry over. Put zsh versions in `~/.zshrc.local`.
 
-The Git selection sets `pull.rebase = true` and `fetch.prune = true`. Your
-values in `~/.gitconfig` take precedence.
+The Git selection sets `pull.rebase = true` and `fetch.prune = true`. Your own
+values in `~/.gitconfig`, or below the managed lines in `~/.config/git/config`,
+take precedence.
 
 On macOS and Linux, Neovim becomes `EDITOR` and `VISUAL`. Edit root-owned files
 with `sudo -e <file>`, not `sudo nvim`.
@@ -535,13 +536,12 @@ prompts.
 
 The managed folders come first on `PATH`. To use another copy of a managed
 tool, add its folder to the start of `PATH` in the startup file of the shell
-that stays open:
+that stays open. With `zsh from bash terminals`, a bash that a terminal starts
+changes to zsh inside the managed block, so use the zsh file.
 
 - zsh: `~/.zshrc.local` when the zsh configuration is selected. Otherwise,
   below the managed block in `.zshrc`.
-- Interactive bash: below the managed block in `.bashrc`. With
-  `zsh from bash terminals`, a bash that a terminal starts changes to zsh
-  inside that block and never reads your line. Use the zsh file.
+- Interactive bash: below the managed block in `.bashrc`.
 - Login bash: in the login profile that bash reads, below the line that loads
   the managed shell integration.
 
@@ -570,8 +570,10 @@ connect, with the `DOCKER_HOST` value when one is necessary.
 With Podman, lazydocker can show containers but miss Compose services
 ([upstream issue 676](https://github.com/jesseduffield/lazydocker/issues/676)).
 
-In gh-dash, `M` runs `gh pr merge --admin`. It skips only the rules for which a
-ruleset lists your account as a bypass actor.
+In gh-dash, `M` runs `gh pr merge --admin` on the selected repository. It
+merges past each rule that your account can bypass there: a ruleset that lists
+you as a bypass actor, or classic branch protection that does not include
+administrators.
 
 ### Starship git status
 

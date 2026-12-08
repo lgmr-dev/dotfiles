@@ -13,9 +13,10 @@ your change on a real machine, after setup with the tools selected.
    that it prints. The result is `aerospace/aerospace.toml` in the checkout.
 4. Run `aerospace reload-config --no-gui --dry-run --warnings-as-errors`. It
    exits 0 and prints no warning.
-5. In Neovim, `Alt-h/j/k/l` moves between Neovim windows. In a shell, `Alt-c`
-   opens the fzf directory picker. AeroSpace does not take these keys.
-   `Ctrl-Alt-h/j/k/l` moves the AeroSpace focus.
+5. Alt is the Option key. In Neovim, `Alt+h`, `j`, `k`, `l` moves between
+   Neovim windows. In a shell, `Alt+C` opens the fzf directory picker.
+   AeroSpace does not take these keys. `Ctrl+Option+H`, `J`, `K`, `L` moves the
+   AeroSpace focus.
 
 ## Mac keyboard shortcuts (Linux)
 
@@ -38,6 +39,7 @@ proves what GNOME does with them.
 - Windows Terminal uses the Rose Pine scheme, has no acrylic in the body and
   has acrylic in the tab row. Without a personal default profile, a new tab
   opens PowerShell 7.
+- In zsh, `Esc` makes the cursor a block, and `i` makes it a beam again.
 - The tmux status bar is at the top and is readable. `Ctrl+B`, then `r`,
   reloads the configuration and shows a message.
 - The Starship prompt has no opaque blocks behind the text. The terminal edge

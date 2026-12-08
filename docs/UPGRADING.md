@@ -78,8 +78,9 @@ open the same `setup` again and use its recovery menu. Never delete state,
 locks or journals to get a clean install.
 
 If you already updated, save your edits. Then check out the commit that you
-used before the update, for example from `git reflog`. Keep the same location,
-account and state settings.
+used before the update, for example from `git reflog`. Restore each local edit
+of a configuration source that you had when you approved the operation. Keep
+the same location, account and state settings.
 
 The diagnostic names an executable SHA-256. It is the hash of the executable
 bytes, not a Git revision and not the cache file name. Find the matching

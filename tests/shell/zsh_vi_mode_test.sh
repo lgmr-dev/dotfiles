@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Regression guard for PR-2: command-line vi mode in zshrc.
 #
-# The static half proves the source binds Down and Ctrl-R on both vi keymaps,
-# keeps the KEYTIMEOUT override and registers the cursor hooks. The functional
+# The static half proves the source enables vi mode before the completion and
+# key bindings, binds Down and Ctrl-R on both vi keymaps, keeps the KEYTIMEOUT
+# override and registers the cursor hooks. The functional
 # half sources the real zshrc under `zsh -i` with fzf deliberately off PATH, then
 # inspects the LIVE keymaps, Up included, so a future edit that silently reverts
 # to emacs mode, or drops a keymap, fails here.
@@ -17,23 +18,40 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 # ---- Static structure --------------------------------------------------------
 
-# 1. Down prefix history search bound in BOTH viins and vicmd.
+# 1. `bindkey -v` must run BEFORE the completion/keybinding region, so later
+#    unqualified `bindkey ...` calls (Tab reclaim, Up/Down) land on the active vi
+#    insert keymap. Prove it precedes compinit and every Tab/Up-Down binding.
+awk '
+    /^[[:space:]]*bindkey -v[[:space:]]*$/ { viv = NR }
+    /autoload -Uz compinit/                { if (!compinit) compinit = NR }
+    /bindkey.*fzf-tab-complete/            { last_tab = NR }
+    /bindkey.*up-line-or-beginning-search/ { if (!up) up = NR }
+    END {
+        if (!viv)              { print "no bindkey -v";                exit 1 }
+        if (!(viv < compinit)) { print "bindkey -v not before compinit"; exit 1 }
+        if (!(viv < last_tab)) { print "bindkey -v not before Tab bind";  exit 1 }
+        if (!(viv < up))       { print "bindkey -v not before Up bind";   exit 1 }
+    }
+' "$zshrc" \
+    || fail "zshrc: 'bindkey -v' must precede compinit and the Tab/Up-Down bindings"
+
+# 2. Down prefix history search bound in BOTH viins and vicmd.
 for km in viins vicmd; do
     grep -Fq "bindkey -M $km '^[[B' down-line-or-beginning-search" "$zshrc" \
         || fail "zshrc must bind Down (history search) in $km"
 done
 
-# 2. KEYTIMEOUT set explicitly, with a documented local override path.
+# 3. KEYTIMEOUT set explicitly, with a documented local override path.
 grep -Eq 'KEYTIMEOUT="\$\{DOTFILES_KEYTIMEOUT:-[0-9]+\}"' "$zshrc" \
     || fail "zshrc must set KEYTIMEOUT explicitly with a DOTFILES_KEYTIMEOUT override"
 
-# 3. Ctrl-R history fallback bound in viins+vicmd (fzf overrides when present).
+# 4. Ctrl-R history fallback bound in viins+vicmd (fzf overrides when present).
 for km in viins vicmd; do
     grep -Fq "bindkey -M $km '^R' history-incremental-search-backward" "$zshrc" \
         || fail "zshrc must bind a Ctrl-R history fallback in $km"
 done
 
-# 4. Cursor-shape handling registered via add-zle-hook-widget on keymap-select
+# 5. Cursor-shape handling registered via add-zle-hook-widget on keymap-select
 #    AND line-init (composes with zsh-autosuggestions / starship instead of
 #    clobbering their hooks).
 grep -Eq 'add-zle-hook-widget[[:space:]]+keymap-select[[:space:]]+_dotfiles_vi_cursor_shape' "$zshrc" \

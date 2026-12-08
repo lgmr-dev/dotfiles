@@ -489,6 +489,30 @@ describe("treesitter main migration", function()
     assert.are.same({ max_jobs = 1, summary = true }, received_options)
   end)
 
+  it("guards parser compilation on the tree-sitter CLI being on PATH", function()
+    -- main shells out to `tree-sitter` per parser; without this guard a missing
+    -- CLI dumps one ENOENT error per parser instead of one actionable message.
+    assert.is_truthy(
+      src:match('vim%.fn%.executable%("tree%-sitter"%)'),
+      "must check for the tree-sitter CLI before compiling parsers"
+    )
+    assert.is_truthy(
+      src:match("vim%.notify"),
+      "a missing tree-sitter CLI must surface one actionable warning, not N ENOENT errors"
+    )
+  end)
+
+  it("registers highlighting before FileType fires on real file opens", function()
+    assert.is_truthy(src:match('event%s*=%s*%{ "BufReadPre", "BufNewFile" %}'), "must load before FileType")
+    assert.is_truthy(src:match('nvim_create_autocmd%("FileType"'), "must create a FileType autocmd")
+    assert.is_truthy(src:match('pattern%s*=%s*"%*"'), "FileType autocmd must inspect every detected filetype")
+    assert.is_truthy(
+      src:match("if treesitter_filetype_set%[filetype%] then"),
+      "only parser-backed filetypes should start Tree-sitter"
+    )
+    assert.is_truthy(src:match("pcall%(vim%.treesitter%.start, args%.buf%)"), "missing parsers must not error")
+  end)
+
   it("waits for the parser-update build task before lazy.nvim can advance", function()
     local old_tree_sitter = package.loaded["nvim-treesitter"]
     local received_languages

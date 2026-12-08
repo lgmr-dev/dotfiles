@@ -152,6 +152,11 @@ for workflow in pathlib.Path(".github/workflows").glob("*.yml"):
         if parsed and not re.fullmatch(r"[0-9a-f]{40}", parsed[1]):
             fail(f"{workflow}:{line_number} external action {parsed[0]} must use a full lowercase 40-hex commit SHA")
 
+makefile = pathlib.Path("Makefile").read_text(encoding="utf-8")
+for target in ("test-bootstrap", "test-installer"):
+    if target not in makefile.split("ci:",1)[1].splitlines()[0]:
+        fail(f"canonical ci gate is missing {target}")
+
 script = pathlib.Path("scripts/apply-repo-safeguards.sh")
 script_text = script.read_text(encoding="utf-8")
 for forbidden in (

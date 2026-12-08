@@ -43,4 +43,18 @@ describe("format-on-save autocmds", function()
 
     vim.api.nvim_buf_delete(buf, { force = true })
   end)
+
+  it("keeps Prettier JSON-family output valid for jsonls", function()
+    package.loaded["plugins.conform"] = nil
+    local spec = require("plugins.conform")
+    local prettier = assert(spec.opts.formatters.prettier, "prettier formatter override missing")
+    assert.is_function(prettier.append_args)
+
+    for _, ft in ipairs({ "json", "jsonc", "json5" }) do
+      local buf = vim.api.nvim_create_buf(false, true)
+      vim.bo[buf].filetype = ft
+      assert.are.same({ "--trailing-comma", "none" }, prettier.append_args(prettier, { buf = buf }))
+      vim.api.nvim_buf_delete(buf, { force = true })
+    end
+  end)
 end)

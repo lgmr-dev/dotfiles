@@ -193,8 +193,8 @@ The Git selection sets `pull.rebase = true` and `fetch.prune = true`. Your own
 values in `~/.gitconfig`, or below the managed lines in `git/config` in
 `$XDG_CONFIG_HOME` (by default `~/.config`), take precedence.
 
-On macOS and Linux, Neovim becomes `EDITOR` and `VISUAL`. Edit root-owned files
-with `sudo -e <file>`, not `sudo nvim`.
+On macOS and Linux, the Neovim selection makes Neovim `EDITOR` and `VISUAL`.
+Edit root-owned files with `sudo -e <file>`, not `sudo nvim`.
 
 ## Git privacy guard
 
@@ -393,7 +393,9 @@ run = 'move-node-to-workspace 1'
 ### Mac keyboard shortcuts (Linux)
 
 Linux sees Cmd as Alt and Option as Super. The xremap remapper makes the keys
-act as they do on macOS. Setup adds one udev rule that gives keyboard access to
+act as they do on macOS. In a GNOME Wayland session, xremap needs its GNOME
+Shell extension to identify a window, and setup does not install it. Without it,
+the keys stay unchanged. Setup adds one udev rule that gives keyboard access to
 the account that is logged in at the screen. Each program of that account can
 then read keystrokes, also a program from an SSH login.
 
@@ -460,9 +462,6 @@ GNOME shortcuts that have no Mac meaning, such as `Option+F4`, do nothing.
 Linux `Ctrl`. In terminals, `Option` is `Alt`, so fzf `Alt+C` and Neovim
 `Alt+h`, `j`, `k`, `l` work. Right Alt (AltGr) does not change.
 
-In a GNOME Wayland session, the app rules need the xremap GNOME Shell
-extension, which setup does not install.
-
 Config: `~/.config/xremap/config.yml`, or `$XDG_CONFIG_HOME/xremap/config.yml`
 when `XDG_CONFIG_HOME` is set. It is a link to `xremap/config.yml` and reloads
 after an edit.
@@ -528,24 +527,24 @@ set. On Windows: `%LOCALAPPDATA%\nvim`. Each points to `nvim/`.
 
 ### Shell
 
-zsh on macOS and Linux and PowerShell 7 on Windows share these keys. A key that
-uses fzf, zoxide or superfile works when you select that tool.
+zsh on macOS and Linux, and PowerShell 7 on Windows, share these keys. The
+**PowerShell 7** selection includes fzf.
 
-| Keys | Result |
-|---|---|
-| Tab | Completion menu. |
-| Up, Down | History search with the typed prefix. |
-| `Ctrl+R` | History search with fzf, or Atuin when you select it. |
-| `Ctrl+T` | Insert a file path. |
-| `Alt+C` | Change to a folder. |
-| `Esc` | vi normal mode. |
-| `z <name>` | Go to a folder that you used before. |
-| `zi` | Pick a known folder. |
-| `spf` | superfile file manager. |
+| Keys | Result | Selection that it needs |
+|---|---|---|
+| Tab | Completion menu. | |
+| Up, Down | History search with the typed prefix. | |
+| `Ctrl+R` | History search. The picker is fzf, or Atuin when you select it. | fzf or Atuin for the picker |
+| `Ctrl+T` | Insert a file path. | fzf |
+| `Alt+C` | Change to a folder. | fzf |
+| `Esc` | vi normal mode. | |
+| `z <name>` | Go to a folder that you used before. | zoxide |
+| `zi` | Pick a known folder. | zoxide |
+| `spf` | superfile file manager. | superfile |
 
 In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`,
-`Cmd+Backspace` and `Option+Backspace` move and delete as on macOS. `ls`, `l`,
-`la`, `lla` and `lt` use `lsd`.
+`Cmd+Backspace` and `Option+Backspace` move and delete as on macOS. With the
+lsd selection, `ls`, `l`, `la`, `lla` and `lt` use `lsd`.
 
 Put zsh changes in `~/.zshrc.local`, which the managed `.zshrc` reads when the
 zsh configuration is selected. Put login settings in `~/.zprofile.local`.

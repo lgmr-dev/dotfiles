@@ -34,9 +34,8 @@ check passed when it did not run.
 
 Merge the release as the squash merge of one pull request into `main`.
 
-If Gitleaks finds a reviewed false positive, put its exact fingerprint
-(`commit:file:rule:line`) in `.gitleaksignore` with the reason. Never add a
-pattern or a path rule.
+If Gitleaks finds a reviewed false positive, add it to `.gitleaksignore` with
+the reason, in the form that the header of that file gives.
 
 ## Update a manual pin
 

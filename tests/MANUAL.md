@@ -113,6 +113,6 @@ make sure that your sessions and sign-in stay.
   2. Remove the tools. Setup restores the personal file and deletes the
      managed files that it created. Compare the files with the record from
      before setup.
-- Install Windows Terminal Store, Preview or Canary. Give each installed one
-  different personal settings and record them. After setup, each settings file
-  is unchanged.
+- Install Windows Terminal Store, Preview, Canary or a portable copy. Give each
+  installed one different personal settings and record them. After setup and
+  after removal, each settings file is unchanged.

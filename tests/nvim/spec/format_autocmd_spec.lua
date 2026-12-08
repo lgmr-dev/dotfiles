@@ -57,4 +57,10 @@ describe("format-on-save autocmds", function()
       vim.api.nvim_buf_delete(buf, { force = true })
     end
   end)
+
+  it("does not duplicate Conform's built-in rustfmt edition args", function()
+    package.loaded["plugins.conform"] = nil
+    local spec = require("plugins.conform")
+    assert.is_nil(spec.opts.formatters.rustfmt, "Conform's built-in rustfmt config already sets the edition")
+  end)
 end)

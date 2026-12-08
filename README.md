@@ -401,9 +401,11 @@ Setup adds one udev rule that gives keyboard access to the account that is
 logged in at the screen. Each program of that account can then read keystrokes,
 also a program from an SSH login.
 
+The keys outside a terminal:
+
 | Keys (Mac labels) | Result |
 |---|---|
-| `Cmd` with a letter other than `H` and `M`, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click`, outside a terminal | The same key with `Ctrl`, so `Cmd+C` copies. The app decides what that key does. |
+| `Cmd` with a letter other than `H` and `M`, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click` | The same key with `Ctrl`, so `Cmd+C` copies. The app decides what that key does. |
 | `Cmd+Left`, `Cmd+Right` | Line start, line end. Add `Shift` to select. |
 | `Cmd+Up`, `Cmd+Down` | Document start, document end. Add `Shift` to select. |
 | `Option+Left`, `Option+Right` | Previous word, next word. |
@@ -529,9 +531,10 @@ set. On Windows: `%LOCALAPPDATA%\nvim`. Each points to `nvim/`.
 
 ### Shell
 
-These keys need the **zsh** or **zsh from bash terminals** selection on macOS
-and Linux, or the **PowerShell 7** selection on Windows. The **PowerShell 7**
-selection includes fzf.
+zsh on macOS and Linux, and PowerShell 7 on Windows, share these keys. zsh needs
+the **zsh** or **zsh from bash terminals** selection. The **PowerShell 7**
+selection includes fzf. In interactive bash, the fzf, Atuin and zoxide rows also
+work.
 
 | Keys | Result | Selection that it needs |
 |---|---|---|

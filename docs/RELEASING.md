@@ -62,11 +62,11 @@ compute their checksums.
 - Re-run the failed run of the release workflow. It keeps the tag, the draft
   and a valid native run.
 - Never move or delete a release tag.
-- After the merge, the release scans each commit since the previous release with
-  Gitleaks. No pull request check runs this scan. For a reviewed false positive,
-  add the finding to `.gitleaksignore` with the reason, in the form that the
-  header of that file gives. Then merge that fix with a newer version. A re-run
-  uses the `.gitleaksignore` of the failed release commit.
+- After the merge, the release uses Gitleaks to scan each commit since the
+  previous release. No pull request check runs this scan. For a reviewed false
+  positive, add the finding to `.gitleaksignore` with the reason, in the form
+  that the header of that file gives. A re-run uses the `.gitleaksignore` of the
+  failed release commit, so that version cannot pass.
 - When a version cannot pass, merge the fix with a newer version. The old
   version gets no release.
 - The workflow runs one release at a time, and GitHub keeps only the newest

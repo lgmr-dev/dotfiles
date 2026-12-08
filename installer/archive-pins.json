@@ -3152,9 +3152,9 @@
     },
     "tool.muse": {
       "darwin/arm64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-aarch64-macos",
-        "sha256": "d8faeec8b3a2507125d97f1a79ae18781d254e8cd376f26531587fb6e043c27d",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-aarch64-macos",
+        "sha256": "b1d3a4032de4adceb19e247e1a423d1c4b0edaf425b1627333413382411a956e",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3165,9 +3165,9 @@
         "file": "muse"
       },
       "linux/amd64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-x86-linux",
-        "sha256": "c1b728fb9732503c5e1869e3ad2f2c9bdb5b2638fb4cf398d6e2c46aa6d8f94a",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-x86-linux",
+        "sha256": "987080744b3928c3dd9b6ad1165632991b089c044609af7daec1efcd303d4202",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3178,9 +3178,9 @@
         "file": "muse"
       },
       "linux/arm64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-aarch64-linux",
-        "sha256": "8fe089115ef137879fca46986d55edf18d5d3ab9cfdb6441c67e9d1807b4108a",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-aarch64-linux",
+        "sha256": "393b3b966506ea0d6576ac3e7dc0327873d1c1fb2845561033061a631b708246",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3191,9 +3191,9 @@
         "file": "muse"
       },
       "windows/amd64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-x86-windows.exe",
-        "sha256": "eb03512b06982dd02481fcf5f090442824d92ff6070607afe5c7228596f3b089",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-x86-windows.exe",
+        "sha256": "9f136c24a4613b672e414282f0414cdd9ac373f13fb4cf66f020370fb3611330",
         "format": "file",
         "commands": {
           "muse": "muse.exe"
@@ -3522,9 +3522,9 @@
     },
     "tool.xremap": {
       "linux/amd64": {
-        "version": "0.15.19",
-        "url": "https://github.com/xremap/xremap/releases/download/v0.15.19/xremap-linux-x86_64-full.zip",
-        "sha256": "b4bbef724cf4366408415b29516c723c2b470fe87250d03fc1bfd83a16d78651",
+        "version": "0.15.20",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.20/xremap-linux-x86_64-full.zip",
+        "sha256": "20e82691d1b9dec4ba5a41ec9e16b6338c289e10eabc61c6eb262047ec49a287",
         "format": "zip",
         "commands": {
           "xremap": "xremap"
@@ -3534,9 +3534,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.15.19",
-        "url": "https://github.com/xremap/xremap/releases/download/v0.15.19/xremap-linux-aarch64-full.zip",
-        "sha256": "bdc0c0c9bf08ee3e7c87ece9a7092a00a232a088a799e28eff94a7d9ca56aaa3",
+        "version": "0.15.20",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.20/xremap-linux-aarch64-full.zip",
+        "sha256": "9f5841af5f7be5ababe3e4f8ff9de284ab37e4c7678e65701dc913ae78551d9b",
         "format": "zip",
         "commands": {
           "xremap": "xremap"

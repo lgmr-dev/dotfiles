@@ -329,7 +329,7 @@ shortcuts option.
 | `Option+1` to `9` | Go to an AeroSpace workspace | Go to a workspace (after the GNOME setup) |
 | `Option+Shift+1` to `9` | Send the window to a workspace | Send the window to a workspace (after the GNOME setup) |
 | `Option+Tab` | Previous workspace | Previous window |
-| `Ctrl+Option+L` or `H` | Focus the window right or left | Next or previous window |
+| `Ctrl+Option+L` or `Ctrl+Option+H` | Focus the window right or left | Next or previous window |
 
 On macOS, ``Ctrl+Option+` `` opens and closes the
 Ghostty quick terminal from any app.
@@ -372,8 +372,8 @@ The workspace keys are in [Navigation](#navigation-macos-and-linux).
 | Keys | Result |
 |---|---|
 | `Ctrl+Option+H`, `Ctrl+Option+J`, `Ctrl+Option+K`, `Ctrl+Option+L` | Focus a window. |
-| `Ctrl+Option+Shift+H`, `J`, `K`, `L` | Move a window. |
-| `Ctrl+Option+-` or `=` | Shrink or grow the window. |
+| `Ctrl+Option+Shift+H`, `Ctrl+Option+Shift+J`, `Ctrl+Option+Shift+K`, `Ctrl+Option+Shift+L` | Move a window. |
+| `Ctrl+Option+-` or `Ctrl+Option+=` | Shrink or grow the window. |
 | `Ctrl+Option+/` | Tiles. Press again to change the direction. |
 | `Ctrl+Option+,` | Stacked windows. Press again to change the direction. |
 | `Ctrl+Option+F` | Full screen. |

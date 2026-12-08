@@ -7,7 +7,7 @@ release in `lock.json`. It is distributed under the upstream
 license Git blob `dd5b3a58aa1849f452abc9b5cd1638dc71a5e482`).
 
 Do not edit `registry.json`. To update it, put the new release and its two
-SHA-256 values in `lock.json`, then run:
+SHA-256 values in `lock.json`, then run from the repository root:
 
 ```sh
 python3 scripts/update-mason-registry.py

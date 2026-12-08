@@ -55,6 +55,7 @@ type t3ServiceFixture struct {
 	queries, installs int
 	fail              error
 	queued            bool
+	reports           string
 }
 
 func (f *t3ServiceFixture) install(version string) {
@@ -85,6 +86,10 @@ func (f *t3ServiceFixture) Run(_ context.Context, c platform.Command) ([]byte, e
 	f.installs++
 	if f.fail != nil || f.queued {
 		return nil, f.fail
+	}
+	if f.reports != "" {
+		f.install(f.reports)
+		return nil, nil
 	}
 	f.install(sentinelRead(f.t, c.Path))
 	return nil, nil
@@ -200,5 +205,17 @@ func TestT3ApplyKeepsAServiceWhoseRestartTheReviewDidNotName(t *testing.T) {
 	f.build.changed = false
 	if err := p.Apply(context.Background(), catalog.Resource{ID: hooks.T3Resource}, f.inspect(p, false), f.env); err != nil || f.version != "0.1.13" {
 		t.Fatalf("the reviewed move left the service on t3@%s: %v", f.version, err)
+	}
+}
+
+func TestT3ApplyKeepsTheMarkUntilT3ReportsTheInstalledOrANewerRelease(t *testing.T) {
+	for reports, marked := range map[string]bool{"0.1.13-nightly.20261125.5245": true, "0.1.12": true, "0.1.14": false} {
+		p, f := newT3ServiceFixture(t, "0.1.13")
+		f.install("0.1.10")
+		f.reports = reports
+		err := p.Apply(context.Background(), catalog.Resource{ID: hooks.T3Resource}, f.inspect(p, false), f.env)
+		if got := slices.Contains(f.env.State().Pending, t3ServiceMark); got != marked || (err != nil) != marked {
+			t.Fatalf("T3 reports t3@%s after the move to t3@0.1.13: mark %t, want %t, error %v", reports, got, marked, err)
+		}
 	}
 }

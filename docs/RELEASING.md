@@ -13,8 +13,8 @@ Open one pull request with these changes:
 2. Add the notes as `docs/releases/<version>.md`.
 3. Add the code changes of the release, if any.
 
-The notes have this shape. `make release-check` validates it, and the pull
-request checks run it:
+The notes have this shape. `make release-check` validates it locally. In the
+pull request checks, `make test-bootstrap` runs the same validation:
 
 ```markdown
 # v1.2.0 — Release title

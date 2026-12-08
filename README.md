@@ -156,7 +156,8 @@ not with the provider Update button in T3 Code.
 
 Only one T3 server can use a T3 home at a time. If the app shows "This T3 home
 is unavailable", stop the other `t3` server. `t3 service uninstall` removes the
-T3 background service.
+T3 background service. To get the `t3` command from the desktop app, see
+[the t3 command](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#the-t3-command).
 
 T3 Code copies its V1 history into a V2 database one time, at the first V2
 start. Before that start, stop T3 and back up the `userdata` folder of the T3
@@ -575,10 +576,10 @@ connect, with the `DOCKER_HOST` value when one is necessary.
 With Podman, lazydocker can show containers but miss Compose services
 ([upstream issue 676](https://github.com/jesseduffield/lazydocker/issues/676)).
 
-In gh-dash, `M` runs `gh pr merge --admin` on the selected repository. It
-merges past each rule that your account can bypass there: a ruleset that lists
-you as a bypass actor, or classic branch protection that does not include
-administrators.
+In gh-dash, `M` runs `gh pr merge --admin` on the selected pull request. It
+merges past each rule of that repository that your account can bypass: a
+ruleset that lists you as a bypass actor, or classic branch protection that
+does not include administrators.
 
 ### Starship git status
 

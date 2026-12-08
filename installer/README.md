@@ -17,8 +17,9 @@ it uses APT. On macOS it adds a fixture tap and installs and removes fixture
 formulas and casks in your Homebrew. With `GITHUB_ACTIONS=true`, some tests also
 remove packages from the runner to get a clean baseline.
 
-Two groups are safe to run on a macOS or Linux development machine. Run them
-from the repository root:
+Two groups are safe to run on a macOS or Linux development machine. The
+archive group needs a working zsh and tmux. The inventory group runs only on
+macOS. Run them from the repository root:
 
 ```bash
 # Download, install and remove the pinned archives in temporary folders.
@@ -28,4 +29,4 @@ DOTFILES_TEST_ARCHIVES=1 go -C installer test -v -count=1 -run '^TestNativeArchi
 DOTFILES_TEST_NATIVE_INVENTORY=1 go -C installer test -v -count=1 -run '^TestNativeBrewInventoryReadOnly$' ./...
 ```
 
-On Windows, run these groups only on a disposable account.
+On Windows, run the archive group only on a disposable account.

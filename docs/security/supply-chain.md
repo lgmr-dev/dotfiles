@@ -31,12 +31,18 @@ pins prove them.
 ## Sentinel release
 
 Setup installs the latest Sentinel release that the GitHub API reports, so the
-trust moves to the Sentinel release process. `installer/sentinel.go` pins one
-floor release and its commit. Setup uses it only for an install older than the
-floor: to repair it when GitHub cannot be reached, and to remove it. Immutable
-releases keep each tag on its commit. A tag ruleset lets only the owner create,
-move or delete a `v*` tag. An existing, healthy install moves to a new release
-only through **Update tools**.
+trust moves to the Sentinel release process. Immutable releases keep each tag on
+its commit. A tag ruleset lets only the owner create, move or delete a `v*` tag.
+An existing, healthy install moves to a new release only through
+**Update tools**.
+
+`installer/sentinel.go` pins a floor release and its commit. Setup refuses a
+latest release that is older than the floor. For an existing install, it also
+refuses a downgrade and a tag that now names another commit, and keeps the
+installed release. When the release lookup fails for an install older than the
+floor, setup installs the floor. It fetches the floor commit if it has no
+verified copy. Removal uses the floor for an install older than the floor or
+without a record.
 
 When `GITHUB_TOKEN` is set, setup sends it only to `https://api.github.com`.
 Setup never writes the token.
@@ -50,7 +56,7 @@ never merges. It pushes as a GitHub App, so that its push starts the required
 checks.
 
 Renovate has no source for Build Tools, the VC++ runtime and the Neovim plugin
-lock. A person reviews those.
+lock.
 [Update a manual pin](../RELEASING.md#update-a-manual-pin) lists the pins that
 a person updates.
 

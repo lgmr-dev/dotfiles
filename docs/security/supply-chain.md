@@ -17,7 +17,7 @@ installs.
 | Source | Integrity check |
 |---|---|
 | Private archives and the Go bootstrap | The pinned SHA-256, checked before extraction. |
-| APT and Homebrew packages | The trust model of the package manager. Setup owns only what its own transaction installed. |
+| APT and Homebrew packages | The trust model of the package manager. |
 | Windows Build Tools and VC++ runtime | The pinned bootstrapper and its Microsoft Authenticode signature. Build Tools then gets Microsoft's signed servicing packages, which the pin does not fix. |
 | T3 Code on Windows | The pinned SHA-256 and the `T3 Tools Inc` Authenticode signature on the installer, the app and the uninstaller. |
 | T3 Code on macOS | The Homebrew cask, and a `codesign` check of the bundle ID and the Developer ID team. |

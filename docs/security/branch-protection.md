@@ -57,13 +57,15 @@ To change the required checks:
 
    ```bash
    gh api repos/lgmr-dev/dotfiles/rulesets --jq '.[] | {id, name, enforcement}'
-   gh api repos/lgmr-dev/dotfiles/rulesets/<integrity-id>
+   id=$(gh api repos/lgmr-dev/dotfiles/rulesets \
+     --jq '.[] | select(.name == "Protect main: integrity") | .id')
+   gh api "repos/lgmr-dev/dotfiles/rulesets/$id"
    gh api repos/lgmr-dev/dotfiles/branches/main/protection/required_status_checks
    ```
 
-5. After the merge, and only while all three rulesets are active, run
-   `scripts/apply-repo-safeguards.sh` on `main`. Its preflight fails when a
-   ruleset is disabled.
+5. After the merge, and only while all three rulesets are active and classic
+   branch protection is set, run `scripts/apply-repo-safeguards.sh` on `main`.
+   Its preflight fails in each other case.
 
 Do not add no-op jobs and do not disable checks to get past this.
 

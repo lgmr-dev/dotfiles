@@ -10,7 +10,9 @@ your change on a real machine, after setup with the tools selected.
    says.
 2. Log out and in. AeroSpace starts and tiles the windows.
 3. Run `aerospace config --config-path`. It prints
-   `~/.config/aerospace/aerospace.toml`, the link to `aerospace/aerospace.toml`.
+   `~/.config/aerospace/aerospace.toml`, or the same path under
+   `$XDG_CONFIG_HOME` when it is set. That file is the link to
+   `aerospace/aerospace.toml`.
 4. Run `aerospace reload-config --no-gui --dry-run --warnings-as-errors`. It
    exits 0 and prints no warning.
 5. In Neovim, `Alt-h/j/k/l` moves between Neovim windows. In a shell, `Alt-c`
@@ -85,15 +87,17 @@ sessions and sign-in stay.
   path with spaces. Put a personal `herdr\config.toml` in the redirected
   roaming AppData and record its content. Record the files under your profile
   and the redirected folders.
-  1. Run setup and adopt the personal file. In Neovim,
-     `:echo stdpath('config')` shows `nvim` in the redirected local AppData.
-     `lazygit --print-config-dir` shows `lazygit` in the redirected local
-     AppData. In Herdr, `Ctrl+B`, then `g` opens the navigator, so Herdr reads
-     `herdr\config.toml` from the redirected roaming AppData. Open PowerShell in ConsoleHost, in the PowerShell ISE and in the
-     PowerShell Integrated Console of VS Code. In each host,
-     `$PROFILE.CurrentUserAllHosts` is in the redirected Documents and
-     `$global:DotfilesShellReady` is `$true`. The standard folders are
-     unchanged.
+  1. Run setup and adopt the personal file. Then check each tool:
+     - Neovim: `:echo stdpath('config')` shows `nvim` in the redirected local
+       AppData.
+     - lazygit: `lazygit --print-config-dir` shows `lazygit` in the redirected
+       local AppData.
+     - Herdr: the managed `herdr\config.toml` is in the redirected roaming
+       AppData. Start a new Herdr. `Ctrl+B`, then `g` opens the navigator.
+     - PowerShell in ConsoleHost, the PowerShell ISE and the PowerShell
+       Integrated Console of VS Code: `$PROFILE.CurrentUserAllHosts` is in the
+       redirected Documents, and `$global:DotfilesShellReady` is `$true`.
+     - The files in the standard folders match the record.
   2. Remove the tools. Setup restores the personal file and deletes the
      managed files that it created. Compare the files with the record from
      before setup.

@@ -237,8 +237,8 @@ Start it with `herdr`. Herdr runs on macOS, Linux and Windows.
 
 A named Herdr session is a separate server. Attach to it from a normal shell.
 
-Config: `herdr/config.toml` in the config folder: `$XDG_CONFIG_HOME`, by
-default `~/.config`. On Windows, `%APPDATA%\herdr\config.toml`.
+Config: `~/.config/herdr/config.toml`, or `$XDG_CONFIG_HOME/herdr/config.toml`
+when `XDG_CONFIG_HOME` is set. On Windows: `%APPDATA%\herdr\config.toml`.
 
 ### tmux (macOS and Linux)
 
@@ -424,8 +424,9 @@ Linux `Ctrl`. In terminals, `Option` is `Alt`, so fzf `Alt+C` and Neovim
 In a GNOME Wayland session, the app rules need the xremap GNOME Shell
 extension, which setup does not install.
 
-Config: `~/.config/xremap/config.yml`, a link to `xremap/config.yml`. It
-reloads after an edit.
+Config: `~/.config/xremap/config.yml`, or `$XDG_CONFIG_HOME/xremap/config.yml`
+when `XDG_CONFIG_HOME` is set. It is a link to `xremap/config.yml` and reloads
+after an edit.
 
 ### US International dead keys (Linux)
 
@@ -483,8 +484,8 @@ The leader is Space. Press `<leader>?` to see the keys of the current buffer.
 `:w` formats the file, with a 10-second limit. If a save fails, `:ConformInfo`
 shows the formatter.
 
-Config: `nvim` in the config folder: `$XDG_CONFIG_HOME`, by default
-`~/.config`. On Windows, `%LOCALAPPDATA%\nvim`. Both point to `nvim/`.
+Config: `~/.config/nvim`, or `$XDG_CONFIG_HOME/nvim` when `XDG_CONFIG_HOME` is
+set. On Windows: `%LOCALAPPDATA%\nvim`. Each points to `nvim/`.
 
 ### Shell
 
@@ -507,9 +508,16 @@ In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`,
 `la`, `lla` and `lt` use `lsd`.
 
 Put zsh changes in `~/.zshrc.local` and login settings in `~/.zprofile.local`.
-Setup does not change these files. The managed folders come first on `PATH`.
-To use another copy of a managed tool, add its folder to the start of `PATH`
-in `~/.zshrc.local`, or below the managed block in `.zshrc` or `.bashrc`.
+Setup does not change these files. The managed `.zshrc` reads `~/.zshrc.local`
+only when the zsh configuration is selected. Keep `~/.zprofile.local` silent
+and free of prompts.
+
+The managed folders come first on `PATH`. To use another copy of a managed
+tool, add its folder to the start of `PATH`:
+
+- zsh: in `~/.zshrc.local`, or below the managed block in `.zshrc`.
+- bash: below the managed block in `.bashrc`. With `zsh from bash terminals`,
+  an interactive bash becomes zsh inside the managed block, so use a zsh file.
 
 lazydocker reads the first config folder that applies:
 

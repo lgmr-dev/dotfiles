@@ -160,12 +160,11 @@ func (p *T3Service) move(ctx context.Context, rec engine.Records) error {
 	if err != nil {
 		return fmt.Errorf("setup could not read the service after the command: %w; run setup again and confirm that the command exited", err)
 	}
-	if service != p.Release {
-		reported := "no installed service"
-		if service != "" {
-			reported = "the service on t3@" + service
-		}
-		return fmt.Errorf("T3 still reports %s. T3 queues the move when setup runs in a T3 Code session: wait until the service restarts, then run setup again and confirm that the command exited", reported)
+	if service == "" {
+		return errors.New("T3 reports no installed service after the command; run `t3 status`, then run setup again and confirm that the command exited")
+	}
+	if t3Older(service, p.Release) {
+		return fmt.Errorf("T3 still reports the service on t3@%s. T3 queues the move when setup runs in a T3 Code session: wait until the service restarts, then run setup again and confirm that the command exited", service)
 	}
 	return clear()
 }

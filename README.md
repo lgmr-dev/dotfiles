@@ -429,11 +429,12 @@ the same release again into `~/.t3/runtime`. It checks that download against the
 SHA-256 list of the upstream release, not against the pin of this checkout. A
 service on the same or a newer release stays as it is.
 
-When setup runs in a T3 Code session of that service, T3 queues the move and
-the session stops. On Linux, the step then does not complete. Wait until the
-service restarts, then run setup again and confirm that the command exited. On
-Windows, T3 records the new release before the queued restart, so setup
-reports the move before the restart ends.
+On Linux and Windows, when setup runs in a T3 Code session of that service,
+T3 queues the move and the session stops. On Linux, the step then does not
+complete. Wait until the service restarts, then run setup again and confirm
+that the command exited. On Windows, T3 records the new release before the
+queued restart, so setup reports the move before the restart ends. On macOS,
+T3 does not queue the move. Run setup there from a terminal outside T3 Code.
 
 The pinned stable **v0.1.13** of the server includes Orchestrator V2. Updates
 follow the stable release pinned by the reviewed checkout.

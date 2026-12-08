@@ -20,9 +20,9 @@ disabled the other two.
 Automation uses its own GitHub App or bot identity without the administration
 permission. One exception exists: the owner's scheduled maintenance agent
 merges with the owner's credentials, and only while the review and
-owner-updates rulesets are disabled. It never uses `--admin` or a bypass. The
-[archive pin proposals](supply-chain.md#archive-pin-proposals) page says which
-PRs it merges.
+owner-updates rulesets are disabled. It never uses `--admin` or a bypass.
+[Who merges pin PRs](supply-chain.md#who-merges-pin-prs) says which PRs it
+merges.
 
 The Renovate App merges its weekly validator-constants PR with its own
 identity. It has read-only administration permission and no bypass. When the
@@ -46,7 +46,9 @@ To change the required checks:
 2. With the owner's approval, replace the required checks in the integrity
    ruleset and in the classic branch protection. Keep all other rules.
 3. Read back both layers. The owner decides about the merge.
-4. After the merge, run `scripts/apply-repo-safeguards.sh` on `main`.
+4. After the merge, run `scripts/apply-repo-safeguards.sh` on `main`. The
+   script needs all three rulesets active. While only the integrity ruleset is
+   active, its preflight fails.
 
 Do not add no-op jobs and do not disable checks to get past this.
 

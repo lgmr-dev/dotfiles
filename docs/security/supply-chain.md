@@ -37,9 +37,6 @@ tag. A new release reaches a machine only through **Update tools**.
 When `GITHUB_TOKEN` is set, setup sends it only to `https://api.github.com`.
 A redirect to another host does not get it. Setup never writes the token.
 
-Native tests build with the `sentinelfixedrelease` tag. They install the floor
-release in `installer/sentinel.go`, not the latest release.
-
 ## Archive pin proposals
 
 The daily [pin workflow](../../.github/workflows/agent-cli-pins.yml) runs
@@ -49,7 +46,8 @@ opens one grouped PR with each verified update. The PR must pass the native
 checks that protect `main`. The workflow never merges.
 
 The bot stays in the pinned major version, never moves a pin back and skips
-prereleases. A release must be three days old. The workflow pushes with the
+prereleases. A GitHub recipe release and a Copilot release must be three days
+old. The workflow pushes with the
 GitHub App in `AGENT_PINS_APP_CLIENT_ID` and `AGENT_PINS_APP_PRIVATE_KEY`, so
 that its push starts the required checks.
 
@@ -57,6 +55,8 @@ Renovate lists each new release of a pin under Pending Approval on its
 dashboard. Do not approve these items: Renovate cannot verify the checksums.
 Renovate has no source for Build Tools, the VC++ runtime and the Neovim plugin
 lock. A person reviews those.
+[Update a manual pin](../RELEASING.md#update-a-manual-pin) lists the pins that
+a person updates.
 
 To update the Ghostty DMG for macOS by hand, take the SHA-256 only from bytes
 that the Sparkle EdDSA signature of the Ghostty appcast proves. Use the
@@ -70,11 +70,13 @@ tool. The required checks must also pass on a head that is current with `main`.
 
 When a bot PR fails, the agent replaces it with its own PR. That PR checks each
 new SHA-256 against the publisher's digest, moves coupled pins together and
-must pass the same native checks. The agent never pushes to a bot branch.
+must pass the same native checks. The agent never pushes to a bot branch. It
+puts the `needs-owner` label on a PR that it cannot fix.
 
 The agent also clears the Renovate dashboard. For each item under Pending
 Approval or PR Closed (Blocked) that no bot PR covers, it opens its own PR. A
-major update also needs a model review. The agent never approves a dashboard
+major update also needs a review by a second AI model, and the agent changes
+the code that the major update needs. The agent never approves a dashboard
 item. It opens a `needs-owner` issue for an item that needs the owner or that
 still fails after one fix.
 

@@ -1,8 +1,8 @@
 # Upgrading
 
 Use this guide when **Update tools** cannot move your machine. The causes are
-an old checkout, an old release or an interrupted operation. For a normal update, see
-the [README](../README.md).
+an old checkout, an old release or an interrupted operation. For a normal
+update, see the [README](../README.md).
 
 ## From a checkout before the history rewrite
 
@@ -21,6 +21,16 @@ A checkout from before the rewrite cannot pull.
    follow [From a release before v1.2.0](#from-a-release-before-v120).
    Otherwise choose **Update tools**.
 
+A Sentinel install of Sentinel v0.4.0 or v0.5.0 from before the rewrite
+records a commit that GitHub no longer has. Repair and removal of that install
+work only while its checkout in the state folder is complete, so keep it.
+
+- If **Check installation** reports no problem, **Update tools** moves the
+  install to the latest Sentinel release.
+- If **Check installation** reports Sentinel differences, **Update tools**
+  repairs first, from the complete checkout. Run **Update tools** a second
+  time to install the latest release.
+
 ## From a release before v1.2.0
 
 The current release reads only the states that v1.2.0 and later leave on a
@@ -37,18 +47,20 @@ From v1.0.0, v1.0.1 or v1.1.0:
 
 1. With the checkout that you have, finish or abandon each interrupted
    operation.
-2. Check out `v1.2.0`. Open setup and choose **Update tools**. Run **Check**
-   and fix each problem that it reports.
+2. Check out `v1.2.0`. Open setup and choose **Update tools**. Run **Check
+   installation** and fix each problem that it reports.
 3. Check out `main`. Open setup and choose **Update tools**.
 
-From v0.4.x (Nix and chezmoi), keep the old checkout in place and open an issue
-first. Before the rewrite, the path was: check out `v1.0.1`, run `./migrate.sh`
-or `.\migrate.ps1` through all phases, then continue with step 2 above. The
+From v0.4.x (Nix and chezmoi):
+
+1. Keep the old checkout in place.
+2. Open an issue.
+
+For reference only, the
 [v1.0.1 upgrade guide](https://github.com/lgmr-dev/dotfiles/blob/v1.0.1/docs/UPGRADING.md)
-describes each phase. Migrate keeps its records and recovery copies in the
-installer state folder. Use the v1.0.1 checkout to examine them. For v0.1.0
-to v0.4.4, read
-[the former guide](https://github.com/lgmr-dev/dotfiles/blob/2ae8f3960e198bb12854627e980ad1903723e086/docs/UPGRADING.md).
+and [the former guide](https://github.com/lgmr-dev/dotfiles/blob/2ae8f3960e198bb12854627e980ad1903723e086/docs/UPGRADING.md)
+describe the old migrate path. Migrate keeps its records and recovery copies
+in the installer state folder. Use the v1.0.1 checkout to examine them.
 
 Some records, such as those of unreleased builds, need a step that only v1.2.0
 can do. Setup shows the resource and that step, and does not change the
@@ -96,8 +108,7 @@ Get-ChildItem -LiteralPath $cache -Filter 'dotfiles-*.exe' -File |
     }
 ```
 
-Run that executable with its original checkout. For a migrate operation, use
-the v1.0.1 executable and checkout, and set the entrypoint to `migrate`:
+Run that executable with its original checkout:
 
 ```bash
 DOTFILES_CHECKOUT='/absolute/path/to/original-checkout' DOTFILES_ENTRYPOINT=setup \
@@ -114,6 +125,9 @@ try {
     $env:DOTFILES_CHECKOUT, $env:DOTFILES_ENTRYPOINT = $oldCheckout, $oldEntrypoint
 }
 ```
+
+For a migrate operation, use the v1.0.1 executable and checkout, and set
+`DOTFILES_ENTRYPOINT=migrate`.
 
 If no cached executable matches, keep the transaction. Get the original binary
 back, or rebuild it exactly, and check its SHA-256 before you resume. A

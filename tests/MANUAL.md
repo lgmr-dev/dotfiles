@@ -6,8 +6,8 @@ your change on a real machine, after setup with the tools selected.
 
 ## AeroSpace (macOS)
 
-1. Grant Accessibility on first launch: System Settings, Privacy & Security,
-   Accessibility, AeroSpace on. Setup cannot do this step.
+1. Grant Accessibility as the [README](../README.md#steps-that-setup-does-not-do)
+   says.
 2. Log out and in. AeroSpace starts and tiles the windows.
 3. Run `aerospace config --config-path`. It prints
    `~/.config/aerospace/aerospace.toml`, the link to `aerospace/aerospace.toml`.
@@ -36,7 +36,8 @@ proves what GNOME does with them.
 - Ghostty uses dark Rose Pine in light mode too, with Hack Nerd Font at 13 pt
   and a translucent background.
 - Windows Terminal uses the Rose Pine scheme, has no acrylic in the body and
-  has acrylic in the tab row. A new tab opens PowerShell 7.
+  has acrylic in the tab row. Without a personal default profile, a new tab
+  opens PowerShell 7.
 - The tmux status bar is at the top and is readable. `Ctrl+B`, then `r`,
   reloads the configuration and shows a message.
 - The Starship prompt has no opaque blocks behind the text. The terminal edge
@@ -47,9 +48,7 @@ proves what GNOME does with them.
 
 Run `herdr` and do the key steps in the
 [Herdr cheat sheet](../README.md#herdr). With two agents open, `Ctrl+B`, then
-`a`, moves between them. On Windows, a new pane runs `pwsh` with the managed
-profile. A pane that was open before a configuration change keeps its old
-shell.
+`a`, moves the focus to the other agent.
 
 ## Clipboard
 
@@ -63,15 +62,19 @@ Copy in Neovim and paste in a desktop app:
 
 - A CMake C++ project with `compile_commands.json`: hover, go to definition and
   clang-tidy diagnostics work.
-- Two C++ projects with different compile flags in one Neovim: `:LspInfo` shows
-  two clangd clients.
 - A Rust project: `cargo check` runs on save.
 - A Python project with a venv: pyright uses the venv interpreter.
-- `CMakeLists.txt` formats on save with gersemi and shows no error.
-- A `.ps1` file: PowerShell Editor Services attaches and shows signature help.
+- A `.ps1` file: signature help shows while you type a call.
 
 ## Signed-in agents
 
 Sign in to each selected agent CLI with your own account and run one prompt.
-Then run Check. It stays ready. Remove the CLI and make sure that your
+Then run **Check installation**. It reports the CLI as ready. Remove the CLI and make sure that your
 sessions and sign-in stay.
+
+## Windows
+
+- On a machine with redirected known folders, such as Documents in OneDrive,
+  the managed profile and the apps use the redirected paths.
+- With Windows Terminal Store, Preview or Canary installed, setup leaves their
+  settings unchanged.

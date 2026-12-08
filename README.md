@@ -8,10 +8,11 @@ records what it owns, so that Update and removal change only those things.
 
 - macOS on Apple Silicon.
 - Ubuntu and Debian on amd64 and arm64.
-- Windows 10, Windows Server 2016 or later, on amd64.
+- Windows 10 or later, or Windows Server 2016 or later, on amd64.
 
 WSL uses the Ubuntu and Debian choices. The menu shows only the tools that your
-platform supports.
+platform supports. CI tests the native lifecycle on Ubuntu 26.04, Debian 13 and
+Windows Server 2025. Older distribution releases are not tested.
 
 ## Install
 
@@ -37,19 +38,23 @@ If Windows blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass`
 in that window and try again. Developer Mode is not necessary.
 
 Setup shows the full plan before it changes anything. Open a new terminal after
-a change to the shell integration. Each run writes a log to `logs/` in the state
-folder, for example `~/.local/state/dotfiles/logs/`.
+a change to the shell integration. Each apply writes a log to `logs/` in the
+state folder, for example `~/.local/state/dotfiles/logs/`.
 
 ## Update
+
+If the menu offers **Resume interrupted operation**, finish it first. Resume
+needs the checkout that started the operation. Then pull and open setup:
 
 ```bash
 git pull --ff-only
 ./setup.sh
 ```
 
-Then choose **Update tools**. Update installs the versions that this checkout
-pins. It does not get the latest version of a tool. The one exception is
-Sentinel: Update installs its latest release.
+On Windows, run `.\setup.ps1` after the pull. Choose **Update tools**. Update
+installs the versions that this checkout pins. It does not get the latest
+version of a tool. The one exception is Sentinel: Update installs its latest
+release.
 
 If you come from a release before v1.2.0, or from a checkout made before the
 history rewrite of November 2026, read [the upgrade guide](docs/UPGRADING.md)
@@ -67,19 +72,23 @@ replaced. Tools that were there before, personal data, histories and
 credentials stay. The removal of an unused machine-wide dependency is a
 separate checkbox in the review.
 
-If a run stops, the menu offers **Resume interrupted operation**. Do not delete
-the state folder to start again.
+## If a run stops
+
+Open setup again and choose **Resume interrupted operation**. Do not delete the
+state folder to start again. If you already updated the checkout, follow
+[Resume an interrupted operation](docs/UPGRADING.md#resume-an-interrupted-operation).
 
 On Linux, setup refreshes the APT lists before it installs a package. If a
-source fails with an error, run `sudo apt update` to find it, fix or disable
-it, then resume.
+source fails with an error, run `sudo apt update` to find it. Fix or disable
+the source, then resume.
 
 ## Steps that setup does not do
 
 | Tool | What you do |
 |---|---|
 | AeroSpace | Turn it on in System Settings, Privacy & Security, Accessibility. |
-| Tailscale | On macOS, run `sudo brew services start tailscale`. Then run `sudo tailscale up`. Stop the service before you remove Tailscale. |
+| Tailscale on Linux | Run `sudo tailscale up`. |
+| Tailscale on macOS | Run `sudo brew services start tailscale`, then `sudo tailscale up`. Stop the service before you remove Tailscale. |
 | Mac keyboard shortcuts | Log out and log in again. |
 | US International dead keys | Add the input source "English (US, intl., with dead keys)" in Settings, Keyboard. Then log out and log in. |
 | GNOME workspaces | Run the [one-time GNOME setup](#one-time-gnome-setup). |
@@ -88,21 +97,49 @@ it, then resume.
 | Atuin | Run `atuin import auto` one time to copy your shell history. |
 | Git | Set your name and email. Setup does not. |
 
-## Things that act differently
+Homebrew changes the owner of the Tailscale formula paths when it starts the
+root service. If a removal then fails on those paths, follow the Homebrew
+cleanup for those exact paths. Do not change the owner of the whole prefix.
 
-Auto-updates are off for the tools that setup pins: Claude Code
-(`DISABLE_UPDATES=1`), Copilot CLI (`COPILOT_AUTO_UPDATE=false`), OpenCode
-(`OPENCODE_DISABLE_AUTOUPDATE=1`), Kiro CLI (`app.disableAutoupdates`), T3 Code
-on Linux, and VS Code (`update.mode` is `none`). Use **Update tools** instead.
-The switches live in the managed shell environment, so a tool that starts from
-another environment, such as an IDE, can still update itself. Check reports
-it, and Update puts the pinned version back.
+## Behavior that setup changes
+
+Auto-updates are off for the tools that setup pins. Use **Update tools**
+instead.
+
+| Tool | Switch |
+|---|---|
+| Claude Code | `DISABLE_UPDATES=1` in the managed shell environment |
+| Copilot CLI | `COPILOT_AUTO_UPDATE=false` in the managed shell environment |
+| OpenCode | `OPENCODE_DISABLE_AUTOUPDATE=1` in the managed shell environment |
+| Kiro CLI | `app.disableAutoupdates` in `settings/cli.json` |
+| VS Code | `update.mode` is `none` in the user settings |
+| T3 Code on Linux | Its start script |
+| Zen on Linux | Its application policy |
+
+Claude Code, Copilot CLI and OpenCode can still update themselves when they
+start outside the managed shell, for example from an IDE. **Check
+installation** reports it, and **Update tools** puts the pinned version back.
 
 VS Code Settings Sync copies `update.mode` to your other machines. Exclude it
 from sync if those machines must update on their own.
 
+Update the Codex and Claude Code that setup installed with **Update tools**,
+not with the provider Update button in T3 Code.
+
+Only one T3 server can use a T3 home at a time. If the app shows "This T3 home
+is unavailable", stop the other `t3` server. `t3 service uninstall` removes the
+T3 background service.
+
+T3 Code copies its V1 history into a V2 database one time, at the first V2
+start. Before that start, stop T3 and back up `~/.t3/userdata`. See the
+[T3 migration guide](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/thread-migration.md).
+
 Stop the OpenCode background server with `opencode service stop` before Update
 or removal. Quit T3 Code and Zen before setup changes or removes them.
+
+After an Update of `gh`, a Git credential helper line that an older `gh` wrote
+can point to a removed version. Open a new terminal and run
+`gh auth setup-git`.
 
 Kiro CLI is not available on Windows, because Kiro ships it there only as an
 MSI installer.
@@ -119,13 +156,19 @@ with `sudo -e <file>`, not `sudo nvim`.
 The guard sets `user.useConfigOnly = true` and points `core.hooksPath` to
 `git/hooks` in the checkout. In a clone with a remote, it stops a commit or a
 push that has an address that is not public. It checks the author, committer,
-tagger, message and ref name. Public addresses are the GitHub and GitLab noreply addresses,
-the Anthropic and OpenAI noreply addresses, the GitHub web-flow committer and
-the reserved example domains.
+tagger, message and ref name. Public addresses are the GitHub and GitLab
+noreply addresses, the Anthropic and OpenAI noreply addresses, the GitHub
+web-flow committer and the reserved example domains.
 
-After its check, the guard runs the hook of the same name in `.git/hooks`. To
-allow other addresses in one repository, run the command that the guard
-prints.
+After its check, the guard runs the hook of the same name in the `hooks`
+folder of the repository. Git does not run the `reference-transaction`,
+`post-index-change`, `fsmonitor-watchman`, `push-to-checkout` and `p4-*`
+hooks of a repository while the guard is on.
+
+To turn the guard off in one repository, run the command that the guard
+prints. It points `core.hooksPath` to the own hooks of that repository. A
+repository that sets its own `core.hooksPath`, for example with `make hooks`,
+also does not use the guard.
 
 `git lfs install` cannot write its hooks while the guard is on. Run this one
 time in each LFS repository:
@@ -184,7 +227,7 @@ Windows.
 
 ### tmux (macOS and Linux)
 
-Windows and panes count from 1. Sessions save every 15 minutes and restore at
+tmux windows and panes count from 1. Sessions save every 15 minutes and restore at
 start. The first start can say `Tmux resurrect file not found!`.
 
 | Keys | Result |
@@ -236,7 +279,8 @@ shortcuts option.
 | `Option+Tab` | Previous workspace | Previous window |
 | `Ctrl+Option+L` or `H` | Focus the window right or left | Next or previous window |
 
-GNOME does not tile windows.
+GNOME does not tile windows. On macOS, ``Ctrl+Option+` `` opens and closes the
+Ghostty quick terminal from any app.
 
 #### One-time GNOME setup
 
@@ -244,7 +288,7 @@ These commands give GNOME nine fixed workspaces and move `Super+1` to `9`
 (your `Option+1` to `9`) from the dock to the workspaces. Setup never runs
 them.
 
-```sh
+```bash
 gsettings set org.gnome.mutter dynamic-workspaces false
 gsettings set org.gnome.desktop.wm.preferences num-workspaces 9
 gsettings set org.gnome.shell.extensions.dash-to-dock hot-keys false
@@ -253,9 +297,9 @@ for i in {1..9}; do gsettings set org.gnome.desktop.wm.keybindings switch-to-wor
 for i in {1..9}; do gsettings set org.gnome.desktop.wm.keybindings move-to-workspace-$i "['<Super><Shift>$i']"; done
 ```
 
-To undo them:
+To restore the GNOME defaults:
 
-```sh
+```bash
 gsettings reset org.gnome.mutter dynamic-workspaces
 gsettings reset org.gnome.desktop.wm.preferences num-workspaces
 gsettings reset org.gnome.shell.extensions.dash-to-dock hot-keys
@@ -269,11 +313,10 @@ for i in {1..9}; do gsettings reset org.gnome.desktop.wm.keybindings move-to-wor
 AeroSpace tiles each window and gives you nine workspaces. It starts at login
 and reloads its config when the file changes.
 
+The workspace keys are in [Navigation](#navigation-macos-and-linux).
+
 | Keys | Result |
 |---|---|
-| `Option+1` to `9` | Go to a workspace. |
-| `Option+Shift+1` to `9` | Send the window to a workspace. |
-| `Option+Tab` | Previous workspace. |
 | `Ctrl+Option+H`, `J`, `K`, `L` | Focus a window. |
 | `Ctrl+Option+Shift+H`, `J`, `K`, `L` | Move a window. |
 | `Ctrl+Option+-` or `=` | Shrink or grow the window. |
@@ -303,26 +346,56 @@ with any key remapper, your own programs can then read keystrokes.
 
 | Keys (Mac labels) | Result |
 |---|---|
-| `Cmd+C`, `V`, `X`, `Z`, `A`, `S`, `F`, `T`, `W`, `Q`, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click` | The usual app action. |
-| In a terminal: `Cmd+C`, `V`, `T`, `N`, `W`, `Q`, `K`, `1` to `9`, `Cmd+Shift+W` | Copy, paste, new tab, new window, close tab, quit, clear, go to tab, close window. Other `Cmd` keys do nothing, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay distinct. |
-| In Ghostty: `Cmd+D`, `Cmd+Shift+D` | Split right, split down. |
-| In Ghostty: `Cmd+W`, `Cmd+Option+W` | Close the split, close the tab. |
-| In Ghostty: `Cmd+[`, `Cmd+]` | Previous or next split. |
-| In Ghostty: `Cmd+Option+arrow`, `Cmd+Ctrl+arrow` | Go to the split, resize the split. |
-| In Ghostty: `Cmd+Up`, `Cmd+Down` | Previous or next prompt. |
-| In Ghostty: `Cmd+Home`, `End`, `PageUp`, `PageDown`, `Cmd+Enter` | Scroll, full screen. |
-| `Cmd+Option+Up`, `Down`, `Left`, `Right`, `Cmd+Shift+[`, `]` | Previous or next tab. |
-| In a browser: `Cmd+[`, `Cmd+]` | Back, forward. |
-| `Cmd+Left`, `Right`, `Up`, `Down` | Line start or end, document start or end. Add `Shift` to select. |
-| `Option+Left`, `Right`, `Option+Backspace` | Previous or next word, delete the word. |
+| `Cmd` with a letter, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click` | The Mac action of that key in each app, for example `Cmd+C` copies. |
+| `Cmd+Left`, `Cmd+Right` | Line start, line end. Add `Shift` to select. |
+| `Cmd+Up`, `Cmd+Down` | Document start, document end. Add `Shift` to select. |
+| `Option+Left`, `Option+Right` | Previous word, next word. |
+| `Option+Backspace` | Delete the word. |
 | `Cmd+Backspace` | Delete to the line start. In a file manager, move to the trash. |
-| `Cmd+Shift+3`, `4`, `5` | Screenshot, screenshot tool. |
+| `Cmd+Option+Left`, `Cmd+Option+Right` | Previous tab, next tab. `Up`, `Down`, `Cmd+Shift+[` and `Cmd+Shift+]` also work. |
+| `Cmd+Shift+3` | Screenshot of the screen. |
+| `Cmd+Shift+4`, `Cmd+Shift+5` | Screenshot tool. |
 | `Ctrl+Cmd+F` | Full screen. |
 | `Ctrl+Cmd+Space` | Emoji picker. |
 | `Cmd+Option+Esc` | Open Resources or System Monitor. |
-| In a browser, Obsidian, Slack, Discord, Signal, Thunderbird or LibreOffice: `Ctrl+A`, `E`, `K`, `D`, `H`, `F`, `B`, `N`, `P` | The Mac text keys. |
+
+In a terminal, only these `Cmd` keys work, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D`
+stay distinct:
+
+| Keys | Result |
+|---|---|
+| `Cmd+C`, `Cmd+V` | Copy, paste. |
+| `Cmd+T`, `Cmd+N` | New tab, new window. |
+| `Cmd+W` | Close the tab. In Ghostty, close the split. |
+| `Cmd+Shift+W` | Close the window. |
+| `Cmd+Q` | Quit. |
+| `Cmd+K` | Clear. |
+| `Cmd+1` to `9` | Go to a tab. |
+| In Ghostty: `Cmd+D`, `Cmd+Shift+D` | Split right, split down. |
+| In Ghostty: `Cmd+Option+W` | Close the tab. |
+| In Ghostty: `Cmd+[`, `Cmd+]` | Previous split, next split. |
+| In Ghostty: `Cmd+Option+arrow` | Go to the split in that direction. |
+| In Ghostty: `Cmd+Ctrl+arrow` | Resize the split. |
+| In Ghostty: `Cmd+Up`, `Cmd+Down` | Previous prompt, next prompt. |
+| In Ghostty: `Cmd+Home`, `Cmd+End`, `Cmd+PageUp`, `Cmd+PageDown` | Scroll. |
+| In Ghostty: `Cmd+Enter` | Full screen. |
+
+In other apps:
+
+| Keys | Result |
+|---|---|
+| In a browser: `Cmd+[`, `Cmd+]` | Back, forward. |
 | In a browser: `Cmd+Option+I` | Developer tools. |
-| In a file manager: `Cmd+Up`, `Down`, `[`, `]`, `Cmd+Shift+.`, `Cmd+Shift+G`, `Cmd+Option+Backspace` | Parent folder, open, back, forward, hidden files, go to folder, delete. |
+| In a file manager: `Cmd+Up` | Parent folder. |
+| In a file manager: `Cmd+Down` | Open. |
+| In a file manager: `Cmd+[`, `Cmd+]` | Back, forward. |
+| In a file manager: `Cmd+Shift+.` | Show hidden files. |
+| In a file manager: `Cmd+Shift+G` | Go to a folder. |
+| In a file manager: `Cmd+Option+Backspace` | Delete at once, after a question. |
+| In a browser, Obsidian, Slack, Discord, Signal, Thunderbird or LibreOffice: `Ctrl+A`, `Ctrl+E` | Line start, line end. |
+| The same apps: `Ctrl+K` | Delete to the line end. |
+| The same apps: `Ctrl+D`, `Ctrl+H` | Delete the next character, delete the previous character. |
+| The same apps: `Ctrl+F`, `Ctrl+B`, `Ctrl+N`, `Ctrl+P` | Move right, left, down, up. |
 
 GNOME shortcuts that have no Mac meaning, such as `Option+F4`, do nothing.
 `Ctrl` keeps its Linux meaning outside the text keys, and code editors keep
@@ -416,19 +489,23 @@ In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`,
 
 Put zsh changes in `~/.zshrc.local` and login settings in `~/.zprofile.local`.
 Setup does not change these files. The managed folders come first on `PATH`.
-To override one, add the entry below the managed block, or in
-`~/.zshrc.local`.
+To override one, add the entry below the managed block in `.zshrc` or
+`.bashrc`, or in `~/.zshrc.local`.
 
 Atuin keeps history on the machine. It syncs only to
 `http://127.0.0.1:8888`, where no server runs unless you start
 `atuin-server`.
 
 For lazydocker with Podman on Linux, run
-`systemctl --user enable --now podman.socket` one time and set
-`DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"`.
+`systemctl --user enable --now podman.socket` one time. Then add this line to
+`~/.zshrc.local` or `~/.bashrc`:
 
-In gh-dash, `M` runs `gh pr merge --admin`, which bypasses the rules that let
-your account bypass them.
+```bash
+export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
+```
+
+In gh-dash, `M` runs `gh pr merge --admin`. It skips only the rules for which a
+ruleset lists your account as a bypass actor.
 
 ### Starship git status
 
@@ -437,25 +514,19 @@ your account bypass them.
 | `✓` | Clean |
 | `?(n)` | Untracked files |
 | `!(n)` | Changed files |
+| `»(n)` | Renamed files |
 | `++(n)` | Staged files |
 | `✘(n)` | Deleted files |
 | `⇡(n)`, `⇣(n)` | Commits ahead, behind |
+| `⇕[⇡(n)⇣(n)]` | The branch diverged |
 | `$` | A stash exists |
 
 ### Clipboard
 
-Neovim and tmux copy to the system clipboard with the first tool that works:
-
-| Environment | Tool |
-|---|---|
-| macOS | `pbcopy` |
-| Linux Wayland | `wl-copy` |
-| Linux X11 | `xclip`, then `xsel` |
-| Windows or a WSL bridge | `win32yank.exe` |
-| tmux without a display | OSC 52 |
-| Neovim over SSH | OSC 52 to copy. `p` pastes the last Neovim copy. Use the terminal key to paste the local clipboard. |
-
-OSC 52 needs a terminal that allows it.
+Neovim and tmux copy to the system clipboard. Over SSH, with no local
+clipboard tool, Neovim copies with OSC 52. Then `p` pastes the last Neovim
+copy. Use the paste key of the terminal to paste the local clipboard. OSC 52
+needs a terminal that allows it.
 
 ## Development
 

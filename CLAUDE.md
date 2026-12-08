@@ -15,8 +15,9 @@
 
 Run one Go test with `cd installer && go test -run TestName ./...`.
 
-`make ci` needs the Go version in `installer/go.mod` and Ruby. A sub-target
-skips with a message when its tool is missing.
+`make ci` needs the Go version in `installer/go.mod` and Ruby. The other
+sub-targets skip with a message when their tool is missing. A skip is not a
+pass.
 
 `.github/check-identities.json` lists the checks that must pass on the final
 head. A native job can continue after a failed step, so read the result of
@@ -59,9 +60,9 @@ a red required check, the agent replaces that PR. The agent merges it with
 5. No comment of the owner's login on the PR that added this exception starts
    with `Pilot gate: fail`.
 
-The agent never refreshes that PR, because Renovate rebases it. The agent
-never takes over its dashboard item. A weekly PR
-with `needs-owner` stays with the owner.
+The agent never refreshes that PR, because Renovate rebases it. When its item
+shows on the Renovate dashboard, the agent tells the owner and does not take
+it over. A weekly PR with `needs-owner` stays with the owner.
 
 ## Installer invariants
 
@@ -122,8 +123,7 @@ with `needs-owner` stays with the owner.
 - Do not pin applications to AeroSpace workspaces.
 - Archive and Linux Code DEB pins change only with review and native runtime
   proof. The archive pin workflow never merges.
-- Raw Go strings must also pass EditorConfig.
-- PowerShell helpers use singular nouns. Do not suppress `PSUseSingularNouns`.
+- Do not suppress `PSUseSingularNouns`. PowerShell helpers use singular nouns.
 - `.gitleaksignore` holds reviewed Gitleaks false positives as exact
   fingerprints.
 - Other distributions, Linuxbrew, musl and Intel macOS are out of scope.

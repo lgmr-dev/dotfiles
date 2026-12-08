@@ -371,7 +371,7 @@ The workspace keys are in [Navigation](#navigation-macos-and-linux).
 
 | Keys | Result |
 |---|---|
-| `Ctrl+Option+H`, `J`, `K`, `L` | Focus a window. |
+| `Ctrl+Option+H`, `Ctrl+Option+J`, `Ctrl+Option+K`, `Ctrl+Option+L` | Focus a window. |
 | `Ctrl+Option+Shift+H`, `J`, `K`, `L` | Move a window. |
 | `Ctrl+Option+-` or `=` | Shrink or grow the window. |
 | `Ctrl+Option+/` | Tiles. Press again to change the direction. |
@@ -463,7 +463,7 @@ In other apps:
 GNOME shortcuts that have no Mac meaning, such as `Option+F4`, do nothing.
 `Ctrl` keeps its Linux meaning outside the text keys, and code editors keep
 Linux `Ctrl`. In terminals, `Option` is `Alt`, so fzf `Alt+C` and Neovim
-`Alt+h`, `j`, `k`, `l` work. Right Alt (AltGr) does not change.
+`Alt+h`, `Alt+j`, `Alt+k` and `Alt+l` work. Right Alt (AltGr) does not change.
 
 Config: `~/.config/xremap/config.yml`, or `$XDG_CONFIG_HOME/xremap/config.yml`
 when `XDG_CONFIG_HOME` is set. It is a link to `xremap/config.yml` and reloads
@@ -504,7 +504,7 @@ The leader is Space. Press `<leader>?` to see the keys of the current buffer.
 | `<leader>fg` | Search text in the project. |
 | `<leader>fb` | List open buffers. |
 | `<leader>fd` | Diagnostics. |
-| `Alt+h`, `j`, `k`, `l` | Focus a window. |
+| `Alt+h`, `Alt+j`, `Alt+k`, `Alt+l` | Focus a window, in normal mode. |
 | `gd`, `gr` | Definition, references. |
 | `K` | Documentation. |
 | `<leader>rn` | Rename. |

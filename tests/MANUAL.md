@@ -2,7 +2,8 @@
 
 CI cannot check these items. It has no permission grants, no visual review, no
 real GNOME session and no signed-in agent accounts. Do the checks that apply to
-your change on a real machine, after setup with the tools selected.
+your change on a real machine. Run setup with the tools selected first, unless a
+procedure records a state before setup.
 
 ## AeroSpace (macOS)
 
@@ -13,10 +14,11 @@ your change on a real machine, after setup with the tools selected.
    that it prints. The result is `aerospace/aerospace.toml` in the checkout.
 4. Run `aerospace reload-config --no-gui --dry-run --warnings-as-errors`. It
    exits 0 and prints no warning.
-5. Alt is the Option key. In Neovim, `Alt+h`, `j`, `k`, `l` moves between
-   Neovim windows. In a shell, `Alt+C` opens the fzf directory picker.
-   AeroSpace does not take these keys. `Ctrl+Option+H`, `J`, `K`, `L` moves the
-   AeroSpace focus.
+5. Alt is the Option key. In Neovim normal mode, `Alt+h`, `Alt+j`, `Alt+k` and
+   `Alt+l` move between Neovim windows. In a shell, `Alt+C` opens the fzf
+   directory picker. AeroSpace does not take these keys. `Ctrl+Option+H`,
+   `Ctrl+Option+J`, `Ctrl+Option+K` and `Ctrl+Option+L` move the AeroSpace
+   focus.
 
 ## Mac keyboard shortcuts (Linux)
 

@@ -1,7 +1,8 @@
 # Windows Terminal
 
 `settings.fragment.jsonc` holds the fields that setup owns. Setup merges them
-into the settings of the unpackaged stable Terminal:
+into the settings of the unpackaged stable Terminal, in the Local AppData folder
+that Windows reports. By default, that file is:
 
 ```text
 %LOCALAPPDATA%\Microsoft\Windows Terminal\settings.json

@@ -392,11 +392,10 @@ run = 'move-node-to-workspace 1'
 
 ### Mac keyboard shortcuts (Linux)
 
-For a Mac keyboard on Linux. Linux sees Cmd as Alt and Option as Super. The
-xremap remapper makes the keys act as they do on macOS. Setup adds one udev
-rule that gives keyboard access to the account that is logged in at the
-screen. Each program of that account can then read keystrokes, also a program
-from an SSH login.
+Linux sees Cmd as Alt and Option as Super. The xremap remapper makes the keys
+act as they do on macOS. Setup adds one udev rule that gives keyboard access to
+the account that is logged in at the screen. Each program of that account can
+then read keystrokes, also a program from an SSH login.
 
 | Keys (Mac labels) | Result |
 |---|---|
@@ -413,10 +412,10 @@ from an SSH login.
 | `Ctrl+Cmd+Space` | Emoji picker. |
 | `Cmd+Option+Esc` | Open Resources or System Monitor. |
 
-In a terminal, the [navigation](#navigation-macos-and-linux) keys and the
-screenshot keys still work. Another `Cmd` key without a terminal action does
-nothing, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay distinct. The common terminal
-shortcuts:
+In a terminal, the [navigation](#navigation-macos-and-linux) keys, the
+screenshot keys, `Ctrl+Cmd+F` and `Ctrl+Cmd+Space` still work. Another `Cmd` key
+without a terminal action does nothing, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay
+distinct. The common terminal shortcuts:
 
 | Keys | Result |
 |---|---|
@@ -529,7 +528,8 @@ set. On Windows: `%LOCALAPPDATA%\nvim`. Each points to `nvim/`.
 
 ### Shell
 
-zsh on macOS and Linux and PowerShell 7 on Windows share these keys:
+zsh on macOS and Linux and PowerShell 7 on Windows share these keys. A key that
+uses fzf, zoxide or superfile works when you select that tool.
 
 | Keys | Result |
 |---|---|

@@ -58,11 +58,11 @@ Run `herdr` and start three agents in separate panes.
 4. Press `Ctrl+B`, then `a`. Herdr focuses agent 3.
 5. Press `Ctrl+B`, then `Ctrl+2`. Then press `Ctrl+B`, then `Shift+A`. Herdr
    focuses agent 1.
-6. On Windows, with fzf selected too, run `Write-Output dotfiles-check` in
-   PowerShell 7. Open a new Herdr pane and type `Write-Output dot`. The
-   prediction list shows the earlier command. Clear the line before each of
-   these checks in that pane:
-   - `Tab` opens the completion menu.
+6. On Windows, with **PowerShell 7** selected too, run
+   `Write-Output dotfiles-check` in PowerShell 7. Open a new Herdr pane and type
+   `Write-Output dot`. The prediction list shows the earlier command. Clear the
+   line before each of these checks in that pane:
+   - Type `Get-ChildItem -` and press `Tab`. The completion menu opens.
    - `Esc` makes the cursor a block, and `i` makes it a beam again.
    - `Ctrl+R` opens the history picker.
 

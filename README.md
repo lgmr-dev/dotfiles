@@ -409,7 +409,7 @@ also a program from an SSH login.
 | `Option+Left`, `Option+Right` | Previous word, next word. |
 | `Option+Backspace` | Delete the word. |
 | `Cmd+Backspace` | Delete to the line start. In a file manager, move to the trash. |
-| `Cmd+Option+Left`, `Cmd+Option+Right` | Previous tab, next tab. `Up`, `Down`, `Cmd+Shift+[` and `Cmd+Shift+]` also work. |
+| `Cmd+Option+Left`, `Cmd+Option+Right` | Previous tab, next tab. `Cmd+Option+Up`, `Cmd+Option+Down`, `Cmd+Shift+[` and `Cmd+Shift+]` also work. |
 | `Cmd+Shift+3` | Screenshot of the screen. |
 | `Cmd+Shift+4`, `Cmd+Shift+5` | Screenshot tool. |
 | `Ctrl+Cmd+F` | Full screen. |
@@ -529,8 +529,9 @@ set. On Windows: `%LOCALAPPDATA%\nvim`. Each points to `nvim/`.
 
 ### Shell
 
-zsh on macOS and Linux, and PowerShell 7 on Windows, share these keys. The
-**PowerShell 7** selection includes fzf.
+These keys need the **zsh** or **zsh from bash terminals** selection on macOS
+and Linux, or the **PowerShell 7** selection on Windows. The **PowerShell 7**
+selection includes fzf.
 
 | Keys | Result | Selection that it needs |
 |---|---|---|
@@ -549,16 +550,17 @@ and `Option+Backspace` move and delete as on macOS. With the **lsd** selection,
 `ls`, `l`, `la`, `lla` and `lt` use `lsd`.
 
 Put zsh changes in `~/.zshrc.local`, which the managed `.zshrc` reads when
-**zsh** is selected. Put login settings in `~/.zprofile.local`. Setup does not
-change these files. Keep `~/.zprofile.local` silent and free of prompts.
+**zsh** or **zsh from bash terminals** is selected. Put login settings in
+`~/.zprofile.local`. Setup does not change these files. Keep `~/.zprofile.local`
+silent and free of prompts.
 
 The managed folders come first on `PATH`. To use another copy of a managed tool,
 add its folder to the start of `PATH` in the startup file of the shell that
 stays open. With **zsh from bash terminals**, a bash that a terminal starts
 changes to zsh inside the managed block, so use the zsh file.
 
-- zsh: `~/.zshrc.local` when **zsh** is selected. Otherwise,
-  below the managed block in `.zshrc`.
+- zsh: `~/.zshrc.local` when **zsh** or **zsh from bash terminals** is selected.
+  Otherwise, below the managed block in `.zshrc`.
 - Interactive bash: below the managed block in `.bashrc`.
 - Login bash: in the login profile that bash reads, below the line that loads
   the managed shell integration.

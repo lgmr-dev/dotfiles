@@ -25,7 +25,7 @@ macOS. Run them from the repository root:
 # Download, install and remove the pinned archives in temporary folders.
 DOTFILES_TEST_ARCHIVES=1 go -C installer test -v -count=1 -run '^TestNativeArchive' ./...
 
-# Read the Homebrew inventory without a change (macOS).
+# Read the Homebrew inventory without a change.
 DOTFILES_TEST_NATIVE_INVENTORY=1 go -C installer test -v -count=1 -run '^TestNativeBrewInventoryReadOnly$' ./...
 ```
 

@@ -78,6 +78,10 @@ conditions are true:
 - You did not change it.
 - Setup finds no other tool that uses it.
 
+Zen and T3 Code on macOS update themselves. For these apps, setup checks the
+developer signature at the recorded path, not the bytes. It cannot tell a copy
+that you install again from the same developer from an app update.
+
 When you did not change a managed configuration, setup restores the
 configuration that it replaced. Tools that were there before stay. Personal
 data, histories and credentials stay. A shared or machine-wide dependency goes
@@ -114,9 +118,9 @@ That runtime does not need a separate Codex CLI. See the
 [T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers).
 
 Homebrew changes the owner of the Tailscale formula paths when it starts the
-root service. If a removal then fails on those paths, fix the owner of only
-the paths that the Homebrew warning lists. Then open setup and retry the
-removal. Do not change the owner of the whole prefix.
+root service. If a removal then fails on those paths, keep the error output.
+Remove only the paths that the Homebrew warning lists, as the warning tells you.
+Then retry the removal in setup. Do not change the owner of the whole prefix.
 
 ## Behavior that setup changes
 
@@ -389,7 +393,7 @@ from an SSH login.
 
 | Keys (Mac labels) | Result |
 |---|---|
-| `Cmd` with a letter, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click` | The Mac action of that key in each app, for example `Cmd+C` copies. |
+| `Cmd` with a letter, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click` | The same key with `Ctrl`, so `Cmd+C` copies. The result of other keys depends on the app. |
 | `Cmd+Left`, `Cmd+Right` | Line start, line end. Add `Shift` to select. |
 | `Cmd+Up`, `Cmd+Down` | Document start, document end. Add `Shift` to select. |
 | `Option+Left`, `Option+Right` | Previous word, next word. |

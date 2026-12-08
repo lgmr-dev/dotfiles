@@ -115,7 +115,6 @@ take it over. A weekly PR with `needs-owner` stays with the owner.
 
 - Dotfiles runs the Sentinel installer from a verified checkout of the release
   commit. It does not copy or edit Sentinel files.
-- `installer/sentinel.go` holds the floor release and its commit.
 - `integration.sentinel` and the `skills.sentinel-*` resources exist only to
   release the records of dotfiles 1.0. Do not add behavior to them.
 

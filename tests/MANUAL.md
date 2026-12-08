@@ -39,7 +39,8 @@ proves what GNOME does with them.
 - Windows Terminal uses the Rose Pine scheme, has no acrylic in the body and
   has acrylic in the tab row. Without a personal default profile, a new tab
   opens PowerShell 7.
-- In zsh, `Esc` makes the cursor a block, and `i` makes it a beam again.
+- In zsh, and in PowerShell 7 in Windows Terminal, `Esc` makes the cursor a
+  block, and `i` makes it a beam again.
 - The tmux status bar is at the top and is readable. `Ctrl+B`, then `r`,
   reloads the configuration and shows a message.
 - The Starship prompt has no opaque blocks behind the text. The terminal edge

@@ -124,12 +124,59 @@ owner_update_rule = owner_updates["rules"][0]
 if owner_update_rule != {"type": "update"}:
     fail("owner-updates ruleset must use GitHub's canonical update rule without fetch-and-merge parameters")
 
+WEEKLY_VALIDATOR_RULE = {
+    "matchManagers": ["custom.regex"],
+    "matchFileNames": ["scripts/validate-renovate.sh"],
+    "matchDepNames": ["renovate", "node"],
+    "matchUpdateTypes": ["minor", "patch"],
+    "groupName": "weekly validator constants",
+    "schedule": ["* 0-5 * * 2"],
+    "rebaseWhen": "behind-base-branch",
+    "minimumReleaseAge": "3 days",
+    "minimumReleaseAgeBehaviour": "timestamp-required",
+    "automerge": True,
+    "platformAutomerge": False,
+    "automergeType": "pr",
+    "automergeStrategy": "squash",
+}
+
+
+def automerge_true_paths(node, path="renovate.json"):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            child = f"{path}.{key}"
+            if key == "automerge" and value is True:
+                yield child
+            yield from automerge_true_paths(value, child)
+    elif isinstance(node, list):
+        for idx, value in enumerate(node):
+            yield from automerge_true_paths(value, f"{path}[{idx}]")
+
+
+def group_rule_index(rules, group_name):
+    return next((idx for idx, rule in enumerate(rules) if rule.get("groupName") == group_name), None)
+
+
 renovate = load_json("renovate.json")
 if renovate.get("automerge") is not False:
     fail("renovate.json top-level automerge must stay false")
-for idx, rule in enumerate(renovate.get("packageRules", []), start=1):
-    if rule.get("automerge") is not False:
-        fail(f"renovate package rule {idx} must not enable automerge")
+package_rules = renovate.get("packageRules", [])
+weekly_indexes = [idx for idx, rule in enumerate(package_rules) if rule == WEEKLY_VALIDATOR_RULE]
+if len(weekly_indexes) != 1:
+    fail("renovate.json must hold the weekly validator constants rule exactly once, as the test defines it")
+else:
+    weekly_index = weekly_indexes[0]
+    if list(automerge_true_paths(renovate)) != [f"renovate.json.packageRules[{weekly_index}].automerge"]:
+        fail("only the weekly validator constants rule may enable automerge in renovate.json")
+    for idx, rule in enumerate(package_rules):
+        if idx != weekly_index and rule.get("automerge") is not False:
+            fail(f"renovate package rule {idx + 1} must set automerge to false")
+    pinned_index = group_rule_index(package_rules, "pinned CI tool constants")
+    monthly_index = group_rule_index(package_rules, "monthly cargo-binstall installer")
+    if pinned_index is None or monthly_index is None:
+        fail("renovate.json must keep the pinned CI tool constants and monthly cargo-binstall installer rules")
+    elif not (pinned_index < weekly_index and pinned_index < monthly_index):
+        fail("the weekly and monthly rules must follow the pinned CI tool constants rule, because a later rule replaces its group and automerge")
 
 settings = pathlib.Path(".github/settings.yml").read_text(encoding="utf-8")
 for snippet in (

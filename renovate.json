@@ -473,6 +473,49 @@
       "matchCurrentValue": "/^1\\.3\\./",
       "allowedVersions": "/^1\\.3\\./",
       "automerge": false
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "scripts/validate-renovate.sh"
+      ],
+      "matchDepNames": [
+        "renovate",
+        "node"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "weekly validator constants",
+      "schedule": [
+        "* 0-5 * * 2"
+      ],
+      "rebaseWhen": "behind-base-branch",
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-required",
+      "automerge": true,
+      "platformAutomerge": false,
+      "automergeType": "pr",
+      "automergeStrategy": "squash"
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        ".github/workflows/**"
+      ],
+      "matchDepNames": [
+        "cargo-bins/cargo-binstall"
+      ],
+      "groupName": "monthly cargo-binstall installer",
+      "schedule": [
+        "* 0-5 1 * *"
+      ],
+      "automerge": false
     }
   ]
 }

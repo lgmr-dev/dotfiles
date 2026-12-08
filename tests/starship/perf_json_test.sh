@@ -39,6 +39,7 @@ cases = [
     ("v2 wall-clock above CI budget", v2(0.151), "true", False, "exceeds budget 150ms"),
     ("v2 wrong units", v2(0.001, "millisecond"), "true", False, "invalid Hyperfine"),
     ("unknown schema", {"schema_version": 3, **legacy(0.001)}, "true", False, "invalid Hyperfine"),
+    ("empty results", {"results": []}, "true", False, "invalid Hyperfine"),
     ("multiple results", {"results": [{"mean": 0.001}, {"mean": 1}]}, "true", False, "invalid Hyperfine"),
     ("missing mean", {"results": [{}]}, "true", False, "invalid Hyperfine"),
     ("boolean mean", legacy(True), "true", False, "invalid Hyperfine"),

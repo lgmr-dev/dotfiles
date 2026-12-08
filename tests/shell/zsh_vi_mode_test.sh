@@ -41,6 +41,20 @@ grep -Eq 'add-zle-hook-widget[[:space:]]+keymap-select[[:space:]]+_dotfiles_vi_c
 grep -Eq 'add-zle-hook-widget[[:space:]]+line-init[[:space:]]+_dotfiles_vi_cursor_shape' "$zshrc" \
     || fail "zshrc must register the vi cursor via add-zle-hook-widget line-init"
 
+awk '
+    /add-zle-hook-widget[[:space:]]+keymap-select[[:space:]]+_dotfiles_vi_cursor_shape/ { hook = NR }
+    /starship.* init zsh/ { starship = NR }
+    END {
+        if (!hook)     { print "missing cursor hook registration"; exit 1 }
+        if (!starship) { print "missing starship init"; exit 1 }
+        if (!(hook < starship)) {
+            print "cursor hook registration must precede starship init"
+            exit 1
+        }
+    }
+' "$zshrc" \
+    || fail "zshrc must register cursor hooks before starship init"
+
 echo "static: OK"
 
 # ---- Functional (live keymap inspection) -------------------------------------

@@ -51,10 +51,11 @@ covers the bot PRs (the pins App and Renovate), the PRs that replace them and
 the PRs for items of the Renovate dashboard.
 
 Renovate merges its weekly validator-constants PR itself through the integrity
-ruleset. When a comment from the owner on
-[PR #37](https://github.com/lgmr-dev/dotfiles/pull/37) starts with
-`Pilot gate: fail`, the agent merges nothing in that run. Otherwise the agent
-has two merge paths:
+ruleset. The agent reads the comments of the owner on
+[PR #37](https://github.com/lgmr-dev/dotfiles/pull/37) at the start of each run
+and immediately before each merge, also after a watch resumes. When the first
+line of one starts with `Pilot gate: fail`, the agent merges nothing, tells
+the owner and ends the run. Otherwise the agent has two merge paths:
 
 - It merges the weekly PR with `--match-head-commit` only when the PR is open
   24 hours or more, green, current, not a draft and has no `stop-updating`
@@ -62,10 +63,11 @@ has two merge paths:
   `renovate/stability-days` status of its head is `success` from
   `renovate[bot]`.
 - When a required check is still red after one rerun, the agent adds
-  `stop-updating` to the weekly PR, makes it a draft and opens a replacement PR.
-  The replacement body records the weekly PR and its head SHA. The agent merges
-  the replacement only while the weekly PR is open, labelled, a draft and at
-  that head SHA.
+  `stop-updating` to the weekly PR and makes it a draft. Then it reads the head
+  again. It opens a replacement PR only when the head is the same and a
+  required check of that head is still red. The replacement body records the
+  weekly PR and that head SHA. The agent merges the replacement only while the
+  weekly PR is open, labelled `stop-updating`, a draft and at that head SHA.
 
 The agent never refreshes the weekly PR, because Renovate rebases it. When its item
 shows on the Renovate dashboard, the agent tells the owner and does not take

@@ -25,7 +25,3 @@ DOTFILES_TEST_ARCHIVES=1 go -C installer test -v -count=1 -run '^TestNativeArchi
 # Read the Homebrew inventory without a change (macOS).
 DOTFILES_TEST_NATIVE_INVENTORY=1 go -C installer test -v -count=1 -run '^TestNativeBrewInventoryReadOnly$' ./...
 ```
-
-Native tests that run the installed `dotfiles` command build it with the
-`sentinelfixedrelease` tag. That build installs the Sentinel floor release, not
-the latest one, so the result does not change when Sentinel publishes.

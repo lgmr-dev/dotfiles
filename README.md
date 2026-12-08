@@ -104,7 +104,7 @@ the source, then resume.
 | US International dead keys | Add the input source "English (US, intl., with dead keys)" in Settings, Keyboard. Then log out and log in. |
 | GNOME workspaces | Run the [one-time GNOME setup](#one-time-gnome-setup). |
 | Agent CLIs, `gh`, `glab`, `az` | Sign in. Setup never writes credentials. |
-| T3 Code | Turn on a signed-in provider in Settings, Providers. |
+| T3 Code | Turn on a signed-in provider in Settings, Providers. **Connect with ChatGPT** installs a Codex runtime of T3 and does not need the Codex CLI of setup. See [T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers). |
 | Atuin | Run `atuin import auto` one time to copy your shell history. |
 | OpenWhispr | Choose the microphone and the model. On Wayland, auto-paste also needs `ydotool`, its `ydotoold` daemon and access to input devices. Setup does not give that access. |
 | Git | Set your name and email. Setup does not. |
@@ -354,8 +354,9 @@ run = 'move-node-to-workspace 1'
 
 For a Mac keyboard on Linux. Linux sees Cmd as Alt and Option as Super. The
 xremap remapper makes the keys act as they do on macOS. Setup adds one udev
-rule that lets the user at the screen, not an SSH session, read keyboards. As
-with any key remapper, your own programs can then read keystrokes.
+rule that gives keyboard access to the account that is logged in at the
+screen. Each program of that account can then read keystrokes, also a program
+from an SSH login.
 
 | Keys (Mac labels) | Result |
 |---|---|
@@ -508,12 +509,16 @@ Setup does not change these files. The managed folders come first on `PATH`.
 To override one, add the entry below the managed block in `.zshrc` or
 `.bashrc`, or in `~/.zshrc.local`.
 
-lazydocker does not read the managed config in these cases:
+lazydocker reads the first config folder that applies:
 
-- `CONFIG_DIR` is set.
-- A `jesseduffield/lazydocker` folder exists next to the managed config folder.
-- On macOS or Windows, `XDG_CONFIG_HOME` is set. Setup writes to
-  `$XDG_CONFIG_HOME/lazydocker` only on Linux.
+1. `$CONFIG_DIR`, when it is set.
+2. `jesseduffield/lazydocker` in its config root, when that folder exists.
+3. `lazydocker` in its config root.
+
+The config root of lazydocker is `$XDG_CONFIG_HOME` when it is set. Otherwise
+it is `~/.config` on Linux, `~/Library/Application Support` on macOS and the
+roaming AppData on Windows. Setup writes `lazydocker/config.yml` to the same
+root, but on macOS and Windows it ignores `XDG_CONFIG_HOME`.
 
 For lazydocker with Podman on Linux, run
 `systemctl --user enable --now podman.socket` one time. Then add this line to

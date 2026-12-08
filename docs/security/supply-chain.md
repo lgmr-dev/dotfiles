@@ -43,13 +43,8 @@ A redirect to another host does not get it. Setup never writes the token.
 The daily [pin workflow](../../.github/workflows/agent-cli-pins.yml) runs
 [`scripts/update-agent-cli-pins.py`](../../scripts/update-agent-cli-pins.py).
 The script docstring lists the vendor check of each agent CLI. The workflow
-opens one grouped PR with each verified update. The PR must pass the native
-checks that protect `main`. The workflow never merges.
-
-The bot stays in the pinned major version, never moves a pin back and skips
-prereleases. The workflow pushes with the
-GitHub App in `AGENT_PINS_APP_CLIENT_ID` and `AGENT_PINS_APP_PRIVATE_KEY`, so
-that its push starts the required checks.
+never merges. It pushes as a GitHub App, so that its push starts the required
+checks.
 
 Renovate has no source for Build Tools, the VC++ runtime and the Neovim plugin
 lock. A person reviews those.

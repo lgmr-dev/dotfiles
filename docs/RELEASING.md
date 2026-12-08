@@ -49,6 +49,9 @@ compute their checksums.
   [archive pin proposals](security/supply-chain.md#archive-pin-proposals))
 - the VS Code DEB in `installer/linux-code-pins.json`
 - the Tailscale DEB in `installer/linux-package-pins.json`
+- the Build Tools and VC++ runtime bootstrappers in
+  `installer/buildtools-pin.json` and `installer/vcredist-pin.json`
+- the Neovim plugin lock in `nvim/lazy-lock.json`
 - the bootstrap Go toolchain in `installer/bootstrap-toolchain.tsv`
 - the Homebrew install script commit in `installer/homebrew_bootstrap.go`
 - the Gitleaks pin in `release.yml`

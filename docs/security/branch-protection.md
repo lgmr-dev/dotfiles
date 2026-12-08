@@ -15,7 +15,8 @@ Keep the layers separate. A review bypass must never bypass the integrity
 checks.
 
 On GitHub, only the integrity ruleset is active. The other two are disabled.
-Classic branch protection of `main` is not set.
+Classic branch protection of `main` is not set. The first command of step 4
+below shows the live state.
 
 Automation uses its own GitHub App or bot identity without the administration
 permission. One exception exists: the owner's scheduled maintenance agent
@@ -52,8 +53,8 @@ To change the required checks:
    other rules, also strict mode.
 4. Read back each layer that is set. Make sure that strict mode is on, that
    GitHub Actions is the source of each required check and that each new check
-   gates the PR. The owner decides about the merge. These commands only read. The
-   last one returns HTTP 404 when classic branch protection is not set.
+   gates the PR. The owner decides about the merge. These commands only read.
+   The last one returns HTTP 404 when classic branch protection is not set.
 
    ```bash
    gh api repos/lgmr-dev/dotfiles/rulesets --jq '.[] | {id, name, enforcement}'
@@ -63,18 +64,18 @@ To change the required checks:
    gh api repos/lgmr-dev/dotfiles/branches/main/protection/required_status_checks
    ```
 
-5. After the merge, and only while all three rulesets are active and classic
-   branch protection is set, run `scripts/apply-repo-safeguards.sh` on `main`.
+5. After the merge, run `scripts/apply-repo-safeguards.sh` on `main`. The
+   script stops unless all three rulesets are active and classic branch
+   protection is set. Skip this step while that is not true.
 
 Do not add no-op jobs and do not disable checks to get past this.
 
 ## Helper scripts
 
-Run each script from a clean checkout of the live `main`. Run
-`--preflight-only` first. Apply
-only with the owner's approval. `--help` describes snapshots and recovery.
-Keep the snapshot of a successful apply until an independent readback is
-complete.
+From a clean checkout of the live `main`, run each script with
+`--preflight-only` first. Apply only with the owner's approval. `--help`
+describes snapshots and recovery. Keep the snapshot of a successful apply until
+an independent readback is complete.
 
 The scripts are `scripts/apply-repo-safeguards.sh` and
 `scripts/apply-github-security.sh`.

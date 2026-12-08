@@ -77,11 +77,11 @@ Each PR of the agent verifies each new pin in one of these ways:
 - For the Ghostty DMG, the Sparkle signature proves the bytes, as described
   above.
 
-The PR moves coupled pins together and must pass the same native checks as a
-bot PR. A major update also needs a review by a second AI model, and the agent changes
-the code that the major update needs. The agent never approves a dashboard
-item. It opens a `needs-owner` issue for an item that needs the owner or that
-still fails after one fix.
+The PR moves coupled pins together and must pass the same native checks as a bot
+PR. A major update also needs a review by a second AI model, and the agent
+changes the code that the major update needs. The agent never approves a
+dashboard item. It opens a `needs-owner` issue for an item that needs the owner
+or that still fails after one fix.
 
 [CLAUDE.md](../../CLAUDE.md#merges) has the rules for the weekly
 validator-constants PR.

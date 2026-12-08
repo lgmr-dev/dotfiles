@@ -25,8 +25,9 @@ each step.
 
 ## Safety
 
-- Do not run native package, font or GUI tests on a workstation. The
-  `DOTFILES_TEST_*` variables enable them on disposable runners only.
+- Do not run native package, font or GUI tests on a workstation. Set the
+  `DOTFILES_TEST_*` and `DOTFILES_NATIVE_*` variables on disposable runners
+  only.
 - Do not delete state, journals, locks or receipts to get a clean install.
 - Ownership comes only from a provider proof of a recorded operation. Equal
   bytes, a package name or an inventory difference never prove ownership.
@@ -50,12 +51,13 @@ The owner gives all Renovate work to the scheduled maintenance agent. This
 covers the bot PRs (the pins App and Renovate), the PRs that replace them and
 the PRs for items of the Renovate dashboard.
 
-Renovate merges its weekly validator-constants PR itself through the integrity
-ruleset. The agent reads the comments of the owner on
+Renovate automerges its weekly validator-constants PR through the integrity
+ruleset. When the automerge does not occur, the agent can act on one of two
+paths. The agent reads the comments of the owner on
 [PR #37](https://github.com/lgmr-dev/dotfiles/pull/37) at the start of each run
 and immediately before each merge, also after a watch resumes. When the first
 line of one starts with `Pilot gate: fail`, the agent merges nothing, tells
-the owner and ends the run. Otherwise the agent has two merge paths:
+the owner and ends the run. The two paths:
 
 - It merges the weekly PR with `--match-head-commit` only when the PR is open
   24 hours or more, green, current, not a draft and has no `stop-updating`
@@ -69,9 +71,9 @@ the owner and ends the run. Otherwise the agent has two merge paths:
   weekly PR and that head SHA. The agent merges the replacement only while the
   weekly PR is open, labelled `stop-updating`, a draft and at that head SHA.
 
-The agent never refreshes the weekly PR, because Renovate rebases it. When its item
-shows on the Renovate dashboard, the agent tells the owner and does not take
-it over. A weekly PR with `needs-owner` stays with the owner.
+The agent never refreshes the weekly PR, because Renovate rebases it. When its
+item shows on the Renovate dashboard, the agent tells the owner and does not
+take it over. A weekly PR with `needs-owner` stays with the owner.
 
 ## Installer invariants
 
@@ -133,7 +135,7 @@ it over. A weekly PR with `needs-owner` stays with the owner.
 - Do not pin applications to AeroSpace workspaces.
 - Archive and Linux Code DEB pins change only with review and native runtime
   proof.
-- Do not suppress `PSUseSingularNouns`. PowerShell helpers use singular nouns.
+- Do not suppress `PSUseSingularNouns`.
 - Other distributions, Linuxbrew, musl and Intel macOS are out of scope.
 
 ## Tests

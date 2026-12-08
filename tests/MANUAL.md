@@ -75,26 +75,26 @@ Copy in Neovim and paste in a desktop app:
 ## Signed-in agents
 
 Sign in to each selected agent CLI with your own account and run one prompt.
-Then run **Check installation**. It reports the CLI as ready. Remove the CLI and make sure that your
-sessions and sign-in stay.
+Then run **Check installation**. It reports the CLI as ready. Remove the CLI and
+make sure that your sessions and sign-in stay.
 
 ## Windows
 
 - Use a disposable Windows account. Redirect Documents, local AppData and
-  roaming AppData to different folders. Put one on another drive and use a
-  path with spaces. Put a personal `herdr\config.toml` in the redirected
-  roaming AppData and record its content. Record the files under
-  `%USERPROFILE%\AppData`, `%USERPROFILE%\Documents` and the redirected
-  folders.
+  roaming AppData to different folders. Put one on another drive and use a path
+  with spaces. Put a personal `herdr\config.toml` that does not bind `w` in the
+  redirected roaming AppData, and record its content. Record the files under
+  `%USERPROFILE%\AppData`, `%USERPROFILE%\Documents` and the redirected folders.
   1. Run setup and adopt the personal file. Then check each tool:
      - Neovim: `:echo stdpath('config')` shows `nvim` in the redirected local
        AppData.
      - lazygit: `lazygit --print-config-dir` shows `lazygit` in the redirected
        local AppData.
      - Herdr: the managed `herdr\config.toml` is in the redirected roaming
-       AppData. Run `herdr --session dotfiles-check` and split the tab.
-       `Ctrl+B`, then `w` opens the full navigator with the workspaces, tabs
-       and panes. Only the managed config binds `w` to it.
+       AppData. Run `herdr --session` with a session name that you did not
+       use before. Split the tab with `Ctrl+B`, then `v`. `Ctrl+B`, then `w`
+       opens the full navigator with the workspaces, tabs and panes. Only the
+       managed config binds `w` to it.
      - PowerShell in ConsoleHost, the PowerShell ISE and the PowerShell
        Integrated Console of VS Code: `$PROFILE.CurrentUserAllHosts` is in the
        redirected Documents, and `$global:DotfilesShellReady` is `$true`.

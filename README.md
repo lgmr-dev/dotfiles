@@ -8,7 +8,7 @@ records what it owns, so that Update and removal change only those things.
 
 - macOS on Apple Silicon.
 - Ubuntu and Debian on amd64 and arm64.
-- Windows 10 or later, or Windows Server 2016 or later, on amd64.
+- Windows on amd64.
 
 WSL uses the Ubuntu and Debian choices. The menu shows only the tools that your
 platform supports. CI runs the native install tests on macOS 26, Ubuntu 26.04,
@@ -44,10 +44,9 @@ If Windows blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass`
 in that window and try again. Developer Mode is not necessary.
 
 Setup asks for a confirmation before it installs, updates or removes tools or
-configuration. Press `d` on the
-confirmation screen to see the full plan. Open a new terminal after
-a change to the shell integration. Each apply writes a log to `logs/` in the
-state folder, for example `~/.local/state/dotfiles/logs/`.
+configuration. Press `d` on the confirmation screen to see the full plan. Open a
+new terminal after a change to the shell integration. Each apply writes a log to
+`logs/` in the state folder, for example `~/.local/state/dotfiles/logs/`.
 
 ## Update
 
@@ -102,14 +101,19 @@ state folder to start again. If you already updated the checkout, follow
 | US International dead keys | Add the input source "English (US, intl., with dead keys)" in Settings, Keyboard. Then log out and log in. |
 | GNOME workspaces | Run the [one-time GNOME setup](#one-time-gnome-setup). |
 | Agent CLIs, `gh`, `glab`, `az` | Sign in. Setup never writes credentials. |
-| T3 Code | Turn on a signed-in provider in Settings, Providers. Or choose **Connect with ChatGPT** to install the Codex runtime of T3. It does not need a separate Codex CLI. See [T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers). |
+| T3 Code | Turn on a signed-in provider in Settings, Providers. |
 | Atuin | Run `atuin import auto` one time to copy your shell history. |
 | OpenWhispr | Choose the microphone and the model. On Wayland, auto-paste also needs `ydotool`, its `ydotoold` daemon and access to input devices. Setup does not give that access. |
 | Git | Set your name and email. Setup does not. |
 
+T3 Code can also install its own Codex runtime with **Connect with ChatGPT**.
+That runtime does not need a separate Codex CLI. See the
+[T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers).
+
 Homebrew changes the owner of the Tailscale formula paths when it starts the
-root service. If a removal then fails on those paths, follow the Homebrew
-cleanup for those exact paths. Do not change the owner of the whole prefix.
+root service. If a removal then fails on those paths, run only the commands
+that Homebrew prints for those paths. Then open setup again. Do not change the
+owner of the whole prefix.
 
 ## Behavior that setup changes
 
@@ -130,6 +134,18 @@ installation** reports it, and **Update tools** puts the pinned version back.
 
 VS Code Settings Sync copies `update.mode` to your other machines. Exclude it
 from sync if those machines must update on their own.
+
+Setup writes these T3 Code settings to `~/.t3/userdata/settings.json`, also
+when `T3CODE_HOME` names another folder:
+
+| Setting | Value |
+|---|---|
+| New threads | Start in a new worktree, with a semantic branch name |
+| Worktrees | Deleted when their PR merges or their thread is deleted |
+| Merge method | Squash, with agent credits removed |
+| Provider update checks | Off |
+| Threads | Resume after usage limits, no auto-settle, compaction on return |
+| Theme | Rosé Pine Moon |
 
 Update the Codex and Claude Code that setup installed with **Update tools**,
 not with the provider Update button in T3 Code.
@@ -157,20 +173,26 @@ Setup never changes your login shell. The `zsh from bash terminals` option
 starts zsh from an interactive bash, for accounts that cannot use `chsh`. Bash
 functions and aliases do not carry over. Put zsh versions in `~/.zshrc.local`.
 
+The Git selection sets `pull.rebase = true` and `fetch.prune = true`. Your
+values in `~/.gitconfig` take precedence.
+
 On macOS and Linux, Neovim becomes `EDITOR` and `VISUAL`. Edit root-owned files
 with `sudo -e <file>`, not `sudo nvim`.
 
 ## Git privacy guard
 
 The guard sets `user.useConfigOnly = true` and points `core.hooksPath` to
-`git/hooks` in the checkout. In a clone with a remote, it stops a commit when
-the author or committer has an address that is not on its allowlist, also
-inside the name. Before a push, it checks each new commit and tag: the author,
-committer, tagger, signature, message and ref name. The allowlist has the
-GitHub and GitLab noreply addresses, `noreply`, `support` and `web-flow` at
-`github.com`, the Anthropic and OpenAI noreply addresses and the reserved
-example domains. A real work address fails, also when it is public.
-`git/hooks/guard` has the exact patterns.
+`git/hooks` in the checkout.
+
+In a clone with a remote, the guard stops a commit when the author or
+committer address is not on its allowlist. It also stops a commit when the
+name field contains such an address. Before a push, it checks each new commit
+and tag: the author, committer, tagger, signature, message and ref name.
+
+The allowlist has the GitHub and GitLab noreply addresses, `noreply`,
+`support` and `web-flow` at `github.com`, the Anthropic and OpenAI noreply
+addresses and the reserved example domains. A real work address fails, also
+when it is public. `git/hooks/guard` has the exact patterns.
 
 After its check, the guard runs the hook of the same name in the `hooks`
 folder of the repository. Git does not run the `reference-transaction`,
@@ -178,7 +200,7 @@ folder of the repository. Git does not run the `reference-transaction`,
 hooks of a repository while the guard is on.
 
 To turn the guard off in one repository, run the command that the guard
-prints. It points `core.hooksPath` to the own hooks of that repository. A
+prints. It points `core.hooksPath` to the `hooks` folder of that repository. A
 repository that sets its own `core.hooksPath`, for example with `make hooks`,
 also does not use the guard.
 
@@ -239,8 +261,8 @@ when `XDG_CONFIG_HOME` is set. On Windows: `%APPDATA%\herdr\config.toml`.
 
 ### tmux (macOS and Linux)
 
-tmux windows and panes count from 1. Sessions save every 15 minutes and restore at
-start. The first start can say `Tmux resurrect file not found!`.
+tmux windows and panes count from 1. Sessions save every 15 minutes and restore
+at start. The first start can say `Tmux resurrect file not found!`.
 
 | Keys | Result |
 |---|---|
@@ -322,8 +344,10 @@ for i in {1..9}; do gsettings reset org.gnome.desktop.wm.keybindings move-to-wor
 
 ### AeroSpace (macOS)
 
-AeroSpace tiles each window and gives you nine workspaces. It starts at login
-and reloads its config when the file changes.
+AeroSpace tiles ordinary windows and gives you nine workspaces. Dialogs and
+some small windows float. It starts at login and reloads its config when the
+file changes. It parks the windows of other workspaces in a corner of the
+screen, so Mission Control shows them small in that corner.
 
 The workspace keys are in [Navigation](#navigation-macos-and-linux).
 
@@ -515,11 +539,11 @@ that stays open:
 
 - zsh: `~/.zshrc.local` when the zsh configuration is selected. Otherwise,
   below the managed block in `.zshrc`.
-- bash: below the managed block in `.bashrc`. For a login shell, also below
-  the managed block in the first of `.bash_profile`, `.bash_login` or
-  `.profile` that exists. With `zsh from bash terminals`, a bash that a
-  terminal starts changes to zsh inside the managed block. That bash never
-  reads your line, so use the zsh file.
+- Interactive bash: below the managed block in `.bashrc`. With
+  `zsh from bash terminals`, a bash that a terminal starts changes to zsh
+  inside that block and never reads your line. Use the zsh file.
+- Login bash: in the login profile that bash reads, below the line that loads
+  the managed shell integration.
 
 lazydocker reads the first config folder that applies:
 
@@ -543,9 +567,8 @@ export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
 On macOS and Windows, `podman machine start` shows how Docker API clients
 connect, with the `DOCKER_HOST` value when one is necessary.
 
-With Podman, lazydocker can show containers but miss Compose services (upstream
-issues [556](https://github.com/jesseduffield/lazydocker/issues/556) and
-[676](https://github.com/jesseduffield/lazydocker/issues/676)).
+With Podman, lazydocker can show containers but miss Compose services
+([upstream issue 676](https://github.com/jesseduffield/lazydocker/issues/676)).
 
 In gh-dash, `M` runs `gh pr merge --admin`. It skips only the rules for which a
 ruleset lists your account as a bypass actor.

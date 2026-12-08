@@ -77,9 +77,9 @@ not update the checkout before you finish the operation. If neither changed,
 open the same `setup` again and use its recovery menu. Never delete state,
 locks or journals to get a clean install.
 
-If you already updated, save your edits. Then put the original checkout
-contents back at the original location, with the same account and state
-settings.
+If you already updated, save your edits. Then check out the commit that you
+used before the update, for example from `git reflog`. Keep the same location,
+account and state settings.
 
 The diagnostic names an executable SHA-256. It is the hash of the executable
 bytes, not a Git revision and not the cache file name. Find the matching

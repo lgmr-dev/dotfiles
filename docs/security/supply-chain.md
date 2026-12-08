@@ -20,7 +20,7 @@ installs.
 | APT and Homebrew packages | The trust model of the package manager. |
 | Windows Build Tools and VC++ runtime | The pinned bootstrapper and its Microsoft Authenticode signature. Build Tools then gets Microsoft's signed servicing packages, which the pin does not fix. |
 | T3 Code background service | T3 checks the download of `t3 service install` against the SHA-256 list of the upstream release, not against a pin of this checkout. |
-| T3 Code on Windows | The pinned SHA-256 of the installer. The `T3 Tools Inc` Authenticode signature on the installer, the app and the uninstaller. |
+| T3 Code on Windows | The pinned SHA-256 of the installer. The `T3 Tools Inc` Authenticode signature on the installer, the main executable and the uninstaller. |
 | T3 Code on macOS | The Homebrew cask, and a `codesign` check of the bundle ID and the Developer ID team. |
 | Sentinel | The commit of an immutable release tag. See [Sentinel release](#sentinel-release). |
 | GitHub Actions | Full commit SHAs. Containers use digests. |

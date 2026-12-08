@@ -513,6 +513,17 @@ describe("treesitter main migration", function()
     assert.is_truthy(src:match("pcall%(vim%.treesitter%.start, args%.buf%)"), "missing parsers must not error")
   end)
 
+  it("uses the main-branch indentation replacement", function()
+    assert.is_truthy(
+      src:match('type%(nvim_treesitter%.indentexpr%)%s*==%s*"function"'),
+      "main indentexpr must be gated so stale plugin caches do not break buffer highlighting"
+    )
+    assert.is_truthy(
+      src:match([[vim%.bo%[args%.buf%]%.indentexpr%s*=%s*"v:lua%.require'nvim%-treesitter'%.indentexpr%(%)"]]),
+      "legacy indent.enable should be replaced with nvim-treesitter main indentexpr"
+    )
+  end)
+
   it("waits for the parser-update build task before lazy.nvim can advance", function()
     local old_tree_sitter = package.loaded["nvim-treesitter"]
     local received_languages

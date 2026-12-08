@@ -19,8 +19,8 @@ fail() { echo "FAIL: $1"; exit 1; }
 # ---- Static structure --------------------------------------------------------
 
 # 1. `bindkey -v` must run BEFORE the completion/keybinding region, so later
-#    unqualified `bindkey ...` calls (Tab reclaim, Up/Down) land on the active vi
-#    insert keymap. Prove it precedes compinit and every Tab/Up-Down binding.
+#    unqualified `bindkey ...` calls (Tab reclaim, Up) land on the active vi
+#    insert keymap. Prove it precedes compinit, the Tab bindings and the Up binding.
 awk '
     /^[[:space:]]*bindkey -v[[:space:]]*$/ { viv = NR }
     /autoload -Uz compinit/                { if (!compinit) compinit = NR }
@@ -33,7 +33,7 @@ awk '
         if (!(viv < up))       { print "bindkey -v not before Up bind";   exit 1 }
     }
 ' "$zshrc" \
-    || fail "zshrc: 'bindkey -v' must precede compinit and the Tab/Up-Down bindings"
+    || fail "zshrc: 'bindkey -v' must precede compinit and the Tab and Up bindings"
 
 # 2. Down prefix history search bound in BOTH viins and vicmd.
 for km in viins vicmd; do

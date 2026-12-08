@@ -10,7 +10,6 @@ zshrc="$ACTIVE_ZSH"
 grep -F '__DOTFILES_FZF_TAB=' "$zshrc" >/dev/null
 grep -F '__DOTFILES_AUTOSUGGESTIONS=' "$zshrc" >/dev/null
 grep -F '/plugin.zsh-autosuggestions/current/zsh-autosuggestions.zsh' "$zshrc" >/dev/null
-grep -F 'autoload -Uz compinit' "$zshrc" >/dev/null || { echo "FAIL: zshrc must run compinit"; exit 1; }
 grep -F 'zmodload -i zsh/complist' "$zshrc" >/dev/null \
     || { echo "FAIL: zshrc must load zsh/complist (native menu-select fallback)"; exit 1; }
 # fzf-tab requires zsh's own menu OFF (it draws the menu via fzf).

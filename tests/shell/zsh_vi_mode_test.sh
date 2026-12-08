@@ -3,8 +3,8 @@
 #
 # The static half proves the source enables vi mode before the completion and
 # key bindings, binds Down and Ctrl-R on both vi keymaps, keeps the KEYTIMEOUT
-# override and registers the cursor hooks. The functional
-# half sources the real zshrc under `zsh -i` with fzf deliberately off PATH, then
+# override and registers the cursor hooks. The functional half sources the real
+# zshrc under `zsh -i` in three legs (no fzf, fzf with fzf-tab, and Atuin) and
 # inspects the LIVE keymaps, Up included, so a future edit that silently reverts
 # to emacs mode, or drops a keymap, fails here.
 set -euo pipefail

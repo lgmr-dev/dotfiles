@@ -513,6 +513,40 @@ describe("treesitter main migration", function()
     assert.is_truthy(src:match("pcall%(vim%.treesitter%.start, args%.buf%)"), "missing parsers must not error")
   end)
 
+  it("registers filetype aliases for parsers whose names differ from Neovim filetypes", function()
+    assert.is_truthy(src:match('bash%s*=%s*%{ "sh" %}'), "sh files should use the bash parser")
+    assert.is_truthy(src:match('bibtex%s*=%s*%{ "bib" %}'), "bib files should use the bibtex parser")
+    assert.is_truthy(src:match('c_sharp%s*=%s*%{ "cs" %}'), "cs files should use the c_sharp parser")
+    assert.is_truthy(
+      src:match('git_config%s*=%s*%{ "gitconfig" %}'),
+      "gitconfig files should use the git_config parser"
+    )
+    assert.is_truthy(
+      src:match('git_rebase%s*=%s*%{ "gitrebase" %}'),
+      "gitrebase files should use the git_rebase parser"
+    )
+    assert.is_truthy(src:match('ini%s*=%s*%{ "dosini" %}'), "dosini files should use the ini parser")
+    assert.is_truthy(
+      src:match('javascript%s*=%s*%{ "javascriptreact" %}'),
+      "jsx files should use the javascript parser"
+    )
+    assert.is_truthy(src:match('latex%s*=%s*%{ "plaintex", "tex" %}'), "tex/plaintex files should use the latex parser")
+    assert.is_truthy(src:match('powershell%s*=%s*%{ "ps1" %}'), "ps1 files should use the powershell parser")
+    assert.is_truthy(src:match('qmljs%s*=%s*%{ "qml" %}'), "qml files should use the qmljs parser")
+    assert.is_truthy(
+      src:match('ssh_config%s*=%s*%{ "sshconfig" %}'),
+      "sshconfig files should use the ssh_config parser"
+    )
+    assert.is_truthy(src:match('tsx%s*=%s*%{ "typescriptreact" %}'), "tsx files should use the tsx parser")
+    -- No vimdoc={help} alias: vimdoc is Neovim-bundled and Neovim already maps
+    -- help -> vimdoc and auto-starts it, so the repo must NOT register it.
+    assert.is_nil(src:match('vimdoc%s*=%s*%{ "help" %}'), "vimdoc is nvim-bundled; do not alias help to it")
+    assert.is_truthy(
+      src:match("vim%.treesitter%.language%.register%(parser, filetypes%)"),
+      "aliases must be registered"
+    )
+  end)
+
   it("uses the main-branch indentation replacement", function()
     assert.is_truthy(
       src:match('type%(nvim_treesitter%.indentexpr%)%s*==%s*"function"'),

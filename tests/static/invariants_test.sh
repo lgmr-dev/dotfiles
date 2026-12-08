@@ -141,15 +141,6 @@ if ! grep -Fq -- "-path './tests/.cache'" tests/static/editorconfig_check.sh \
     || ! grep -Fq "editorconfig-checker \"\$file\"" tests/static/editorconfig_check.sh; then
     echo "FAIL: editorconfig_check.sh must feed editorconfig-checker a pruned file list excluding generated tests/.cache and OS metadata content"
     fail=1
-elif find . \
-    \( -path './.git' -o -path './.claude' -o -path './tests/.cache' -o -path './home' \) -prune -o \
-    -type f \
-    ! -name '.DS_Store' \
-    ! -path './nvim/lazy-lock.json' \
-    -print |
-    grep -Fqx './tests/.cache/plenary.nvim/README.md'; then
-    echo "FAIL: editorconfig_check.sh file-list pruning still includes generated tests/.cache content"
-    fail=1
 else
     echo "ok  : editorconfig_check.sh excludes generated tests/.cache and OS metadata content"
 fi

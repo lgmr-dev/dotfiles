@@ -502,7 +502,7 @@ The leader is Space. Press `<leader>?` to see the keys of the current buffer.
 |---|---|
 | `Ctrl+P` | Find a file. |
 | `<leader>fg` | Search text in the project. |
-| `<leader>fb` | Open buffers. |
+| `<leader>fb` | List open buffers. |
 | `<leader>fd` | Diagnostics. |
 | `Alt+h`, `j`, `k`, `l` | Focus a window. |
 | `gd`, `gr` | Definition, references. |

@@ -143,8 +143,9 @@ themselves.
 | Zen on Linux | Its application policy |
 
 Claude Code, Copilot CLI and OpenCode can still update themselves when they
-start outside the managed shell, for example from an IDE. **Check
-installation** reports it, and **Update tools** puts the pinned version back.
+start outside the managed shell, for example from an IDE. **Check installation**
+reports it. To put the pinned version back, approve its replacement in the setup
+review.
 
 VS Code Settings Sync copies `update.mode` to your other machines. Exclude it
 from sync if those machines must update on their own.
@@ -546,9 +547,10 @@ in interactive bash when you select their tool.
 | `zi` | Pick a known folder. | zoxide and fzf |
 | `spf` | superfile file manager. | superfile |
 
-In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`, `Cmd+Backspace`
-and `Option+Backspace` move and delete as on macOS. With the **lsd** selection,
-`ls`, `l`, `la`, `lla` and `lt` use `lsd`.
+With the **zsh** or **zsh from bash terminals** selection, `Cmd+Left`,
+`Cmd+Right`, `Option+Left`, `Option+Right`, `Cmd+Backspace` and
+`Option+Backspace` move and delete in zsh as on macOS. With the **lsd**
+selection, `ls`, `l`, `la`, `lla` and `lt` use `lsd`.
 
 Put zsh changes in `~/.zshrc.local`, which the managed `.zshrc` reads when
 **zsh** or **zsh from bash terminals** is selected. Put login settings in

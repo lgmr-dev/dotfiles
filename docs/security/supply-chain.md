@@ -76,9 +76,15 @@ fix.
 The agent also clears the Renovate dashboard. For each item under Pending
 Approval or PR Closed (Blocked) that no bot PR covers, it opens its own PR.
 
-Each PR of the agent checks each new SHA-256 against the publisher's digest, or
-against the commit for a pin that names a commit. It moves coupled pins
-together and must pass the same native checks as a bot PR. A major update also needs a review by a second AI model, and the agent changes
+Each PR of the agent verifies each new pin in one of these ways:
+
+- The SHA-256 equals the digest that the publisher gives.
+- For a pin that names a commit, the commit is the reference.
+- For the Ghostty DMG, the Sparkle signature proves the bytes, as described
+  above.
+
+The PR moves coupled pins together and must pass the same native checks as a
+bot PR. A major update also needs a review by a second AI model, and the agent changes
 the code that the major update needs. The agent never approves a dashboard
 item. It opens a `needs-owner` issue for an item that needs the owner or that
 still fails after one fix.

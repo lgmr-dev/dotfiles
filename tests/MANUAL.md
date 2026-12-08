@@ -50,7 +50,7 @@ Run `herdr` and do the key steps in the
 [Herdr cheat sheet](../README.md#herdr) with two agents open. Herdr shows both
 agents with their state. The navigator focuses the pane that you select.
 Open a third agent and focus agent 2. `Ctrl+B`, then `a`, focuses agent 3.
-From agent 2, `Ctrl+B`, then `Shift+A`, focuses agent 1. `Ctrl+B`, then
+Focus agent 2 again. `Ctrl+B`, then `Shift+A`, focuses agent 1. `Ctrl+B`, then
 `Ctrl+2`, focuses agent 2.
 
 ## Clipboard

@@ -16,8 +16,9 @@ Debian 13 and Windows Server 2025.
 
 ## Install
 
-Clone to a folder that you keep. The managed configuration links back to the
-checkout. Run setup as your normal user, not with `sudo`. Setup asks for the
+Clone to a folder that you keep. On macOS and Linux, the managed configuration
+links back to the checkout. On Windows, setup copies it, and Neovim uses a
+junction to the checkout. Run setup as your normal user, not with `sudo`. Setup asks for the
 administrator password only when a change that you approved needs it.
 
 ```bash
@@ -113,13 +114,11 @@ cleanup for those exact paths. Do not change the owner of the whole prefix.
 Setup turns off the auto-updates of these tools. Use **Update tools**
 instead. Other tools, such as T3 Code on macOS and Windows, update themselves.
 
-| Tool | Switch |
+| Tool | Where setup turns it off |
 |---|---|
-| Claude Code | `DISABLE_UPDATES=1` in the managed shell environment |
-| Copilot CLI | `COPILOT_AUTO_UPDATE=false` in the managed shell environment |
-| OpenCode | `OPENCODE_DISABLE_AUTOUPDATE=1` in the managed shell environment |
-| Kiro CLI | `app.disableAutoupdates` in `settings/cli.json` |
-| VS Code | `update.mode` is `none` in the user settings |
+| Claude Code, Copilot CLI, OpenCode | The managed shell environment |
+| Kiro CLI | `settings/cli.json` |
+| VS Code | The `update.mode` user setting |
 | T3 Code on Linux | Its start script |
 | Zen on Linux | Its application policy |
 

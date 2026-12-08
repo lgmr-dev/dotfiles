@@ -26,7 +26,8 @@ merges.
 
 The Renovate App merges its weekly validator-constants PR with its own
 identity. It has read-only administration permission and no bypass. When the
-owner-updates ruleset is active, it cannot update `main`.
+owner-updates ruleset is active, it cannot update `main`, and the maintenance
+agent tells the owner.
 
 The integrity and review rulesets keep
 `require_extra_approval_for_unattributed_changes: true`. The live API returns

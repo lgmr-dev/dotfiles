@@ -40,13 +40,17 @@ pattern or a path rule.
 
 ## Update a manual pin
 
-Renovate shows new releases of these pins as notices, but cannot compute
-their checksums. Update each one with upstream provenance and runtime proof:
+A person updates these pins with upstream provenance and runtime proof.
+Renovate shows new releases of the pins that it tracks as notices, but cannot
+compute their checksums.
 
 - the archive, component and wheel checksums in `installer/archive-pins.json`
   that the daily pin workflow does not cover (see
   [archive pin proposals](security/supply-chain.md#archive-pin-proposals))
-- the bootstrap Go toolchain
+- the VS Code DEB in `installer/linux-code-pins.json`
+- the Tailscale DEB in `installer/linux-package-pins.json`
+- the bootstrap Go toolchain in `installer/bootstrap-toolchain.tsv`
+- the Homebrew install script commit in `installer/homebrew_bootstrap.go`
 - the Gitleaks pin in `release.yml`
 - the Mason registry snapshot, with `scripts/update-mason-registry.py` (see
   [its README](../nvim/mason-registry/README.md))

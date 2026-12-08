@@ -79,12 +79,14 @@ conditions are true:
   did not change it.
 - Setup finds no other tool that uses it.
 
-Zen and T3 Code update themselves, so setup does not compare their bytes:
+Zen on macOS and T3 Code on macOS and Windows update themselves, so setup does
+not compare their bytes:
 
 - On macOS, setup checks the developer signature at the recorded path. If you
   install the app again from the same developer, setup removes that copy.
-- On Windows, setup runs the signed T3 Code uninstaller. It treats an edit of
-  the unsigned app files as an app update.
+- On Windows, setup runs the signed T3 Code uninstaller. It cannot tell an edit
+  of the unsigned app files from an app update, so it removes the app also
+  after such an edit.
 
 When you did not change a managed configuration, setup restores the
 configuration that it replaced. Tools that were there before stay. Personal
@@ -398,7 +400,7 @@ from an SSH login.
 
 | Keys (Mac labels) | Result |
 |---|---|
-| `Cmd` with a letter, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click`, outside a terminal | The same key with `Ctrl`, so `Cmd+C` copies. The app decides what that key does. `Cmd+H` and `Cmd+M` hide the window. |
+| `Cmd` with a letter other than `H` and `M`, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click`, outside a terminal | The same key with `Ctrl`, so `Cmd+C` copies. The app decides what that key does. |
 | `Cmd+Left`, `Cmd+Right` | Line start, line end. Add `Shift` to select. |
 | `Cmd+Up`, `Cmd+Down` | Document start, document end. Add `Shift` to select. |
 | `Option+Left`, `Option+Right` | Previous word, next word. |
@@ -411,8 +413,10 @@ from an SSH login.
 | `Ctrl+Cmd+Space` | Emoji picker. |
 | `Cmd+Option+Esc` | Open Resources or System Monitor. |
 
-In a terminal, a `Cmd` key without a terminal action does nothing, so
-`Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay distinct. The common terminal shortcuts:
+In a terminal, the [navigation](#navigation-macos-and-linux) keys and the
+screenshot keys still work. Another `Cmd` key without a terminal action does
+nothing, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay distinct. The common terminal
+shortcuts:
 
 | Keys | Result |
 |---|---|

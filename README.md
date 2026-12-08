@@ -16,9 +16,10 @@ Debian 13 and Windows Server 2025.
 
 ## Install
 
-Clone to a folder that you keep. On macOS and Linux, the managed configuration
-links back to the checkout. On Windows, setup copies it, and Neovim uses a
-junction to the checkout.
+Clone to a folder that you keep. On macOS and Linux, most managed
+configuration files are links to the checkout. On Windows, setup copies them,
+and Neovim uses a junction to the checkout. Do not move or delete the
+checkout.
 
 Run setup as your normal user, not with `sudo` or as administrator. When a
 change that you approved needs administrator rights, setup can ask for the
@@ -104,7 +105,7 @@ the source, then resume.
 | US International dead keys | Add the input source "English (US, intl., with dead keys)" in Settings, Keyboard. Then log out and log in. |
 | GNOME workspaces | Run the [one-time GNOME setup](#one-time-gnome-setup). |
 | Agent CLIs, `gh`, `glab`, `az` | Sign in. Setup never writes credentials. |
-| T3 Code | Turn on a signed-in provider in Settings, Providers. **Connect with ChatGPT** installs a Codex runtime of T3 and does not need the Codex CLI of setup. See [T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers). |
+| T3 Code | Turn on a signed-in provider in Settings, Providers. Or choose **Connect with ChatGPT** to install the Codex runtime of T3. It does not need a separate Codex CLI. See [T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers). |
 | Atuin | Run `atuin import auto` one time to copy your shell history. |
 | OpenWhispr | Choose the microphone and the model. On Wayland, auto-paste also needs `ydotool`, its `ydotoold` daemon and access to input devices. Setup does not give that access. |
 | Git | Set your name and email. Setup does not. |
@@ -527,6 +528,9 @@ For lazydocker with Podman on Linux, run
 ```bash
 export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
 ```
+
+On macOS and Windows, `podman machine start` shows how Docker API clients
+connect, with the `DOCKER_HOST` value when one is necessary.
 
 In gh-dash, `M` runs `gh pr merge --admin`. It skips only the rules for which a
 ruleset lists your account as a bypass actor.

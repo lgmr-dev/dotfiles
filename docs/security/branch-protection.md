@@ -14,8 +14,7 @@ protection of `main`. A checked-in file does not prove the live settings.
 Keep the layers separate. A review bypass must never bypass the integrity
 checks.
 
-Since 2026-11-03, only the integrity ruleset is active on GitHub. The owner
-disabled the other two.
+On GitHub, only the integrity ruleset is active. The other two are disabled.
 
 Automation uses its own GitHub App or bot identity without the administration
 permission. One exception exists: the owner's scheduled maintenance agent

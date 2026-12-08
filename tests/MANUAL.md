@@ -68,7 +68,7 @@ Copy in Neovim and paste in a desktop app:
 
 - A CMake C++ project with `compile_commands.json`: hover, go to definition and
   clang-tidy diagnostics work.
-- A Rust project: `cargo check` runs on save.
+- A Rust project: save a file with a Clippy lint. The Clippy diagnostic shows.
 - A Python project with a venv: pyright uses the venv interpreter.
 - A `.ps1` file: signature help shows while you type a call.
 
@@ -85,12 +85,15 @@ sessions and sign-in stay.
   path with spaces. Put a personal `herdr\config.toml` in the redirected
   roaming AppData and record its content. Record the files under your profile
   and the redirected folders.
-  1. Run setup and adopt the personal file. Open Neovim, lazygit and Herdr.
-     Open PowerShell in ConsoleHost, in the PowerShell ISE and in the
+  1. Run setup and adopt the personal file. In Neovim,
+     `:echo stdpath('config')` shows `nvim` in the redirected local AppData.
+     `lazygit --print-config-dir` shows `lazygit` in the redirected local
+     AppData. Herdr starts with `herdr\config.toml` from the redirected roaming
+     AppData. Open PowerShell in ConsoleHost, in the PowerShell ISE and in the
      PowerShell Integrated Console of VS Code. In each host,
      `$PROFILE.CurrentUserAllHosts` is in the redirected Documents and
-     `$global:DotfilesShellReady` is `$true`. Each tool uses the redirected paths. The standard
-     folders are unchanged.
+     `$global:DotfilesShellReady` is `$true`. The standard folders are
+     unchanged.
   2. Remove the tools. Setup restores the personal file and deletes the
      managed files that it created. Compare the files with the record from
      before setup.

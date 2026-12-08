@@ -87,8 +87,9 @@ it over. A weekly PR with `needs-owner` stays with the owner.
   its resource.
 - Resume uses the original executable and checkout. It never rebuilds old
   intent from current pins.
-- Never change, rewrite or replay a saved recipe, schema or command encoding.
-  A new recipe gets a new revision.
+- Saved recipes, schemas and command encodings stay readable in the support
+  window. Never change or rewrite them. Run a saved recipe again only to resume
+  its own operation. A new recipe gets a new revision.
 - `main` reads each state that a release from v1.2.0 (`supportFloor`) can
   leave. Do not remove a reader. `retiredResources` lists the resources that
   only older states hold.

@@ -17,12 +17,11 @@ checks.
 The commands in step 4 below read the live rulesets and the classic branch
 protection.
 
-Automation uses its own GitHub App or bot identity without the administration
-permission. One exception exists: the owner's scheduled maintenance agent
-merges with the owner's credentials, and only while the review and
-owner-updates rulesets are disabled. It never uses `--admin` or a bypass.
-[Who merges pin PRs](supply-chain.md#who-merges-pin-prs) says which PRs it
-merges.
+Automation uses its own GitHub App or bot identity, with no write access to
+administration. One exception exists: the owner's scheduled maintenance agent
+merges with the owner's credentials, and only while the review and owner-updates
+rulesets are disabled. It never uses `--admin` or a bypass. [Who merges pin
+PRs](supply-chain.md#who-merges-pin-prs) says which PRs it merges.
 
 The Renovate App merges its weekly validator-constants PR with its own
 identity. It has read-only administration permission and no bypass. When the

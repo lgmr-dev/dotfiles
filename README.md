@@ -407,7 +407,7 @@ The keys outside a terminal:
 |---|---|
 | `Cmd` with a letter other than `H` and `M`, `Cmd+Shift+Z`, `Cmd+Shift+T`, `Cmd+click` | The same key with `Ctrl`, so `Cmd+C` copies. The app decides what that key does. |
 | `Cmd+Left`, `Cmd+Right` | Line start, line end. Add `Shift` to select. |
-| `Cmd+Up`, `Cmd+Down` | Document start, document end. Add `Shift` to select. |
+| `Cmd+Up`, `Cmd+Down` | Document start, document end. Add `Shift` to select. In a file manager, parent folder and open. |
 | `Option+Left`, `Option+Right` | Previous word, next word. |
 | `Option+Backspace` | Delete the word. |
 | `Cmd+Backspace` | Delete to the line start. In a file manager, move to the trash. |
@@ -450,8 +450,6 @@ In other apps:
 |---|---|
 | In a browser: `Cmd+[`, `Cmd+]` | Back, forward. |
 | In a browser: `Cmd+Option+I` | Developer tools. |
-| In a file manager: `Cmd+Up` | Parent folder. |
-| In a file manager: `Cmd+Down` | Open. |
 | In a file manager: `Cmd+[`, `Cmd+]` | Back, forward. |
 | In a file manager: `Cmd+Shift+.` | Show hidden files. |
 | In a file manager: `Cmd+Shift+G` | Go to a folder. |
@@ -531,10 +529,10 @@ set. On Windows: `%LOCALAPPDATA%\nvim`. Each points to `nvim/`.
 
 ### Shell
 
-zsh on macOS and Linux, and PowerShell 7 on Windows, share these keys. zsh needs
-the **zsh** or **zsh from bash terminals** selection. The **PowerShell 7**
-selection includes fzf. In interactive bash, the fzf, Atuin and zoxide rows also
-work.
+zsh on macOS and Linux, and PowerShell 7 on Windows, share these keys. In zsh,
+Tab, Up, Down and `Esc` need the **zsh** or **zsh from bash terminals**
+selection. The **PowerShell 7** selection includes fzf. The other rows also work
+in interactive bash when you select their tool.
 
 | Keys | Result | Selection that it needs |
 |---|---|---|

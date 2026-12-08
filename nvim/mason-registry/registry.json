@@ -400,7 +400,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40angular/language-server@22.3.0",
+      "id": "pkg:npm/%40angular/language-server@22.3.2",
       "extra_packages": [
         "typescript@5.8.3"
       ],
@@ -561,7 +561,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.16.0",
+      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.18.1",
       "asset": {
         "file": "salesforcedx-vscode-apex-{{ version | strip_prefix \"v\" }}.vsix"
       }
@@ -1026,7 +1026,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/jolars/badness@v0.31.0",
+      "id": "pkg:github/jolars/badness@v0.32.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -1675,7 +1675,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/bufbuild/buf@v1.75.0",
+      "id": "pkg:github/bufbuild/buf@v1.76.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.113.0"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.114.0"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -2570,7 +2570,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/eclipse-che4z/che-che4z-lsp-for-cobol@2.5.2",
+      "id": "pkg:github/eclipse-che4z/che-che4z-lsp-for-cobol@2.6.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.575.0"
+      "id": "pkg:npm/%40github/copilot-language-server@1.576.0"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -3248,7 +3248,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/cronstrue@3.53.0"
+      "id": "pkg:npm/cronstrue@3.54.0"
     },
     "bin": {
       "cronstrue": "npm:cronstrue"
@@ -3775,7 +3775,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:generic/dbt-labs/dbt@v2.0.11",
+      "id": "pkg:generic/dbt-labs/dbt@v2.0.15",
       "download": [
         {
           "target": "darwin_arm64",
@@ -4009,7 +4009,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/devsense-php-ls@1.0.19567"
+      "id": "pkg:npm/devsense-php-ls@1.0.19595"
     },
     "bin": {
       "devsense-php-ls": "npm:devsense-php-ls"
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.3"
+      "id": "pkg:pypi/djlint@1.54.5"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -6291,7 +6291,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:github/cli/cli@v2.106.0",
+      "id": "pkg:github/cli/cli@v2.106.1",
       "asset": [
         {
           "target": "darwin_x64",
@@ -10873,7 +10873,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/markuplint@5.7.0"
+      "id": "pkg:npm/markuplint@5.8.0"
     },
     "bin": {
       "markuplint": "npm:markuplint"
@@ -12964,7 +12964,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/PHP-CS-Fixer/PHP-CS-Fixer@v3.95.32",
+      "id": "pkg:github/PHP-CS-Fixer/PHP-CS-Fixer@v3.95.33",
       "asset": {
         "file": "php-cs-fixer.phar"
       }
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.24.1"
+      "id": "pkg:composer/vimeo/psalm@7.25.1"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.69.0"
+      "id": "pkg:pypi/pymobiledevice3@11.69.1"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -14329,7 +14329,7 @@
       "lsp": "vscode:https://raw.githubusercontent.com/facebook/pyrefly/{{version}}/lsp/package.json"
     },
     "source": {
-      "id": "pkg:pypi/pyrefly@1.5.1"
+      "id": "pkg:pypi/pyrefly@1.5.2"
     },
     "bin": {
       "pyrefly": "pypi:pyrefly"
@@ -16215,7 +16215,7 @@
       "Compiler"
     ],
     "source": {
-      "id": "pkg:github/shader-slang/slang@v2026.23",
+      "id": "pkg:github/shader-slang/slang@v2026.23.1",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13737",
+      "id": "pkg:gem/sorbet@0.6.13739",
       "supported_platforms": [
         "unix"
       ]
@@ -17117,7 +17117,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/sqlfluff@4.5.0"
+      "id": "pkg:pypi/sqlfluff@4.6.0"
     },
     "bin": {
       "sqlfluff": "pypi:sqlfluff"
@@ -18054,7 +18054,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/JFryy/systemd-lsp@v2026.11.02",
+      "id": "pkg:github/JFryy/systemd-lsp@v2026.12.03",
       "asset": [
         {
           "target": "darwin_x64",
@@ -19186,7 +19186,7 @@
       "lspconfig": "tombi"
     },
     "source": {
-      "id": "pkg:github/tombi-toml/tombi@v1.11.3",
+      "id": "pkg:github/tombi-toml/tombi@v1.11.4",
       "asset": [
         {
           "target": "darwin_x64",
@@ -19706,7 +19706,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:pypi/ty@1.0.0"
+      "id": "pkg:pypi/ty@1.1.0"
     },
     "bin": {
       "ty": "pypi:ty"
@@ -20576,7 +20576,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.16.0",
+      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.18.1",
       "asset": {
         "file": "salesforcedx-vscode-visualforce-{{ version | strip_prefix \"v\" }}.vsix"
       }

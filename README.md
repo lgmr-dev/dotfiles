@@ -37,7 +37,8 @@ Set-Location $HOME\dotfiles
 If Windows blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass`
 in that window and try again. Developer Mode is not necessary.
 
-Setup shows the full plan before it changes anything. Open a new terminal after
+Setup asks for a confirmation before it changes anything. Press `d` on the
+confirmation screen to see the full plan. Open a new terminal after
 a change to the shell integration. Each apply writes a log to `logs/` in the
 state folder, for example `~/.local/state/dotfiles/logs/`.
 
@@ -65,11 +66,17 @@ its tools.
 
 ## Remove
 
-Untick a tool in **Choose tools**. Setup removes only what it installed, what
-you did not change and what nothing else uses. When you did not change the
-managed configuration, setup restores the configuration that it replaced. Tools that were there before, personal data, histories and
-credentials stay. The removal of an unused machine-wide dependency is a
-separate checkbox in the review.
+Untick a tool in **Choose tools**. Setup removes a resource only when these
+conditions are true:
+
+- Setup installed it.
+- You did not change it.
+- No other tool uses it.
+
+When you did not change a managed configuration, setup restores the
+configuration that it replaced. Tools that were there before stay. Personal
+data, histories and credentials stay. The removal of an unused machine-wide
+dependency is a separate checkbox in the review.
 
 ## If a run stops
 

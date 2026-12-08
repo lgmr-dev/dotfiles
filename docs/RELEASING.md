@@ -27,13 +27,11 @@ request checks run it:
 Supported platforms, the upgrade boundary and the local-checkout entrypoint.
 ```
 
-The H1 text is the release title. The release body is the text from
+The first heading is the release title. The release body is the text from
 `## Highlights` to the end. Do not claim that a native, owner-host or visual
 check passed when it did not run.
 
-`scripts/release.py publish` checks the release and stops at the first
-failure. Its error names the condition. Merge the release as the squash merge
-of one pull request into `main`.
+Merge the release as the squash merge of one pull request into `main`.
 
 If Gitleaks finds a reviewed false positive, put its exact fingerprint
 (`commit:file:rule:line`) in `.gitleaksignore` with the reason. Never add a
@@ -54,10 +52,9 @@ their checksums. Update each one with upstream provenance and runtime proof:
 
 ## Recover a failed release
 
-- The release needs a first-attempt run of `installer-engine.yml` at the
-  release commit that passes. If the push run on `main` fails or GitHub
-  cancels it, the workflow uses a passed or running run on the tag, or starts
-  one. The release then takes longer.
+- The release needs a successful first attempt of `installer-engine.yml` at
+  the release commit. When the run on `main` is missing, failed, cancelled or
+  rerun, the workflow uses a run on the tag, or starts one.
 - Re-run the failed run of the release workflow. It keeps the tag, the draft
   and a valid native run.
 - Never move or delete a release tag.

@@ -32,7 +32,8 @@ pins prove them.
 Sentinel has no pin. Setup asks the GitHub API for the latest release, so the
 trust moves to the Sentinel release process. Immutable releases keep each tag on
 its commit. A tag ruleset lets only the owner create, move or delete a `v*`
-tag. A new release reaches a machine only through **Update tools**.
+tag. An existing, healthy install moves to a new release only through
+**Update tools**.
 
 When `GITHUB_TOKEN` is set, setup sends it only to `https://api.github.com`.
 A redirect to another host does not get it. Setup never writes the token.

@@ -48,8 +48,9 @@ proves what GNOME does with them.
 
 Run `herdr` and do the key steps in the
 [Herdr cheat sheet](../README.md#herdr) with two agents open. Herdr shows both
-agents with their state. The navigator focuses the pane that you select, and
-each agent key focuses the agent that it names.
+agents with their state. The navigator focuses the pane that you select.
+`Ctrl+B`, then `a`, moves the focus to the other agent, and `Ctrl+B`, then
+`Shift+A`, moves it back. `Ctrl+B`, then `Ctrl+2`, focuses the second agent.
 
 ## Clipboard
 

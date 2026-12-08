@@ -42,11 +42,13 @@ read. It does not tell you the live state.
 
 To change the required checks:
 
-1. Get each new check green on the exact head of the PR.
+1. On the exact head of the PR, get a successful run from GitHub Actions for
+   each new check.
 2. Save the live settings of both layers, so that you can restore them.
 3. With the owner's approval, replace the required checks in the integrity
    ruleset and in the classic branch protection. Keep all other rules.
-4. Read back both layers. The owner decides about the merge.
+4. Read back both layers. Make sure that each new check now gates the PR. The
+   owner decides about the merge.
 5. After the merge, and only while all three rulesets are active, run
    `scripts/apply-repo-safeguards.sh` on `main`. Its preflight fails when a
    ruleset is disabled.

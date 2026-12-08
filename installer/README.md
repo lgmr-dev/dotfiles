@@ -8,7 +8,7 @@ code must keep and the test commands are in [CLAUDE.md](../CLAUDE.md).
 
 Tests that install packages, fonts or GUI apps, or change known folders, skip
 unless an opt-in variable is set. The variables start with `DOTFILES_TEST_` or
-`DOTFILES_NATIVE_`. Most of these tests are named `TestNative*`.
+`DOTFILES_NATIVE_`.
 `.github/workflows/installer-engine.yml` shows which job sets which variable.
 
 Do not run the tests that change the host on a workstation. Some remove

@@ -1,6 +1,6 @@
 # Guide for coding agents
 
-`AGENTS.md` points here. `README.md` is the operator guide.
+`README.md` is the operator guide.
 
 ## Commands
 
@@ -50,21 +50,24 @@ The owner gives all Renovate work to the scheduled maintenance agent. This
 covers the bot PRs (the pins App and Renovate), the PRs that replace them and
 the PRs for items of the Renovate dashboard.
 
-Renovate merges its weekly validator-constants PR itself. After one rerun with
-a red required check, the agent replaces that PR with its own PR. The agent
-merges its replacement PR with `--match-head-commit` only when all of these
-are true:
+Renovate merges its weekly validator-constants PR itself through the integrity
+ruleset. When a comment from the owner on
+[PR #37](https://github.com/lgmr-dev/dotfiles/pull/37) starts with
+`Pilot gate: fail`, the agent merges nothing in that run. Otherwise the agent
+has two merge paths:
 
-1. The replacement PR is open 24 hours or more.
-2. It is green and current.
-3. The newest `renovate/stability-days` status of its head is `success` from
-   `renovate[bot]`.
-4. Its last required check completed more than 12 hours ago.
-5. No comment from the owner on
-   [PR #37](https://github.com/lgmr-dev/dotfiles/pull/37), which added this
-   exception, starts with `Pilot gate: fail`.
+- It merges the weekly PR with `--match-head-commit` only when the PR is open
+  24 hours or more, green, current, not a draft and has no `stop-updating`
+  label. Its last required check completed more than 12 hours ago. The newest
+  `renovate/stability-days` status of its head is `success` from
+  `renovate[bot]`.
+- When a required check is still red after one rerun, the agent adds
+  `stop-updating` to the weekly PR, makes it a draft and opens a replacement PR.
+  The replacement body records the weekly PR and its head SHA. The agent merges
+  the replacement only while the weekly PR is open, labelled, a draft and at
+  that head SHA.
 
-The agent never refreshes that PR, because Renovate rebases it. When its item
+The agent never refreshes the weekly PR, because Renovate rebases it. When its item
 shows on the Renovate dashboard, the agent tells the owner and does not take
 it over. A weekly PR with `needs-owner` stays with the owner.
 

@@ -508,8 +508,12 @@ Setup does not change these files. The managed folders come first on `PATH`.
 To override one, add the entry below the managed block in `.zshrc` or
 `.bashrc`, or in `~/.zshrc.local`.
 
-lazydocker does not read the managed config when `CONFIG_DIR` is set, or when
-a `jesseduffield/lazydocker` folder exists next to the managed config folder.
+lazydocker does not read the managed config in these cases:
+
+- `CONFIG_DIR` is set.
+- A `jesseduffield/lazydocker` folder exists next to the managed config folder.
+- On macOS or Windows, `XDG_CONFIG_HOME` is set. Setup writes to
+  `$XDG_CONFIG_HOME/lazydocker` only on Linux.
 
 For lazydocker with Podman on Linux, run
 `systemctl --user enable --now podman.socket` one time. Then add this line to

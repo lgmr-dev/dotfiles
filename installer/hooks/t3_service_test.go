@@ -21,6 +21,7 @@ const t3ServiceMark = "tool.t3:service"
 type t3Build struct {
 	command string
 	pin     string
+	changed bool
 }
 
 func (b *t3Build) Inspect(context.Context, catalog.Resource, engine.Want, engine.Records) (engine.Finding, error) {
@@ -29,6 +30,8 @@ func (b *t3Build) Inspect(context.Context, catalog.Resource, engine.Want, engine
 	switch {
 	case err != nil:
 		f.Status = engine.Missing
+	case b.changed:
+		f.Status = engine.Changed
 	case f.Version != b.pin:
 		f.Status = engine.Outdated
 	}
@@ -94,9 +97,9 @@ func newT3ServiceFixture(t *testing.T, installed string) (*hooks.T3Service, *t3S
 	return &hooks.T3Service{Provider: f.build, Home: f.home, Command: f.build.command, Release: installed, Query: f.query, Runner: f}, f
 }
 
-func (f *t3ServiceFixture) inspect(p *hooks.T3Service) engine.Finding {
+func (f *t3ServiceFixture) inspect(p *hooks.T3Service, update bool) engine.Finding {
 	f.t.Helper()
-	finding, err := p.Inspect(context.Background(), catalog.Resource{ID: hooks.T3Resource}, engine.Want{Present: true}, f.env)
+	finding, err := p.Inspect(context.Background(), catalog.Resource{ID: hooks.T3Resource}, engine.Want{Present: true, Update: update}, f.env)
 	if err != nil {
 		f.t.Fatal(err)
 	}
@@ -125,7 +128,7 @@ func TestT3ApplyMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T)
 				f.install(test.service)
 			}
 			f.build.pin, p.Release, f.fail = test.pin, test.pin, test.fail
-			review := f.inspect(p)
+			review := f.inspect(p, true)
 			if review.Status == engine.Satisfied || review.Pending != (test.service != "") {
 				t.Fatalf("the review of t3@%s over a service on t3@%q is %+v", test.pin, test.service, review)
 			}
@@ -139,8 +142,8 @@ func TestT3ApplyMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T)
 				if marked := slices.Contains(f.env.State().Pending, t3ServiceMark); marked != test.marked {
 					t.Fatalf("pending mark after the failed service install: %t, want %t", marked, test.marked)
 				}
-				again := f.inspect(p)
-				if again.Status != engine.Unhealthy {
+				again := f.inspect(p, true)
+				if again.Status != engine.Unhealthy || !again.Pending {
 					t.Fatal("a service on an older release passed the check", again)
 				}
 				f.fail = nil
@@ -148,7 +151,7 @@ func TestT3ApplyMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T)
 					t.Fatal("second apply", err)
 				}
 			}
-			if after := f.inspect(p); after.Status != engine.Satisfied || len(f.env.State().Pending) != 0 {
+			if after := f.inspect(p, true); after.Status != engine.Satisfied || len(f.env.State().Pending) != 0 {
 				t.Fatal("check after apply", after, f.env.State().Pending)
 			}
 			if f.version != test.want || f.installs != test.installs {
@@ -165,7 +168,28 @@ func TestT3CheckReportsAServiceThatItCannotRead(t *testing.T) {
 	p, f := newT3ServiceFixture(t, "0.1.13")
 	f.install("0.1.13")
 	p.Query = func(context.Context, platform.Command) ([]byte, error) { return nil, errors.New("t3 status failed") }
-	if finding := f.inspect(p); finding.Status != engine.Unhealthy {
+	if finding := f.inspect(p, false); finding.Status != engine.Unhealthy {
 		t.Fatal("a service that setup cannot read passed the check", finding)
+	}
+}
+
+func TestT3ApplyKeepsAServiceWhoseRestartTheReviewDidNotName(t *testing.T) {
+	p, f := newT3ServiceFixture(t, "0.1.11")
+	f.build.pin, p.Release = "0.1.13", "0.1.13"
+	review := f.inspect(p, true)
+	f.install("0.1.11")
+	if kept := f.inspect(p, false); kept.Pending || review.Pending {
+		t.Fatal("a review without a restart names one", review, kept)
+	}
+	if err := p.Apply(context.Background(), catalog.Resource{ID: hooks.T3Resource}, review, f.env); err == nil || f.installs != 0 || f.version != "0.1.11" {
+		t.Fatalf("apply restarted a service that the review did not name: %v, %d installs, t3@%s", err, f.installs, f.version)
+	}
+	f.build.changed = true
+	if replacement := f.inspect(p, false); !replacement.Pending {
+		t.Fatal("the review of a replaced build does not name the restart", replacement)
+	}
+	f.build.changed = false
+	if err := p.Apply(context.Background(), catalog.Resource{ID: hooks.T3Resource}, f.inspect(p, false), f.env); err != nil || f.version != "0.1.13" {
+		t.Fatalf("the reviewed move left the service on t3@%s: %v", f.version, err)
 	}
 }

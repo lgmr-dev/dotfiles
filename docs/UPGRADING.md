@@ -86,6 +86,11 @@ The import has three stages.
    shell initialization, the launchers, the links and the Neovim runtime link
    to the new builds.
 
+The import does not move the T3 background service, because `restore-v2`
+cannot give it back. When that service runs an older `t3`, Check reports it
+after the import. Your next confirmed run moves the service and closes the v2
+fallback.
+
 The import stops before the switch when one of these conditions applies.
 Release v2 then stays active. Correct the condition with the `v2.3.0`
 checkout, then start again at step 4.

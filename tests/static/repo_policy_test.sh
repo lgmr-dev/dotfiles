@@ -4,6 +4,12 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$REPO_ROOT"
 
+command -v ruby >/dev/null 2>&1 || {
+    echo "FAIL: ruby is required for semantic .github/settings.yml policy checks" >&2
+    exit 1
+}
+ruby tests/static/assert_no_probot_branches.rb .github/settings.yml
+
 python3 - <<'PY'
 import json
 import pathlib

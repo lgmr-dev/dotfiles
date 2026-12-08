@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/lgmr-dev/dotfiles/installer/builds"
+	"github.com/lgmr-dev/dotfiles/installer/catalog"
 	"github.com/lgmr-dev/dotfiles/installer/engine"
 	"github.com/lgmr-dev/dotfiles/installer/hooks"
 	"github.com/lgmr-dev/dotfiles/installer/platform"
@@ -57,6 +58,14 @@ func verifyNvim(s setup) func(context.Context) error {
 	}
 }
 
+func (w *wiring) routeWithoutT3Service(r catalog.Resource) (engine.Provider, error) {
+	provider, err := w.route(r)
+	if service, wrapped := provider.(*hooks.T3Service); wrapped {
+		return service.Provider, err
+	}
+	return provider, err
+}
+
 func importOptions(s setup) (v2import.Options, func([]string), error) {
 	if s.catalog == nil {
 		return v2import.Options{}, nil, errors.New("the import from release v2 and restore-v2 require the catalog")
@@ -65,7 +74,7 @@ func importOptions(s setup) (v2import.Options, func([]string), error) {
 	if w.err != nil {
 		return v2import.Options{}, nil, fmt.Errorf("the import from release v2 and restore-v2 require the provider wiring: %w", w.err)
 	}
-	e := &engine.Engine{Catalog: s.catalog, Router: w.route, Context: s.host.Context, StateDir: s.stateDir, Target: s.target, Source: s.source,
+	e := &engine.Engine{Catalog: s.catalog, Router: w.routeWithoutT3Service, Context: s.host.Context, StateDir: s.stateDir, Target: s.target, Source: s.source,
 		Sweep: w.sweep, Selection: w.selected.set, Leftovers: w.leftovers}
 	if s.sudo != "" {
 		e.Elevate = sudoSession(s.sudo, s.authenticate)

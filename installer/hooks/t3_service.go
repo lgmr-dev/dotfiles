@@ -40,10 +40,10 @@ type T3Service struct {
 }
 
 type t3ServiceObservation struct {
-	Build   string
-	Known   bool
-	Service string
-	Issue   string
+	Build      string
+	Known      bool
+	Service    string
+	Unreadable bool
 }
 
 func (o t3ServiceObservation) token() string {
@@ -68,6 +68,10 @@ func (p *T3Service) service(ctx context.Context) (string, error) {
 	if !known || err != nil {
 		return "", err
 	}
+	return p.status(ctx)
+}
+
+func (p *T3Service) status(ctx context.Context) (string, error) {
 	query := p.Query
 	if query == nil {
 		query = func(ctx context.Context, c platform.Command) ([]byte, error) {
@@ -100,35 +104,33 @@ func t3Older(a, b string) bool { return sentinelOlder("v"+a, "v"+b) }
 // reads the service only when T3 wrote a service state and the build is the
 // verified reviewed release, so that a check never runs changed bytes. A
 // service on an older release, or one that setup cannot read, makes the
-// result Unhealthy. A newer service is a note. A review of each other change
-// to t3 names the restart.
+// result Unhealthy. A newer service is a note. With a service state, the
+// review of each other change to t3 names the restart and sets Pending. Apply
+// moves the service only after such a review.
 func (p *T3Service) Inspect(ctx context.Context, r catalog.Resource, want engine.Want, rec engine.Records) (engine.Finding, error) {
 	f, err := p.Provider.Inspect(ctx, r, want, rec)
 	if err != nil || !want.Present {
 		return f, err
 	}
 	o := t3ServiceObservation{Build: f.Token}
-	if o.Known, err = p.known(); err != nil {
-		o.Known, o.Issue = true, err.Error()
-	}
+	o.Known, err = p.known()
 	switch {
-	case !o.Known:
+	case err == nil && !o.Known:
 	case f.Status == engine.Satisfied:
-		if o.Issue == "" {
-			if o.Service, err = p.service(ctx); err != nil {
-				o.Issue = err.Error()
-			}
+		if err == nil {
+			o.Service, err = p.status(ctx)
 		}
 		switch {
-		case o.Issue != "":
-			f.Status, f.Reason = engine.Unhealthy, "setup could not read the T3 Code background service: "+o.Issue
+		case err != nil:
+			o.Unreadable = true
+			f.Status, f.Reason = engine.Unhealthy, "setup could not read the T3 Code background service: "+err.Error()
 		case o.Service != "" && t3Older(o.Service, p.Release):
 			f.Status, f.Pending = engine.Unhealthy, true
 			f.Reason = fmt.Sprintf("the T3 Code background service runs t3@%s, older than t3@%s; %s", o.Service, p.Release, t3ServiceRestart)
 		case o.Service != "" && o.Service != p.Release:
 			f.Notes = append(f.Notes, fmt.Sprintf("The T3 Code background service runs t3@%s, not t3@%s. Setup moves only an older service.", o.Service, p.Release))
 		}
-	case f.Status == engine.Missing || f.Status == engine.Outdated || f.Status == engine.Unhealthy:
+	case f.Status == engine.Missing || f.Status == engine.Unhealthy || f.Status == engine.Changed || f.Status == engine.Outdated && want.Update:
 		f.Pending = true
 		f.Notes = append(f.Notes, t3ServiceRestart)
 	}
@@ -137,9 +139,6 @@ func (p *T3Service) Inspect(ctx context.Context, r catalog.Resource, want engine
 }
 
 func (p *T3Service) move(ctx context.Context, rec engine.Records) error {
-	if p.Runner == nil {
-		return errors.New("the T3 Code provider has no command runner")
-	}
 	if err := rec.Update(func(s *state.State) error { s.Mark(t3ServiceMark); return nil }); err != nil {
 		return err
 	}
@@ -156,12 +155,20 @@ func (p *T3Service) move(ctx context.Context, rec engine.Records) error {
 // Apply applies the t3 build. Then it moves a background service on an older
 // release to the installed release with `t3 service install`, and reads the
 // service again. A service on the same or a newer release stays as it is.
+// When the approved review did not name the restart, the service stays and
+// Apply fails, so that the next review names it.
 func (p *T3Service) Apply(ctx context.Context, r catalog.Resource, approved engine.Finding, rec engine.Records) error {
 	if err := p.Provider.Apply(ctx, r, approved, rec); err != nil {
 		return err
 	}
 	service, err := p.service(ctx)
-	if err == nil && service != "" && t3Older(service, p.Release) {
+	if err != nil {
+		return fmt.Errorf("setup could not read the T3 Code background service: %w", err)
+	}
+	if service != "" && t3Older(service, p.Release) {
+		if !approved.Pending {
+			return fmt.Errorf("the review did not name the restart of the T3 Code background service on t3@%s; run setup again to review its move to t3@%s", service, p.Release)
+		}
 		if err = p.move(ctx, rec); err == nil {
 			service, err = p.service(ctx)
 		}

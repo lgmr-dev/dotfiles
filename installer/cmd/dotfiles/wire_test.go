@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/lgmr-dev/dotfiles/installer/builds"
 	"github.com/lgmr-dev/dotfiles/installer/catalog"
 	"github.com/lgmr-dev/dotfiles/installer/engine"
 	"github.com/lgmr-dev/dotfiles/installer/hooks"
@@ -226,5 +227,21 @@ func TestSweepKeepsUnknownContentAndCheckListsIt(t *testing.T) {
 		if !strings.Contains(check.Message, "Note: setup keeps "+path+" and no longer uses it") {
 			t.Fatalf("check does not list %s:\n%s", path, check.Message)
 		}
+	}
+}
+
+func TestTheImportFromReleaseV2BuildsT3WithoutItsBackgroundService(t *testing.T) {
+	s := wiredSetup(t, "linux", "amd64")
+	t3, known := s.catalog.Resource(hooks.T3Resource)
+	if !known {
+		t.Fatal("the catalog has no t3 resource")
+	}
+	options, _, err := importOptions(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider, err := options.Engine.Router(t3)
+	if _, plain := provider.(*builds.Provider); err != nil || !plain {
+		t.Fatalf("the import routes t3 to %T, which can restart a service that restore-v2 cannot give back: %v", provider, err)
 	}
 }

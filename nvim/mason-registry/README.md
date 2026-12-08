@@ -1,21 +1,18 @@
-# Reviewed Mason registry
+# Mason registry snapshot
 
-`registry.json` is the byte-for-byte compiled upstream registry from
-[mason-org/mason-registry](https://github.com/mason-org/mason-registry), at the
-release and SHA-256 values in `lock.json`. It is distributed under the upstream
-[Apache 2.0 license](../../LICENSES/mason-registry-Apache-2.0.txt) (upstream license
-Git blob `dd5b3a58aa1849f452abc9b5cd1638dc71a5e482`). No package recipes are modified.
+`registry.json` is the unchanged compiled registry of
+[mason-org/mason-registry](https://github.com/mason-org/mason-registry) at the
+release in `lock.json`. It is distributed under the upstream
+[Apache 2.0 license](../../LICENSES/mason-registry-Apache-2.0.txt) (upstream
+license Git blob `dd5b3a58aa1849f452abc9b5cd1638dc71a5e482`).
 
-To update, review a new release and its archive/registry hashes in `lock.json`,
-then run `python3 scripts/update-mason-registry.py` from the repository root.
-The script verifies both hashes before replacing the snapshot. Commit the lock
-and reproduced snapshot together, run the Neovim tests, and require the native
-Neovim lifecycle on all supported targets. Do not edit generated registry JSON.
+Do not edit `registry.json`. To update it, put the new release and its two
+SHA-256 values in `lock.json`, then run:
 
-Mason consumes this snapshot through its existing fixed-version GitHub registry
-format. The selected tool list remains in `lua/util/mason_tools.lua`; each tool's
-concrete source/version comes from this snapshot, without a second version list.
-Provisioning and Check verify installed source IDs and registry provenance.
-Published managed startup only verifies the registry; Update/Repair constructs a
-new generation. Registry pins fix recipe and top-level tool versions; upstream
-package-manager transitive resolution is not a claim of byte-identical builds.
+```sh
+python3 scripts/update-mason-registry.py
+```
+
+The snapshot fixes the version of each Mason tool in
+`nvim/lua/util/mason_tools.lua`. It does not fix the dependencies that the
+package manager of a tool resolves, so two builds can differ.

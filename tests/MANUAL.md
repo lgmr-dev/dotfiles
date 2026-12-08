@@ -92,8 +92,9 @@ sessions and sign-in stay.
      - lazygit: `lazygit --print-config-dir` shows `lazygit` in the redirected
        local AppData.
      - Herdr: the managed `herdr\config.toml` is in the redirected roaming
-       AppData. Start a new named Herdr session. `Ctrl+B`, then `w` opens the
-       full navigator. Only the managed config binds `w` to it.
+       AppData. Run `herdr --session dotfiles-check` and split the tab.
+       `Ctrl+B`, then `w` opens the full navigator with the workspaces, tabs
+       and panes. Only the managed config binds `w` to it.
      - PowerShell in ConsoleHost, the PowerShell ISE and the PowerShell
        Integrated Console of VS Code: `$PROFILE.CurrentUserAllHosts` is in the
        redirected Documents, and `$global:DotfilesShellReady` is `$true`.

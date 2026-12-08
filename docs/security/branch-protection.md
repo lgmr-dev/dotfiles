@@ -71,7 +71,7 @@ Do not add no-op jobs and do not disable checks to get past this.
 ## Helper scripts
 
 Run each script from a clean checkout of the live `main`. Run
-`--preflight-only` first. It reads the live state and changes nothing. Apply
+`--preflight-only` first. Apply
 only with the owner's approval. `--help` describes snapshots and recovery.
 Keep the snapshot of a successful apply until an independent readback is
 complete.

@@ -43,7 +43,8 @@ Set-Location $HOME\dotfiles
 If Windows blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass`
 in that window and try again. Developer Mode is not necessary.
 
-Setup asks for a confirmation before it changes anything. Press `d` on the
+Setup asks for a confirmation before it installs, updates or removes tools or
+configuration. Press `d` on the
 confirmation screen to see the full plan. Open a new terminal after
 a change to the shell integration. Each apply writes a log to `logs/` in the
 state folder, for example `~/.local/state/dotfiles/logs/`.
@@ -89,10 +90,6 @@ outside use.
 Open setup again and choose **Resume interrupted operation**. Do not delete the
 state folder to start again. If you already updated the checkout, follow
 [Resume an interrupted operation](docs/UPGRADING.md#resume-an-interrupted-operation).
-
-On Linux, setup refreshes the APT lists before it installs a package. If a
-source fails with an error, run `sudo apt update` to find it. Fix or disable
-the source, then resume.
 
 ## Steps that setup does not do
 
@@ -507,7 +504,8 @@ In zsh, `Cmd+Left`, `Cmd+Right`, `Option+Left`, `Option+Right`,
 `Cmd+Backspace` and `Option+Backspace` move and delete as on macOS. `ls`, `l`,
 `la`, `lla` and `lt` use `lsd`.
 
-Put zsh changes in `~/.zshrc.local` and login settings in `~/.zprofile.local`.
+Put zsh changes in `~/.zshrc.local`, which the managed `.zshrc` reads when the
+zsh configuration is selected. Put login settings in `~/.zprofile.local`.
 Setup does not change these files. Keep `~/.zprofile.local` silent and free of
 prompts.
 
@@ -517,9 +515,11 @@ that stays open:
 
 - zsh: `~/.zshrc.local` when the zsh configuration is selected. Otherwise,
   below the managed block in `.zshrc`.
-- bash: below the managed block in `.bashrc`. With `zsh from bash terminals`,
-  a bash that a terminal starts changes to zsh inside the managed block. That
-  bash never reads your line, so use the zsh file.
+- bash: below the managed block in `.bashrc`. For a login shell, also below
+  the managed block in the first of `.bash_profile`, `.bash_login` or
+  `.profile` that exists. With `zsh from bash terminals`, a bash that a
+  terminal starts changes to zsh inside the managed block. That bash never
+  reads your line, so use the zsh file.
 
 lazydocker reads the first config folder that applies:
 
@@ -534,7 +534,7 @@ root, but on macOS and Windows it ignores `XDG_CONFIG_HOME`.
 
 For lazydocker with Podman on Linux, run
 `systemctl --user enable --now podman.socket` one time. Then add this line to
-`~/.zshrc.local` or `~/.bashrc`:
+the startup file of your shell, as for `PATH` above:
 
 ```bash
 export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
@@ -542,6 +542,10 @@ export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"
 
 On macOS and Windows, `podman machine start` shows how Docker API clients
 connect, with the `DOCKER_HOST` value when one is necessary.
+
+With Podman, lazydocker can show containers but miss Compose services (upstream
+issues [556](https://github.com/jesseduffield/lazydocker/issues/556) and
+[676](https://github.com/jesseduffield/lazydocker/issues/676)).
 
 In gh-dash, `M` runs `gh pr merge --admin`. It skips only the rules for which a
 ruleset lists your account as a bypass actor.

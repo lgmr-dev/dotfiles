@@ -19,8 +19,8 @@
         "azure_cli": {
           "python": {
             "version": "3.14.10",
-            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
-            "sha256": "81fca81fcc8a715288fd12286b66bbdaaf4a0db6818bc91826ddbcffae2ac2cf",
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
+            "sha256": "3106ec6408d5b9ebbb759ca09a1206e5191223d571af57de5fb34fe8c30fa703",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -49,8 +49,8 @@
         "azure_cli": {
           "python": {
             "version": "3.14.10",
-            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
-            "sha256": "73ee0629c19e9f87077f318cd50d7e703137c274479ce8e8fd5723e75c86c9bc",
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+            "sha256": "5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -79,8 +79,8 @@
         "azure_cli": {
           "python": {
             "version": "3.14.10",
-            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
-            "sha256": "2f5df923b202f9054b665c4b4c6ee3fc08bf1ec46cc640bb68ec52aecc658d30",
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+            "sha256": "c621a9b25eeca6cd6f5d0d7c5b555c3a5d6035703986b0e14625cc181e83a34c",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},

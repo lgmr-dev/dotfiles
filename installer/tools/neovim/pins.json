@@ -3,9 +3,9 @@
   "resources": {
     "tool.nvim": {
       "linux/amd64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz",
-        "sha256": "474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-x86_64.tar.gz",
+        "sha256": "bb488a65a18b75c4bf35f128ac91b962eab845ba0e89685f33609b70f6090a12",
         "format": "tar.gz",
         "commands": {
           "nvim": "bin/nvim"
@@ -20,9 +20,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-win64.zip",
-        "sha256": "4e12b7103b601ffc8f25954b4da100f339faa73dccb69a5b135e897fa3d893ed",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-win64.zip",
+        "sha256": "c487a2c4fbbe633b62e2c981dbd775c1fd01e11312043d15ca613532565e54ab",
         "format": "zip",
         "commands": {
           "nvim": "bin/nvim.exe"
@@ -36,9 +36,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-arm64.tar.gz",
-        "sha256": "8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-arm64.tar.gz",
+        "sha256": "30a7b798b35426f6d3197c6b780f6f3860125c14f8cc12d10df1d43e60aee4eb",
         "format": "tar.gz",
         "commands": {
           "nvim": "bin/nvim"
@@ -53,9 +53,9 @@
         "libc": "glibc"
       },
       "darwin/arm64": {
-        "version": "0.12.6",
-        "url": "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-macos-arm64.tar.gz",
-        "sha256": "1dbd148222b051ba6c307c4d17a318ed083df018a4f6a5a0ce46955ffc9ab87b",
+        "version": "0.12.7",
+        "url": "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-macos-arm64.tar.gz",
+        "sha256": "465d836c7a5bf950f026c4f2debc4764f5699a26e56f431da098bcbbfeab2c70",
         "format": "tar.gz",
         "commands": {
           "nvim": "bin/nvim"

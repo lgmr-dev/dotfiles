@@ -56,7 +56,7 @@ Other distributions, Linuxbrew, musl and Intel macOS are out of scope.
 | Command | Use |
 |---|---|
 | `make ci` | The full local gate. Run it before a pull request. |
-| `.\test.ps1` | The local gate on Windows. CI runs it with `-SkipInstaller`, because `installer-engine.yml` runs the Go checks on Windows. |
+| `.\test.ps1` | The local gate on Windows. CI also uses it. |
 | `make test` | Static checks, lint, and the Neovim, shell, Starship, tmux, Ghostty, AeroSpace and XCompose tests |
 | `make test-static` | `tests/static/run_all.sh` |
 | `make test-installer` | `gofmt`, `go vet` and `go test -race -timeout 30m ./...` in `installer/` |

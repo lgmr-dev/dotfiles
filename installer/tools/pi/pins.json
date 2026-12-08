@@ -3,9 +3,9 @@
   "resources": {
     "tool.pi": {
       "darwin/arm64": {
-        "version": "1.6.1",
-        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-darwin-arm64.tar.gz",
-        "sha256": "d8fd8e24c2a5054ae383d83b26f6eb6f950edf613917e434a52394f44cd4d933",
+        "version": "1.8.0",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-darwin-arm64.tar.gz",
+        "sha256": "d5e34f47eea56ec0aad6ef1a3bebb7256dc33392cae5b642f51a35a8443604c4",
         "format": "tar.gz",
         "commands": {
           "pi": "pi"
@@ -16,9 +16,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "1.6.1",
-        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-linux-x64.tar.gz",
-        "sha256": "3c7f00715eb512e165c0da8cad314d73c83b54d5bf7748be4adc618fc8357b68",
+        "version": "1.8.0",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-linux-x64.tar.gz",
+        "sha256": "acb943e33e71fe6f4db786f869724d3f43fa20dccac5d6b6b7e0d7461831a2f0",
         "format": "tar.gz",
         "commands": {
           "pi": "pi"
@@ -30,9 +30,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "1.6.1",
-        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-linux-arm64.tar.gz",
-        "sha256": "afde641d6c5904d26960ddb4223bf563b0860cf1a0ebc443b85deff67d048753",
+        "version": "1.8.0",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-linux-arm64.tar.gz",
+        "sha256": "028f26cc2d025091b994193660d5dc08ad50a71b4ec14928661ae3c9ab6e2f9e",
         "format": "tar.gz",
         "commands": {
           "pi": "pi"
@@ -44,9 +44,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "1.6.1",
-        "url": "https://github.com/earendil-works/pi/releases/download/v1.6.1/pi-windows-x64.zip",
-        "sha256": "dbb007c8c50782de1642382fed777c60252aab080f36eef7823324c574c1f3e4",
+        "version": "1.8.0",
+        "url": "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-windows-x64.zip",
+        "sha256": "0281e77aa0f6f0c7d7dbdc06dd1506595641fc33668bade8ab5e319d686ed879",
         "format": "zip",
         "commands": {
           "pi": "pi.exe"

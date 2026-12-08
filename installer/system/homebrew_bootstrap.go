@@ -15,8 +15,8 @@ import (
 	"github.com/lgmr-dev/dotfiles/installer/state"
 )
 
-const homebrewBootstrapCommit = "e09ddecb4d4f4a3e776c00c62e010276133d1eed"
-const homebrewBootstrapSHA256 = "34090c61925f5d5c4caca7f1f7089efac33056b1603b4d62b4671d8d22f28fb3"
+const homebrewBootstrapCommit = "1ab2a262b99a9ad41ad610719358647902ede66a"
+const homebrewBootstrapSHA256 = "1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
 const homebrewBootstrapURL = "https://raw.githubusercontent.com/Homebrew/install/" + homebrewBootstrapCommit + "/install.sh"
 const homebrewBootstrapFile = "homebrew-install.sh"
 

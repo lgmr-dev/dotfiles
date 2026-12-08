@@ -3,9 +3,9 @@
   "resources": {
     "tool.git": {
       "windows/amd64": {
-        "version": "2.56.1.windows.1",
-        "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/PortableGit-2.56.1-64-bit.7z.exe",
-        "sha256": "9dd04a608ceb5f6ab32a73709e0ecb159d211da71b697c45ff81f6dd0c6b49c7",
+        "version": "2.56.1.windows.2",
+        "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+        "sha256": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391",
         "format": "file",
         "file": "portable-git.exe",
         "portable_git": true,
@@ -37,7 +37,7 @@
           "usr/bin/ssh.exe",
           "usr/bin/ssh-keygen.exe",
           "usr/bin/msys-2.0.dll",
-          "usr/bin/msys-crypto-3.dll",
+          "usr/bin/msys-crypto-4.dll",
           "usr/bin/msys-z.dll",
           "usr/bin/msys-iconv-2.dll",
           "usr/bin/msys-intl-8.dll",
@@ -50,8 +50,8 @@
           "ucrt64/bin/libpcre2-8-0.dll",
           "ucrt64/bin/libiconv-2.dll",
           "ucrt64/bin/libintl-8.dll",
-          "ucrt64/bin/libcrypto-3-x64.dll",
-          "ucrt64/bin/libssl-3-x64.dll",
+          "ucrt64/bin/libcrypto-4-x64.dll",
+          "ucrt64/bin/libssl-4-x64.dll",
           "ucrt64/bin/zlib1.dll",
           "ucrt64/bin/tcl86.dll",
           "ucrt64/bin/tk86.dll",

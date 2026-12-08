@@ -560,11 +560,11 @@ func TestT3CodeBuildStartsTheAppWithoutTheSandboxAndTheUpdater(t *testing.T) {
 var portableGitFiles = []string{
 	"cmd/git.exe", "cmd/git-gui.exe", "cmd/gitk.exe", "bin/bash.exe", "bin/sh.exe",
 	"git-bash.exe", "git-cmd.exe", "usr/bin/bash.exe", "usr/bin/ssh.exe", "usr/bin/ssh-keygen.exe",
-	"usr/bin/msys-2.0.dll", "usr/bin/msys-crypto-3.dll", "usr/bin/msys-z.dll",
+	"usr/bin/msys-2.0.dll", "usr/bin/msys-crypto-4.dll", "usr/bin/msys-z.dll",
 	"usr/bin/msys-iconv-2.dll", "usr/bin/msys-intl-8.dll", "usr/bin/msys-readline8.dll", "usr/bin/msys-ncursesw6.dll",
 	"ucrt64/bin/git.exe", "ucrt64/bin/git-lfs.exe", "ucrt64/bin/git-credential-manager.exe",
 	"ucrt64/bin/libcurl-4.dll", "ucrt64/bin/libpcre2-8-0.dll", "ucrt64/bin/libiconv-2.dll", "ucrt64/bin/libintl-8.dll",
-	"ucrt64/bin/libcrypto-3-x64.dll", "ucrt64/bin/libssl-3-x64.dll", "ucrt64/bin/zlib1.dll",
+	"ucrt64/bin/libcrypto-4-x64.dll", "ucrt64/bin/libssl-4-x64.dll", "ucrt64/bin/zlib1.dll",
 	"ucrt64/bin/tcl86.dll", "ucrt64/bin/tk86.dll", "ucrt64/libexec/git-core/git-gui",
 	"etc/gitconfig", "etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", "README.portable",
 }

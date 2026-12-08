@@ -70,7 +70,7 @@ func systemResources(t *testing.T, s setup) []catalog.Resource {
 
 func TestEachResourceOfEachSystemRoutesToItsProvider(t *testing.T) {
 	everywhere := map[string]string{
-		"integration.sentinel-installer": "*hooks.Sentinel", "tool.font": "*hooks.Fonts", "nvim.sync": "*hooks.NvimSync",
+		"integration.sentinel-installer": "*hooks.Sentinel", "tool.font": "*hooks.Fonts", "nvim.sync": "*hooks.NvimSync", "tool.t3": "*hooks.T3Service",
 		"desktop.vscode": "*hooks.Desktop", "desktop.aerospace": "*hooks.Desktop", "integration.ghostty": "*hooks.Desktop", "desktop.rose-pine": "*hooks.Desktop",
 		"desktop.windows-terminal": "*hooks.Desktop", "desktop.openwhispr": "*hooks.Desktop", "desktop.obsidian": "*hooks.Desktop", "desktop.t3-code": "*hooks.Desktop",
 		"desktop.zen": "*hooks.Desktop", "desktop.xremap": "*hooks.Desktop",

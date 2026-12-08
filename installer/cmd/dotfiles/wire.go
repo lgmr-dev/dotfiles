@@ -126,6 +126,7 @@ type wiring struct {
 	profiles      *hooks.Profiles
 	configuration *targets.ConfigProvider
 	archives      *builds.Provider
+	t3            *hooks.T3Service
 
 	appleCLT         *system.AppleCLT
 	macPrerequisites *system.MacPrerequisites
@@ -204,6 +205,8 @@ func newWiring(s setup) *wiring {
 	}
 	runner := platform.Exec{}
 	w.archives = &builds.Provider{StateDir: s.stateDir, Pins: pins, Runner: runner, DpkgDeb: s.dpkgDeb, Launcher: s.executable, LauncherSHA256: s.source}
+	w.t3 = &hooks.T3Service{Provider: w.archives, Home: filepath.Join(s.folders.Home, ".t3"), Runner: runner, Release: pins[hooks.T3Resource].Version,
+		Command: builds.CommandPath(s.stateDir, hooks.T3Resource, "t3", pins[hooks.T3Resource])}
 	w.fonts = &hooks.Fonts{Context: s.host.Context, Folders: s.folders, StateDir: s.stateDir, Pins: pins, PowerShell: s.powershell,
 		FontCache: "/usr/bin/fc-cache", FontMatch: "/usr/bin/fc-match", Runner: runner}
 	kinds := map[string]targets.Kind{}
@@ -314,6 +317,8 @@ func (w *wiring) route(r catalog.Resource) (engine.Provider, error) {
 		return w.windowsApps, nil
 	case goos == "darwin" && r.ID == "tool.zsh":
 		return w.macZsh, nil
+	case binding == "archive" && r.ID == hooks.T3Resource:
+		return w.t3, nil
 	case binding == "archive":
 		return w.archives, nil
 	case r.Action == "config":

@@ -47,17 +47,13 @@ If you come from a release before v1.2.0, or from a checkout made before the
 history rewrite of November 2026, follow [the upgrade guide](docs/UPGRADING.md)
 instead.
 
-1. If the menu offers **Resume interrupted operation**, finish it first. Resume
+1. Open setup in your current checkout. If the menu offers **Resume
+   interrupted operation**, finish it before you change the checkout. Resume
    needs the checkout that started the operation.
 2. Commit or save your local changes in the checkout.
-3. Pull and open setup. On Windows, run `.\setup.ps1` instead of `./setup.sh`.
-
-   ```bash
-   git pull --ff-only
-   ./setup.sh
-   ```
-
-4. Choose **Update tools**.
+3. On a branch, pull with `git pull --ff-only`. On a tag, check out the target
+   revision.
+4. Open setup again and choose **Update tools**.
 
 Update installs the versions that this checkout pins. It does not get the
 latest version of a tool. The one exception is Sentinel: Update installs its
@@ -135,7 +131,8 @@ is unavailable", stop the other `t3` server. `t3 service uninstall` removes the
 T3 background service.
 
 T3 Code copies its V1 history into a V2 database one time, at the first V2
-start. Before that start, stop T3 and back up `~/.t3/userdata`. See the
+start. Before that start, stop T3 and back up the `userdata` folder of the T3
+home that your server uses. The default T3 home is `~/.t3`. See the
 [T3 migration guide](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/thread-migration.md).
 
 Stop the OpenCode background server with `opencode service stop` before Update
@@ -159,11 +156,12 @@ with `sudo -e <file>`, not `sudo nvim`.
 
 The guard sets `user.useConfigOnly = true` and points `core.hooksPath` to
 `git/hooks` in the checkout. In a clone with a remote, it stops a commit when
-the author or committer address is not public. Before a push, it checks each
-new commit and tag: the author, committer, tagger, message and ref name. Public
-addresses are the GitHub and GitLab
-noreply addresses, the Anthropic and OpenAI noreply addresses, the GitHub
-web-flow committer and the reserved example domains.
+the author or committer has an address that is not public, also inside the
+name. Before a push, it checks
+each new commit and tag: the author, committer, tagger, signature, message and
+ref name. Public addresses include the GitHub and GitLab noreply addresses, the
+Anthropic and OpenAI noreply addresses, the GitHub web-flow committer and the
+reserved example domains. `git/hooks/guard` has the full list.
 
 After its check, the guard runs the hook of the same name in the `hooks`
 folder of the repository. Git does not run the `reference-transaction`,
@@ -364,12 +362,15 @@ with any key remapper, your own programs can then read keystrokes.
 | `Ctrl+Cmd+Space` | Emoji picker. |
 | `Cmd+Option+Esc` | Open Resources or System Monitor. |
 
-In a terminal, these `Cmd` keys and the line keys above work. Other `Cmd` keys
-do nothing, so `Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay distinct:
+In a terminal, a `Cmd` key without a terminal action does nothing, so
+`Ctrl+C`, `Ctrl+Z` and `Ctrl+D` stay distinct. The common terminal shortcuts:
 
 | Keys | Result |
 |---|---|
+| `Cmd+Left`, `Cmd+Right` | Line start, line end. `Shift` does not select. |
+| `Cmd+Backspace` | Delete to the line start. |
 | `Cmd+C`, `Cmd+V` | Copy, paste. |
+| `Cmd+A`, `Cmd+F` | Select all, search. |
 | `Cmd+T`, `Cmd+N` | New tab, new window. |
 | `Cmd+W` | Close the tab. In Ghostty, close the split. |
 | `Cmd+Shift+W` | Close the window. |

@@ -47,7 +47,9 @@ proves what GNOME does with them.
 ## Herdr
 
 Run `herdr` and do the key steps in the
-[Herdr cheat sheet](../README.md#herdr) with two agents open.
+[Herdr cheat sheet](../README.md#herdr) with two agents open. `Ctrl+B`, then
+`a`, moves the focus to the next agent. `Ctrl+B`, then `Ctrl+1`, focuses the
+first agent.
 
 ## Clipboard
 

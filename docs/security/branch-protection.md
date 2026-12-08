@@ -60,10 +60,8 @@ only with the owner's approval. `--help` describes snapshots and recovery.
 Keep the snapshot of a successful apply until an independent readback is
 complete.
 
-- `scripts/apply-repo-safeguards.sh` sets Actions SHA pinning and the required
-  checks of both layers.
-- `scripts/apply-github-security.sh` sets private vulnerability reporting,
-  immutable releases, CodeQL default setup and the CodeQL merge rule.
+The scripts are `scripts/apply-repo-safeguards.sh` and
+`scripts/apply-github-security.sh`.
 
 When the live state differs from what a script expects, review a fix first. Do
 not delete or overwrite unknown policy to make a preflight pass.

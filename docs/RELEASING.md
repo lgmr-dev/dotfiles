@@ -31,21 +31,13 @@ The H1 text is the release title. The release body is the text from
 `## Highlights` to the end. Do not claim that a native, owner-host or visual
 check passed when it did not run.
 
-`scripts/release.py publish` runs the release and stops at the first failure.
-It needs these conditions:
+`scripts/release.py publish` checks the release and stops at the first
+failure. Its error names the condition. Merge the release as the squash merge
+of one pull request into `main`.
 
-- The merge is the squash merge of one pull request into `main`.
-- On the head of that pull request, each required check has exactly one
-  successful GitHub Actions run. Each other check completed as success,
-  neutral or skipped.
-- The latest GitHub release is immutable and older than the new version.
-- Gitleaks finds nothing from the previous release to the merge commit. Put a
-  reviewed false positive in `.gitleaksignore` as its exact fingerprint
-  (`commit:file:rule:line`) with the reason. Never add a pattern or a path
-  rule.
-- A first-attempt run of `installer-engine.yml` at the release commit passes.
-  If the push run on `main` fails or GitHub cancels it, the workflow starts a
-  run on the tag. The release then takes longer.
+If Gitleaks finds a reviewed false positive, put its exact fingerprint
+(`commit:file:rule:line`) in `.gitleaksignore` with the reason. Never add a
+pattern or a path rule.
 
 ## Update a manual pin
 
@@ -62,6 +54,10 @@ their checksums. Update each one with upstream provenance and runtime proof:
 
 ## Recover a failed release
 
+- The release needs a first-attempt run of `installer-engine.yml` at the
+  release commit that passes. If the push run on `main` fails or GitHub
+  cancels it, the workflow starts a run on the tag. The release then takes
+  longer.
 - Re-run the failed run of the release workflow. It keeps the tag, the draft
   and a valid native run.
 - Never move or delete a release tag.

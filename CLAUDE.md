@@ -36,6 +36,8 @@ each step.
 - Never change kernel, sysctl, AppArmor, TCC, Gatekeeper or quarantine
   settings. Never sign vendor bytes again. Never change the login shell.
 - Never write personal agent settings, credentials, models or sessions.
+- Setup runs only from a local clone. Do not document a remote script that
+  goes through a pipe into a shell.
 - Each mutation needs a full preview and an explicit confirmation. End of
   input and keys typed early never approve.
 
@@ -124,8 +126,6 @@ it over. A weekly PR with `needs-owner` stays with the owner.
 - Archive and Linux Code DEB pins change only with review and native runtime
   proof. The archive pin workflow never merges.
 - Do not suppress `PSUseSingularNouns`. PowerShell helpers use singular nouns.
-- `.gitleaksignore` holds reviewed Gitleaks false positives as exact
-  fingerprints.
 - Other distributions, Linuxbrew, musl and Intel macOS are out of scope.
 
 ## Tests

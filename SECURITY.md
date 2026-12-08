@@ -8,4 +8,4 @@ public issue.
 
 Give the file or workflow, the impact, the steps to reproduce, the platform and
 the revision. The maintainer triages the report in private and coordinates the
-disclosure after a fix exists. No response time is promised.
+disclosure after a fix exists. No deadline for a response or a fix is promised.

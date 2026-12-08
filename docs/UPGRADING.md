@@ -113,8 +113,8 @@ Get-ChildItem -LiteralPath $cache -Filter 'dotfiles-*.exe' -File |
 ```
 
 Run that executable with its original checkout. For a migrate operation, use
-the v1.0.1 executable and checkout, and change `setup` to `migrate` in the
-command:
+the v1.0.1 executable and checkout, and change `DOTFILES_ENTRYPOINT` from
+`setup` to `migrate`:
 
 ```bash
 DOTFILES_CHECKOUT='/absolute/path/to/original-checkout' DOTFILES_ENTRYPOINT=setup \

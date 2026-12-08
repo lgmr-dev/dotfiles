@@ -163,10 +163,13 @@ func (p *T3Service) move(ctx context.Context, rec engine.Records) error {
 	if service == "" {
 		return errors.New("T3 reports no installed service after the command; run `t3 status`, then run setup again and confirm that the command exited")
 	}
-	if service != p.Release && !t3Older(p.Release, service) {
+	if service == p.Release || t3Older(p.Release, service) {
+		return clear()
+	}
+	if t3Older(service, p.Release) {
 		return fmt.Errorf("T3 still reports the service on t3@%s. T3 queues the move when setup runs in a T3 Code session: wait until the service restarts, then run setup again and confirm that the command exited", service)
 	}
-	return clear()
+	return fmt.Errorf("T3 reports the service on t3@%s, which setup cannot compare with t3@%s; run `t3 status`, then run setup again and confirm that the command exited", service, p.Release)
 }
 
 // Apply applies the t3 build. Then it moves a background service on an older

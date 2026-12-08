@@ -108,9 +108,9 @@ fi
 # Live variant switch must PERSIST across repeated sourcing. The config uses
 # `set -go @rosepine-variant` (only-if-unset), so a user's `tmux set -g
 # @rosepine-variant moon` is NOT clobbered back to main every time the config is
-# re-sourced. Distinguish variants by the generated pill config color (main
-# #26233a vs moon #393552) because the status canvas uses bg=default so terminal
-# transparency can show through. Re-sourcing an already-set `-go` option makes
+# re-sourced. Detect the moon variant by its generated pill config color
+# (#393552) because the status canvas uses bg=default so terminal transparency
+# can show through. Re-sourcing an already-set `-go` option makes
 # tmux `source-file` exit nonzero ("already set"), which is expected -- the
 # point is that the value is preserved -- so tolerate the nonzero exit with
 # `|| true`.

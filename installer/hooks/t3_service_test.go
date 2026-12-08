@@ -54,6 +54,7 @@ type t3ServiceFixture struct {
 	version           string
 	queries, installs int
 	fail              error
+	queued            bool
 }
 
 func (f *t3ServiceFixture) install(version string) {
@@ -82,7 +83,7 @@ func (f *t3ServiceFixture) Run(_ context.Context, c platform.Command) ([]byte, e
 		f.t.Error("t3 service install started without its pending mark")
 	}
 	f.installs++
-	if f.fail != nil {
+	if f.fail != nil || f.queued {
 		return nil, f.fail
 	}
 	f.install(sentinelRead(f.t, c.Path))
@@ -112,30 +113,32 @@ func TestT3ApplyMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T)
 		service, pin, want string
 		installs           int
 		fail               error
-		marked             bool
+		queued, marked     bool
 	}{
-		"no service":               {"", "0.1.13", "", 0, nil, false},
-		"older service, same pin":  {"0.1.10", "0.1.11", "0.1.11", 1, nil, false},
-		"older service, newer pin": {"0.1.11", "0.1.13", "0.1.13", 1, nil, false},
-		"same release":             {"0.1.13", "0.1.13", "0.1.13", 0, nil, false},
-		"newer service":            {"0.1.14", "0.1.13", "0.1.14", 0, nil, false},
-		"service install fails":    {"0.1.10", "0.1.13", "0.1.13", 2, &platform.CommandError{Message: "t3 failed", ExitCode: &exited}, true},
-		"service install no start": {"0.1.10", "0.1.13", "0.1.13", 2, errors.New("t3 did not start"), false},
+		"no service":               {"", "0.1.13", "", 0, nil, false, false},
+		"older service, same pin":  {"0.1.10", "0.1.11", "0.1.11", 1, nil, false, false},
+		"older service, newer pin": {"0.1.11", "0.1.13", "0.1.13", 1, nil, false, false},
+		"same release":             {"0.1.13", "0.1.13", "0.1.13", 0, nil, false, false},
+		"newer service":            {"0.1.14", "0.1.13", "0.1.14", 0, nil, false, false},
+		"service install fails":    {"0.1.10", "0.1.13", "0.1.13", 2, &platform.CommandError{Message: "t3 failed", ExitCode: &exited}, false, true},
+		"service install no start": {"0.1.10", "0.1.13", "0.1.13", 2, errors.New("t3 did not start"), false, false},
+		"T3 queues the move":       {"0.1.10", "0.1.13", "0.1.13", 2, nil, true, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			p, f := newT3ServiceFixture(t, "0.1.11")
 			if test.service != "" {
 				f.install(test.service)
 			}
-			f.build.pin, p.Release, f.fail = test.pin, test.pin, test.fail
+			f.build.pin, p.Release, f.fail, f.queued = test.pin, test.pin, test.fail, test.queued
+			stops := test.fail != nil || test.queued
 			review := f.inspect(p, true)
 			if review.Status == engine.Satisfied || review.Pending != (test.service != "") {
 				t.Fatalf("the review of t3@%s over a service on t3@%q is %+v", test.pin, test.service, review)
 			}
-			if err := p.Apply(context.Background(), catalog.Resource{ID: hooks.T3Resource}, review, f.env); (err != nil) != (test.fail != nil) {
+			if err := p.Apply(context.Background(), catalog.Resource{ID: hooks.T3Resource}, review, f.env); (err != nil) != stops {
 				t.Fatal("apply", err)
 			}
-			if test.fail != nil {
+			if stops {
 				if sentinelRead(t, f.build.command) != test.pin {
 					t.Fatal("a failed service install withheld the new t3")
 				}
@@ -146,7 +149,7 @@ func TestT3ApplyMovesAnOlderBackgroundServiceToTheInstalledRelease(t *testing.T)
 				if again.Status != engine.Unhealthy || !again.Pending {
 					t.Fatal("a service on an older release passed the check", again)
 				}
-				f.fail = nil
+				f.fail, f.queued = nil, false
 				if err := p.Apply(context.Background(), catalog.Resource{ID: hooks.T3Resource}, again, f.env); err != nil {
 					t.Fatal("second apply", err)
 				}
@@ -170,6 +173,12 @@ func TestT3CheckReportsAServiceThatItCannotRead(t *testing.T) {
 	p.Query = func(context.Context, platform.Command) ([]byte, error) { return nil, errors.New("t3 status failed") }
 	if finding := f.inspect(p, false); finding.Status != engine.Unhealthy {
 		t.Fatal("a service that setup cannot read passed the check", finding)
+	}
+	p.Query = func(context.Context, platform.Command) ([]byte, error) {
+		return []byte(`{"service":{"installed":true,"installedVersion":null,"otherBaseDir":null}}`), nil
+	}
+	if finding := f.inspect(p, false); finding.Status != engine.Unhealthy {
+		t.Fatal("an installed service without a release passed the check", finding)
 	}
 }
 

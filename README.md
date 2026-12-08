@@ -429,6 +429,10 @@ the same release again into `~/.t3/runtime`. It checks that download against the
 SHA-256 list of the upstream release, not against the pin of this checkout. A
 service on the same or a newer release stays as it is.
 
+When setup runs in a T3 Code session of that service, T3 queues the move and
+the session stops. The step then does not complete. After the restart, run
+setup again and confirm that the command exited.
+
 The pinned stable **v0.1.13** of the server includes Orchestrator V2. Updates
 follow the stable release pinned by the reviewed checkout.
 [Upstream release](https://github.com/pingdotgg/t3code/releases/tag/v0.1.13).

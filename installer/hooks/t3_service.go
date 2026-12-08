@@ -92,8 +92,11 @@ func (p *T3Service) status(ctx context.Context) (string, error) {
 	if err := json.Unmarshal(output, &status); err != nil {
 		return "", fmt.Errorf("t3 status --json: %w", err)
 	}
-	if !status.Service.Installed || status.Service.OtherBaseDir != nil || status.Service.InstalledVersion == nil {
+	if !status.Service.Installed || status.Service.OtherBaseDir != nil {
 		return "", nil
+	}
+	if status.Service.InstalledVersion == nil {
+		return "", errors.New("T3 reports an installed service without its release")
 	}
 	return *status.Service.InstalledVersion, nil
 }
@@ -105,8 +108,9 @@ func t3Older(a, b string) bool { return sentinelOlder("v"+a, "v"+b) }
 // verified reviewed release, so that a check never runs changed bytes. A
 // service on an older release, or one that setup cannot read, makes the
 // result Unhealthy. A newer service is a note. With a service state, the
-// review of each other change to t3 names the restart and sets Pending. Apply
-// moves the service only after such a review.
+// review of each other change to t3 names the restart and sets Pending. For
+// changed content, the text names the replacement that causes the restart.
+// Apply moves the service only after such a review.
 func (p *T3Service) Inspect(ctx context.Context, r catalog.Resource, want engine.Want, rec engine.Records) (engine.Finding, error) {
 	f, err := p.Provider.Inspect(ctx, r, want, rec)
 	if err != nil || !want.Present {
@@ -130,7 +134,10 @@ func (p *T3Service) Inspect(ctx context.Context, r catalog.Resource, want engine
 		case o.Service != "" && o.Service != p.Release:
 			f.Notes = append(f.Notes, fmt.Sprintf("The T3 Code background service runs t3@%s, not t3@%s. Setup moves only an older service.", o.Service, p.Release))
 		}
-	case f.Status == engine.Missing || f.Status == engine.Unhealthy || f.Status == engine.Changed || f.Status == engine.Outdated && want.Update:
+	case f.Status == engine.Changed:
+		f.Pending = true
+		f.Notes = append(f.Notes, "when you approve the replacement of this content, "+t3ServiceRestart)
+	case f.Status == engine.Missing || f.Status == engine.Unhealthy || f.Status == engine.Outdated && want.Update:
 		f.Pending = true
 		f.Notes = append(f.Notes, t3ServiceRestart)
 	}
@@ -149,14 +156,23 @@ func (p *T3Service) move(ctx context.Context, rec engine.Records) error {
 		}
 		return err
 	}
+	service, err := p.service(ctx)
+	if err != nil {
+		return err
+	}
+	if service != p.Release {
+		return fmt.Errorf("T3 reports the service on t3@%q", service)
+	}
 	return clear()
 }
 
 // Apply applies the t3 build. Then it moves a background service on an older
 // release to the installed release with `t3 service install`, and reads the
-// service again. A service on the same or a newer release stays as it is.
-// When the approved review did not name the restart, the service stays and
-// Apply fails, so that the next review names it.
+// service again. The pending mark stays until that read gives the installed
+// release, because T3 queues the move when setup runs in a T3 Code session.
+// A service on the same or a newer release stays as it is. When the approved
+// review did not name the restart, the service stays and Apply fails, so that
+// the next review names it.
 func (p *T3Service) Apply(ctx context.Context, r catalog.Resource, approved engine.Finding, rec engine.Records) error {
 	if err := p.Provider.Apply(ctx, r, approved, rec); err != nil {
 		return err
@@ -165,19 +181,14 @@ func (p *T3Service) Apply(ctx context.Context, r catalog.Resource, approved engi
 	if err != nil {
 		return fmt.Errorf("setup could not read the T3 Code background service: %w", err)
 	}
-	if service != "" && t3Older(service, p.Release) {
-		if !approved.Pending {
-			return fmt.Errorf("the review did not name the restart of the T3 Code background service on t3@%s; run setup again to review its move to t3@%s", service, p.Release)
-		}
-		if err = p.move(ctx, rec); err == nil {
-			service, err = p.service(ctx)
-		}
-		if err == nil && service != p.Release {
-			err = fmt.Errorf("it still runs t3@%s", service)
-		}
+	if service == "" || !t3Older(service, p.Release) {
+		return nil
 	}
-	if err != nil {
-		return fmt.Errorf("the T3 Code background service did not move to t3@%s: %w; run setup again to repeat the move", p.Release, err)
+	if !approved.Pending {
+		return fmt.Errorf("the review did not name the restart of the T3 Code background service on t3@%s; run setup again to review its move to t3@%s", service, p.Release)
+	}
+	if err := p.move(ctx, rec); err != nil {
+		return fmt.Errorf("the T3 Code background service did not move to t3@%s: %w. T3 queues the move when setup runs in a T3 Code session. Run setup again and confirm that the command exited", p.Release, err)
 	}
 	return nil
 }

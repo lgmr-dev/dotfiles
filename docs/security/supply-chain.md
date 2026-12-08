@@ -66,8 +66,8 @@ When a bot PR fails, the agent replaces it with its own PR. The agent never
 pushes to a bot branch. It puts the `needs-owner` label on a PR that it cannot
 fix.
 
-The agent also clears the Renovate dashboard. For each item under Pending
-Approval or PR Closed (Blocked) that no bot PR covers, it opens its own PR.
+The agent also handles each Renovate dashboard item under Pending Approval or
+PR Closed (Blocked) that no bot PR covers: it opens its own PR for it.
 
 Each PR of the agent verifies each new pin in one of these ways:
 

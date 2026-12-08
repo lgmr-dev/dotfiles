@@ -86,7 +86,8 @@ outside use.
 
 ## If a run stops
 
-Open setup again and choose **Resume interrupted operation**. Do not delete the
+Open setup again and choose **Resume interrupted operation**. If setup offers
+**Restore interrupted files** in its place, finish that first. Do not delete the
 state folder to start again. If you already updated the checkout, follow
 [Resume an interrupted operation](docs/UPGRADING.md#resume-an-interrupted-operation).
 
@@ -96,7 +97,7 @@ state folder to start again. If you already updated the checkout, follow
 |---|---|
 | AeroSpace | Turn it on in System Settings, Privacy & Security, Accessibility. |
 | Tailscale on Linux | Run `sudo tailscale up`. |
-| Tailscale on macOS | Run `sudo brew services start tailscale`, then `sudo tailscale up`. Stop the service before you remove Tailscale. |
+| Tailscale on macOS | Run `sudo brew services start tailscale`, then `sudo tailscale up`. Stop the service before you remove Tailscale. Setup installs the CLI and the daemon, not the menu-bar app. |
 | Mac keyboard shortcuts | Log out and log in again. |
 | US International dead keys | Add the input source "English (US, intl., with dead keys)" in Settings, Keyboard. Then log out and log in. |
 | GNOME workspaces | Run the [one-time GNOME setup](#one-time-gnome-setup). |
@@ -135,13 +136,14 @@ installation** reports it, and **Update tools** puts the pinned version back.
 VS Code Settings Sync copies `update.mode` to your other machines. Exclude it
 from sync if those machines must update on their own.
 
-Setup writes these T3 Code settings to `~/.t3/userdata/settings.json`. A T3
-server that uses another `T3CODE_HOME` does not read them.
+Setup writes these T3 Code settings to `userdata/settings.json` in the default
+T3 home, `~/.t3`. A T3 server whose `T3CODE_HOME` names another home does not
+read them.
 
 | Setting | Value |
 |---|---|
 | New threads | Start in a new worktree, with a semantic branch name |
-| Worktrees | Deleted when their PR merges or their thread is deleted |
+| Worktrees | Clean up eligible worktrees after a PR merge or a thread deletion |
 | Merge method | Squash, with agent credits removed |
 | Provider update checks | Off |
 | Threads | Resume after usage limits, no auto-settle, compaction on return |
@@ -156,7 +158,7 @@ T3 background service.
 
 T3 Code copies its V1 history into a V2 database one time, at the first V2
 start. Before that start, stop T3 and back up the `userdata` folder of the T3
-home that your server uses. The default T3 home is `~/.t3`. See the
+home that your server uses. See the
 [T3 migration guide](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/thread-migration.md).
 
 Stop the OpenCode background server with `opencode service stop` before Update
@@ -174,8 +176,8 @@ starts zsh from an interactive bash, for accounts that cannot use `chsh`. Bash
 functions and aliases do not carry over. Put zsh versions in `~/.zshrc.local`.
 
 The Git selection sets `pull.rebase = true` and `fetch.prune = true`. Your own
-values in `~/.gitconfig`, or below the managed lines in `~/.config/git/config`,
-take precedence.
+values in `~/.gitconfig`, or below the managed lines in `git/config` in
+`$XDG_CONFIG_HOME` (by default `~/.config`), take precedence.
 
 On macOS and Linux, Neovim becomes `EDITOR` and `VISUAL`. Edit root-owned files
 with `sudo -e <file>`, not `sudo nvim`.

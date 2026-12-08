@@ -130,8 +130,8 @@ take it over. A weekly PR with `needs-owner` stays with the owner.
   `scripts/`.
 - When a key, command, configuration path or platform changes, change the
   README cheat sheet in the same change.
-- No global key binding uses a bare Alt-h, Alt-j, Alt-k, Alt-l or Alt-c. Neovim
-  and fzf own them.
+- No global key binding uses a bare `Alt+h`, `Alt+j`, `Alt+k`, `Alt+l` or
+  `Alt+C`. Neovim and fzf own them.
 - Do not pin applications to AeroSpace workspaces.
 - Archive and Linux Code DEB pins change only with review and native runtime
   proof.

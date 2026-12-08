@@ -37,9 +37,8 @@ false live value as drift.
 ## Required checks
 
 [`.github/check-identities.json`](../../.github/check-identities.json) lists the
-names of the required checks. Static tests compare them with the jobs that the
-workflows emit. The `stage` value names the format that the helper scripts
-read. It does not tell you the live state.
+names of the required checks. The `stage` value names the format that the
+helper scripts read. It does not tell you the live state.
 
 To change the required checks:
 

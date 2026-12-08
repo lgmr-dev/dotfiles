@@ -14,4 +14,4 @@ Setup keeps a `defaultProfile` that is not empty, even when it is Windows
 PowerShell. When it is absent or empty, the managed PowerShell profile becomes
 the default.
 
-The upstream release needs Windows 10 build 19041 or later.
+Windows Terminal needs Windows 10 build 19041 or later.

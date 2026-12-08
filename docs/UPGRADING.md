@@ -135,7 +135,7 @@ try {
 For a migrate operation, use the v1.0.1 executable and checkout, and change
 `DOTFILES_ENTRYPOINT` from `setup` to `migrate` in the command.
 
-If no cached executable matches, keep the transaction. Get the original binary
-back, or rebuild it exactly, and check its SHA-256 before you resume. A
-matching checkout or Git revision does not prove that the executable is the
-same.
+If no cached executable matches, keep the state folder and the interrupted
+operation. Get the original binary back, or rebuild it exactly, and check its
+SHA-256 before you resume. A matching checkout or Git revision does not prove
+that the executable is the same.

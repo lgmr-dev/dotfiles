@@ -3444,9 +3444,9 @@
     },
     "tool.t3-code-app": {
       "linux/amd64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/T3-Code-0.1.13-amd64.deb",
-        "sha256": "630dfe9d041b42622d9e5d5b1138b3f1068136eb12af85ec34d491e33aeaa061",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/T3-Code-0.1.14-amd64.deb",
+        "sha256": "36bb7ef8ebfc46c6fb660dd732a93923302b1c1bc7378d78c141bc0a3bba3b03",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],
@@ -3460,9 +3460,9 @@
         "t3_code_launcher": true
       },
       "linux/arm64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/T3-Code-0.1.13-arm64.deb",
-        "sha256": "34ce948112c9d52891464fac2d4f61ddaabf94bbf1c706902156b822e32151d7",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/T3-Code-0.1.14-arm64.deb",
+        "sha256": "491e9c95c2fc222f7e4f66a8100609326aa3fafa40c300744d3beebfc6546105",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],
@@ -3478,9 +3478,9 @@
     },
     "tool.zen": {
       "linux/amd64": {
-        "version": "1.25b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.25b/zen.linux-x86_64.tar.xz",
-        "sha256": "22190b923a53ef564d2372eb03855f327c73612b827dfa9f0a2f958611efaefd",
+        "version": "1.25.1b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen.linux-x86_64.tar.xz",
+        "sha256": "366cc544f6b4b041815e7f4752edc2b491e6a8b0a943d2bcb04fe7cd945aff29",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {
@@ -3499,9 +3499,9 @@
         "zen_profile_revision": 1
       },
       "linux/arm64": {
-        "version": "1.25b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.25b/zen.linux-aarch64.tar.xz",
-        "sha256": "5139ceec61ae8b86e4143e54d78fa8821dc4f83c3f5c34fe45702939939c1481",
+        "version": "1.25.1b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen.linux-aarch64.tar.xz",
+        "sha256": "d2b81cc229a29a61d7873d9ac36b3279a5440a9a81cfcc475356b23d0e3d6c0b",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {

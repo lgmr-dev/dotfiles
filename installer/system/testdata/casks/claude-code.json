@@ -1,0 +1,26 @@
+{
+  "token": "claude-code",
+  "full_token": "claude-code",
+  "tap": "homebrew/cask",
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "auto_updates": null,
+  "depends_on": {},
+  "artifacts": [
+    {
+      "binary": [
+        "claude"
+      ],
+      "target": "$HOMEBREW_PREFIX/bin/claude"
+    },
+    {
+      "zap": [
+        {
+          "trash": [
+            "~/.claude.json",
+            "~/.claude"
+          ]
+        }
+      ]
+    }
+  ]
+}

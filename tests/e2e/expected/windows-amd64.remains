@@ -20,6 +20,7 @@ AppData/Local/copilot/**
 AppData/Local/gersemi/**
 AppData/Local/glab-cli/**
 AppData/Local/go-build/**
+AppData/Local/npm-cache/**
 AppData/Local/nvim-data/**
 AppData/Local/superfile/**
 AppData/Local/t3code-updater/**

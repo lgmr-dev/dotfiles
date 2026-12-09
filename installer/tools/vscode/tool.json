@@ -4,7 +4,7 @@
     {
       "id": "vscode",
       "name": "VS Code",
-      "description": "Editor with Rose Pine, fonts and updates via setup; Settings Sync can copy the update preference",
+      "description": "Editor with Rose Pine and fonts; setup does not set its update preference",
       "capability": true,
       "category": "Editors",
       "order": 2,

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -452,7 +453,7 @@ esac
 	}
 }
 
-func TestZenBuildDisablesItsUpdaterAndKeepsItsLockStable(t *testing.T) {
+func TestZenBuildKeepsItsUpdaterAndItsLockStable(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("the Zen archive is for Linux only")
 	}
@@ -465,13 +466,11 @@ func TestZenBuildDisablesItsUpdaterAndKeepsItsLockStable(t *testing.T) {
 		t.Fatal("the Linux extraction fixture requires xz", err)
 	}
 	pin := f.add(data, "tar.xz")
-	pin.StripComponents, pin.ZenProfile, pin.ZenProfileRevision = 1, true, 1
+	pin.StripComponents, pin.ZenProfile, pin.ZenProfileRevision = 1, true, 2
 	pin.Commands, pin.BinDirs, pin.RequiredFiles = map[string]string{"zen": "zen"}, []string{"."}, []string{"zen-bin"}
 	f.provider.Pins[shared] = pin
 	build := f.mustApply(shared)
-	if read(t, filepath.Join(build, "distribution", "policies.json")) != "{\"policies\":{\"DisableAppUpdate\":true}}\n" {
-		t.Fatal("the updater policy is missing")
-	}
+	absent(t, filepath.Join(build, "distribution"))
 	output, err := exec.Command(builds.CommandPath(f.provider.StateDir, shared, "zen", pin), "https://example.com/a b?c=$d").CombinedOutput()
 	if err != nil || string(output) != "1\nhttps://example.com/a b?c=$d\n" {
 		t.Fatal(string(output), err)
@@ -489,6 +488,60 @@ func TestZenBuildDisablesItsUpdaterAndKeepsItsLockStable(t *testing.T) {
 	write(t, filepath.Join(build, ".parentlock"), "personal change")
 	if f.inspect(shared, true).Status != engine.Unhealthy {
 		t.Fatal("a change of the lock file is not found")
+	}
+}
+
+func TestZenBuildOfAnEarlierPreparationRebuildsOnceThenKeepsTheVendorUpdate(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("the Zen archive is for Linux only")
+	}
+	f := newFixture(t)
+	packer := exec.Command("/usr/bin/xz", "--compress", "--stdout")
+	packer.Stdin = bytes.NewReader(plainTar(t, []entry{{Name: "zen/zen", Text: "#!/bin/sh\n", Mode: 0755}, {Name: "zen/zen-bin", Text: "#!/bin/sh\n", Mode: 0755}}))
+	data, err := packer.Output()
+	if err != nil {
+		t.Fatal("the Linux extraction fixture requires xz", err)
+	}
+	pin := f.add(data, "tar.xz")
+	pin.StripComponents, pin.ZenProfile, pin.ZenProfileRevision = 1, true, 2
+	pin.Commands, pin.BinDirs, pin.RequiredFiles = map[string]string{"zen": "zen"}, []string{"."}, []string{"zen-bin"}
+	f.provider.Pins[shared] = pin
+	r := catalog.Resource{ID: shared, SelfUpdating: true}
+	inspect := func() engine.Finding {
+		t.Helper()
+		finding, err := f.provider.Inspect(t.Context(), r, engine.Want{Present: true, Update: true}, f.rec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return finding
+	}
+	if err := f.provider.Apply(t.Context(), r, inspect(), f.rec); err != nil {
+		t.Fatal(err)
+	}
+	earlier := f.build(shared)
+	var manifest map[string]any
+	if err := json.Unmarshal([]byte(read(t, earlier+".manifest.json")), &manifest); err != nil || manifest["preparation"] != float64(2) {
+		t.Fatal("the manifest lacks the preparation revision", manifest, err)
+	}
+	delete(manifest, "preparation")
+	earlierManifest, err := json.Marshal(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, earlier+".manifest.json", string(earlierManifest))
+	write(t, filepath.Join(earlier, "distribution", "policies.json"), "{\"policies\":{\"DisableAppUpdate\":true}}\n")
+	outdated := inspect()
+	if outdated.Status != engine.Outdated {
+		t.Fatal("a Zen build of an earlier preparation is", outdated.Status, outdated.Reason)
+	}
+	if err := f.provider.Apply(t.Context(), r, outdated, f.rec); err != nil {
+		t.Fatal(err)
+	}
+	current := f.build(shared)
+	absent(t, filepath.Join(current, "distribution"))
+	write(t, filepath.Join(current, "vendor-update"), "Zen updated itself")
+	if finding := inspect(); current == earlier || finding.Status != engine.Satisfied {
+		t.Fatal("the rebuild did not happen once, or a later vendor update is not kept", finding)
 	}
 }
 

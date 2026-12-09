@@ -500,6 +500,7 @@ func smoke(args []string) error {
 	}
 	sort.Strings(builds)
 	failures := []string{}
+	nodeDirectory := ""
 	for _, current := range builds {
 		id := filepath.Base(filepath.Dir(current))
 		family := id
@@ -536,6 +537,9 @@ func smoke(args []string) error {
 				failures = append(failures, fmt.Sprintf("%s: command %s is not a file at %s", id, name, path))
 				continue
 			}
+			if id == "tool.node" && name == "node" {
+				nodeDirectory = filepath.Dir(path)
+			}
 			if noVersionCommand[name] || h.os == "windows" && name == "gh-dash" {
 				fmt.Printf("%s: %s is present (no version command)\n", id, name)
 				continue
@@ -562,10 +566,63 @@ func smoke(args []string) error {
 			}
 		}
 	}
+	failures = append(failures, smokeNPM(resources, h, filepath.Join(*state, "npm-global"), nodeDirectory)...)
 	if len(failures) > 0 {
 		return fmt.Errorf("smoke failures:\n%s", strings.Join(failures, "\n"))
 	}
 	return nil
+}
+
+func smokeNPM(resources []resource, h host, prefix, nodeDirectory string) []string {
+	modules, shims, suffix := filepath.Join(prefix, "lib", "node_modules"), filepath.Join(prefix, "bin"), ""
+	if h.os == "windows" {
+		modules, shims, suffix = filepath.Join(prefix, "node_modules"), prefix, ".cmd"
+	}
+	failures := []string{}
+	for _, r := range resources {
+		binding := r.Bindings[h.os]
+		if binding.Provider != "npm-global" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(modules, filepath.FromSlash(binding.Package), "package.json"))
+		if errors.Is(err, os.ErrNotExist) {
+			fmt.Printf("%s: %s is not in the selection of this run\n", r.ID, binding.Package)
+			continue
+		}
+		var manifest struct {
+			Name string          `json:"name"`
+			Bin  json.RawMessage `json:"bin"`
+		}
+		if err == nil {
+			err = json.Unmarshal(data, &manifest)
+		}
+		commands := map[string]string{}
+		var single string
+		if err == nil && json.Unmarshal(manifest.Bin, &single) == nil {
+			commands[manifest.Name[strings.LastIndex(manifest.Name, "/")+1:]] = single
+		} else if err == nil {
+			err = json.Unmarshal(manifest.Bin, &commands)
+		}
+		if err != nil || len(commands) == 0 {
+			failures = append(failures, fmt.Sprintf("%s: the package.json of %s names no command: %v", r.ID, binding.Package, err))
+			continue
+		}
+		names := make([]string, 0, len(commands))
+		for name := range commands {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			output, err := execute(2*time.Minute, []string{"PATH=" + nodeDirectory + string(os.PathListSeparator) + os.Getenv("PATH")}, filepath.Join(shims, name+suffix), "--version")
+			first, _, _ := strings.Cut(output, "\n")
+			if err != nil {
+				failures = append(failures, fmt.Sprintf("%s: %s --version: %v: %s", r.ID, name, err, output))
+				continue
+			}
+			fmt.Printf("%s: %s --version (npm): %s\n", r.ID, name, first)
+		}
+	}
+	return failures
 }
 
 var planOperation = regexp.MustCompile(`^(RETAIN|KEEP): .* \(([a-z][a-z0-9.-]*)\)$`)

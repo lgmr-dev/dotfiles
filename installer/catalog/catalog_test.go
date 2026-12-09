@@ -38,6 +38,27 @@ func TestLoadRejectsAmbiguousOrUnprovisionablePackageBindings(t *testing.T) {
 	}
 }
 
+func TestLoadAcceptsAnNPMBindingOnlyWithAPackageNameAndNode(t *testing.T) {
+	for _, kind := range []string{"valid", "no-node", "bad-name", "self-updating-npm"} {
+		t.Run(kind, func(t *testing.T) {
+			node := catalog.Resource{ID: "tool.node", Name: "Node.js", Action: "node", Bindings: map[string]catalog.Binding{"linux": {Provider: "archive", Package: "node"}}}
+			agent := catalog.Resource{ID: "cli.agent", Name: "Agent", Action: "package", Requires: []string{"tool.node"},
+				Bindings: map[string]catalog.Binding{"linux": {Provider: "npm-global", Package: "@scope/agent-cli"}}}
+			switch kind {
+			case "no-node":
+				agent.Requires = nil
+			case "bad-name":
+				agent.Bindings["linux"] = catalog.Binding{Provider: "npm-global", Package: "agent@latest"}
+			case "self-updating-npm":
+				agent.SelfUpdating = true
+			}
+			if _, err := catalog.Load(folders(t, one(node, agent))); (err == nil) != (kind == "valid") {
+				t.Fatal("unexpected npm binding validation", err)
+			}
+		})
+	}
+}
+
 func TestLoadAcceptsOnlyTheReviewedNativeApplications(t *testing.T) {
 	homebrew := catalog.Resource{ID: "infra.homebrew", Name: "Homebrew", Platforms: []string{"darwin"}}
 	for _, test := range []struct {

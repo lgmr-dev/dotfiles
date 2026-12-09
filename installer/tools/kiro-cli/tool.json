@@ -4,7 +4,7 @@
     {
       "id": "kiro-cli",
       "name": "Kiro CLI",
-      "description": "Standalone terminal coding agent (macOS/Linux); sign in after installation; its self-update stays off so Update applies the reviewed version",
+      "description": "Terminal coding agent (macOS/Linux); it updates itself; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "order": 30,
@@ -40,11 +40,12 @@
           "provider": "archive",
           "package": "tool.kiro"
         }
-      }
+      },
+      "self_updating": true
     },
     {
       "id": "integration.kiro",
-      "name": "Kiro CLI self-update switch (one field in its settings)",
+      "name": "Kiro CLI self-update switch of earlier releases (setup gives the field back)",
       "platforms": [
         "darwin",
         "linux"

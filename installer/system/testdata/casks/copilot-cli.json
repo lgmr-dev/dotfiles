@@ -1,0 +1,34 @@
+{
+  "token": "copilot-cli",
+  "full_token": "copilot-cli",
+  "tap": "homebrew/cask",
+  "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "auto_updates": true,
+  "depends_on": {
+    "macos": {
+      ">=": [
+        "13"
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "binary": [
+        "copilot"
+      ]
+    },
+    {
+      "generate_completions_from_executable": [
+        "copilot",
+        "completion"
+      ]
+    },
+    {
+      "zap": [
+        {
+          "trash": "~/.copilot"
+        }
+      ]
+    }
+  ]
+}

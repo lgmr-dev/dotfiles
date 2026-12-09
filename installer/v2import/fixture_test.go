@@ -65,6 +65,7 @@ type fx struct {
 	extraKinds                  map[string]targets.Kind
 	captureKinds                map[string]targets.Kind
 	inspected                   []string
+	providers                   map[string]engine.Provider
 }
 
 func write(t *testing.T, path, content string, mode os.FileMode) {
@@ -509,6 +510,8 @@ func (p systemProvider) Remove(_ context.Context, r catalog.Resource, _ engine.F
 
 func (f *fx) route(r catalog.Resource) (engine.Provider, error) {
 	switch {
+	case f.providers[r.ID] != nil:
+		return f.providers[r.ID], nil
 	case r.Action == "":
 		return nil, nil
 	case r.Action == "config":

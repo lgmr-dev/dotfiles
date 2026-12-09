@@ -91,6 +91,8 @@ func fixtureCatalog() *fakeCatalog {
 		{ID: "infra.boot", Name: "Package manager", Action: "homebrew", Retain: true, ReplanAfter: true},
 		{ID: "tool.afterboot", Name: "Packaged tool", Action: "package", Requires: []string{"infra.boot"}},
 		{ID: "tool.other", Name: "Other tool", Action: "archive"},
+		{ID: "agent", Name: "Agent", Capability: true, Category: "Tools", Requires: []string{"tool.agent"}},
+		{ID: "tool.agent", Name: "Agent CLI", Action: "package", Bindings: map[string]catalog.Binding{"linux": {Provider: "npm-global", Package: "agent-cli"}}},
 	}}
 }
 
@@ -202,6 +204,10 @@ func (w *world) Apply(_ context.Context, r catalog.Resource, approved engine.Fin
 			s.AddSystem("apt", "zsh")
 			return nil
 		}
+		if r.ID == "tool.agent" {
+			s.AddSystem("npm", "agent-cli")
+			return nil
+		}
 		if err := s.BeginTarget(w.key(r.ID), state.Record{Resource: r.ID, Kind: "file", Next: "fp:1", Before: "absent"}); err != nil {
 			return err
 		}
@@ -222,6 +228,11 @@ func (w *world) Remove(_ context.Context, r catalog.Resource, _ engine.Finding, 
 			if !f.present {
 				s.RemoveSystem("apt", "zsh")
 			}
+			return nil
+		}
+		if r.ID == "tool.agent" {
+			f.present = false
+			s.RemoveSystem("npm", "agent-cli")
 			return nil
 		}
 		f.present = false

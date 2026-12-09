@@ -322,7 +322,7 @@ func TestFixedRecipesRejectChangedOrCombinedPreparations(t *testing.T) {
 		"PortableGit another host":     {"tool.git", windows, func(p *catalog.ArchivePin) { p.URL = strings.Replace(p.URL, "github.com", "example.com", 1) }},
 		"PortableGit missing runtime":  {"tool.git", windows, func(p *catalog.ArchivePin) { p.RequiredFiles = p.RequiredFiles[:3] }},
 		"PortableGit unknown revision": {"tool.git", windows, func(p *catalog.ArchivePin) { p.PortableGitRevision = 2 }},
-		"Zen unknown revision":         {"tool.zen", linux, func(p *catalog.ArchivePin) { p.ZenProfileRevision = 2 }},
+		"Zen unknown revision":         {"tool.zen", linux, func(p *catalog.ArchivePin) { p.ZenProfileRevision = 3 }},
 		"Zen command":                  {"tool.zen", linux, func(p *catalog.ArchivePin) { p.Commands = map[string]string{"zen": "zen-bin"} }},
 		"Ghostty missing runtime":      {"tool.ghostty", linux, func(p *catalog.ArchivePin) { p.RequiredFiles = []string{"usr/bin/ghostty-bin"} }},
 		"T3 Code command":              {"tool.t3-code-app", linux, func(p *catalog.ArchivePin) { p.Commands, p.BinDirs = map[string]string{"t3": "t3-code"}, []string{"."} }},

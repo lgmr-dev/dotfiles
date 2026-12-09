@@ -36,14 +36,17 @@ var (
 // Manifest is the record that setup writes beside a build after its check
 // passes: the file "<build>.manifest.json". Digest covers the effective pin,
 // the recipe revision and the exact path of each build in Uses. Tree is the
-// fingerprint of the build folder. A build without a manifest is unfinished.
+// fingerprint of the build folder. Preparation is the preparation revision of
+// the pin, which a self-updating build keeps after a vendor update. A build
+// without a manifest is unfinished.
 type Manifest struct {
-	Schema   int               `json:"schema"`
-	Resource string            `json:"resource"`
-	Version  string            `json:"version"`
-	Digest   string            `json:"digest"`
-	Tree     platform.Snapshot `json:"tree"`
-	Uses     []string          `json:"uses,omitempty"`
+	Schema      int               `json:"schema"`
+	Resource    string            `json:"resource"`
+	Version     string            `json:"version"`
+	Digest      string            `json:"digest"`
+	Tree        platform.Snapshot `json:"tree"`
+	Uses        []string          `json:"uses,omitempty"`
+	Preparation int               `json:"preparation,omitempty"`
 }
 
 // ToolsDir returns the folder that holds the private builds of each resource.

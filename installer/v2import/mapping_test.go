@@ -14,6 +14,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/lgmr-dev/dotfiles/installer/catalog"
+	"github.com/lgmr-dev/dotfiles/installer/engine"
 	"github.com/lgmr-dev/dotfiles/installer/hooks"
 	"github.com/lgmr-dev/dotfiles/installer/platform"
 	"github.com/lgmr-dev/dotfiles/installer/state"
@@ -133,6 +135,64 @@ func TestMappingOfALinuxInstallation(t *testing.T) {
 	}
 	if err := st.Validate(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestMappingMovesAnAgentToItsChannelAndDropsItsPrivatePayload(t *testing.T) {
+	for _, selected := range []bool{false, true} {
+		f := linuxFixture(t)
+		f.catalog.Resources = append(f.catalog.Resources,
+			catalog.Resource{ID: "claude-code", Name: "Claude Code", Capability: true, Requires: []string{"cli.claude-code"}},
+			catalog.Resource{ID: "cli.claude-code", Name: "Claude Code program", Action: "package", Bindings: map[string]catalog.Binding{"linux": {Provider: "npm-global", Package: "@anthropic-ai/claude-code"}}},
+			catalog.Resource{ID: "tool.claude", Name: "Claude Code archive", Action: "archive", Bindings: map[string]catalog.Binding{"linux": {Provider: "archive", Package: "pinned"}}})
+		f.receipt("tool.claude", "archive", "created", true)
+		if selected {
+			f.v1.Selected = append(f.v1.Selected, "claude-code")
+		}
+		f.save()
+		mapping := mustMap(t, f)
+		rows := slices.DeleteFunc(slices.Clone(mapping.Rows), func(row v2import.Row) bool { return row.Resource != "tool.claude" })
+		if len(rows) != 1 || !strings.Contains(rows[0].Result, "no menu entry of release v3 uses") || !strings.Contains(rows[0].Result, "the folder of release v2 stays") {
+			t.Fatalf("mapping rows of tool.claude: %v", rows)
+		}
+		st := mapping.State
+		if !slices.Equal(st.Keep, []string{"tool.lazygit"}) || slices.Contains(st.Selected, "tool.claude") {
+			t.Fatal("the import keeps the private payload of the agent", st.Keep, st.Selected)
+		}
+		for key, record := range st.Targets {
+			if record.Resource == "tool.claude" {
+				t.Fatal("the import recorded the private payload of the agent", key)
+			}
+		}
+		if selected != slices.Contains(st.Selected, "claude-code") {
+			t.Fatal("the capability of the agent did not keep its identity", st.Selected)
+		}
+	}
+}
+
+func TestMappingRecordsTheChannelPackageOfAnAgentThatAReleaseV2Installed(t *testing.T) {
+	npm := linuxFixture(t)
+	npm.catalog.Resources = append(npm.catalog.Resources,
+		catalog.Resource{ID: "cli.claude-code", Name: "Claude Code program", Action: "package", Bindings: map[string]catalog.Binding{"linux": {Provider: "npm-global", Package: "@anthropic-ai/claude-code"}}})
+	prefix := filepath.Join(npm.state, "npm-global")
+	write(t, filepath.Join(prefix, "lib", "node_modules", "@anthropic-ai", "claude-code", "package.json"), `{"name":"@anthropic-ai/claude-code","version":"1.0.0","bin":{"claude":"cli.js"}}`, 0644)
+	write(t, filepath.Join(prefix, "bin", "claude"), "#!/bin/sh\n", 0755)
+	node := filepath.Join(npm.state, "tools", "tool.node", "current", "bin")
+	npm.providers = map[string]engine.Provider{"cli.claude-code": &system.NPM{OS: "linux", Prefix: prefix, Node: filepath.Join(node, "node"), CLI: filepath.Join(node, "npm-cli.js"), Launcher: filepath.Join(node, "npm")}}
+	npm.receipt("cli.claude-code", "npm-global", "created", true)
+	npm.save()
+	if st := mustMap(t, npm).State; !slices.Equal(st.System["npm"], []string{"@anthropic-ai/claude-code"}) {
+		t.Fatal("the npm package of release v2 in the same prefix has no npm record", st.System)
+	}
+
+	cask := darwinFixture(t)
+	cask.catalog.Resources = append(cask.catalog.Resources,
+		catalog.Resource{ID: "cli.claude-code", Name: "Claude Code program", Action: "package", Bindings: map[string]catalog.Binding{"darwin": {Provider: "homebrew-cask", Package: "claude-code"}}})
+	cask.receipt("cli.claude-code", "homebrew-cask", "created", true)
+	cask.present["cli.claude-code"] = true
+	cask.save()
+	if st := mustMap(t, cask).State; !slices.Equal(st.System["cask"], []string{"claude-code"}) {
+		t.Fatal("the cask of release v2 has no cask record", st.System)
 	}
 }
 

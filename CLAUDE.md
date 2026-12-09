@@ -110,7 +110,10 @@ result of each step. All of these checks must pass on the final head.
 - Setup never removes a system package or a vendor application: no APT
   package, Homebrew formula or cask, or Windows vendor installer. For a
   recorded item that no selected, kept or retained resource needs, the review
-  shows a copy-ready command, and the operator runs it.
+  shows a copy-ready command, and the operator runs it. The npm prefix
+  `<state>/npm-global` is not a system channel: setup made it, so setup
+  removes a package that it recorded there. The managed shell sets
+  `NPM_CONFIG_PREFIX` to it, so a vendor updater installs there too.
 - Never run a global autoremove. Never use Homebrew `--ignore-dependencies` or
   cask `--force`. Never purge an APT package.
 - Never change kernel, sysctl, AppArmor, TCC, Gatekeeper or quarantine
@@ -167,7 +170,8 @@ result of each step. All of these checks must pass on the final head.
   build uses. Setup checks a build from its final path and writes its
   manifest. Only then does `<state>/tools/<id>/current` move to it. Entry
   points use `current`. Never weaken a payload fingerprint to accept a vendor
-  update.
+  update. Only a resource with `self_updating` in the catalog accepts the
+  updates of its vendor: Check then reports only a missing or broken command.
 - Archive downloads resume with `Range` and `If-Range` after a broken or slow
   connection, and accept only the exact remaining `Content-Range`. One 15-minute
   limit covers the whole transfer. The SHA-256 check is the only integrity
@@ -181,10 +185,15 @@ result of each step. All of these checks must pass on the final head.
   launcher and all files under `installer/` identifies that build. The launcher
   checks the hash of the cached binary before each launch.
 - Update applies the reviewed pins of the checkout. It never gets the latest
-  release, except for Sentinel: Update installs the latest Sentinel release.
+  release, except for Sentinel and the package channels of the coding agent
+  CLIs: Update installs the latest Sentinel release, and the `cli.*` resources
+  take the latest release of their npm package, or the latest release in the
+  local Homebrew metadata of their cask or formula. Setup never runs
+  `brew update`.
 - The system channels are APT, the pinned DEBs of Code and Tailscale, Homebrew
   formulae and casks, and the signed Windows installers. Update changes a
-  present system item only when it has a record. The pinned routes refuse a
+  present system item, or a package of the npm prefix, only when it has a
+  record. The pinned routes refuse a
   downgrade. A cask application updates itself.
 - Check only reads. It never installs or repairs.
 - The apply log is a record, not evidence.
@@ -257,8 +266,10 @@ and skills for coding agents.
   entries. Local hooks run after it.
 - The `zsh-handoff` capability starts zsh from an interactive bash terminal. It
   never calls `chsh`.
-- Claude Code gets `DISABLE_UPDATES=1`. Copilot gets `COPILOT_AUTO_UPDATE=false`.
-  `integration.kiro` owns only `app.disableAutoupdates`.
+- Setup turns off no vendor updater, except the T3 Code app updater on
+  Linux: its `.deb` updater installs a system package. `integration.kiro`,
+  the VS Code `update.mode` field and the T3 `enableProviderUpdateChecks`
+  field exist only to give back the values of earlier releases.
 - Kiro CLI is not on Windows, because Kiro ships it there only as an MSI.
 - AeroSpace keeps its default layout. Do not pin applications to workspaces.
 - The Mac keyboard shortcuts on Linux use xremap. In a terminal, Cmd never

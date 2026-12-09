@@ -4,14 +4,49 @@
     {
       "id": "claude-code",
       "name": "Claude Code CLI",
-      "description": "Standalone terminal coding agent; sign in after installation",
+      "description": "Terminal coding agent from Homebrew on macOS and from npm on Linux and Windows; it updates through its channel; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "order": 28,
       "requires": [
-        "tool.claude"
+        "cli.claude-code"
       ],
       "scope": "user"
+    },
+    {
+      "id": "cli.claude-code",
+      "name": "Claude Code CLI package",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-cask",
+          "package": "claude-code"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@anthropic-ai/claude-code"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@anthropic-ai/claude-code"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node"
+        ]
+      }
     },
     {
       "id": "tool.claude",

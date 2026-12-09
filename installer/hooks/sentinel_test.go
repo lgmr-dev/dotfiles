@@ -572,7 +572,7 @@ func TestSentinelRefusesAKiroHomeThatKiroIgnoresAndNeedsAnAgent(t *testing.T) {
 	if finding := f.inspect(p, true); finding.Status != engine.Blocked || !strings.Contains(finding.Reason, "Sentinel found no coding agent") {
 		t.Fatal("Sentinel without an agent is not blocked", finding)
 	}
-	p.Wanted = func() []string { return []string{"tool.opencode"} }
+	p.Wanted = func() []string { return []string{"cli.opencode"} }
 	if err := f.apply(p); err != nil {
 		t.Fatal(err)
 	}

@@ -21,7 +21,7 @@
         ],
         "libc": "glibc",
         "zen_profile": true,
-        "zen_profile_revision": 1
+        "zen_profile_revision": 2
       },
       "linux/arm64": {
         "version": "1.25b",
@@ -42,7 +42,7 @@
         ],
         "libc": "glibc",
         "zen_profile": true,
-        "zen_profile_revision": 1
+        "zen_profile_revision": 2
       }
     }
   }

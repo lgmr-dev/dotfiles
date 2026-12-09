@@ -1,5 +1,6 @@
 library.libadwaita-1-0
 library.libasound2t64
+library.libatomic1
 library.libdbus-glib-1-2
 library.libegl1
 library.libgtk-3-0t64

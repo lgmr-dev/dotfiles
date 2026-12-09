@@ -12,7 +12,6 @@ import (
 func (p *Profiles) t3Units() []targets.Desired {
 	return profileFields(filepath.Join(p.Folders.Home, ".t3", "userdata", "settings.json"), []profileField{
 		{"storageCleanup", `{"worktreeOnMerge":true,"worktreeOnDelete":true}`},
-		{"enableProviderUpdateChecks", `false`},
 		{"sidebarAutoSettleAfterDays", `null`},
 		{"idleCompaction", `"onReturn"`},
 		{"autoResumeLimitedThreads", `true`},

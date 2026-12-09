@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"regexp"
 	"slices"
@@ -27,6 +28,7 @@ var resourceID = regexp.MustCompile(`^[a-z][a-z0-9.-]{0,79}$`)
 var folderName = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
 var aptArgument = regexp.MustCompile(`^[a-z0-9][a-z0-9+.-]*(?::[a-z0-9][a-z0-9-]*)?$`)
 var brewPackageName = regexp.MustCompile(`^[a-z0-9][a-z0-9+_.@-]{0,199}$`)
+var npmPackageName = regexp.MustCompile(`^(@[a-z0-9][a-z0-9._-]{0,100}/)?[a-z0-9][a-z0-9._-]{0,100}$`)
 
 var systems = []string{"darwin", "linux", "windows"}
 
@@ -39,6 +41,9 @@ var ReviewedCasks = map[string]string{
 	"tool.vscode":     "visual-studio-code",
 	"tool.ghostty":    "ghostty",
 	"tool.openwhispr": "openwhispr",
+	"cli.claude-code": "claude-code",
+	"cli.codex":       "codex",
+	"cli.copilot":     "copilot-cli",
 }
 
 var contexts = []platform.Context{{OS: "darwin", Arch: "arm64"}, {OS: "linux", Arch: "amd64"}, {OS: "linux", Arch: "arm64"}, {OS: "windows", Arch: "amd64"}}
@@ -203,12 +208,18 @@ func (c *Catalog) validate() error {
 				}
 			}
 		}
+		if r.SelfUpdating && !slices.ContainsFunc(slices.Collect(maps.Values(r.Bindings)), func(b Binding) bool { return b.Provider == "archive" }) {
+			return fmt.Errorf("%s is marked self-updating without a private build", r.ID)
+		}
 		for os, binding := range r.Bindings {
 			if !validSystem(os) || !r.Available(platform.Context{OS: os}) || binding.Package == "" || r.Action == "" {
 				return fmt.Errorf("invalid package binding for %s on %s", r.ID, os)
 			}
-			if binding.Provider != "archive" && !isHomebrewPackage(binding.Provider) && binding.Provider != "apt" && binding.Provider != "windows-app" {
+			if binding.Provider != "archive" && !isHomebrewPackage(binding.Provider) && binding.Provider != "apt" && binding.Provider != "windows-app" && binding.Provider != "npm-global" {
 				return fmt.Errorf("invalid package provider %q for %s", binding.Provider, r.ID)
+			}
+			if binding.Provider == "npm-global" && (!npmPackageName.MatchString(binding.Package) || !slices.Contains(r.Dependencies(platform.Context{OS: os}), "tool.node")) {
+				return fmt.Errorf("invalid npm binding for %s: name an npm package and require tool.node", r.ID)
 			}
 			if binding.Provider == "apt" && (os != "linux" || !aptArgument.MatchString(binding.Package)) {
 				return fmt.Errorf("invalid APT binding for %s", r.ID)

@@ -4,14 +4,49 @@
     {
       "id": "codex",
       "name": "Codex CLI",
-      "description": "Standalone terminal coding agent; sign in after installation",
+      "description": "Terminal coding agent from Homebrew on macOS and from npm on Linux and Windows; it updates through its channel; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "order": 29,
       "requires": [
-        "tool.codex"
+        "cli.codex"
       ],
       "scope": "user"
+    },
+    {
+      "id": "cli.codex",
+      "name": "Codex CLI package",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-cask",
+          "package": "codex"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@openai/codex"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@openai/codex"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node"
+        ]
+      }
     },
     {
       "id": "tool.codex",

@@ -50,8 +50,9 @@ type Row struct {
 // is the schema-2 state in memory with v2_restore "switching". Original
 // holds the exact bytes of the schema-1 file. Deferred lists the resources
 // that the import run leaves out of its closure: the macOS applications that
-// stay on their payloads of release v2, their desktop integrations, and each
-// requirement that only they have and that release v2 did not record.
+// stay on their payloads of release v2, their desktop integrations, each
+// selected agent CLI without a record, and each requirement that only these
+// resources have and that release v2 did not record.
 // Legacy lists the command folders of those payloads.
 type Mapping struct {
 	State    state.State
@@ -95,6 +96,8 @@ const (
 	keyboardResource = "system.keyboard-access"
 )
 
+const rebuiltPayload = "private payload: setup builds it again under tools, and the folder of release v2 stays"
+
 type deferredApplication struct{ tool, desktop, bundle, bin, executable string }
 
 var deferredApplications = []deferredApplication{
@@ -124,6 +127,15 @@ func (o Options) validate() error {
 		return errors.New("the import from release v2 requires the wired engine and the home folder")
 	}
 	return o.Engine.Context.Validate()
+}
+
+func (m *mapper) unused(id string) bool {
+	menu := []string{}
+	for _, r := range m.catalog.Menu(m.ctx) {
+		menu = append(menu, r.ID)
+	}
+	closure, err := m.catalog.Closure(menu, m.ctx)
+	return err == nil && !slices.Contains(closure, id)
 }
 
 func (m *mapper) row(resource, target, result string) {
@@ -616,8 +628,11 @@ func (m *mapper) receipt(ctx context.Context, id string, receipt Receipt) error 
 	switch {
 	case id == hooks.SentinelResource || strings.HasPrefix(provider, "sentinel"):
 		return m.sentinel(id)
+	case provider == "archive" && m.unused(id):
+		m.row(id, filepath.Join(m.dir, "packages", id), "private payload that no menu entry of release v3 uses: setup does not build it, and the folder of release v2 stays")
+		return nil
 	case provider == "archive":
-		m.row(id, filepath.Join(m.dir, "packages", id), "private payload: setup builds it again under tools, and the folder of release v2 stays")
+		m.row(id, filepath.Join(m.dir, "packages", id), rebuiltPayload)
 		return nil
 	case provider == "nvim-sync":
 		m.neovim(id, receipt)
@@ -745,6 +760,18 @@ func deferredResources(c engine.Catalog, ctx platform.Context, tools []string) [
 	return deferred
 }
 
+func agentChannel(id string) bool { return strings.HasPrefix(id, "cli.") }
+
+func (m *mapper) agentChannels(deferred []string) ([]string, error) {
+	wanted, err := m.catalog.Closure(slices.Concat(m.st.Selected, m.st.Keep), m.ctx)
+	for _, id := range wanted {
+		if r, _ := m.catalog.Resource(id); agentChannel(id) && !engine.Recorded(m.st, r, m.ctx) {
+			deferred = append(deferred, id)
+		}
+	}
+	return deferred, err
+}
+
 func hiddenResources(c engine.Catalog, ctx platform.Context, st state.State, deferred []string) ([]string, error) {
 	if len(deferred) == 0 {
 		return nil, nil
@@ -858,6 +885,12 @@ func Map(ctx context.Context, o Options) (Mapping, error) {
 			m.row(id, "", "retained by the rules of release v3")
 			continue
 		}
+		if m.unused(id) {
+			if receipt.After.Provider != "archive" {
+				m.row(id, "", "no menu entry of release v3 uses it: setup gives back what it recorded")
+			}
+			continue
+		}
 		keep = append(keep, id)
 		m.row(id, "", "release v2 retained it and no rule of release v3 does: added to the kept resources")
 	}
@@ -876,8 +909,17 @@ func Map(ctx context.Context, o Options) (Mapping, error) {
 			tools = append(tools, application.tool)
 		}
 	}
-	if m.out.Deferred, err = hiddenResources(m.catalog, m.ctx, m.st, deferredResources(m.catalog, m.ctx, tools)); err != nil {
+	deferred, err := m.agentChannels(deferredResources(m.catalog, m.ctx, tools))
+	if err != nil {
 		return Mapping{}, refused("this release cannot plan the selection of release v2: %v", err)
+	}
+	if m.out.Deferred, err = hiddenResources(m.catalog, m.ctx, m.st, deferred); err != nil {
+		return Mapping{}, refused("this release cannot plan the selection of release v2: %v", err)
+	}
+	for i, row := range m.out.Rows {
+		if row.Result == rebuiltPayload && slices.Contains(m.out.Deferred, row.Resource) && !slices.Contains(tools, row.Resource) {
+			m.out.Rows[i].Result = "private payload: the first confirmed run after this import builds it again under tools, and the folder of release v2 stays"
+		}
 	}
 	m.out.Legacy = legacyDirectories(m.dir, tools)
 	return m.out, nil

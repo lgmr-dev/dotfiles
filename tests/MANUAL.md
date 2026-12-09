@@ -69,8 +69,8 @@ Mac only:
       shows each cask install. After it, each signed app is in
       `/Applications`, `code` and `ghostty` point into the new apps, and the
       v2 application links are gone.
-- [ ] **VS Code updates**: after the move, setup no longer manages
-      `update.mode`, and the field has its earlier value.
+- [ ] **VS Code updates**: after the next apply or update, setup no longer
+      manages `update.mode`, and the field has its earlier value.
 - [ ] **Signing requirements**: for each of the three apps,
       `codesign --verify --deep --strict` passes on the bundle in
       `/Applications`.
@@ -280,39 +280,35 @@ in the evidence.
       dashboard (My Pull Requests / Needs My Review / My Issues) with Nerd Font
       icons, and `gh extension list` identifies commit
       `c6dfbc17edfdbf1060fc06efe6aabb34f6a725f0`.
-- [ ] **Claude Code and Codex CLI**: select each alone, then both. Confirm
-      `claude --version` and `codex --version` match their archive pins. Launch
-      each CLI from a fresh terminal and exercise its first-run screen; sign in
-      only with your own account when testing authenticated model use. Run Check,
-      unchanged Update and Repair, then remove one CLI and confirm the other
-      still works. Final removal must preserve personal sessions, credentials,
-      configuration and any pre-existing Git. Claude's own updater is disabled
-      in the selected managed shell; installer Update owns its reviewed pin.
-- [ ] **GitHub Copilot CLI**: select it and confirm `copilot --version` matches
-      its archive pin from a fresh terminal, where `COPILOT_AUTO_UPDATE` is
-      `false`. Sign in with `/login` only with your own account. Check stays
-      ready after use; on Windows PowerShell 7 is present. Removal keeps
-      `~/.copilot` sessions and settings and any outside Copilot install.
-- [ ] **Kiro CLI**: select it and confirm `kiro-cli --version`
-      matches its archive pin from a fresh terminal, and that
-      `~/.kiro/settings/cli.json` (or `$KIRO_HOME/settings/cli.json`) has
-      `"app.disableAutoupdates": true` beside your own settings. Sign in with
-      `kiro-cli login` only with your own account. With Sentinel rules and
-      skills selected, Kiro lists the 22 Sentinel skills (type `/` in chat).
-      Removal restores `cli.json` and keeps `~/.kiro` sign-ins, sessions and
-      steering.
+- [ ] **Coding agent CLIs**: select Claude Code, Codex, Copilot, OpenCode
+      and Pi. From a fresh terminal, `command -v` of `claude`, `codex`,
+      `copilot`, `opencode` and `pi` points into the Homebrew bin folder on
+      macOS (Pi into `<state>/npm-global/bin`) and into `<state>/npm-global`
+      on Linux and Windows. No `DISABLE_UPDATES`, `COPILOT_AUTO_UPDATE` or
+      `OPENCODE_DISABLE_AUTOUPDATE` is set. While an npm CLI is selected,
+      `NPM_CONFIG_PREFIX` names `<state>/npm-global`. Sign in only with your own
+      account. In T3 Code, **Update all** updates the providers without an
+      error, and Check stays ready after it. **Update tools** shows an update
+      only when the channel has a later release. Untick one CLI: setup
+      removes an npm package (each CLI on Linux and Windows, and Pi on
+      macOS), and for a Homebrew CLI on macOS the review shows the Homebrew
+      removal command. Removal keeps personal sessions, credentials and
+      configuration.
+- [ ] **Kiro CLI**: select it and confirm that `kiro-cli --version` works from
+      a fresh terminal and that setup wrote no `app.disableAutoupdates`. Sign
+      in with `kiro-cli login` only with your own account. After Kiro updates
+      itself, Check stays ready. With Sentinel rules and skills selected, Kiro
+      lists the 22 Sentinel skills (type `/` in chat). Removal keeps `~/.kiro`
+      sign-ins, sessions and steering.
 - [ ] **Muse Code CLI**: select it and confirm `muse --version` matches its
       archive pin from a fresh terminal. Sign in with `muse login` only with
       your own account. Check stays ready after use. Removal keeps the Muse
       sign-in and sessions.
-- [ ] **OpenCode CLI**: select it and confirm `opencode --version` matches its
-      archive pin from a fresh terminal, where `OPENCODE_DISABLE_AUTOUPDATE`
-      is `1`. Sign in with `opencode auth login` only with your own account.
-      Run `opencode service stop`, then Check stays ready. Removal keeps
-      `~/.config/opencode` and the OpenCode sessions.
-- [ ] **Pi coding agent**: select it and confirm `pi --version` matches its
-      archive pin from a fresh terminal. Sign in with `/login` only with your
-      own account. Check stays ready after use. Removal keeps `~/.pi`.
+- [ ] **OpenCode CLI**: sign in with `opencode auth login` only with your own
+      account. Run `opencode service stop`, then Check stays ready. Removal
+      keeps `~/.config/opencode` and the OpenCode sessions.
+- [ ] **Pi coding agent**: sign in with `/login` only with your own account.
+      Check stays ready after use. Removal keeps `~/.pi`.
 - [ ] **Sentinel rules and skills**: select it with at least one agent. Make
       sure that each agent file has the Sentinel block. Each of the 22 skill
       folders must have a `.sentinel-owned` file. Change one line in the block,

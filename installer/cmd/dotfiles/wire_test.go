@@ -84,13 +84,14 @@ func TestEachResourceOfEachSystemRoutesToItsProvider(t *testing.T) {
 		"linux":   {"system.keyboard-access": "*system.KeyboardAccess", "tool.clipboard": "main.noted"},
 		"windows": {"tool.compiler": "*system.BuildTools", "tool.vcredist": "*system.WindowsVendor"},
 	}
-	bindings := map[string]string{"homebrew-formula": "*system.Brew", "homebrew-cask": "*system.Brew", "apt": "*system.APT", "windows-app": "*system.WindowsApps", "archive": "*builds.Provider"}
+	bindings := map[string]string{"homebrew-formula": "*system.Brew", "homebrew-cask": "*system.Brew", "apt": "*system.APT", "windows-app": "*system.WindowsApps", "archive": "*builds.Provider", "npm-global": "*system.NPM"}
 	probes := map[string]map[string]string{
-		"darwin": {"tool.vscode": "*system.Brew", "tool.git": "*system.Brew", "app.zen": "*system.Brew", "tool.rg": "*builds.Provider", "config.nvim": "*targets.ConfigProvider", "tool.aerospace": "*builds.Provider"},
+		"darwin": {"tool.vscode": "*system.Brew", "tool.git": "*system.Brew", "app.zen": "*system.Brew", "tool.rg": "*builds.Provider", "config.nvim": "*targets.ConfigProvider", "tool.aerospace": "*builds.Provider",
+			"cli.claude-code": "*system.Brew", "cli.opencode": "*system.Brew", "cli.pi": "*system.NPM"},
 		"linux": {"tool.vscode": "*system.APT", "tool.tailscale": "*system.APT", "library.libc6": "*system.APT", "tool.compiler": "*system.APT", "tool.zsh": "*system.APT",
-			"tool.ghostty": "*builds.Provider", "font.hack": "*builds.Provider", "config.xremap": "*targets.ConfigProvider"},
+			"tool.ghostty": "*builds.Provider", "font.hack": "*builds.Provider", "config.xremap": "*targets.ConfigProvider", "cli.codex": "*system.NPM"},
 		"windows": {"tool.vscode": "*builds.Provider", "tool.clipboard": "*builds.Provider", "tool.make": "*builds.Provider", "tool.git": "*builds.Provider",
-			"app.t3-code-windows": "*system.WindowsApps", "config.nvim": "*targets.ConfigProvider"},
+			"app.t3-code-windows": "*system.WindowsApps", "config.nvim": "*targets.ConfigProvider", "cli.copilot": "*system.NPM"},
 	}
 	for _, target := range []platform.Context{{OS: "linux", Arch: "amd64"}, {OS: "linux", Arch: "arm64"}, {OS: "darwin", Arch: "arm64"}, {OS: "windows", Arch: "amd64"}} {
 		t.Run(target.OS+"/"+target.Arch, func(t *testing.T) {
@@ -243,5 +244,19 @@ func TestTheImportFromReleaseV2BuildsT3WithoutItsBackgroundService(t *testing.T)
 	provider, err := options.Engine.Router(t3)
 	if _, plain := provider.(*builds.Provider); err != nil || !plain {
 		t.Fatalf("the import routes t3 to %T, which can restart a service that restore-v2 cannot give back: %v", provider, err)
+	}
+}
+
+func TestUpdateGivesBackTheKiroFieldOfAnEarlierRelease(t *testing.T) {
+	s := wiredSetup(t, "linux", "amd64")
+	st := state.State{Schema: 2, Target: s.target, Selected: []string{"kiro-cli"}, Targets: map[string]state.Record{
+		"kiro-field": {Resource: "integration.kiro"},
+	}}
+	wanted, released, err := engine.Scope(s.catalog, s.host.Context, st, engine.Request{Mode: "update"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(wanted, "integration.kiro") || slices.Contains(released, "integration.kiro") {
+		t.Fatal("Update keeps the Kiro field of an earlier release until a later apply", wanted, released)
 	}
 }

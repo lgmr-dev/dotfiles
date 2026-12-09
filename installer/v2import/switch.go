@@ -103,10 +103,21 @@ func (o Options) details(plan engine.Plan, mapping *Mapping, deferred []string) 
 	section("Private tools that setup builds under "+filepath.Join(o.Engine.StateDir, "tools")+", beside the payloads of release v2:", builds)
 	section("Targets that the switch changes, after each build passed its check:", switched)
 	section("Content that stays as it is until your decision:", decisions)
-	names := []string{}
-	for _, id := range deferred {
-		names = append(names, o.name(id))
+	applications := []string{}
+	for _, application := range deferredApplications {
+		applications = append(applications, application.tool, application.desktop)
 	}
+	applicationClosure, _ := o.Engine.Catalog.Closure(slices.DeleteFunc(slices.Clone(deferred), func(id string) bool { return !slices.Contains(applications, id) }), o.Engine.Context)
+	agentClosure, _ := o.Engine.Catalog.Closure(slices.DeleteFunc(slices.Clone(deferred), func(id string) bool { return !agentChannel(id) }), o.Engine.Context)
+	names, agents := []string{}, []string{}
+	for _, id := range deferred {
+		if agentChannel(id) || slices.Contains(agentClosure, id) && !slices.Contains(applicationClosure, id) {
+			agents = append(agents, o.name(id))
+		} else {
+			names = append(names, o.name(id))
+		}
+	}
+	section("Agent CLIs and the requirements that only they have. The first confirmed run after this import installs each one that is missing:", agents)
 	section("Applications that stay on release v2 in this run. A later Update tools run offers each cask install, and Choose tools keeps the v2 payload. The first confirmed run that changes something closes the v2 fallback:", names)
 	section("Folders of release v2 that stay. Setup never deletes them:", existingV2Folders(o.Engine.StateDir))
 	if mapping != nil {

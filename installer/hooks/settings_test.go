@@ -3,6 +3,7 @@ package hooks_test
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -12,7 +13,6 @@ import (
 	"testing"
 
 	"github.com/lgmr-dev/dotfiles/installer/engine"
-	"github.com/lgmr-dev/dotfiles/installer/state"
 	"github.com/lgmr-dev/dotfiles/installer/targets"
 )
 
@@ -58,9 +58,6 @@ func TestVSCodeSettingsUseIndependentlyObservedFolders(t *testing.T) {
 			fields = append(fields, unit.Slot)
 		}
 		expected := []string{"workbench.colorTheme", "workbench.preferredDarkColorTheme", "workbench.preferredLightColorTheme", "window.autoDetectColorScheme", "editor.fontFamily", "terminal.integrated.fontFamily"}
-		if system != "darwin" {
-			expected = append(expected, "update.mode")
-		}
 		if !slices.Equal(fields, expected) {
 			t.Fatal(system, "managed VS Code fields", fields)
 		}
@@ -84,7 +81,7 @@ func TestVSCodeJSONCSettingsLifecyclePreservesPersonalCommentsAndFields(t *testi
 			}
 			e.mustApply(vscodeID, prior != "")
 			data := profileReadFile(t, path)
-			if !strings.Contains(data, `"workbench.colorTheme":"Rosé Pine"`) && !strings.Contains(data, `"workbench.colorTheme" : "Rosé Pine"`) || !strings.Contains(data, `"update.mode":"none"`) {
+			if !strings.Contains(data, `"workbench.colorTheme":"Rosé Pine"`) && !strings.Contains(data, `"workbench.colorTheme" : "Rosé Pine"`) {
 				t.Fatal("desired settings missing", data)
 			}
 			profileWrite(t, path, strings.Replace(data, "9007199254740993", "9007199254740995", 1))
@@ -122,203 +119,58 @@ func TestVSCodeJSONCRemovalPreservesAddedComment(t *testing.T) {
 	}
 }
 
-func TestVSCodeOnMacOSKeepsTheUpdateModeUntilTheCaskApplicationVerifies(t *testing.T) {
-	e := newProfileEnv(t, "linux")
-	e.p.Folders.Config = filepath.Join(e.home, "Library", "Application Support")
-	path := e.units(vscodeID)[0].Path
-	profileWrite(t, path, "{\"update.mode\":\"manual\"}\n")
-	e.mustApply(vscodeID, true)
-	e.p.Context.OS, e.p.Context.Arch = "darwin", "arm64"
-	e.p.Folders.Config = filepath.Join(e.home, ".config")
-	key := targets.Key(path, "update.mode")
-
-	verified := false
-	e.p.VSCodeCask = func(st state.State) bool {
-		if _, recorded := st.Targets[key]; !recorded {
-			t.Error("the cask question came without the record of the field")
-		}
-		return verified
-	}
-	if finding := e.inspect(vscodeID, true); finding.Status != engine.Satisfied {
-		t.Fatalf("the field of the legacy VS Code payload must stay managed: %+v", finding)
-	}
-	e.mustApply(vscodeID, false)
-	if _, recorded := e.State().Targets[key]; !recorded || !strings.Contains(profileReadFile(t, path), `"update.mode":"none"`) {
-		t.Fatal("setup released update.mode while the legacy payload is the active VS Code")
-	}
-
-	verified = true
-	if finding := e.inspect(vscodeID, true); finding.Status != engine.Unhealthy {
-		t.Fatalf("a verified cask application must release the field: %+v", finding)
-	}
-	e.mustApply(vscodeID, false)
-	if _, recorded := e.State().Targets[key]; recorded || !strings.Contains(profileReadFile(t, path), `"update.mode":"manual"`) {
-		t.Fatal("the release did not restore the personal baseline", profileReadFile(t, path))
-	}
-
-	verified = false
-	if finding := e.inspect(vscodeID, true); finding.Status != engine.Satisfied {
-		t.Fatalf("a field without a record must stay released: %+v", finding)
-	}
-	if strings.Contains(profileReadFile(t, path), `"update.mode":"none"`) {
-		t.Fatal("setup took the field again on macOS")
-	}
-}
-
-func TestVSCodeOnMacOSReleasesTheUpdateModeAndReportsIt(t *testing.T) {
-	for _, prior := range []string{"", `"manual"`, `"none"`} {
-		t.Run(prior, func(t *testing.T) {
-			e := newProfileEnv(t, "linux")
-			e.p.Folders.Config = filepath.Join(e.home, "Library", "Application Support")
-			path := e.units(vscodeID)[0].Path
-			original := "{\"editor.fontSize\":17}\n"
-			if prior != "" {
-				original = "{\"update.mode\":" + prior + ",\"editor.fontSize\":17}\n"
-			}
-			profileWrite(t, path, original)
-			e.mustApply(vscodeID, prior != "" && prior != `"none"`)
-			if !strings.Contains(profileReadFile(t, path), `"update.mode":"none"`) {
-				t.Fatal("the pinned VS Code route did not stop the updater")
-			}
-			if finding := e.inspect(vscodeID, true); len(finding.Notes) != 0 {
-				t.Fatal("the note belongs to macOS only", finding.Notes)
-			}
-
-			e.p.Context.OS, e.p.Context.Arch = "darwin", "arm64"
-			e.p.Folders.Config = filepath.Join(e.home, ".config")
-			if e.units(vscodeID)[0].Path != path {
-				t.Fatal("the fixture must keep the settings path")
-			}
-			finding := e.inspect(vscodeID, true)
-			if finding.Status != engine.Unhealthy || !slices.Equal(finding.Notes, []string{"update.mode: none"}) {
-				t.Fatalf("the recorded update.mode field needs a release on macOS: %+v", finding)
-			}
-			e.mustApply(vscodeID, false)
-			if _, recorded := e.State().Targets[targets.Key(path, "update.mode")]; recorded {
-				t.Fatal("the update.mode record stayed on macOS")
-			}
-			data := profileReadFile(t, path)
-			finding = e.inspect(vscodeID, true)
-			switch prior {
-			case "":
-				if strings.Contains(data, "update.mode") || len(finding.Notes) != 0 {
-					t.Fatal("the release did not restore the absent baseline", data, finding.Notes)
-				}
-			case `"manual"`:
-				if !strings.Contains(data, `"update.mode":"manual"`) || len(finding.Notes) != 0 {
-					t.Fatal("the release did not restore the personal baseline", data, finding.Notes)
-				}
-			default:
-				if !strings.Contains(data, `"update.mode":"none"`) || !slices.Equal(finding.Notes, []string{"update.mode: none"}) {
-					t.Fatal("check does not report a personal update.mode: none", data, finding.Notes)
-				}
-			}
-			if !strings.Contains(data, `"workbench.colorTheme":"Rosé Pine"`) {
-				t.Fatal("the release removed another managed field", data)
-			}
-			e.mustRemove(vscodeID, false)
-			if got := profileReadFile(t, path); got != original {
-				t.Fatalf("removal did not restore the settings: %q, want %q", got, original)
-			}
-		})
-	}
-}
-
-func TestKiroSettingsOnlyOwnTheSelfUpdateSwitch(t *testing.T) {
-	for name, original := range map[string]string{
-		"absent":   "",
-		"personal": "{\n  \"chat.defaultModel\": \"personal\",\n  \"telemetry.enabled\": false\n}\n",
+func TestEarlierUpdateBlockersGoBackToThePersonalValue(t *testing.T) {
+	for _, blocker := range []struct {
+		id, path, slot, value string
+	}{
+		{vscodeID, filepath.Join(".config", "Code", "User", "settings.json"), "update.mode", `"none"`},
+		{t3ID, filepath.Join(".t3", "userdata", "settings.json"), "enableProviderUpdateChecks", "false"},
+		{kiroID, filepath.Join(".kiro", "settings", "cli.json"), "app.disableAutoupdates", "true"},
 	} {
-		t.Run(name, func(t *testing.T) {
-			e := newProfileEnv(t, "linux")
-			path := filepath.Join(e.home, ".kiro", "settings", "cli.json")
-			if units := e.units(kiroID); len(units) != 1 || units[0].Path != path || units[0].Slot != "app.disableAutoupdates" {
-				t.Fatal("Kiro CLI settings target", units)
-			}
-			if original != "" {
-				profileWrite(t, path, original)
-			}
-			e.mustApply(kiroID, false)
-			values := settingsJSON(t, path)
-			if values["app.disableAutoupdates"] != true || original != "" && values["chat.defaultModel"] != "personal" || original == "" && len(values) != 1 {
-				t.Fatal("Kiro self-update stays enabled or personal settings changed", values)
-			}
-			profileWrite(t, path, "{\n  \"app.disableAutoupdates\": true,\n  \"chat.greeting.enabled\": false\n}\n")
-			if finding := e.inspect(kiroID, true); finding.Status != engine.Satisfied {
-				t.Fatalf("a Kiro rewrite of personal settings invalidated ownership: %+v", finding)
-			}
-			if original != "" {
-				profileWrite(t, path, strings.Replace(original, "{\n", "{\n  \"app.disableAutoupdates\": true,\n", 1))
-			}
-			e.mustRemove(kiroID, false)
-			data := profileReadFile(t, path)
-			if original == "" {
-				if strings.Contains(data, "disableAutoupdates") || settingsJSON(t, path)["chat.greeting.enabled"] != false {
-					t.Fatal("removal kept the owned field or lost a personal one", data)
+		for _, original := range []string{"", "{\"" + blocker.slot + "\":\"personal\",\"other\":1}\n"} {
+			t.Run(blocker.slot+"/"+fmt.Sprint(original != ""), func(t *testing.T) {
+				e := newProfileEnv(t, "linux")
+				path := filepath.Join(e.home, blocker.path)
+				if original != "" {
+					profileWrite(t, path, original)
 				}
-				return
-			}
-			if data != original {
-				t.Fatalf("removal did not restore personal settings: got %q, want %q", data, original)
-			}
-		})
-	}
-}
-
-func TestKiroSettingsRemovalDeletesOnlyTheFoldersItCreated(t *testing.T) {
-	e := newProfileEnv(t, "linux")
-	e.mustApply(kiroID, false)
-	e.mustRemove(kiroID, false)
-	if tree := profileTree(t, e.home); tree != "./" {
-		t.Fatal("removal left a Kiro folder that setup created", tree)
-	}
-}
-
-func TestKiroSettingsRequireApprovalOfAPersonalUpdateChoice(t *testing.T) {
-	e := newProfileEnv(t, "linux")
-	path := e.units(kiroID)[0].Path
-	original := "{\"app.disableAutoupdates\":false,\"chat.defaultModel\":\"personal\"}\n"
-	profileWrite(t, path, original)
-	settingsChanged(t, e, kiroID)
-	if got := profileReadFile(t, path); got != original {
-		t.Fatal("an unapproved write changed the settings", got)
-	}
-	e.mustApply(kiroID, true)
-	if settingsJSON(t, path)["app.disableAutoupdates"] != true {
-		t.Fatal("approved Kiro settings still update in the background")
-	}
-	e.mustRemove(kiroID, false)
-	if got := profileReadFile(t, path); got != original {
-		t.Fatalf("removal did not restore the personal choice: %q", got)
-	}
-}
-
-func TestKiroSettingsFollowKiroHomeAndRefuseItsLaterMove(t *testing.T) {
-	e := newProfileEnv(t, "linux")
-	work := filepath.Join(filepath.Dir(e.home), "kiro work")
-	e.p.KiroHome = work
-	path := filepath.Join(work, "settings", "cli.json")
-	if e.units(kiroID)[0].Path != path {
-		t.Fatal("Kiro settings ignore KIRO_HOME")
-	}
-	e.mustApply(kiroID, false)
-	e.p.KiroHome = ""
-	finding := e.inspect(kiroID, true)
-	if finding.Status != engine.Blocked || !strings.Contains(finding.Reason, path) || !strings.Contains(finding.Reason, "KIRO_HOME") {
-		t.Fatalf("a moved KIRO_HOME silently retargeted owned settings: %+v", finding)
-	}
-	if err := e.apply(kiroID, false); err == nil {
-		t.Fatal("setup wrote the Kiro settings at a new location")
-	}
-	for _, invalid := range []string{"relative", e.home, filepath.Dir(e.home), string(filepath.Separator)} {
-		e.p.KiroHome = invalid
-		if got := e.units(kiroID)[0].Path; got != filepath.Join(e.home, ".kiro", "settings", "cli.json") {
-			t.Fatal("an invalid KIRO_HOME did not fall back to the home folder", invalid, got)
+				choice := targets.Preserve
+				if original != "" {
+					choice = targets.Replace
+				}
+				earlier := targets.Desired{Key: targets.Key(path, blocker.slot), Resource: blocker.id, Kind: "field", Path: path, Slot: blocker.slot, Content: []byte(blocker.value)}
+				if err := e.p.Writer.Converge(t.Context(), earlier, e, choice); err != nil {
+					t.Fatal(err)
+				}
+				if !strings.Contains(profileReadFile(t, path), blocker.value) {
+					t.Fatal("the fixture did not write the field of the earlier release")
+				}
+				if blocker.id == t3ID {
+					e.mustApply(t3ThemeID, false)
+				}
+				e.mustApply(blocker.id, false)
+				if _, recorded := e.State().Targets[earlier.Key]; recorded {
+					t.Fatal("setup still owns the field", blocker.slot)
+				}
+				data, err := os.ReadFile(path)
+				values := map[string]any{}
+				if err == nil {
+					values = settingsJSON(t, path)
+				}
+				value, has := values[blocker.slot]
+				if original == "" && has || original != "" && value != "personal" {
+					t.Fatal("the field did not go back to the personal value", string(data), err)
+				}
+				e.mustRemove(blocker.id, false)
+				if blocker.id == t3ID {
+					e.mustRemove(t3ThemeID, false)
+				}
+				data, err = os.ReadFile(path)
+				if original == "" && !errors.Is(err, os.ErrNotExist) || original != "" && string(data) != original {
+					t.Fatalf("removal did not restore the exact bytes: %q, want %q (%v)", data, original, err)
+				}
+			})
 		}
-	}
-	e.mustRemove(kiroID, false)
-	if _, err := os.Lstat(work); !os.IsNotExist(err) {
-		t.Fatal("removal left the Kiro folder that setup created", err)
 	}
 }
 
@@ -354,7 +206,6 @@ func TestT3SettingsOwnTheirFieldsAndWriteARealThemeFile(t *testing.T) {
 		"worktreeOnMerge": true,
 		"worktreeOnDelete": true
 	},
-	"enableProviderUpdateChecks": false,
 	"projectSettingsFolded": true,
 	"sidebarAutoSettleAfterDays": null,
 	"idleCompaction": "onReturn",
@@ -404,7 +255,7 @@ func TestT3SettingsRequireApprovalOfAPersonalChoice(t *testing.T) {
 
 func TestSettingsLockStopsAWriteWhileTheApplicationHoldsIt(t *testing.T) {
 	e := newProfileEnv(t, "linux")
-	path := e.units(kiroID)[0].Path
+	path := e.units(t3ID)[0].Path
 	original := "{\"chat.defaultModel\":\"personal\"}\n"
 	profileWrite(t, path, original)
 	if err := os.Mkdir(path+".lock", 0700); err != nil {
@@ -413,9 +264,9 @@ func TestSettingsLockStopsAWriteWhileTheApplicationHoldsIt(t *testing.T) {
 	for _, remove := range []bool{false, true} {
 		var err error
 		if remove {
-			err = e.p.Remove(t.Context(), e.resource(kiroID), engine.Finding{}, e)
+			err = e.p.Remove(t.Context(), e.resource(t3ID), engine.Finding{}, e)
 		} else {
-			err = e.apply(kiroID, false)
+			err = e.apply(t3ID, false)
 		}
 		if (err == nil) != remove {
 			t.Fatal("the settings lock of the application did not stop the write", remove, err)
@@ -427,8 +278,8 @@ func TestSettingsLockStopsAWriteWhileTheApplicationHoldsIt(t *testing.T) {
 	if err := os.Remove(path + ".lock"); err != nil {
 		t.Fatal(err)
 	}
-	e.mustApply(kiroID, false)
-	e.mustRemove(kiroID, false)
+	e.mustApply(t3ID, false)
+	e.mustRemove(t3ID, false)
 	entries, err := os.ReadDir(filepath.Dir(path))
 	if err != nil || len(entries) != 1 || profileReadFile(t, path) != original {
 		t.Fatal("setup left a lock or changed the personal settings", entries, err)
@@ -437,11 +288,11 @@ func TestSettingsLockStopsAWriteWhileTheApplicationHoldsIt(t *testing.T) {
 
 func TestSettingsLockKeepsAnEntryThatSetupDidNotMake(t *testing.T) {
 	e := newProfileEnv(t, "linux")
-	path := e.units(kiroID)[0].Path
+	path := e.units(t3ID)[0].Path
 	profileWrite(t, path, "{}\n")
 	stage := path + ".dotfiles-lock"
 	profileWrite(t, stage, "personal\n")
-	err := e.apply(kiroID, false)
+	err := e.apply(t3ID, false)
 	if err == nil || !strings.Contains(err.Error(), stage) {
 		t.Fatal("setup did not stop at an entry that it did not make", err)
 	}
@@ -452,7 +303,7 @@ func TestSettingsLockKeepsAnEntryThatSetupDidNotMake(t *testing.T) {
 
 func TestSettingsLockCleansItsOwnInterruptedLock(t *testing.T) {
 	e := newProfileEnv(t, "linux")
-	path := e.units(kiroID)[0].Path
+	path := e.units(t3ID)[0].Path
 	profileWrite(t, path, "{}\n")
 	stage := path + ".dotfiles-lock"
 	if err := os.Mkdir(stage, 0700); err != nil {
@@ -463,7 +314,7 @@ func TestSettingsLockCleansItsOwnInterruptedLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	profileWrite(t, filepath.Join(stage, ".dotfiles-owner.json"), string(marker))
-	e.mustApply(kiroID, false)
+	e.mustApply(t3ID, false)
 	if _, err := os.Lstat(stage); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("setup did not clean its own interrupted lock", err)
 	}

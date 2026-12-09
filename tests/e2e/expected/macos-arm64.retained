@@ -1,5 +1,9 @@
 app.t3-code
 app.zen
+cli.claude-code
+cli.codex
+cli.copilot
+cli.opencode
 integration.shells
 tool.ghostty
 tool.openwhispr

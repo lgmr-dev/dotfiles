@@ -19,6 +19,7 @@
 .local/state/gh/**
 .local/state/nvim/**
 .local/state/opencode/**
+.npm/**
 .zprofile
 .zshenv
 Library/Application Support/Microsoft/**

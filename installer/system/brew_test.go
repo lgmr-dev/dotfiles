@@ -120,12 +120,17 @@ func (f *brewFixture) query(_ context.Context, program string, args ...string) (
 		return f.inventory(), nil
 	case len(args) == 4 && slices.Equal(args[:3], []string{"info", "--json=v2", "--cask"}):
 		return json.Marshal(map[string]any{"casks": []any{f.metadata[args[3]]}})
-	case len(args) == 4 && slices.Equal(args[:3], []string{"outdated", "--json=v2", "--formula"}):
+	case len(args) == 4 && slices.Equal(args[:3], []string{"outdated", "--json=v2", "--formula"}) || len(args) == 5 && slices.Equal(args[:4], []string{"outdated", "--json=v2", "--cask", "--greedy-auto-updates"}):
+		name := args[len(args)-1]
 		list := []any{}
-		if current, ok := f.outdated[args[3]]; ok {
-			list = append(list, map[string]string{"name": args[3], "current_version": current})
+		if current, ok := f.outdated[name]; ok {
+			list = append(list, map[string]string{"name": name, "current_version": current})
 		}
-		data, _ := json.Marshal(map[string]any{"formulae": list, "casks": []any{}})
+		document := map[string]any{"formulae": list, "casks": []any{}}
+		if args[2] == "--cask" {
+			document = map[string]any{"formulae": []any{}, "casks": list}
+		}
+		data, _ := json.Marshal(document)
 		if len(list) != 0 {
 			return data, macTestExit(1)
 		}

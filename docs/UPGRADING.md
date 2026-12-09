@@ -57,12 +57,19 @@ and `%LOCALAPPDATA%\dotfiles` on Windows.
 6. Read the review. It shows these parts:
    - the plan of the private builds and the targets
    - **Records of release v2**, with the result for each record
+   - the agent CLIs, and the requirements that only they have, that the
+     first confirmed run after the import installs
    - the applications that stay on release v2 in this run (macOS only)
    - the folders of release v2 that stay
    - the folder that holds the restore set, `<state>/v2-restore`
 7. Choose **Apply changes**.
 8. When the report shows that the import is complete, run **Check
-   installation**. Open a new terminal.
+   installation**. Open a new terminal. Check reports a selected agent CLI,
+   and a requirement that only it has, as missing. When the CLI uses npm,
+   Check also reports that the shell profiles need the current content. Its
+   command is not on `PATH` until the first confirmed run after the import
+   installs it and corrects the shell profiles. That run closes the v2
+   fallback.
 9. To get later releases, check out `main` again after the fallback closes.
    The first confirmed run that changes something closes it.
 
@@ -115,6 +122,25 @@ the menu, use `./setup.sh apply --yes` or `./setup.sh restore-v2 --yes`.
   run it.
 - Setup records a system package only when release v2 installed it and it is
   there now. Other packages get no record, and setup never changes them.
+- Claude Code, Codex, Copilot, OpenCode and Pi come from a package channel:
+  Homebrew on macOS and the npm prefix `<state>/npm-global` on Linux and
+  Windows. Pi uses npm on all systems. The import does not build their v2
+  payloads again, and the first confirmed run after the import installs the
+  channel package.
+  The managed shell then finds the command of the channel first. It also sets
+  `NPM_CONFIG_PREFIX` to the npm prefix, so a vendor updater writes there. A
+  CLI that starts outside the managed shell can still use the default npm
+  prefix. The variable also replaces a personal `prefix` in `~/.npmrc`, so a
+  personal `npm install -g` in the managed shell goes into
+  `<state>/npm-global`. When you untick the last npm CLI, that folder leaves
+  `PATH`, and your packages stay there without a command on `PATH`.
+- Setup turns off no vendor updater, except the updater of the T3 Code app
+  on Linux. The next apply or update gives back the earlier values of the
+  VS Code `update.mode`, the T3 `enableProviderUpdateChecks` and the Kiro
+  `app.disableAutoupdates` fields. Kiro CLI and Zen on Linux update
+  themselves in their private folders. After such an update, a repair or a
+  removal keeps the updated build folder in `<state>` and names it in a
+  note. Delete that folder yourself.
 - The old Sentinel records of dotfiles 1.0 go away. The Sentinel install and
   `<state>/sentinel/record.json` stay as they are. The first later Sentinel
   release moves the v2 checkout aside one time, and Check reports that folder.
@@ -142,9 +168,10 @@ A later **Update tools** run offers each cask install in its review.
 Quit the application first.
 Setup installs the signed app in `/Applications` and verifies it. Then it
 moves the `code` or `ghostty` command to the new app and releases the v2
-application link. For VS Code, it also releases the managed `update.mode`
-field and restores its earlier value. Setup keeps and reports a v2 entry that
-you changed.
+application link. Setup keeps and reports a v2 entry that you changed.
+The next apply or update releases the VS Code `update.mode` field also while
+the v2 payload is the active app, so VS Code can update that payload before
+the cask move. This changes only the payload that a later `restore-v2` gives back.
 
 The first confirmed run that changes something closes the v2 fallback. A cask
 move is such a change. Do it only when the Mac works with release v3.
@@ -350,26 +377,26 @@ Untick tools in **Choose tools** to remove them and review the shared-dependency
 choices on the confirmation. Personal data and pre-existing packages are
 preserved; unchanged owned resources are removed/restored surgically.
 
-Claude Code and Codex CLI are separate selections. Select either or both;
-their standalone binaries do not require Node/npm. Authentication,
-sessions and personal CLI settings stay local. Claude's managed shell disables
-its own updater; use the setup menu's Update action for reviewed CLI pins.
-
-GitHub Copilot CLI is a separate selection on every platform. A Copilot you
-installed with npm, `gh`, winget, Homebrew or its install script stays untouched;
-the dotfiles copy takes precedence in configured shells. Remove the other copy with
-its own tool if you no longer want it. Its cached updates under `~/.copilot/pkg`
-belong to that copy. The managed shell sets `COPILOT_AUTO_UPDATE=false`; on
-Windows, PowerShell 7 is added as Copilot's prerequisite.
+Claude Code, Codex CLI, GitHub Copilot CLI, OpenCode CLI and Pi are separate
+selections. Homebrew installs them on macOS, except Pi. npm installs them on
+Linux and Windows, and Pi on all systems, into the private prefix
+`<state>/npm-global`. Authentication, sessions and personal CLI settings stay
+local. Setup turns off none of their updaters. Their own updaters, T3's
+**Update all** and setup's **Update tools** all use the same channel. The
+managed shell sets `NPM_CONFIG_PREFIX` to the npm prefix, so each
+`npm install -g` of that shell goes there. A CLI that starts outside the
+managed shell can still use the default npm prefix. A copy
+that you installed yourself stays untouched. Remove it with its own tool if
+you no longer want it.
 
 Kiro CLI is a separate selection on macOS and Linux. It is not offered on Windows,
 where Kiro ships it only as an MSI installer; install it yourself there if you want
 it (Sentinel rules and skills also go to it). If
 you installed Kiro CLI yourself, the dotfiles copy takes precedence in configured
 shells and your copy is left alone; remove it with its own uninstaller if you no
-longer want it. Setup sets only `app.disableAutoupdates` in
-`${KIRO_HOME:-~/.kiro}/settings/cli.json` (an existing `false` is shown for explicit
-adoption first) and restores your file on removal.
+longer want it. Kiro CLI updates itself in its private copy. Setup writes no
+Kiro setting, and the next apply or update gives back an
+`app.disableAutoupdates` value that an earlier release set.
 
 v1.0.0 removed the old Pi setup, with its copied themes, keybindings and
 Sentinel target. **Pi coding agent** is a separate selection again. Setup
@@ -398,17 +425,14 @@ Chromium's sandbox (disclosed before approval).
 Linux OpenWhispr amd64 uses the official portable archive: its upstream launcher
 may disable the Chromium sandbox on restricted-userns systems, disclosed before
 approval. No Flatpak or Linux arm64 build is currently published. Zen Linux
-updates through setup and uses a stable personal profile across package generations.
+updates itself and uses a stable personal profile across package generations.
 Tailscale uses normal package removal, preserving service configuration and state;
 removing machine-wide owned packages requires the separate removal choice.
 
-VS Code's supported `update.mode: none` preference keeps the application on the
-reviewed installer version. Theme, font and update settings have one owner.
-A bundle that already self-updated stays protected and requires explicit
-replacement approval; changing the preference does not claim changed bytes.
-This application-wide preference can also propagate to other machines through
-[Settings Sync](https://code.visualstudio.com/docs/configure/settings-sync).
-Exclude `update.mode` from sync in Code if those machines should update separately.
+Setup does not set the VS Code `update.mode` preference. On Linux, Update keeps
+a later Code version that you installed. The next apply or update gives back a
+value that an earlier release set. Check reports an `update.mode: none` that
+remains.
 
 
 ## Sentinel rules and skills

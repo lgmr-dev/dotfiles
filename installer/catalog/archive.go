@@ -368,7 +368,7 @@ func (p ArchivePin) validatePortableGit() error {
 }
 
 func (p ArchivePin) validateZen() error {
-	if p.ZenProfileRevision != 1 {
+	if p.ZenProfileRevision != 2 {
 		return errors.New("unsupported Zen preparation revision")
 	}
 	if p.Format != "tar.xz" || p.StripComponents != 1 || !maps.Equal(p.Commands, map[string]string{"zen": "zen"}) || !slices.Equal(p.BinDirs, []string{"."}) || !slices.Contains(p.RequiredFiles, "zen-bin") {

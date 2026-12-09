@@ -97,7 +97,7 @@ func TestFirstRunOpensTheToolMenuAndAppliesTheReviewedPlan(t *testing.T) {
 	e, w := fixture(t)
 	ui := &scriptedUI{t: t}
 	ui.tools = func(menu engine.ToolMenu) ([]string, error) {
-		if menu.Title != "Choose the tools you want installed" || len(menu.Choices) != 4 || menu.Choices[0] != (engine.Choice{ID: "editor", Label: "Editor", Detail: "An editor", Category: "Tools"}) || len(menu.Installed) != 0 {
+		if menu.Title != "Choose the tools you want installed" || len(menu.Choices) != 5 || menu.Choices[0] != (engine.Choice{ID: "editor", Label: "Editor", Detail: "An editor", Category: "Tools"}) || len(menu.Installed) != 0 {
 			t.Fatal(menu)
 		}
 		if status := menu.Status(); !status.Ready || status.Summary != "" {

@@ -728,3 +728,187 @@ func TestSweepLeavesAManifestFileWithoutItsBuild(t *testing.T) {
 	}
 	absent(t, second+".manifest.json")
 }
+
+func TestSelfUpdatingBuildAcceptsItsVendorUpdateAndRepairsOnlyABrokenCommand(t *testing.T) {
+	f := newFixture(t)
+	r := catalog.Resource{ID: shared, SelfUpdating: true}
+	inspect := func(update bool) engine.Finding {
+		t.Helper()
+		finding, err := f.provider.Inspect(t.Context(), r, engine.Want{Present: true, Update: update}, f.rec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return finding
+	}
+	pin := f.tool("1.0", "version one")
+	f.provider.Pins[shared] = pin
+	if err := f.provider.Apply(t.Context(), r, inspect(false), f.rec); err != nil {
+		t.Fatal(err)
+	}
+	build, command := f.build(shared), builds.CommandPath(f.provider.StateDir, shared, "tool", pin)
+	write(t, command, "vendor update")
+	write(t, filepath.Join(build, "update", "payload"), "vendor files")
+	f.provider.Pins[shared] = f.tool("2.0", "version two")
+	for _, update := range []bool{false, true} {
+		if finding := inspect(update); finding.Status != engine.Satisfied || finding.Version != "" {
+			t.Fatal("setup reverts or reports the update of the vendor", finding)
+		}
+	}
+	if err := os.Remove(command); err != nil {
+		t.Fatal(err)
+	}
+	broken := inspect(true)
+	if broken.Status != engine.Unhealthy {
+		t.Fatal("a self-updating build without its command is", broken.Status)
+	}
+	if err := f.provider.Apply(t.Context(), r, broken, f.rec); err != nil {
+		t.Fatal(err)
+	}
+	if read(t, command) != "version two" || f.build(shared) == build || read(t, filepath.Join(build, "update", "payload")) != "vendor files" {
+		t.Fatal("the repair did not publish the reviewed build beside the updated one")
+	}
+}
+
+func TestVendorWriteToASelfUpdatingBuildKeepsTheReviewedToken(t *testing.T) {
+	f := newFixture(t)
+	r := catalog.Resource{ID: shared, SelfUpdating: true}
+	inspect := func() engine.Finding {
+		t.Helper()
+		finding, err := f.provider.Inspect(t.Context(), r, engine.Want{Present: true}, f.rec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return finding
+	}
+	pin := f.tool("1.0", "version one")
+	f.provider.Pins[shared] = pin
+	if err := f.provider.Apply(t.Context(), r, inspect(), f.rec); err != nil {
+		t.Fatal(err)
+	}
+	reviewed := inspect()
+	write(t, builds.CommandPath(f.provider.StateDir, shared, "tool", pin), "vendor update")
+	write(t, filepath.Join(f.build(shared), "update", "payload"), "vendor files")
+	if fresh := inspect(); fresh.Status != engine.Satisfied || fresh.Token != reviewed.Token {
+		t.Fatal("a vendor update between the review and the apply changes the reviewed plan", reviewed, fresh)
+	}
+}
+
+func TestSelfUpdatingBuildChecksOnlyItsCommands(t *testing.T) {
+	f := newFixture(t)
+	r := catalog.Resource{ID: shared, SelfUpdating: true}
+	inspect := func() engine.Finding {
+		t.Helper()
+		finding, err := f.provider.Inspect(t.Context(), r, engine.Want{Present: true}, f.rec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return finding
+	}
+	pin := f.add(tarball(t, []entry{{Name: "tool", Text: "version one", Mode: 0755}, {Name: "lib/data", Text: "data", Mode: 0644}}), "tar.gz")
+	pin.Version, pin.Commands, pin.BinDirs, pin.RequiredFiles = "1.0", map[string]string{"tool": "tool"}, []string{"."}, []string{"lib/data"}
+	f.provider.Pins[shared] = pin
+	if err := f.provider.Apply(t.Context(), r, inspect(), f.rec); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(f.build(shared), "lib", "data")); err != nil {
+		t.Fatal(err)
+	}
+	if found := inspect(); found.Status != engine.Satisfied {
+		t.Fatal("a vendor update without a required file of the reviewed pin is not healthy", found)
+	}
+	command := builds.CommandPath(f.provider.StateDir, shared, "tool", pin)
+	if err := os.Remove(command); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(command, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if found := inspect(); found.Status != engine.Unhealthy {
+		t.Fatal("a vendor update that breaks the command is healthy", found)
+	}
+}
+
+func TestSelfUpdatingBuildIgnoresATreeThatSetupCannotRead(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("the fixture needs a POSIX folder that the user cannot read")
+	}
+	f := newFixture(t)
+	r := catalog.Resource{ID: shared, SelfUpdating: true}
+	pin := f.tool("1.0", "version one")
+	f.provider.Pins[shared] = pin
+	found, err := f.provider.Inspect(t.Context(), r, engine.Want{Present: true}, f.rec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.provider.Apply(t.Context(), r, found, f.rec); err != nil {
+		t.Fatal(err)
+	}
+	locked := filepath.Join(f.build(shared), "update", "locked")
+	write(t, filepath.Join(locked, "payload"), "vendor files")
+	if err := os.Chmod(locked, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chmod(locked, 0755); err != nil {
+			t.Error(err)
+		}
+	})
+	found, err = f.provider.Inspect(t.Context(), r, engine.Want{Present: true}, f.rec)
+	if err != nil || found.Status != engine.Satisfied {
+		t.Fatal("a vendor folder that setup cannot read makes the build unhealthy", found, err)
+	}
+}
+
+func TestApprovedRepairOfASelfUpdatingBuildKeepsACommandThatTheVendorRestored(t *testing.T) {
+	f := newFixture(t)
+	pin := f.tool("1.0", "version one")
+	f.provider.Pins[shared] = pin
+	ctx := platform.Context{OS: runtime.GOOS, Arch: runtime.GOARCH}
+	e := &engine.Engine{Catalog: &catalog.Catalog{Resources: []catalog.Resource{
+		{ID: "vendor", Name: "Vendor", Capability: true, Requires: []string{shared}},
+		{ID: shared, Name: "Vendor build", Action: "archive", SelfUpdating: true, Bindings: map[string]catalog.Binding{ctx.OS: {Provider: "archive", Package: shared}}},
+	}}, Context: ctx, StateDir: f.provider.StateDir, Target: ctx.OS + "/" + ctx.Arch + ":/home/user", Source: "source-1",
+		Router: func(r catalog.Resource) (engine.Provider, error) {
+			if r.Action == "" {
+				return nil, nil
+			}
+			return f.provider, nil
+		}}
+	request := engine.Request{Mode: "apply", Selected: []string{"vendor"}, SelectSet: true}
+	apply := func(plan engine.Plan) (engine.Result, error) {
+		t.Helper()
+		return e.Apply(t.Context(), request, plan)
+	}
+	preview := func() engine.Plan {
+		t.Helper()
+		plan, err := e.Preview(t.Context(), request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return plan
+	}
+	if result, err := apply(preview()); err != nil || result.Status != "ready" {
+		t.Fatal(result, err)
+	}
+	command := builds.CommandPath(f.provider.StateDir, shared, "tool", pin)
+	if err := os.Remove(command); err != nil {
+		t.Fatal(err)
+	}
+	repair := preview()
+	if !slices.ContainsFunc(repair.Operations, func(op engine.Operation) bool {
+		return op.Resource == shared && op.Finding.Status == engine.Unhealthy
+	}) {
+		t.Fatal("the plan does not repair the broken command", repair.Operations)
+	}
+	write(t, command, "vendor update")
+	if err := os.Chmod(command, 0755); err != nil {
+		t.Fatal(err)
+	}
+	result, err := apply(repair)
+	if err != nil && !errors.Is(err, engine.ErrPlanChanged) {
+		t.Fatal(result, err)
+	}
+	if read(t, command) != "vendor update" {
+		t.Fatal("the approved repair replaced the command that the vendor restored", read(t, command))
+	}
+}

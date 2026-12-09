@@ -28,8 +28,8 @@ const (
 
 // State is the schema-2 document. Target is "<os>/<arch>:<home>". Source is
 // the hash of the installer executable that completed the last run. System
-// maps a provider (apt, brew, cask or windows) to the names of the items that
-// setup installed. Pending holds "<resource>:<step>" marks of steps that can
+// maps a provider (apt, brew, cask, npm or windows) to the names of the items
+// that setup installed. Pending holds "<resource>:<step>" marks of steps that can
 // continue without setup. Linkage holds the resources of the Homebrew formulae
 // that setup changed while their dependents have not passed a linkage check
 // since. A Targets key is a cleaned absolute path, or that path, "#" and a
@@ -265,7 +265,7 @@ func (s State) Validate() error {
 		}
 	}
 	for provider, names := range s.System {
-		if provider != "apt" && provider != "brew" && provider != "cask" && provider != "windows" {
+		if provider != "apt" && provider != "brew" && provider != "cask" && provider != "npm" && provider != "windows" {
 			return fmt.Errorf("invalid system provider %q", provider)
 		}
 		for _, name := range names {

@@ -292,7 +292,7 @@ func PlanChanges(c Catalog, ctx platform.Context, st state.State, request Reques
 			op.Action, op.Reason = "forget", "already absent"
 		case r.Retain:
 			op.Action, op.Reason = "retain", reasonRetainMark
-		case SystemRecorded(st, r, ctx):
+		case SystemRecorded(st, r, ctx) && !SetupRemoves(r, ctx):
 			op.Action, op.Reason = "retain", reasonSystem
 		case r.Shared && !slices.Contains(request.RemoveShared, id):
 			op.Action, op.Reason = "retain", reasonShared

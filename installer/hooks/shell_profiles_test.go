@@ -1,6 +1,7 @@
 package hooks_test
 
 import (
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/lgmr-dev/dotfiles/installer/builds"
 	"github.com/lgmr-dev/dotfiles/installer/engine"
 	"github.com/lgmr-dev/dotfiles/installer/hooks"
+	"github.com/lgmr-dev/dotfiles/installer/system"
 	"github.com/lgmr-dev/dotfiles/installer/targets"
 )
 
@@ -86,14 +88,28 @@ func TestShellPathPutsManagedFoldersFirstOnEachSystem(t *testing.T) {
 			if formula && system == "darwin" {
 				want = append(want, "/opt/homebrew/bin")
 			}
+			menu := []string{}
+			for _, r := range e.p.Catalog.Menu(e.p.Context) {
+				menu = append(menu, r.ID)
+			}
+			reachable, err := e.p.Catalog.Closure(menu, e.p.Context)
+			if err != nil {
+				t.Fatal(err)
+			}
 			ids := []string{}
 			for id := range e.p.Pins {
-				ids = append(ids, id)
+				if slices.Contains(reachable, id) {
+					ids = append(ids, id)
+				}
 			}
 			slices.Sort(ids)
+			if !slices.Contains(ids, "tool.node") || slices.Contains(reachable, "tool.claude") {
+				t.Fatal("the fixture has no shared build or the retired archive is still in the menu", ids)
+			}
 			for _, id := range ids {
 				want = append(want, builds.BinaryDirectories(e.p.StateDir, id, e.p.Pins[id])...)
 			}
+			retired := builds.BinaryDirectories(e.p.StateDir, "tool.claude", e.p.Pins["tool.claude"])
 			var got []string
 			if system == "windows" {
 				text := shellText(e, "init.ps1")
@@ -112,6 +128,9 @@ func TestShellPathPutsManagedFoldersFirstOnEachSystem(t *testing.T) {
 					t.Fatal("the shared environment does not prepend each managed folder")
 				}
 			}
+			if len(retired) == 0 || slices.Contains(got, retired[0]) {
+				t.Fatal("the retired agent archive is on PATH", retired)
+			}
 			if !slices.Equal(got, want) {
 				t.Fatalf("%s formula=%v: managed PATH folders\n got %q\nwant %q", system, formula, got, want)
 			}
@@ -119,6 +138,38 @@ func TestShellPathPutsManagedFoldersFirstOnEachSystem(t *testing.T) {
 				if directory != "/opt/homebrew/bin" && !slices.Contains(strings.Split(directory, string(filepath.Separator)), "current") {
 					t.Fatal("a managed command folder does not use the stable current path", directory)
 				}
+			}
+		}
+	}
+}
+
+func TestShellSendsGlobalNPMInstallsToThePrivatePrefix(t *testing.T) {
+	for _, host := range profileSystems(t, "linux", "darwin", "windows") {
+		for _, npm := range []bool{false, true} {
+			e := newProfileEnv(t, host)
+			prefix := filepath.Join(e.p.StateDir, "npm-global")
+			e.p.NPM = &system.NPM{OS: host, Prefix: prefix}
+			e.selected = []string{"config.zsh", "config.powershell"}
+			if npm {
+				e.selected = append(e.selected, "cli.pi")
+			}
+			if host == "windows" {
+				text := shellText(e, "init.ps1")
+				if strings.Contains(text, "$env:NPM_CONFIG_PREFIX = '"+prefix+"'\n") != npm || strings.Contains(text, "NPM_CONFIG_PREFIX") != npm {
+					t.Fatalf("npm=%v: the PowerShell loader does not follow the npm selection:\n%s", npm, text)
+				}
+				continue
+			}
+			e.mustApply(shellsID, false)
+			cmd := exec.Command("sh", "-c", `. "$1"; printf %s "${NPM_CONFIG_PREFIX-unset}"`, "sh", filepath.Join(e.p.StateDir, "shells", "env.sh"))
+			cmd.Env = []string{"HOME=" + e.home, "PATH=/usr/bin:/bin"}
+			output, err := cmd.CombinedOutput()
+			want := "unset"
+			if npm {
+				want = prefix
+			}
+			if err != nil || string(output) != want {
+				t.Fatalf("%s npm=%v: NPM_CONFIG_PREFIX is %q, want %q: %v", host, npm, output, want, err)
 			}
 		}
 	}
@@ -141,10 +192,9 @@ func TestShellInitFollowsTheSelection(t *testing.T) {
 		{"superfile", "linux", []string{"integration.superfile"}, "init.sh", []string{"spf"}, nil},
 		{"handoff linux", "linux", []string{"config.zsh", "integration.zsh-handoff"}, "init.sh", []string{"exec '/usr/bin/zsh' -l", "export DOTFILES_ZSH_HANDOFF=2", "ghostty-integration"}, []string{"/bin/zsh' -l; else exec '/bin/zsh'"}},
 		{"handoff macOS", "darwin", []string{"config.zsh", "integration.zsh-handoff"}, "init.sh", []string{"exec '/bin/zsh' -l"}, []string{"/usr/bin/zsh"}},
-		{"agents", "linux", []string{"tool.claude", "tool.copilot", "tool.opencode"}, "env.sh", []string{"export DISABLE_UPDATES=1\n", "export COPILOT_AUTO_UPDATE=false\n", "export OPENCODE_DISABLE_AUTOUPDATE=1\n"}, []string{"GH_PATH", "EDITOR"}},
-		{"no agents", "linux", []string{"config.zsh"}, "env.sh", []string{"export PATH\n"}, []string{"DISABLE_UPDATES", "COPILOT_AUTO_UPDATE", "OPENCODE_DISABLE_AUTOUPDATE"}},
+		{"agents update themselves", "linux", []string{"cli.claude-code", "cli.copilot", "cli.opencode"}, "env.sh", []string{"export PATH\n"}, []string{"DISABLE_UPDATES", "COPILOT_AUTO_UPDATE", "OPENCODE_DISABLE_AUTOUPDATE", "GH_PATH", "EDITOR"}},
 		{"gh and editor", "linux", []string{"tool.gh", "config.nvim"}, "env.sh", []string{"export GH_PATH='", "tool.gh/current/", "export EDITOR=nvim VISUAL=nvim\n", "export SUDO_EDITOR='"}, nil},
-		{"windows agents", "windows", []string{"tool.claude", "tool.copilot", "tool.opencode"}, "init.ps1", []string{"$env:DISABLE_UPDATES = '1'\n", "$env:COPILOT_AUTO_UPDATE = 'false'\n", "$env:OPENCODE_DISABLE_AUTOUPDATE = '1'\n", "$global:DotfilesShellReady = $true\n"}, []string{"Get-DotfilesInitScript -Command", "@dotfiles-feature"}},
+		{"windows agents update themselves", "windows", []string{"cli.claude-code", "cli.copilot", "cli.opencode"}, "init.ps1", []string{"$global:DotfilesShellReady = $true\n"}, []string{"DISABLE_UPDATES", "COPILOT_AUTO_UPDATE", "OPENCODE_DISABLE_AUTOUPDATE", "Get-DotfilesInitScript -Command", "@dotfiles-feature"}},
 		{"windows features", "windows", []string{"config.powershell", "integration.starship", "integration.fzf", "integration.lsd", "integration.zoxide", "integration.atuin", "integration.superfile"}, "init.ps1",
 			[]string{"$env:STARSHIP_CONFIG = '", "@('init', 'powershell', '--print-full-init')", "@('init', 'powershell', '--disable-up-arrow', '--disable-ai')", "$script:DotfilesPSFzfPath = '", "PSFzf.psd1'", "$script:RosePineFzfColors = '" + hooks.ShellFzfColors + "'", "$dotfilesViModeIndicator", "shell-cache"}, []string{"@dotfiles-feature", "DISABLE_UPDATES"}},
 	} {

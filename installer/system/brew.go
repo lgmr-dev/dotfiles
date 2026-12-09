@@ -20,9 +20,9 @@ var brewProcessControls = []string{"LC_ALL=C", "HOMEBREW_NO_ANALYTICS=1", "HOMEB
 
 // Brew is the provider of the homebrew-formula and homebrew-cask bindings.
 // It uses a healthy package that is present. It installs a missing one and
-// records its name. It repairs and updates only a recorded formula. An
-// application of a cask updates itself, so its inspection compares no
-// version. It never removes a package: for a recorded package that the
+// records its name. It repairs and updates only a recorded formula or command
+// cask. An application of a cask updates itself, so its inspection compares
+// no version. It never removes a package: for a recorded package that the
 // selection does not need, the inspection gives the removal command for the
 // operator. Each brew command gets the process controls that stop automatic
 // updates, cleanup and autoremove. No command uses --force,
@@ -82,6 +82,7 @@ func (d *Brew) session(ctx context.Context) (*brewSession, string, error) {
 type brewBinding struct {
 	full, name string
 	cask       *CaskSpec
+	command    *CommandCask
 }
 
 func (s *brewSession) binding(r catalog.Resource) (brewBinding, error) {
@@ -98,6 +99,10 @@ func (s *brewSession) binding(r catalog.Resource) (brewBinding, error) {
 		}
 		return b, nil
 	case "homebrew-cask":
+		if command, ok := commandCasks[r.ID]; ok && command.Token == binding.Package {
+			b.command = &command
+			return b, nil
+		}
 		spec, ok := s.casks[r.ID]
 		if !ok || spec.Token != binding.Package {
 			return b, fmt.Errorf("unsupported native application %s", r.ID)
@@ -108,7 +113,7 @@ func (s *brewSession) binding(r catalog.Resource) (brewBinding, error) {
 	return b, fmt.Errorf("%s has no Homebrew binding", r.ID)
 }
 
-var brewChecks = map[string][]string{"tool.git": {"git", "--version"}, "tool.tmux": {"tmux", "-V"}, "tool.tailscale": {"tailscale", "version"}}
+var brewChecks = map[string][]string{"tool.git": {"git", "--version"}, "tool.tmux": {"tmux", "-V"}, "tool.tailscale": {"tailscale", "version"}, "cli.opencode": {"opencode", "--version"}}
 
 func (s *brewSession) check(ctx context.Context, r catalog.Resource) error {
 	arguments := brewChecks[r.ID]
@@ -314,6 +319,9 @@ func (d *Brew) Inspect(ctx context.Context, r catalog.Resource, want engine.Want
 	if err != nil {
 		return engine.Finding{}, err
 	}
+	if b.command != nil {
+		return s.inspectCommandCask(ctx, *b.command, want, rec.State())
+	}
 	if b.cask != nil {
 		return s.inspectCask(ctx, *b.cask, want, rec.State())
 	}
@@ -477,6 +485,9 @@ func (d *Brew) Apply(ctx context.Context, r catalog.Resource, approved engine.Fi
 	if err != nil {
 		return err
 	}
+	if b.command != nil {
+		return d.applyCommandCask(ctx, s, r, *b.command, approved, rec)
+	}
 	if b.cask != nil {
 		return d.applyCask(ctx, s, r, *b.cask, approved, rec)
 	}
@@ -502,11 +513,11 @@ func (d *Brew) Remove(ctx context.Context, r catalog.Resource, _ engine.Finding,
 		return err
 	}
 	provider, name := "brew", b.name
-	if b.cask != nil {
+	if b.cask != nil || b.command != nil {
 		provider, name = "cask", "cask/"+b.name
 	}
 	if _, present := installed[name]; present {
-		block, _ := s.removalBlock(b.full, b.cask != nil)
+		block, _ := s.removalBlock(b.full, b.cask != nil || b.command != nil)
 		return fmt.Errorf("%s is installed, and setup never removes a system package; remove it with `%s` if nothing else needs it", b.full, block.Lines[0])
 	}
 	return rec.Update(func(st *state.State) error {

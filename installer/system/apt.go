@@ -216,6 +216,16 @@ func (a *APT) health(ctx context.Context, r catalog.Resource, name, version stri
 	}
 	if name == "code" {
 		modes := a.Pins.LinuxCodeDeclaredModes(version)
+		if _, declared := a.Pins.LinuxCodeModes[version]; !declared {
+			pin := a.Pins.LinuxCode[a.Arch].Version
+			later, err := a.versionGreater(ctx, version, pin)
+			if err != nil {
+				return err
+			}
+			if later {
+				modes = a.Pins.LinuxCodeDeclaredModes(pin)
+			}
+		}
 		arguments := append([]string{"-c", debCodeHealth, "sh", modes.Sandbox, modes.RootOnly}, unreadable...)
 		if output, err := a.Query(ctx, "/bin/sh", arguments...); err != nil || len(output) != 0 {
 			return errors.Join(fmt.Errorf("Code canonical native executable is missing or changed%s", platform.Diagnostic(output)), err)

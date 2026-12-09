@@ -13,6 +13,7 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/lgmr-dev/dotfiles/installer/builds"
@@ -127,6 +128,7 @@ type wiring struct {
 	configuration *targets.ConfigProvider
 	archives      *builds.Provider
 	t3            *hooks.T3Service
+	npm           *system.NPM
 
 	appleCLT         *system.AppleCLT
 	macPrerequisites *system.MacPrerequisites
@@ -207,6 +209,7 @@ func newWiring(s setup) *wiring {
 	w.archives = &builds.Provider{StateDir: s.stateDir, Pins: pins, Runner: runner, DpkgDeb: s.dpkgDeb, Launcher: s.executable, LauncherSHA256: s.source}
 	w.t3 = &hooks.T3Service{Provider: w.archives, Home: filepath.Join(s.folders.Home, ".t3"), Runner: runner, Release: pins[hooks.T3Resource].Version,
 		Command: builds.CommandPath(s.stateDir, hooks.T3Resource, "t3", pins[hooks.T3Resource])}
+	w.npm = newNPM(s, pins["tool.node"])
 	w.fonts = &hooks.Fonts{Context: s.host.Context, Folders: s.folders, StateDir: s.stateDir, Pins: pins, PowerShell: s.powershell,
 		FontCache: "/usr/bin/fc-cache", FontMatch: "/usr/bin/fc-match", Runner: runner}
 	kinds := map[string]targets.Kind{}
@@ -216,7 +219,7 @@ func newWiring(s setup) *wiring {
 	writer := &targets.Writer{StateDir: s.stateDir, Kinds: kinds}
 	w.configuration = &targets.ConfigProvider{Catalog: s.catalog, Context: s.host.Context, Folders: s.folders, Checkout: s.checkout, Writer: writer}
 	w.profiles = &hooks.Profiles{Catalog: s.catalog, Context: s.host.Context, Folders: s.folders, Checkout: s.checkout, StateDir: s.stateDir, Writer: writer,
-		Pins: pins, KiroHome: s.sentinel.KiroHome, Homebrew: s.homebrewDirectory, Wanted: w.selected.get, LegacyCommandDirectories: legacyCommandDirectories(s)}
+		Pins: pins, Homebrew: s.homebrewDirectory, Wanted: w.selected.get, NPM: w.npm, LegacyCommandDirectories: legacyCommandDirectories(s)}
 	shell := "/bin/bash"
 	if s.host.OS == "windows" {
 		shell = s.powershell
@@ -242,14 +245,6 @@ func newWiring(s setup) *wiring {
 		w.appleCLT, w.macPrerequisites, w.macZsh = system.NewAppleCLT(), system.NewMacPrerequisites(), system.NewMacZsh()
 		w.homebrew, w.brew = system.NewHomebrewBootstrap(s.folders.Home), system.NewBrew(s.folders.Home)
 		w.desktop.Casks = w.brew
-		w.profiles.VSCodeCask = func(st state.State) bool {
-			r, known := s.catalog.Resource("tool.vscode")
-			if !known {
-				return false
-			}
-			_, err := w.brew.Application(context.Background(), r, readRecords{st})
-			return err == nil
-		}
 	case "linux":
 		w.keyboard = system.NewKeyboardAccess(s.apt, s.aptIssue, filepath.Join(s.stateDir, "keyboard-access"))
 		w.keyboard.Authenticate = s.authenticate
@@ -280,6 +275,17 @@ func newWiring(s setup) *wiring {
 	return w
 }
 
+func newNPM(s setup, node catalog.ArchivePin) *system.NPM {
+	cli := ""
+	for _, file := range node.RequiredFiles {
+		if strings.HasSuffix(file, "npm/bin/npm-cli.js") {
+			cli = builds.RequiredFilePath(s.stateDir, "tool.node", file, node)
+		}
+	}
+	return &system.NPM{OS: s.host.OS, Prefix: filepath.Join(s.stateDir, "npm-global"), Node: builds.CommandPath(s.stateDir, "tool.node", "node", node),
+		CLI: cli, Launcher: builds.CommandPath(s.stateDir, "tool.node", "npm", node), Path: s.path, Runner: platform.Exec{}}
+}
+
 func (w *wiring) route(r catalog.Resource) (engine.Provider, error) {
 	if w.err != nil {
 		return nil, fmt.Errorf("setup has no provider for %s: %w", r.ID, w.err)
@@ -305,6 +311,8 @@ func (w *wiring) route(r catalog.Resource) (engine.Provider, error) {
 		return w.deferred(r, w.homebrew), nil
 	case goos == "darwin" && homebrewBinding(binding):
 		return w.deferred(r, w.brew), nil
+	case binding == "npm-global":
+		return w.npm, nil
 	case r.ID == "system.keyboard-access" && goos == "linux":
 		return w.keyboard, nil
 	case goos == "linux" && binding == "apt" && r.ID == "tool.clipboard":

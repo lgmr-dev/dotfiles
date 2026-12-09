@@ -4,7 +4,9 @@ package catalog
 
 // Resource keeps the v2 resource fields and meanings. A capability is a menu
 // entry: it has a category, a menu position in Order, and names its members
-// in Requires.
+// in Requires. SelfUpdating marks a private build that its vendor updates in
+// place: setup installs the reviewed pin, and later changes of the build are
+// the vendor's.
 type Resource struct {
 	ID                    string              `json:"id"`
 	Name                  string              `json:"name"`
@@ -22,6 +24,7 @@ type Resource struct {
 	Shared                bool                `json:"shared,omitempty"`
 	Bindings              map[string]Binding  `json:"bindings,omitempty"`
 	ReplanAfter           bool                `json:"replan_after,omitempty"`
+	SelfUpdating          bool                `json:"self_updating,omitempty"`
 }
 
 // Binding names the package route of a resource on one system.

@@ -48,7 +48,8 @@
           "library.libxt6t64",
           "library.libstdcxx6"
         ]
-      }
+      },
+      "self_updating": true
     },
     {
       "id": "desktop.zen",

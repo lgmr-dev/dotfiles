@@ -113,8 +113,8 @@ type Catalog interface {
 
 // SystemRecord returns the state.System provider and item name of the system
 // package or vendor application of a resource. A package binding gives them:
-// apt, homebrew-formula (brew), homebrew-cask (cask) and windows-app
-// (windows), with the package name. A system provider of a resource without
+// apt, homebrew-formula (brew), homebrew-cask (cask), npm-global (npm) and
+// windows-app (windows), with the package name. A system provider of a resource without
 // such a binding records the resource ID under its own provider key, which
 // SystemRecorded finds.
 func SystemRecord(r catalog.Resource, ctx platform.Context) (provider, name string, ok bool) {
@@ -122,8 +122,16 @@ func SystemRecord(r catalog.Resource, ctx platform.Context) (provider, name stri
 	if !bound {
 		return "", "", false
 	}
-	key := map[string]string{"apt": "apt", "homebrew-formula": "brew", "homebrew-cask": "cask", "windows-app": "windows"}[binding.Provider]
+	key := map[string]string{"apt": "apt", "homebrew-formula": "brew", "homebrew-cask": "cask", "npm-global": "npm", "windows-app": "windows"}[binding.Provider]
 	return key, binding.Package, key != ""
+}
+
+// SetupRemoves reports that the system record of the resource names a package
+// in a prefix that setup made, the npm prefix: setup removes such a package
+// itself and does not retain it as a system package.
+func SetupRemoves(r catalog.Resource, ctx platform.Context) bool {
+	provider, _, ok := SystemRecord(r, ctx)
+	return ok && provider == "npm"
 }
 
 // SystemRecorded reports that the state has a system record of the resource.

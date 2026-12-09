@@ -177,7 +177,7 @@ func TestPinnedPackageGoesToThePinAndNeverToAnOlderVersion(t *testing.T) {
 }
 
 func TestCodeCheckAcceptsOnlyTheModesThatThePackageDeclares(t *testing.T) {
-	const older = "1.0.0-1"
+	const older, later = "1.0.0-1", "1.9.0-1"
 	const cache = debFixtureCodeCache + "/main/v24.22.1-x64-7034790f/0a1b2c3d"
 	for name, c := range map[string]struct {
 		version, verify, sandbox, found string
@@ -192,6 +192,8 @@ func TestCodeCheckAcceptsOnlyTheModesThatThePackageDeclares(t *testing.T) {
 		"older DEB as shipped":                 {version: older, sandbox: "755", healthy: true},
 		"older sandbox gained a setuid bit":    {version: older, sandbox: "4755"},
 		"older DEB with an unreadable file":    {version: older, verify: "?????????   " + cache + "\n", sandbox: "755"},
+		"later DEB that you installed":         {version: later, verify: "?????????   " + cache + "\n", sandbox: "4755", healthy: true},
+		"later sandbox lost its setuid bit":    {version: later, sandbox: "755"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newDebFixture(t)

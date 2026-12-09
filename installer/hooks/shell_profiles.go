@@ -9,6 +9,7 @@ import (
 
 	"github.com/lgmr-dev/dotfiles/installer/builds"
 	"github.com/lgmr-dev/dotfiles/installer/state"
+	"github.com/lgmr-dev/dotfiles/installer/system"
 	"github.com/lgmr-dev/dotfiles/installer/targets"
 	"github.com/lgmr-dev/dotfiles/installer/tools"
 )
@@ -82,21 +83,44 @@ func (p *Profiles) shellRequiredFile(id, name string) (string, error) {
 	return path, nil
 }
 
-func (p *Profiles) shellCommandDirectories(selected []string) []string {
+func (p *Profiles) npmBound(selected []string) bool {
+	return p.NPM != nil && slices.ContainsFunc(selected, func(id string) bool {
+		resource, ok := p.Catalog.Resource(id)
+		return ok && resource.Bindings[p.Context.OS].Provider == "npm-global"
+	})
+}
+
+func (p *Profiles) shellCommandDirectories(selected []string) ([]string, error) {
+	menu := []string{}
+	for _, r := range p.Catalog.Menu(p.Context) {
+		menu = append(menu, r.ID)
+	}
+	reachable, err := p.Catalog.Closure(menu, p.Context)
+	if err != nil {
+		return nil, err
+	}
 	directories := []string{filepath.Join(p.Folders.Home, ".local", "bin")}
+	bound := func(match func(id, provider string) bool) bool {
+		return slices.ContainsFunc(selected, func(id string) bool {
+			resource, ok := p.Catalog.Resource(id)
+			return ok && match(id, resource.Bindings[p.Context.OS].Provider)
+		})
+	}
 	if p.Homebrew != nil {
-		if homebrew := p.Homebrew(); homebrew != "" {
-			for _, id := range selected {
-				if resource, ok := p.Catalog.Resource(id); ok && resource.Bindings[p.Context.OS].Provider == "homebrew-formula" {
-					directories = append(directories, homebrew)
-					break
-				}
-			}
+		if homebrew := p.Homebrew(); homebrew != "" && bound(func(id, provider string) bool {
+			return provider == "homebrew-formula" || provider == "homebrew-cask" && system.IsCommandCask(id)
+		}) {
+			directories = append(directories, homebrew)
 		}
+	}
+	if p.npmBound(selected) {
+		directories = append(directories, p.NPM.CommandDirectory())
 	}
 	ids := make([]string, 0, len(p.Pins))
 	for id := range p.Pins {
-		ids = append(ids, id)
+		if slices.Contains(reachable, id) {
+			ids = append(ids, id)
+		}
 	}
 	slices.Sort(ids)
 	for _, id := range ids {
@@ -107,7 +131,7 @@ func (p *Profiles) shellCommandDirectories(selected []string) []string {
 			directories = append(directories, directory)
 		}
 	}
-	return directories
+	return directories, nil
 }
 
 func (p *Profiles) shellStarshipConfig() (string, error) {
@@ -165,7 +189,10 @@ func (p *Profiles) shellUnits(selected []string, st state.State) ([]targets.Desi
 	root := filepath.Join(p.StateDir, "shells")
 	features := map[string]string{}
 	has := func(id string) bool { return slices.Contains(selected, id) }
-	directories := p.shellCommandDirectories(selected)
+	directories, err := p.shellCommandDirectories(selected)
+	if err != nil {
+		return nil, err
+	}
 	file := func(path, content string) targets.Desired {
 		return targets.Desired{Kind: "file", Path: path, Content: []byte(content)}
 	}
@@ -193,23 +220,17 @@ func (p *Profiles) shellUnits(selected []string, st state.State) ([]targets.Desi
 		if err != nil {
 			return nil, err
 		}
-		agents := ""
-		if has("tool.claude") {
-			agents = "$env:DISABLE_UPDATES = '1'\n"
-		}
-		if has("tool.copilot") {
-			agents += "$env:COPILOT_AUTO_UPDATE = 'false'\n"
-		}
-		if has("tool.opencode") {
-			agents += "$env:OPENCODE_DISABLE_AUTOUPDATE = '1'\n"
-		}
-		loader := agents + "$dotfilesPaths = @(" + strings.Join(quoted, ", ") + ")\n" + `foreach ($directory in $dotfilesPaths) {
+		loader := "$dotfilesPaths = @(" + strings.Join(quoted, ", ") + ")\n" + `foreach ($directory in $dotfilesPaths) {
 	if ((Test-Path -LiteralPath $directory -PathType Container) -and
 		$directory -notin ($env:PATH -split [regex]::Escape([IO.Path]::PathSeparator))) {
 		$env:PATH = $directory + [IO.Path]::PathSeparator + $env:PATH
 	}
 }
-` + interactive + "\nif ($global:DotfilesShellReady) { return }\n" + cache
+`
+		if p.npmBound(selected) {
+			loader += "$env:NPM_CONFIG_PREFIX = " + shellPowerShellLiteral(p.NPM.Prefix) + "\n"
+		}
+		loader += interactive + "\nif ($global:DotfilesShellReady) { return }\n" + cache
 		for _, id := range []string{"config.powershell", "integration.starship", "integration.fzf", "integration.lsd", "integration.zoxide", "integration.atuin", "integration.superfile"} {
 			if has(id) {
 				loader += shellPlaceholder(id) + "\n"
@@ -254,14 +275,8 @@ fi
 `
 		}
 		environment += "export PATH\nunset -f _dotfiles_prepend_path\nunset _dotfiles_directory _dotfiles_rest _dotfiles_entry _dotfiles_last\n"
-		if has("tool.claude") {
-			environment += "export DISABLE_UPDATES=1\n"
-		}
-		if has("tool.copilot") {
-			environment += "export COPILOT_AUTO_UPDATE=false\n"
-		}
-		if has("tool.opencode") {
-			environment += "export OPENCODE_DISABLE_AUTOUPDATE=1\n"
+		if p.npmBound(selected) {
+			environment += "export NPM_CONFIG_PREFIX=" + shellPOSIXLiteral(p.NPM.Prefix) + "\n"
 		}
 		if has("tool.gh") {
 			gh, err := p.shellCommand("tool.gh", "gh")

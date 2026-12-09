@@ -4,14 +4,49 @@
     {
       "id": "opencode",
       "name": "OpenCode CLI",
-      "description": "Standalone terminal coding agent; sign in after installation; managed shells keep its self-update off so Update applies the reviewed version",
+      "description": "Terminal coding agent from Homebrew on macOS and from npm on Linux and Windows; it updates through its channel; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "order": 33,
       "requires": [
-        "tool.opencode"
+        "cli.opencode"
       ],
       "scope": "user"
+    },
+    {
+      "id": "cli.opencode",
+      "name": "OpenCode CLI package",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-formula",
+          "package": "opencode"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@opencode/cli"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@opencode/cli"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node"
+        ]
+      }
     },
     {
       "id": "tool.opencode",

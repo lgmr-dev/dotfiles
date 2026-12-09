@@ -33,7 +33,7 @@ var caskTestRequirements = map[string]struct{ token, application, command, requi
 func TestCaskRecipesHoldTheReviewedSigningRequirements(t *testing.T) {
 	macTestSkipWithoutPOSIXPaths(t)
 	specs := MacCasks("/Users/user", "/opt/homebrew")
-	if len(specs) != len(caskTestRequirements) || len(specs) != len(catalog.ReviewedCasks) {
+	if len(specs) != len(caskTestRequirements) || len(specs)+len(commandCasks) != len(catalog.ReviewedCasks) {
 		t.Fatal("the reviewed casks, their recipes and this table differ", len(specs), len(catalog.ReviewedCasks))
 	}
 	for id, want := range caskTestRequirements {
@@ -159,6 +159,24 @@ func TestCaskMetadataAcceptsTheReviewedRecipesInBothPathForms(t *testing.T) {
 			if reviewed[kind] != count {
 				t.Errorf("%s: the public cask has %d %s artifacts, the reviewed recipe covers %d", id, count, kind, reviewed[kind])
 			}
+		}
+	}
+	for id, cask := range commandCasks {
+		document := caskTestMetadata(t, cask.Token)
+		if err := ValidateCommandCaskMetadata(caskTestJSON(t, document), cask, "/opt/homebrew"); err != nil {
+			t.Error(id, "public metadata refused:", err)
+		}
+		if err := ValidateCommandCaskMetadata(caskTestJSON(t, document, "$HOMEBREW_PREFIX", "/opt/homebrew"), cask, "/opt/homebrew"); err != nil {
+			t.Error(id, "expanded metadata refused:", err)
+		}
+		for _, artifact := range document["artifacts"].([]any) {
+			if binary, found := artifact.(map[string]any)["binary"]; found {
+				artifact.(map[string]any)["binary"] = []any{binary.([]any)[0], map[string]any{"target": cask.Commands[0]}}
+				delete(artifact.(map[string]any), "target")
+			}
+		}
+		if err := ValidateCommandCaskMetadata(caskTestJSON(t, document), cask, "/opt/homebrew"); err != nil {
+			t.Error(id, "metadata with a bare target in the binary options refused:", err)
 		}
 	}
 	specs := MacCasks("/Users/user", "/opt/homebrew")
@@ -358,6 +376,9 @@ func (f *caskFixture) asked(program string) bool {
 
 func TestCaskInstallArgumentsMarkAndVerification(t *testing.T) {
 	for id := range catalog.ReviewedCasks {
+		if IsCommandCask(id) {
+			continue
+		}
 		t.Run(id, func(t *testing.T) {
 			f := newCaskFixture(t, id)
 			f.running = true
@@ -440,7 +461,24 @@ func TestBrewNeverUsesAForbiddenFlagOrARemoval(t *testing.T) {
 		}
 		commands = append(commands, f.runner.commands...)
 	}
+	for id, cask := range commandCasks {
+		for _, status := range []engine.Status{engine.Missing, engine.Unhealthy, engine.Outdated} {
+			f := newCommandCaskFixture(t, id)
+			if status != engine.Missing {
+				f.link(false)
+				f.recordCask(cask.Token)
+			}
+			f.onRun = func([]string) error { f.link(true); return nil }
+			if err := f.d.Apply(context.Background(), f.r, engine.Finding{Status: status}, f.rec); err != nil {
+				t.Fatal(id, status, err)
+			}
+			commands = append(commands, f.runner.commands...)
+		}
+	}
 	for id := range catalog.ReviewedCasks {
+		if IsCommandCask(id) {
+			continue
+		}
 		for _, reinstall := range []bool{false, true} {
 			f := newCaskFixture(t, id)
 			status := engine.Missing
@@ -469,11 +507,11 @@ func TestBrewNeverUsesAForbiddenFlagOrARemoval(t *testing.T) {
 				t.Fatal("forbidden brew argument", c.Args)
 			}
 		}
-		if slices.Contains(c.Args, "--cask") && (!slices.Contains(c.Args, "--require-sha") || !slices.Contains(c.Args, "--no-binaries")) {
+		if slices.Contains(c.Args, "--cask") && (!slices.Contains(c.Args, "--require-sha") || !slices.Contains(c.Args, "--no-binaries") && !IsCommandCask(catalogID(c.Args[len(c.Args)-1]))) {
 			t.Fatal("a cask command without its guards", c.Args)
 		}
 	}
-	if !reflect.DeepEqual(verbs, map[string]bool{"install": true, "reinstall": true, "upgrade": true}) || len(commands) != 13 {
+	if !reflect.DeepEqual(verbs, map[string]bool{"install": true, "reinstall": true, "upgrade": true}) || len(commands) != 13+3*len(commandCasks) {
 		t.Fatal("the test did not cover each brew command", verbs, len(commands))
 	}
 }
@@ -673,4 +711,13 @@ func caskTestCopy(source map[string]any) map[string]any {
 		result[key] = value
 	}
 	return result
+}
+
+func catalogID(token string) string {
+	for id, reviewed := range catalog.ReviewedCasks {
+		if reviewed == token {
+			return id
+		}
+	}
+	return ""
 }

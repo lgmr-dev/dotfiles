@@ -68,6 +68,7 @@ type setup struct {
 	homebrew          *system.HomebrewLocation
 	homebrewDirectory func() string
 	sentinel          hooks.SentinelLocations
+	path              string
 }
 
 func main() {
@@ -331,6 +332,7 @@ func discover(ctx context.Context, s *setup) error {
 	s.sentinel = hooks.SentinelLocations{CodexHome: os.Getenv("CODEX_HOME"), ConfigHome: os.Getenv("XDG_CONFIG_HOME"), ClaudeConfigDir: os.Getenv("CLAUDE_CONFIG_DIR"),
 		KiroHome: os.Getenv("KIRO_HOME"), CopilotHome: os.Getenv("COPILOT_HOME"), Installed: hooks.DiscoverSentinelAgents(s.host.Context, s.folders.Home)}
 	s.homebrewDirectory = func() string { return "" }
+	s.path = os.Getenv("PATH")
 	failure := "administrator authentication failed"
 	switch s.host.OS {
 	case "darwin":

@@ -33,11 +33,5 @@ func prepareZen(payload string) (result error) {
 	if err != nil {
 		return err
 	}
-	if err := errors.Join(lock.Sync(), lock.Close()); err != nil {
-		return err
-	}
-	if err := root.Mkdir("distribution", 0755); err != nil {
-		return err
-	}
-	return root.WriteFile("distribution/policies.json", []byte("{\"policies\":{\"DisableAppUpdate\":true}}\n"), 0644)
+	return errors.Join(lock.Sync(), lock.Close())
 }

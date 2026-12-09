@@ -1,0 +1,38 @@
+{
+  "token": "codex",
+  "full_token": "codex",
+  "tap": "homebrew/cask",
+  "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "auto_updates": null,
+  "depends_on": {},
+  "artifacts": [
+    {
+      "binary": [
+        "bin/codex"
+      ],
+      "target": "$HOMEBREW_PREFIX/bin/codex"
+    },
+    {
+      "generate_completions_from_executable": [
+        "bin/codex",
+        "completion",
+        {
+          "base_name": null,
+          "shell_parameter_format": null,
+          "shells": [
+            "bash",
+            "zsh",
+            "fish"
+          ]
+        }
+      ]
+    },
+    {
+      "zap": [
+        {
+          "rmdir": "~/.codex"
+        }
+      ]
+    }
+  ]
+}

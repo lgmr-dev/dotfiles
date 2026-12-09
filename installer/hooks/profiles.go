@@ -17,6 +17,7 @@ import (
 	"github.com/lgmr-dev/dotfiles/installer/engine"
 	"github.com/lgmr-dev/dotfiles/installer/platform"
 	"github.com/lgmr-dev/dotfiles/installer/state"
+	"github.com/lgmr-dev/dotfiles/installer/system"
 	"github.com/lgmr-dev/dotfiles/installer/targets"
 )
 
@@ -33,22 +34,23 @@ const (
 
 // Profiles is the engine.Provider of the profile resources: the shell
 // loaders and their generated init files, the tmux plugins block, the Git
-// include block, and the managed fields of the VS Code, Kiro CLI, T3 Code and
-// Windows Terminal settings. It owns marked blocks, named JSON fields and its
+// include block, and the managed fields of the VS Code, T3 Code and Windows
+// Terminal settings. It also gives back the Kiro CLI field of an earlier
+// release. It owns marked blocks, named JSON fields and its
 // generated files only: each other byte of a personal file stays.
 //
 // Checkout is the physical path of the repository. StateDir is the installer
 // state folder. Writer needs the kinds of ProfileKinds. Pins holds the
-// effective archive pin of each resource of the host. KiroHome is the value
-// of KIRO_HOME. Homebrew returns the Homebrew command folder, or an empty
-// text without Homebrew. Wanted returns the closure of the selected and kept
+// effective archive pin of each resource of the host: the shell profile puts
+// the command folders on PATH of each pin that a capability of the menu can
+// reach. Homebrew returns the Homebrew command folder, or an empty text
+// without Homebrew. Wanted returns the closure of the selected and kept
 // resources of the run: the generated shell content and the Git block depend
 // on it. The wiring sets Wanted before a run; without it the selection is
-// empty. VSCodeCask reports, on macOS, that the VS Code application of the
-// Homebrew cask verifies: that application updates itself, so setup releases
-// the update.mode field. While the field has a record and the cask application
-// does not verify, a VS Code payload of release v2 is the active application,
-// and the field stays managed. Without VSCodeCask the field is released.
+// empty. NPM is the provider of the npm-global prefix. While the selection has
+// an npm binding, the shell profile puts its command folder on PATH, after
+// the private builds, and sets NPM_CONFIG_PREFIX to the prefix, so each global
+// npm install of the shell, also a vendor updater, goes to that prefix.
 // LegacyCommandDirectories are the command folders of the payloads of release
 // v2 that stay active after the import, such as the macOS applications that
 // move to a cask later: the shell profile keeps them on PATH, after the
@@ -61,11 +63,9 @@ type Profiles struct {
 	StateDir string
 	Writer   *targets.Writer
 	Pins     map[string]catalog.ArchivePin
-	KiroHome string
 	Homebrew func() string
 	Wanted   func() []string
-
-	VSCodeCask func(st state.State) bool
+	NPM      *system.NPM
 
 	LegacyCommandDirectories []string
 }
@@ -169,9 +169,8 @@ func (p *Profiles) plan(id string, st state.State) ([]targets.Desired, string, e
 	case profileGit:
 		units, blocked, err = p.gitUnits(p.wanted())
 	case profileVSCode:
-		units = p.vscodeUnits(st)
+		units = p.vscodeUnits()
 	case profileKiro:
-		units = p.kiroUnits()
 	case profileT3:
 		units = p.t3Units()
 	case profileT3Theme:
@@ -208,10 +207,6 @@ func (p *Profiles) plan(id string, st state.State) ([]targets.Desired, string, e
 			issues = append(issues, "Git's global configuration path changed. Remove the saved Git integration through setup before selecting Git at the new path.")
 		}
 		blocked = strings.Join(slices.DeleteFunc(issues, func(issue string) bool { return issue == "" }), " ")
-	case profileKiro:
-		if saved := p.moved(st, id, units); saved != "" {
-			blocked = fmt.Sprintf("saved Kiro CLI settings target %s is not the current location %s; run setup with the KIRO_HOME used when it was installed to update or remove it", saved, units[0].Path)
-		}
 	}
 	return units, blocked, nil
 }
@@ -237,9 +232,9 @@ func profileToken(rows [][]string) string {
 // a write is necessary. For a released resource it reports Absent without a
 // record, Changed for a recorded unit that holds other content, and Satisfied
 // when the release can run. Preserved lists the changed units. Token covers
-// the observed fingerprint of each unit. On macOS the VS Code resource adds
-// the note "update.mode: none" while the live setting has that value, because
-// the application then does not update itself.
+// the observed fingerprint of each unit. The VS Code resource adds the note
+// "update.mode: none" while the live setting has that value, because the
+// application then does not update itself.
 func (p *Profiles) Inspect(ctx context.Context, r catalog.Resource, want engine.Want, rec engine.Records) (engine.Finding, error) {
 	if err := ctx.Err(); err != nil {
 		return engine.Finding{}, err
@@ -381,7 +376,7 @@ func (p *Profiles) lock(st state.State, keys []string, units []targets.Desired) 
 }
 
 // Apply implements engine.Provider. It releases each recorded unit that the
-// resource no longer has, such as the VS Code update.mode field on macOS, and
+// resource no longer has, such as the VS Code update.mode field, and
 // then converges each unit through the write order. With approved.Replace it
 // saves changed content first and replaces it. For Windows Terminal settings
 // that hold no reviewed value it records the startup profile and the

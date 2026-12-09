@@ -14,6 +14,7 @@ import (
 	"github.com/lgmr-dev/dotfiles/installer/engine"
 	"github.com/lgmr-dev/dotfiles/installer/hooks"
 	"github.com/lgmr-dev/dotfiles/installer/state"
+	"github.com/lgmr-dev/dotfiles/installer/system"
 	"github.com/lgmr-dev/dotfiles/installer/targets"
 	"github.com/lgmr-dev/dotfiles/installer/v2import"
 )
@@ -780,4 +781,32 @@ func TestTheMacImportConvergesARecordedRequirementOfADeferredApplication(t *test
 	}
 	mustRestore(t, f)
 	before.restored(t, f)
+}
+
+func TestTheImportLeavesTheChannelPackageOfASelectedAgentToTheNextRun(t *testing.T) {
+	f := linuxFixture(t)
+	f.catalog.Resources = append(f.catalog.Resources,
+		catalog.Resource{ID: "claude-code", Name: "Claude Code", Capability: true, Requires: []string{"cli.claude-code"}},
+		catalog.Resource{ID: "cli.claude-code", Name: "Claude Code program", Action: "package", Requires: []string{"tool.node"}, Bindings: map[string]catalog.Binding{"linux": {Provider: "npm-global", Package: "@anthropic-ai/claude-code"}}},
+		catalog.Resource{ID: "tool.node", Name: "Node.js", Action: "archive", Bindings: map[string]catalog.Binding{"linux": {Provider: "archive", Package: "pinned"}}},
+		catalog.Resource{ID: "tool.claude", Name: "Claude Code archive", Action: "archive", Bindings: map[string]catalog.Binding{"linux": {Provider: "archive", Package: "pinned"}}})
+	node := filepath.Join(f.state, "tools", "tool.node", "current", "bin")
+	f.providers = map[string]engine.Provider{"cli.claude-code": &system.NPM{OS: "linux", Prefix: filepath.Join(f.state, "npm-global"), Node: filepath.Join(node, "node"), CLI: filepath.Join(node, "npm-cli.js"), Launcher: filepath.Join(node, "npm")}}
+	f.receipt("tool.claude", "archive", "created", true)
+	f.v1.Selected = append(f.v1.Selected, "claude-code")
+	f.save()
+	proposal, err := f.preview()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(proposal.Details, "Applications that stay on release v2") || !strings.Contains(proposal.Details, "Node.js (tool.node)") {
+		t.Fatalf("the review must list Node with the agent CLI that needs it, not with the applications:\n%s", proposal.Details)
+	}
+	if result, err := proposal.Run(context.Background()); err != nil {
+		t.Fatalf("import failed: %v\n%s", err, result.Message)
+	}
+	later, err := f.engine().Preview(context.Background(), engine.Request{Mode: "apply"})
+	if err != nil || action(later, "cli.claude-code") != "install" || action(later, "tool.node") != "install" {
+		t.Fatalf("the first run after the import must install the channel package and its requirement: %q %q %v", action(later, "cli.claude-code"), action(later, "tool.node"), err)
+	}
 }

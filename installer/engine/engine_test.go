@@ -113,6 +113,25 @@ func TestChangedTargetHoldsItsResourceAndRequirements(t *testing.T) {
 	}
 }
 
+func TestRecordedPackageOfThePrivateNPMPrefixIsRemoved(t *testing.T) {
+	e, w := fixture(t)
+	mustApply(t, e, selection("agent"))
+	if st := saved(t, e); !st.HasSystem("npm", "agent-cli") {
+		t.Fatal("fixture did not record the npm package", st)
+	}
+	plan, err := e.Preview(context.Background(), selection())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if op := operation(t, plan, "tool.agent"); op.Action != "remove" {
+		t.Fatal("setup retains a package of its own npm prefix", op)
+	}
+	mustApply(t, e, selection())
+	if !slices.Contains(w.calls("remove:"), "tool.agent") || saved(t, e).HasSystem("npm", "agent-cli") {
+		t.Fatal("setup did not remove the npm package", w.calls("remove:"))
+	}
+}
+
 func TestRecordedSystemPackageStaysWithItsRemovalCommand(t *testing.T) {
 	e, w := fixture(t)
 	mustApply(t, e, selection("shell"))

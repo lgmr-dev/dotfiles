@@ -4,14 +4,39 @@
     {
       "id": "pi",
       "name": "Pi coding agent",
-      "description": "Standalone terminal coding agent; sign in after installation; setup installs the pinned release binary, which does not update itself",
+      "description": "Terminal coding agent from npm; it updates through npm; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "order": 34,
       "requires": [
-        "tool.pi"
+        "cli.pi"
       ],
       "scope": "user"
+    },
+    {
+      "id": "cli.pi",
+      "name": "Pi coding agent package",
+      "requires": [
+        "tool.git",
+        "integration.shells",
+        "tool.node"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "npm-global",
+          "package": "@earendil-works/pi-coding-agent"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@earendil-works/pi-coding-agent"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@earendil-works/pi-coding-agent"
+        }
+      }
     },
     {
       "id": "tool.pi",

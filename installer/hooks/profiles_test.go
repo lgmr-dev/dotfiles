@@ -26,7 +26,7 @@ func TestProfilesLifecycleKeepsPersonalContentAndRestoresTheBaseline(t *testing.
 	for _, system := range profileSystems(t, "linux", "darwin", "windows") {
 		t.Run(system, func(t *testing.T) {
 			e := newProfileEnv(t, system)
-			e.selected = []string{"config.zsh", "config.powershell", "integration.lsd", "tool.claude"}
+			e.selected = []string{"config.zsh", "config.powershell", "integration.lsd", "cli.claude-code"}
 			personal := map[string]string{
 				filepath.Join(e.home, ".zshrc"):  "export PERSONAL=zsh",
 				filepath.Join(e.home, ".bashrc"): "export PERSONAL=bash\n",

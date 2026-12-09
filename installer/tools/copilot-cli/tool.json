@@ -4,14 +4,50 @@
     {
       "id": "copilot-cli",
       "name": "GitHub Copilot CLI",
-      "description": "Standalone terminal coding agent; sign in after installation; managed shells keep its self-update off so Update applies the reviewed version",
+      "description": "Terminal coding agent from Homebrew on macOS and from npm on Linux and Windows; it updates itself or through its channel; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "order": 31,
       "requires": [
-        "tool.copilot"
+        "cli.copilot"
       ],
       "scope": "user"
+    },
+    {
+      "id": "cli.copilot",
+      "name": "GitHub Copilot CLI package",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-cask",
+          "package": "copilot-cli"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@github/copilot"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@github/copilot"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node",
+          "tool.powershell"
+        ]
+      }
     },
     {
       "id": "tool.copilot",

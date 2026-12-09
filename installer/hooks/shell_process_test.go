@@ -11,7 +11,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/lgmr-dev/dotfiles/installer/builds"
 	"github.com/lgmr-dev/dotfiles/installer/platform"
+	"github.com/lgmr-dev/dotfiles/installer/system"
 )
 
 func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'" }
@@ -193,5 +195,72 @@ func TestZshHandoffNamesTheObservedZshAndStaysInertWithoutATerminal(t *testing.T
 		if err != nil || string(output) != "bash|unset" {
 			t.Fatalf("a bash without a terminal was handed over: %q %v", output, err)
 		}
+	}
+}
+
+func TestAgentCommandResolvesToItsChannelAndNotToTheRetiredBuild(t *testing.T) {
+	for host, channel := range map[string]string{"linux": "npm", "darwin": "homebrew"} {
+		t.Run(host, func(t *testing.T) {
+			root := shellRoot(t)
+			e := newProfileEnvAt(t, host, filepath.Join(root, "home"))
+			e.p.NPM = &system.NPM{OS: host, Prefix: filepath.Join(e.p.StateDir, "npm-global")}
+			npm, homebrew := e.p.NPM.CommandDirectory(), filepath.Join(root, "homebrew", "bin")
+			e.p.Homebrew = func() string { return homebrew }
+			old := builds.BinaryDirectories(e.p.StateDir, "tool.claude", e.p.Pins["tool.claude"])[0]
+			for directory, name := range map[string]string{old: "old", npm: "npm", homebrew: "homebrew"} {
+				profileWrite(t, filepath.Join(directory, "claude"), "#!/bin/sh\necho "+name+"\n")
+				if err := os.Chmod(filepath.Join(directory, "claude"), 0700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			env := filepath.Join(e.p.StateDir, "shells", "env.sh")
+			resolve := func() string {
+				t.Helper()
+				cmd := exec.Command("sh", "-c", ". "+shellQuote(env)+"; claude")
+				cmd.Env = []string{"HOME=" + e.home, "PATH=/usr/bin:/bin"}
+				output, err := cmd.CombinedOutput()
+				if err != nil {
+					t.Fatal(string(output), err)
+				}
+				return strings.TrimSpace(string(output))
+			}
+			wanted, err := e.p.Catalog.Closure([]string{"claude-code"}, e.p.Context)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if slices.Contains(wanted, "tool.claude") {
+				t.Fatal("the capability still needs the private build")
+			}
+			e.selected = wanted
+			e.mustApply(shellsID, false)
+			if got := resolve(); got != channel {
+				t.Fatalf("claude resolves to %s, want %s", got, channel)
+			}
+		})
+	}
+}
+
+func TestPrivateBuildCommandWinsOverAPersonalPackageOfTheNPMPrefix(t *testing.T) {
+	root := shellRoot(t)
+	e := newProfileEnvAt(t, "linux", filepath.Join(root, "home"))
+	e.p.NPM = &system.NPM{OS: "linux", Prefix: filepath.Join(e.p.StateDir, "npm-global")}
+	build := builds.BinaryDirectories(e.p.StateDir, "tool.node", e.p.Pins["tool.node"])[0]
+	for directory, name := range map[string]string{build: "build", e.p.NPM.CommandDirectory(): "personal"} {
+		profileWrite(t, filepath.Join(directory, "npm"), "#!/bin/sh\necho "+name+"\n")
+		if err := os.Chmod(filepath.Join(directory, "npm"), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wanted, err := e.p.Catalog.Closure([]string{"pi"}, e.p.Context)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.selected = wanted
+	e.mustApply(shellsID, false)
+	cmd := exec.Command("sh", "-c", ". "+shellQuote(filepath.Join(e.p.StateDir, "shells", "env.sh"))+"; npm")
+	cmd.Env = []string{"HOME=" + e.home, "PATH=/usr/bin:/bin"}
+	output, err := cmd.CombinedOutput()
+	if err != nil || strings.TrimSpace(string(output)) != "build" {
+		t.Fatalf("npm resolves to %q, want the private build: %v", output, err)
 	}
 }

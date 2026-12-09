@@ -60,7 +60,7 @@ func (p *Provider) pin(id string) (catalog.ArchivePin, error) {
 	return pin, pin.Validate()
 }
 
-func (p *Provider) observe(id string, pin catalog.ArchivePin, st state.State, deep bool) observation {
+func (p *Provider) observe(id string, pin catalog.ArchivePin, st state.State, deep, vendor bool) observation {
 	o := observation{Pin: Digest(pin, nil)}
 	o.Record, o.Recorded = st.Targets[CurrentDir(p.StateDir, id)]
 	link, err := linkTarget(CurrentDir(p.StateDir, id))
@@ -78,6 +78,9 @@ func (p *Provider) observe(id string, pin catalog.ArchivePin, st state.State, de
 		return o
 	}
 	o.Manifest = &manifest
+	if vendor {
+		return o
+	}
 	o.Tree, err = snapshotBuild(link)
 	if err != nil {
 		o.Problem = "setup cannot read the current build: " + err.Error()
@@ -124,7 +127,11 @@ func (p *Provider) effective(id string, pin catalog.ArchivePin) (digest string, 
 // the current build. It reports Missing without a current build, Outdated when
 // the digest of the reviewed pin differs from the current build, Unhealthy
 // when the current build fails its manifest or its file check, Changed when
-// the link is not the recorded one, and Blocked for an unrecorded link.
+// the link is not the recorded one, and Blocked for an unrecorded link. The
+// vendor of a self-updating resource changes its build: Inspect then accepts
+// each tree and each digest, and reports only a missing or broken command and
+// a build of an earlier preparation revision. The token of such a build covers
+// the result of the command check, but not the vendor content.
 func (p *Provider) Inspect(ctx context.Context, r catalog.Resource, want engine.Want, rec engine.Records) (engine.Finding, error) {
 	if err := ctx.Err(); err != nil {
 		return engine.Finding{}, err
@@ -134,9 +141,9 @@ func (p *Provider) Inspect(ctx context.Context, r catalog.Resource, want engine.
 		return engine.Finding{}, err
 	}
 	current := CurrentDir(p.StateDir, r.ID)
-	o := p.observe(r.ID, pin, rec.State(), true)
+	o := p.observe(r.ID, pin, rec.State(), true, r.SelfUpdating)
 	f := engine.Finding{Token: o.token()}
-	if o.Manifest != nil {
+	if o.Manifest != nil && !r.SelfUpdating {
 		f.Version = o.Manifest.Version
 	}
 	switch {
@@ -161,6 +168,17 @@ func (p *Provider) Inspect(ctx context.Context, r catalog.Resource, want engine.
 		}
 	case o.Link != o.Record.Applied || o.Record.Next != "" || o.Record.Release:
 		f.Status, f.Reason = engine.Unhealthy, "the publication of the current link is not complete"
+	case r.SelfUpdating && o.Manifest.Preparation != pin.ZenProfileRevision:
+		f.Status, f.Reason = engine.Outdated, "the build has an earlier preparation of setup"
+	case r.SelfUpdating:
+		f.Status = engine.Satisfied
+		commands := pin
+		commands.RequiredFiles = nil
+		if err := checkPayload(o.Link, commands); err != nil {
+			f.Status, f.Reason = engine.Unhealthy, err.Error()
+			o.Problem = f.Reason
+			f.Token = o.token()
+		}
 	default:
 		digest, _, waiting, err := p.effective(r.ID, pin)
 		if err != nil {
@@ -214,7 +232,7 @@ func (p *Provider) Apply(ctx context.Context, r catalog.Resource, approved engin
 	if err != nil {
 		return err
 	}
-	o := p.observe(r.ID, pin, rec.State(), false)
+	o := p.observe(r.ID, pin, rec.State(), false, r.SelfUpdating)
 	if o.LinkErr != "" {
 		return errors.New(o.LinkErr)
 	}
@@ -294,7 +312,7 @@ func (p *Provider) build(ctx context.Context, id string, pin catalog.ArchivePin,
 	if err != nil {
 		return "", err
 	}
-	if err := WriteManifest(build, Manifest{Schema: manifestSchema, Resource: id, Version: pin.Version, Digest: digest, Tree: tree, Uses: uses}); err != nil {
+	if err := WriteManifest(build, Manifest{Schema: manifestSchema, Resource: id, Version: pin.Version, Digest: digest, Tree: tree, Uses: uses, Preparation: pin.ZenProfileRevision}); err != nil {
 		return "", err
 	}
 	return build, nil

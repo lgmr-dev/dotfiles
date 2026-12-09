@@ -19,7 +19,7 @@ const fzfRosePine = "--color=fg:#908caa,bg:#191724,hl:#ebbcba --color=fg+:#e0def
 // Shell ownership is fixed: one resource attaches the loader to personal
 // profiles. The graph selects fragments in the combined private initialization,
 // never through the continued existence of edited files or installed commands.
-func configureShellProfiles(d *ProfileDriver, target Context, folders ConfigFolders, archives *ArchiveDriver, starshipConfig string, selected []string, nativeDirectories ...string) error {
+func configureShellProfiles(d *ProfileDriver, target Context, folders ConfigFolders, archives *ArchiveDriver, starshipConfig string, selected, released []string, npmPrefix string, nativeDirectories ...string) error {
 	root := filepath.Join(d.Directory, "shells")
 	features := map[string]string{}
 	selectedFeature := func(id string) bool { return slices.Contains(selected, id) }
@@ -37,6 +37,9 @@ func configureShellProfiles(d *ProfileDriver, target Context, folders ConfigFold
 	}
 	slices.Sort(ids)
 	for _, id := range ids {
+		if slices.Contains(released, id) {
+			continue
+		}
 		dirs, err := archives.BinaryDirectories(id)
 		if err != nil {
 			return err
@@ -62,17 +65,11 @@ func configureShellProfiles(d *ProfileDriver, target Context, folders ConfigFold
 		if err != nil {
 			return err
 		}
-		agentEnvironment := ""
-		if selectedFeature("tool.claude") {
-			agentEnvironment = "$env:DISABLE_UPDATES = '1'\n"
+		loader := ""
+		if npmPrefix != "" {
+			loader = "$env:NPM_CONFIG_PREFIX = " + powershellLiteral(npmPrefix) + "\n"
 		}
-		if selectedFeature("tool.copilot") {
-			agentEnvironment += "$env:COPILOT_AUTO_UPDATE = 'false'\n"
-		}
-		if selectedFeature("tool.opencode") {
-			agentEnvironment += "$env:OPENCODE_DISABLE_AUTOUPDATE = '1'\n"
-		}
-		loader := agentEnvironment + "$dotfilesPaths = @(" + strings.Join(quoted, ", ") + ")\n" + `foreach ($directory in $dotfilesPaths) {
+		loader += "$dotfilesPaths = @(" + strings.Join(quoted, ", ") + ")\n" + `foreach ($directory in $dotfilesPaths) {
 	if ((Test-Path -LiteralPath $directory -PathType Container) -and
 		$directory -notin ($env:PATH -split [regex]::Escape([IO.Path]::PathSeparator))) {
 		$env:PATH = $directory + [IO.Path]::PathSeparator + $env:PATH
@@ -139,16 +136,8 @@ fi
 `
 		}
 		environment += "export PATH\nunset -f _dotfiles_prepend_path\nunset _dotfiles_directory _dotfiles_rest _dotfiles_entry _dotfiles_last\n"
-		if selectedFeature("tool.claude") {
-			environment += "export DISABLE_UPDATES=1\n"
-		}
-		// Copilot ignores its autoUpdate setting; only this variable stops it
-		// replacing or re-executing over the pinned binary.
-		if selectedFeature("tool.copilot") {
-			environment += "export COPILOT_AUTO_UPDATE=false\n"
-		}
-		if selectedFeature("tool.opencode") {
-			environment += "export OPENCODE_DISABLE_AUTOUPDATE=1\n"
+		if npmPrefix != "" {
+			environment += "export NPM_CONFIG_PREFIX=" + shellLiteral(npmPrefix) + "\n"
 		}
 		if selectedFeature("tool.gh") {
 			gh, err := archives.CommandPath("tool.gh", "gh")

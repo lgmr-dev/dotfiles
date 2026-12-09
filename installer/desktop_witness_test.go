@@ -40,7 +40,7 @@ func TestDesktopVSCodeWitnessRequiresSavedDocumentEvidence(t *testing.T) {
 		t.Run(scenario, func(t *testing.T) {
 			witness := newDesktopCodeWitness(t)
 			result := map[string]string{
-				"Theme": "Rosé Pine", "Font": "Hack Nerd Font", "TerminalFont": "Hack Nerd Font", "UpdateMode": "none",
+				"Theme": "Rosé Pine", "Font": "Hack Nerd Font", "TerminalFont": "Hack Nerd Font", "UpdateMode": "default",
 				"Before": desktopCodeOriginal, "Reopened": desktopCodeEdited,
 			}
 			if scenario != "unsaved" {

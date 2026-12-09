@@ -455,7 +455,7 @@ func TestLinuxCodeVersionDisclosurePropagatesNativeComparisonFailure(t *testing.
 	f.driver.Query = func(context.Context, bool, string, []byte, ...string) ([]byte, error) {
 		return nil, context.DeadlineExceeded
 	}
-	if _, err := f.driver.codeApplyDetail(context.Background(), "1:1.0-2"); !errors.Is(err, context.DeadlineExceeded) {
+	if _, _, err := f.driver.codeApplyDetail(context.Background(), "1:1.0-2"); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatal("comparison timeout was treated as upgrade permission", err)
 	}
 }

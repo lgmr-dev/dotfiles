@@ -8,7 +8,7 @@ import (
 )
 
 func validateZenPin(pin ArchivePin) error {
-	if pin.ZenProfileRevision != 1 {
+	if pin.ZenProfileRevision != 1 && pin.ZenProfileRevision != 2 {
 		return errors.New("unsupported Zen preparation revision")
 	}
 	if pin.Format != "tar.xz" || pin.StripComponents != 1 || !maps.Equal(pin.Commands, map[string]string{"zen": "zen"}) || !slices.Equal(pin.BinDirs, []string{"."}) || !slices.Contains(pin.RequiredFiles, "zen-bin") {
@@ -61,9 +61,9 @@ func prepareZen(pin ArchivePin, payload string) (result error) {
 	if err := errors.Join(lock.Sync(), lock.Close()); err != nil {
 		return err
 	}
-	// The updater writes inside Linux installation directories even when
-	// no new version is available. This managed installation is updated by
-	// the installer; do not weaken its complete payload fingerprint.
+	if pin.ZenProfileRevision != 1 {
+		return nil
+	}
 	if err := root.Mkdir("distribution", 0755); err != nil {
 		return err
 	}

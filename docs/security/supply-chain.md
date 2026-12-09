@@ -1,8 +1,8 @@
 # Supply-chain identities
 
-The current installer has two explicit package boundaries: reviewed private
-archives and native package managers. The catalog is
-[`installer/resources.json`](../../installer/resources.json); reviewed archive
+The current installer has three explicit package boundaries: reviewed private
+archives, native package managers and the npm or Homebrew channels of five agent
+CLIs. The catalog is [`installer/resources.json`](../../installer/resources.json); reviewed archive
 identities are [`installer/archive-pins.json`](../../installer/archive-pins.json).
 Linux Code native DEB identities are
 [`installer/linux-code-pins.json`](../../installer/linux-code-pins.json).
@@ -11,16 +11,15 @@ Neither a package name nor a version print proves downloaded bytes.
 | Surface | Identity and enforcement |
 |---|---|
 | Checkout bootstrap | Pinned Go archive and SHA-256, verified before extraction; build identity includes the runtime and embedded source inputs. Personal Go settings, workspaces and external cache programs cannot alter the build. |
-| Private tools and desktop apps | Exact upstream URL/version/SHA-256, bounded safe archive extraction, declared required files, private generation publication and recorded content identity. Update reconciles reviewed pins in the checkout. |
+| Private tools and desktop apps | Exact upstream URL/version/SHA-256, bounded safe archive extraction, declared required files, private generation publication and recorded content identity. Update reconciles reviewed pins in the checkout. A binding marked `self_updating` (Kiro CLI, VS Code on macOS, Zen on Linux) keeps its recorded fingerprint and accepts the vendor update in place. |
 | Rust and Python tools | Rust's six upstream components are independently verified and combined without upstream install scripts. LaTeX conversion and Yamllint use private venvs with pinned offline sources/wheels; complete Python identity is part of the desired state. |
-| Claude Code and Codex CLI | Independent checksum-pinned vendor native platform archives, consumed without npm or Node. Claude binary hashes match its signed manifest; Codex retains package metadata and native helpers. Reviewed checkout pins own updates; personal accounts, settings and sessions remain unowned. |
-| GitHub Copilot CLI | Checksum-pinned standalone single-executable assets from the official github/copilot-cli stable release, verified against its published SHA256SUMS.txt; no npm, Node, install script, MSI, winget or Homebrew. The managed shell sets `COPILOT_AUTO_UPDATE=false` so the reviewed pin owns updates; a self-update outside that environment is detected by Check and reverted by Update/Repair. Accounts, settings and sessions remain unowned. |
-| Kiro CLI | Checksum-pinned fixed-version stable downloads from `prod.download.cli.kiro.dev`: the universal macOS DMG read through the private disk-image reader (bundle unmodified, desktop app never launched) and the Linux glibc ZIP; Windows is not offered (Kiro ships it there only as an MSI installer, which setup neither runs nor unpacks); the vendor `install.sh`/`curl` installer never runs. Pins come from Kiro's release manifest and were re-verified by SHA-256. One owned settings field disables its self-update so the reviewed pin owns updates; accounts, other settings and sessions remain unowned. |
+| Claude Code, Codex, GitHub Copilot CLI, OpenCode and Pi | macOS: the Homebrew casks `claude-code`, `codex` and `copilot-cli`, and the formula `opencode`. Casks install, update and repair with `--require-sha`, so Homebrew verifies the SHA-256 of the cask. Setup accepts only the reviewed cask contract: tap `homebrew/cask`, a SHA-256, one `binary` artifact, optional generated completions, a zap with only `trash` and `rmdir`, and `depends_on` with only `macos`. Linux and Windows, and Pi on macOS: the npm packages `@anthropic-ai/claude-code`, `@openai/codex`, `@github/copilot`, `@opencode/cli` and `@earendil-works/pi-coding-agent` in the private prefix `<state>/npm-global`. The managed shell sets `NPM_CONFIG_PREFIX` to that prefix. npm verifies the registry integrity hash of each package. These channels have no checkout pin and follow the latest vendor release. The CLI updaters, npm and T3 Code can update them in place. Accounts, settings and sessions remain unowned. |
+| Kiro CLI | Checksum-pinned fixed-version stable downloads from `prod.download.cli.kiro.dev`: the universal macOS DMG read through the private disk-image reader (bundle unmodified, desktop app never launched) and the Linux glibc ZIP; Windows is not offered (Kiro ships it there only as an MSI installer, which setup neither runs nor unpacks); the vendor `install.sh`/`curl` installer never runs. Pins come from Kiro's release manifest and were re-verified by SHA-256. The pin sets the first install. One owned settings field, `app.disableAutoupdates`, is `false`, so Kiro updates the private copy in place. Check keeps ownership with a note, and Update does not replace a vendor-updated copy with the pin. Accounts, other settings and sessions remain unowned. |
 | Neovim | Locked plugin sources, reviewed parser/tool recipes and a private generated runtime. Check loads the existing runtime without triggering package repair. |
 | Windows Neovim formatters | Gersemi's official PyInstaller executable and clang-format's native Windows wheel binary have exact SHA-256 pins matching upstream GitHub/PyPI digests. Both are unsigned PE binaries, not Microsoft Authenticode packages. The complete clang-format wheel retains its licenses/metadata and requires the native VC++ runtime. Gersemi bundles Python and runtime libraries; its per-invocation temporary extraction is upstream behavior. Versions match the reviewed POSIX Mason registry, while native formatting proves behavior. |
 | Shell/tmux plugins | Pinned source archives, source corrections restricted to reviewed fresh payloads, and retained upstream license/provenance. No runtime remote-script pipeline. |
 | Sentinel | The latest published and immutable Sentinel release, never older than the floor in `installer/sentinel.go`. Git fetches exactly the commit of its tag. `HEAD` must equal that commit, and each file must equal its tree, before the Sentinel installer runs. The commit hash is the integrity check. See [Sentinel release](#sentinel-release). |
-| Code on Linux | Exact official DEB version/architecture/URL/SHA-256. Existing APT worker, transaction attribution and shared pool own installation/removal. Canonical `/usr/share/code/code` matches the distro sandbox profile. A fixed filtered debconf input preserves personal Microsoft repository/key/answer state and declines the `/usr/bin/copilot` link. Check accepts the setuid `chrome-sandbox` helper and the root-only compile cache of the DEB only with their declared owner and mode. Each pin needs its `modes` entry. Keep the entry of a replaced pin, because machines keep that version until Update runs. |
+| Code on Linux | Exact official DEB version/architecture/URL/SHA-256. Existing APT worker, transaction attribution and shared pool own installation/removal. Canonical `/usr/share/code/code` matches the distro sandbox profile. A fixed filtered debconf input preserves personal Microsoft repository/key/answer state, declines the Microsoft repository and declines the `/usr/bin/copilot` link. Setup does not add that repository, because the package removes it only on purge. Update keeps an owned Code that is newer than the pin. Repair restores the pin when Code fails its check. Check accepts the setuid `chrome-sandbox` helper and the root-only compile cache of the DEB only with their declared owner and mode. Each pin needs its `modes` entry. Keep the entry of a replaced pin, because machines keep that version until Update runs. |
 | Ubuntu/Debian native packages | Actual APT/dpkg transactions and metadata; ownership is attributed to the operation, never an inventory difference. Native repositories resolve system packages under their own trust model. |
 | macOS native packages | Actual Homebrew formula transactions and native dependency/linkage checks. Existing infrastructure remains unowned; verified fresh bootstrap is retained infrastructure. Apple CLT uses Apple's advertised signed packages. |
 | Windows vendor tools | Pinned bootstrapper bytes plus valid Microsoft Authenticode and native registration/operation evidence. Build Tools resolves Microsoft's signed servicing packages; its bootstrap hash is not a claim that those changing components are individually pinned. |
@@ -91,8 +90,11 @@ install stops. The native tests build the command with the
 ## Archive pin proposals
 
 The daily [pin workflow](../../.github/workflows/agent-cli-pins.yml) opens one
-grouped PR. It updates the five agent CLIs and the GitHub tools listed in
-[the update policy](../../scripts/archive-pin-updates.json), including T3.
+grouped PR. It updates the agent CLI archives and the GitHub tools listed in
+[the update policy](../../scripts/archive-pin-updates.json), including T3. Of
+the agent CLIs, the selections install only the T3, Muse Code and Kiro CLI pins.
+Claude Code, Codex, Copilot, OpenCode and Pi follow their npm or Homebrew channel.
+
 Each GitHub recipe names the repository, release tag and asset for every target.
 The script verifies each download against the published SHA-256 and checks the
 archive paths that the pin lists before it changes a pin. A missing asset, missing hash,
@@ -100,7 +102,7 @@ checksum mismatch, download above 1 GiB or changed layout fails that tool
 and the workflow.
 Other verified updates can still reach the grouped PR.
 
-The five agent CLIs keep their vendor checks:
+The five agent CLI archives keep their vendor checks:
 
 - Claude: the signed release manifest and the npm SHA-512
 - Codex: the npm SHA-512

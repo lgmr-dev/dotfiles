@@ -411,3 +411,119 @@ func TestArchiveCaseDistinctFilesFollowDestinationFilesystem(t *testing.T) {
 		t.Fatal("extraction left probing artifacts", files)
 	}
 }
+
+func TestSelfUpdatingArchiveKeepsTheVendorUpdate(t *testing.T) {
+	c, d, requests := archiveController(t)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	payload, err := d.PayloadPath("tool.shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+	if err != nil || check.Status != "ready" {
+		t.Fatal("a vendor update made the archive unhealthy", check, err)
+	}
+	pin, client, pinRequests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "version two", Mode: 0755}}), "tar.gz")
+	pin.Version = "2.0"
+	d.Pins["tool.shared"], d.Client = pin, client
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+	entrypoint, err := d.CommandPath("tool.shared", "tool")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(entrypoint)
+	if err != nil || string(data) != "vendor update" || requests.Load() != 1 || pinRequests.Load() != 0 {
+		t.Fatal("update replaced the vendor update with the reviewed pin", string(data), err)
+	}
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
+	if _, err := os.Stat(entrypoint); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("removal left the command of the updated archive", err)
+	}
+	if data, err := os.ReadFile(filepath.Join(payload, "tool")); err != nil || string(data) != "vendor update" {
+		t.Fatal("removal deleted changed bytes", string(data), err)
+	}
+}
+
+func TestRepairRestoresAVendorUpdateThatLostItsCommand(t *testing.T) {
+	for name, damage := range map[string]func(string) error{
+		"removed": os.Remove,
+		"not executable": func(command string) error {
+			if runtime.GOOS == "windows" {
+				return errors.Join(os.Remove(command), os.Mkdir(command, 0755))
+			}
+			return os.Chmod(command, 0644)
+		},
+		"directory": func(command string) error { return errors.Join(os.Remove(command), os.Mkdir(command, 0755)) },
+	} {
+		t.Run(name, func(t *testing.T) { exerciseVendorCommandRepair(t, damage) })
+	}
+}
+
+func exerciseVendorCommandRepair(t *testing.T, damage func(string) error) {
+	c, d, _ := archiveController(t)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	entrypoint, err := d.CommandPath("tool.shared", "tool")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned, err := os.ReadFile(entrypoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload, err := d.PayloadPath("tool.shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	vendor := filepath.Join(payload, "vendor-file")
+	if err := errors.Join(os.WriteFile(vendor, []byte("vendor update"), 0644), damage(filepath.Join(payload, "tool"))); err != nil {
+		t.Fatal(err)
+	}
+	if check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"}); err != nil || check.Status == "ready" {
+		t.Fatal("check did not report the missing command", check, err)
+	}
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	if data, err := os.ReadFile(entrypoint); err != nil || string(data) != string(pinned) {
+		t.Fatal("repair did not restore the reviewed pin", string(data), err)
+	}
+	if data, err := os.ReadFile(vendor); err != nil || string(data) != "vendor update" {
+		t.Fatal("repair deleted the changed vendor bytes", string(data), err)
+	}
+}
+
+func TestVendorUpdateThatSetupCannotReadKeepsItsCommandsAndFiles(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs a POSIX folder that the user cannot read")
+	}
+	c, d, _ := archiveController(t)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	payload, err := d.PayloadPath("tool.shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	locked := filepath.Join(payload, "locked")
+	writeConfigFixture(t, filepath.Join(locked, "vendor-file"), "vendor update")
+	if err := os.Chmod(locked, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(locked, 0755) })
+	if check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"}); err != nil || check.Status != "ready" {
+		t.Fatal("an unreadable vendor folder hid the usable commands", check, err)
+	}
+	if err := os.Remove(filepath.Join(payload, "tool")); err != nil {
+		t.Fatal(err)
+	}
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	if check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"}); err != nil || check.Status != "ready" {
+		t.Fatal("repair did not restore the command of the reviewed pin", check, err)
+	}
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
+	if _, err := os.Lstat(locked); err != nil {
+		t.Fatal("setup deleted a vendor folder that it could not read", err)
+	}
+}

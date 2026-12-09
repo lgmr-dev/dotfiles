@@ -40,7 +40,7 @@ func (w desktopCodeWitness) verify(data []byte) error {
 	if result.Error != "" {
 		return fmt.Errorf("Code document journey: %s", result.Error)
 	}
-	if result.Theme != "Rosé Pine" || !strings.Contains(result.Font, "Hack Nerd Font") || !strings.Contains(result.TerminalFont, "Hack Nerd Font") || result.UpdateMode != "none" {
+	if result.Theme != "Rosé Pine" || !strings.Contains(result.Font, "Hack Nerd Font") || !strings.Contains(result.TerminalFont, "Hack Nerd Font") || result.UpdateMode != "default" {
 		return fmt.Errorf("Code did not consume managed settings: %+v", result)
 	}
 	if result.Before != desktopCodeOriginal || result.Reopened != desktopCodeEdited {

@@ -151,6 +151,8 @@ of each step. All of these checks must pass on the final head.
   worker never reads a password.
 - Verify each archive checksum before extraction. Archive generations use the
   operation ID. Never weaken a payload fingerprint to accept a vendor update.
+  Exception: an archive binding marked `self_updating` keeps its recorded
+  fingerprint and accepts vendor updates in place.
 - Archive downloads resume with `Range` and `If-Range` after a broken or slow
   connection, and accept only the exact remaining `Content-Range`. One 15-minute
   limit covers the whole transfer. The SHA-256 check is the only integrity
@@ -163,7 +165,10 @@ of each step. All of these checks must pass on the final head.
   launcher and all files under `installer/` identifies that build. The launcher
   checks the hash of the cached binary before each launch.
 - Update applies the reviewed pins of the checkout. It never gets the latest
-  release, except for Sentinel: Update installs the latest Sentinel release.
+  release, with these exceptions. Update installs the latest Sentinel release.
+  The npm agent CLIs get the latest npm release. The Homebrew agent CLIs get the
+  latest release in the local Homebrew metadata.
+  Self-updating archives keep the vendor update.
 - Check only reads. It never installs or repairs.
 - The apply log is a record, not evidence.
 
@@ -232,8 +237,10 @@ and skills for coding agents.
   entries. Local hooks run after it.
 - The `zsh-handoff` capability starts zsh from an interactive bash terminal. It
   never calls `chsh`.
-- Claude Code gets `DISABLE_UPDATES=1`. Copilot gets `COPILOT_AUTO_UPDATE=false`.
-  `integration.kiro` owns only `app.disableAutoupdates`.
+- On macOS, Claude Code, Codex, Copilot and OpenCode use Homebrew. Pi on all
+  systems and the other agent CLIs on Linux and Windows use npm in a private
+  prefix. Their own updaters stay on. `integration.kiro` owns only
+  `app.disableAutoupdates` and sets it to `false`.
 - Kiro CLI is not on Windows, because Kiro ships it there only as an MSI.
 - AeroSpace keeps its default layout. Do not pin applications to workspaces.
 - The Mac keyboard shortcuts on Linux use xremap. In a terminal, Cmd never

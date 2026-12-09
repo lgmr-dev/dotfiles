@@ -42,42 +42,65 @@ managed applications still need their own runtime checks. A missing or inactive
 dependency blocks completion and can be corrected before retrying the saved
 operation. Casks never enter formula linkage/repair commands.
 
-Claude Code and Codex reuse the private archive lifecycle as independent
-capabilities. Git is resolved automatically; neither pulls in Node/npm, fd or a
-second coding-agent checkbox. Codex's full package includes its native helpers.
-Claude Code uses the signed-manifest native binary of the latest channel. Both native platform
-packages are downloaded as compressed registry archives and extracted directly;
-no npm installer or Node runtime is used. Package SRI and every Claude binary
-hash were independently verified before recording the SHA-256 pins. The selected shell
-sets `DISABLE_UPDATES=1` for Claude; the normal Update menu owns both CLI pins.
-No personal authentication, model, permission or session settings are installed.
-The native agent application test exercises offline CLI consumption, Codex
-app-server initialization, unchanged update, repair and selective removal.
+Claude Code, Codex, GitHub Copilot CLI, OpenCode and Pi are independent
+capabilities on the hidden resources `cli.claude-code`, `cli.codex`,
+`cli.copilot`, `cli.opencode` and `cli.pi`. On macOS the `homebrew-cask` provider
+installs the `claude-code`, `codex` and `copilot-cli` casks, and the
+`homebrew-formula` provider installs `opencode`. Pi on all targets, and the other
+four on Linux and Windows, use the `npm-global` provider. Git is resolved
+automatically. Windows adds the shared PowerShell 7 that Copilot needs.
 
-GitHub Copilot CLI uses the same lifecycle on every target with the standalone
-single-executable assets of its official GitHub release (Linux requires glibc;
-Windows adds the shared PowerShell 7 it needs). Copilot ignores its own
-`autoUpdate` setting, so the selected shell sets `COPILOT_AUTO_UPDATE=false`;
-no `~/.copilot` file is written. An invocation outside that environment can still
-self-update in place; Check reports it and Update/Repair restores the pin.
+The `npm-global` provider runs the managed Node.js (`tool.node`) with one
+private prefix, `<state>/npm-global`. Its commands are in `<state>/npm-global/bin`
+on POSIX and in `<state>\npm-global` on Windows. The managed shell profile
+puts that folder on `PATH` and sets `NPM_CONFIG_PREFIX` to the prefix, so the
+own updaters of the CLIs use it too. The variable overrides a personal npm
+`prefix`, and it goes away with the last npm CLI. Install and Repair run
+`npm install --global --prefix <prefix> --ignore-scripts=false --allow-scripts=<package> <package>@latest`.
+Update runs it only when `npm view <package>@latest version` is later than the
+installed version by semver precedence. Removal runs
+`npm uninstall --global --prefix <prefix> <package>`. These resources have no
+version pin: npm, the own updater of the CLI and T3 Code can update them in place,
+and Check keeps ownership.
 
-Kiro CLI (macOS/Linux) uses the same lifecycle with Kiro's fixed-version stable
-downloads: the macOS commands run from a private, unmodified copy of
-`Kiro CLI.app`, and Linux uses the glibc ZIP without its vendor installer or
-`~/.local/bin` aliases. `integration.kiro` owns only `app.disableAutoupdates` in
-`${KIRO_HOME:-~/.kiro}/settings/cli.json`, so Kiro cannot replace the pinned
-payload; Update applies new reviewed pins. The native agent test runs Copilot on
-all four targets and Kiro on macOS/Linux without credentials. Kiro CLI is not
-offered on Windows: Kiro ships it
-there only as an MSI installer, and setup neither runs that installer nor extracts
-programs from it (owner decision 2026-10-22). A plain Windows archive from Kiro
-would make it addable like the other targets.
+Casks use `brew install`, `brew upgrade` and `brew reinstall` with
+`--cask --require-sha`. Setup accepts only the reviewed cask contract: tap
+`homebrew/cask`, a SHA-256, one `binary` artifact for the command, optional
+generated completions, a zap with only `trash` and `rmdir`, and a `depends_on`
+with only `macos`. Removal runs `brew uninstall --cask` without zap and needs
+the machine-wide removal choice. A vendor `brew upgrade` keeps ownership.
 
-Agent CLI pins (Claude Code, Codex, Copilot CLI, Kiro CLI) are proposed daily by
+The archive resources `tool.claude`, `tool.codex`, `tool.copilot`,
+`tool.opencode` and `tool.pi` stay in the catalog so that setup can remove the
+copies of earlier releases. No personal authentication, model, permission or
+session settings are installed. The native agent application test exercises
+offline CLI consumption, Codex app-server initialization, unchanged update,
+repair and selective removal.
+
+Kiro CLI (macOS/Linux) uses the private archive lifecycle with Kiro's
+fixed-version stable downloads: the macOS commands run from a private, unmodified
+copy of `Kiro CLI.app`, and Linux uses the glibc ZIP without its vendor installer
+or `~/.local/bin` aliases. `integration.kiro` owns only `app.disableAutoupdates`
+in `${KIRO_HOME:-~/.kiro}/settings/cli.json` and sets it to `false`. Its archive
+bindings are `self_updating`, as are VS Code on macOS and Zen on Linux. The
+vendor updater changes the private copy in place, Check keeps ownership with a
+note, and Update does not replace it with the reviewed pin.
+
+Update moves Zen on Linux one time from an older release, to remove its old
+update policy, and then leaves it to the vendor. Removal deletes the
+command link. After a vendor update, it keeps the whole updated copy as
+preserved files for manual deletion. The native agent test runs Copilot on all four targets and Kiro on
+macOS/Linux without credentials. Kiro CLI is not offered on Windows: Kiro ships
+it there only as an MSI installer, and setup neither runs that installer nor
+extracts programs from it (owner decision 2026-10-22). A plain Windows archive
+from Kiro would make it addable like the other targets.
+
+Agent CLI pins (Claude Code, Codex, Copilot CLI, Kiro CLI, Muse Code) are proposed daily by
 `.github/workflows/agent-cli-pins.yml` through `scripts/update-agent-cli-pins.py`,
 which verifies vendor signatures, integrity hashes and layouts before changing
 only version, URL and SHA-256; the pull request's native checks and the merge by
-the owner's scheduled maintenance agent remain the acceptance boundary.
+the owner's scheduled maintenance agent remain the acceptance boundary. Of these
+pins, the selections install only Kiro CLI and Muse Code.
 
 Sentinel rules and skills (`sentinel`) needs the hidden
 `integration.sentinel-installer` resource, which needs `tool.git`. Install and

@@ -329,8 +329,9 @@ func (d *LinuxAPTDriver) Observe(ctx context.Context, r Resource, receipt Receip
 			o.ApplyBlocked = err.Error()
 		}
 	}
+	codeNewer := false
 	if r.ID == "tool.vscode" && (!present || state.Roots[r.ID].Name == identity) {
-		o.ApplyDetail, err = d.codeApplyDetail(ctx, pkg.Version)
+		o.ApplyDetail, codeNewer, err = d.codeApplyDetail(ctx, pkg.Version)
 		if err != nil {
 			return o, err
 		}
@@ -374,10 +375,13 @@ func (d *LinuxAPTDriver) Observe(ctx context.Context, r Resource, receipt Receip
 					}
 				}
 			}
-			if r.ID == "tool.vscode" && intent.Action != "remove" && pkg.Version == d.Code.Version && d.matchesOwnership(state.Roots[r.ID], pkg) {
+			if r.ID == "tool.vscode" && intent.Action != "remove" && (pkg.Version == d.Code.Version || codeNewer) && d.matchesOwnership(state.Roots[r.ID], pkg) {
 				o.Desired, err = digest(d.Code)
 				if err != nil {
 					return o, err
+				}
+				if codeNewer && receipt.After.Desired != "" {
+					o.Desired = receipt.After.Desired
 				}
 			}
 		}
@@ -620,6 +624,13 @@ func (d *LinuxAPTDriver) check(ctx context.Context, r Resource, version string) 
 		return fmt.Errorf("APT %s has changed package files%s", r.Name, nativeDiagnostic(output))
 	}
 	if r.ID == "tool.vscode" {
+		_, newer, err := d.codeApplyDetail(ctx, version)
+		if err != nil {
+			return err
+		}
+		if newer {
+			version = d.Code.Version
+		}
 		modes, err := linuxCodeDeclaredModes(version)
 		if err != nil {
 			return err

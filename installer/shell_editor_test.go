@@ -22,7 +22,7 @@ func editorShellEnvironment(t *testing.T, home string, selected []string) (env, 
 	}
 	d := &ProfileDriver{Directory: filepath.Join(home, "state"), Targets: map[string][]ProfileTarget{}}
 	archives := &ArchiveDriver{Directory: filepath.Join(home, "packages"), Pins: pins}
-	if err := configureShellProfiles(d, platform.Context, ConfigFolders{Home: home, Zsh: home}, archives, filepath.Join(home, "starship.toml"), selected); err != nil {
+	if err := configureShellProfiles(d, platform.Context, ConfigFolders{Home: home, Zsh: home}, archives, filepath.Join(home, "starship.toml"), selected, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	if nvim, err = archives.CommandPath("tool.nvim", "nvim"); err != nil {

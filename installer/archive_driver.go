@@ -15,6 +15,7 @@ import (
 type ArchiveDriver struct {
 	Directory           string
 	Pins                map[string]ArchivePin
+	SelfUpdating        map[string]bool
 	Client              *http.Client
 	Python              string
 	DpkgDeb             string
@@ -202,18 +203,26 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 		return o, err
 	}
 	actual, err := snapshotTree(filepath.Join(d.versionDirectory(id, current.Version), "payload"), maxPackageBytes, maxPackageEntries)
-	if err != nil {
+	changed := err != nil || actual != version.Payload
+	if err != nil && !d.SelfUpdating[id] {
 		return o, err
 	}
 	o.Version = version.Pin.Version
+	recorded := actual
+	if d.SelfUpdating[id] {
+		recorded = version.Payload
+	}
 	o.Fingerprint, err = digest(struct {
 		Current archiveCurrent
 		Actual  configSnapshot
-	}{current, actual})
+	}{current, recorded})
 	if err != nil {
 		return o, err
 	}
 	installed := archiveDesiredID(version.Pin)
+	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 {
+		o.Desired = installed
+	}
 	activeIntent, err := d.readIntent(id, current.Operation)
 	if err != nil || activeIntent.Action == "remove" || activeIntent.Generation != current.Version {
 		return o, errors.Join(errors.New("current package selection differs from its publication"), err)
@@ -227,7 +236,16 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	if link != "" && link != expected {
 		o.Pending = "command entrypoint changed or its publication is unfinished"
 	}
-	if actual != version.Payload {
+	if changed && d.SelfUpdating[id] {
+		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps the update and shows the version that setup installed")
+		root, err := os.OpenRoot(expected)
+		if err == nil {
+			err = errors.Join(checkArchiveCommands(root, version.Pin), root.Close())
+		}
+		if err != nil {
+			o.Healthy, o.HealthIssue = false, "its updated copy has no usable command: "+err.Error()
+		}
+	} else if changed {
 		o.Healthy = false
 		o.Adoptable = o.Pending == ""
 		return o, nil
@@ -320,7 +338,11 @@ func (d *ArchiveDriver) Apply(ctx context.Context, r Resource, op Operation, rec
 		if err != nil {
 			return Observation{}, err
 		}
-		if archiveDesiredID(version.Pin) == archiveDesiredID(pin) {
+		live, err := snapshotTree(filepath.Join(d.versionDirectory(r.ID, current.Version), "payload"), maxPackageBytes, maxPackageEntries)
+		if err != nil && !d.SelfUpdating[r.ID] {
+			return Observation{}, err
+		}
+		if err == nil && archiveDesiredID(version.Pin) == archiveDesiredID(pin) && live == version.Payload {
 			intent.Generation = current.Version
 		}
 	}

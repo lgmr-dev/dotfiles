@@ -99,8 +99,8 @@ func TestVSCodeManagedUpdatesPreservePersonalSetting(t *testing.T) {
 			}
 			dispatchApproved(t, c, request)
 			data, err := os.ReadFile(path)
-			if err != nil || !bytes.Contains(data, []byte(`"update.mode":"none"`)) {
-				t.Fatal("managed application can still update its sealed payload", string(data), err)
+			if err != nil || !bytes.Contains(data, []byte(`"update.mode":"default"`)) {
+				t.Fatal("VS Code settings still choose its update mode", string(data), err)
 			}
 			dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
 			data, err = os.ReadFile(path)

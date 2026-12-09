@@ -54,8 +54,10 @@ No install flags are needed. The menu offers:
 
 - **Choose tools:** tick the tools you want. Unticking removes a tool, and
   confirming an unchanged selection repairs failed checks.
-- **Update tools:** apply this checkout's reviewed versions and the latest
-  Sentinel release, and repair failed checks; your selection stays the same.
+- **Update tools:** apply the reviewed versions of this checkout, the latest
+  Sentinel release, the latest npm agent CLI releases and the latest Homebrew
+  agent CLI releases in the local Homebrew metadata, and
+  repair failed checks. Your selection stays the same.
 - **Check installation:** inspect the installation without changing it, then return to the menu.
 
 The cursor starts on the likely action: Update after the checkout changed or
@@ -98,10 +100,14 @@ To move to a newer repository revision, first preserve your local changes, then
 update your checkout (for a branch, `git pull --ff-only`) and open setup again.
 A checkout from before the history rewrite of November 2026 cannot pull. Follow
 [From a checkout before the history rewrite](docs/UPGRADING.md#from-a-checkout-before-the-history-rewrite).
-The update menu uses that checkout's reviewed pins; it does not update Git or
-fetch arbitrary latest package versions. Sentinel is the one exception: Update
-installs its latest published and immutable release. Native providers update only the
-selected, proven-owned packages, never the entire machine.
+
+The update menu uses the reviewed pins of that checkout and does not update Git.
+Update installs the latest published and immutable Sentinel release. It also
+installs the latest npm release of the Claude Code, Codex, Copilot, OpenCode
+and Pi CLIs, or on macOS the latest release in the local Homebrew metadata. Kiro CLI, VS Code on macOS and Zen on Linux update
+themselves. Update does not replace a copy that the vendor updated, and Check
+keeps ownership of it with a note. Native providers update only the selected,
+proven-owned packages, never the entire machine.
 
 Coming from a release before v1.2.0, or from a checkout before the history
 rewrite of November 2026? Read [the upgrade guide](docs/UPGRADING.md) before you
@@ -267,8 +273,8 @@ protected. The GUI installation does not claim a shared `zen` shell command.
 Zen-only installation also requires Homebrew and Apple's command-line tools.
 
 On Linux, Zen uses Mozilla's legacy profile selection to retain the same personal
-profile across managed generations. Its application policy disables self-updates;
-use setup's Update action. See [the Zen macOS section](docs/UPGRADING.md#zen-macos-native-application).
+profile across managed generations. Zen updates itself in place, and setup does
+not replace a copy that Zen updated. See [the Zen macOS section](docs/UPGRADING.md#zen-macos-native-application).
 
 Tailscale uses its pinned official DEB on Linux, including the vendor's daemon
 service. Run `sudo tailscale up` to sign in. On macOS the existing Homebrew formula
@@ -286,10 +292,14 @@ create a vault or change the default browser.
 On Ubuntu/Debian, VS Code uses the pinned official Debian package through APT
 and requires administrator approval when absent. A healthy existing native Code
 installation is reused. The package supplies its standard system launcher; no
-private launcher or shell profile is needed for Linux Code. Update reconciles an
-owned installation to the reviewed checkout pin, including a disclosed downgrade.
+private launcher or shell profile is needed for Linux Code. Update moves an owned
+installation to the reviewed checkout pin. It keeps an owned Code that is newer
+than the pin, for example a DEB that you installed from the update notice of
+Code. Repair restores the reviewed pin when Code fails its check.
 A healthy owned installation already recorded at that pin is kept without another
 DEB download. Setup preserves existing Microsoft repository settings and keys.
+It does not add the Microsoft APT repository, because the package removes that
+repository only on purge.
 It declines the package's `/usr/bin/copilot` link: the Copilot CLI selection
 supplies `copilot`. Install, Update and Repair also remove that link when it
 points to the Code shim. A personal `/usr/bin/copilot` stays. Check accepts the
@@ -299,15 +309,13 @@ Changed temporary inputs are preserved and reported after successful package
 completion; they do not block readiness or removal.
 
 The VS Code selection manages theme, font and update preferences together.
-It sets the supported `update.mode` preference to `none`;
-use the installer's Update action to change the managed application version.
+It sets the supported `update.mode` preference to `default`, so Code can update.
+On macOS the app updates itself, and Check keeps ownership with a note.
 This application-wide user setting also affects other stable Code installations
-using the same settings, and Settings Sync can propagate it to other machines.
+that use the same settings, and Settings Sync can copy it to other machines.
 Exclude `update.mode` from sync when those machines should update separately.
-An existing personal value requires explicit adoption
-and is restored on removal; unrelated settings and extension update preferences
-remain personal. This prevents Code's background updater from replacing a sealed
-installer payload during normal desktop use.
+An existing personal value needs explicit adoption and comes back on removal,
+and other settings and extension update preferences stay personal.
 
 Neovim brings its locked plugins, language servers, formatters, parsers, Python,
 Node, Rust, Make, Git and compiler prerequisites. On Windows that includes
@@ -394,8 +402,12 @@ uses `~/.t3` also when `T3CODE_HOME` names another folder.
 | Threads → Auto-settle merged threads and inactive threads | `sidebarAutoSettleOnMerge`, `sidebarAutoSettleAfterDays` | off |
 | Threads → Resume after usage limits | `autoResumeLimitedThreads` | on |
 | Idle thread compaction | `idleCompaction` | on return |
-| Provider update checks | `enableProviderUpdateChecks` | off |
+| Provider update checks | `enableProviderUpdateChecks` | T3 default (on) |
 | Environment theme | `defaultTheme` | `rose-pine-moon` |
+
+Setup still owns `enableProviderUpdateChecks` and keeps it at the T3 default.
+If you turn the checks off in T3, Check reports a change and Repair turns them
+on again.
 
 Setup also writes the Rosé Pine Moon theme to
 `~/.t3/userdata/themes/rose-pine-moon.json`. Each T3 client changes to it one
@@ -412,8 +424,8 @@ restore the value of dotfiles.
 T3 opens without provider credentials; agent work needs at least one configured,
 authenticated provider. For existing CLI logins, install Codex or Claude Code,
 authenticate it yourself and enable it in **Settings → Providers**. Both are
-independent optional selections. Their current pins meet T3's recommended versions
-(Codex 0.159.0+, Claude Code 2.1.280+). T3 also offers **Connect with ChatGPT**, which
+independent optional selections. Setup installs their latest release, and T3
+recommends Codex 0.159.0+ and Claude Code 2.1.280+. T3 also offers **Connect with ChatGPT**, which
 can install its own managed Codex runtime; that route does not require selecting
 Codex here. The installer does not configure authentication. See
 [T3 provider setup](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/install.md#providers).
@@ -429,39 +441,85 @@ Before first V2 use with an existing T3 home, stop T3 and back up `~/.t3/userdat
 conversations diverge while settings, attachments and workspaces remain shared.
 For an isolated trial, run `t3 --base-dir /path/to/separate-t3-home` instead.
 See [upstream migration behavior](https://github.com/pingdotgg/t3code/blob/81493efb71e8e8244f95d3e9f71d8369654ab151/docs/user/thread-migration.md).
-Use dotfiles Update for its managed Codex/Claude packages too; T3's provider
-**Update** and **Update all** can invoke those CLIs' own updaters outside this
-pinned lifecycle.
+T3's provider **Update** and **Update all** run the own updaters of the npm and
+Homebrew agent CLIs. This is the intended update path, and Check keeps ownership after it.
 
 Claude Code, Codex, GitHub Copilot, Kiro, Muse Code, OpenCode and Pi are
-independent CLI selections; choose any of them. They use pinned standalone native distributions
-and automatically resolve Git.
+independent CLI selections; choose any of them. They automatically resolve Git.
 The installer does not install their desktop apps or change personal models,
 permissions, credentials or sessions. Sign in from the chosen CLI after setup.
-Claude Code's managed shell environment sets `DISABLE_UPDATES=1`; use the
-installer's Update menu to reconcile reviewed pins for either CLI.
-**Keeping pinned tools current:** Update installs the checkout's versions.
-A daily workflow proposes verified updates for the five agent CLIs and the
-GitHub tools in its update policy, including T3. It opens one grouped PR and
+
+**Agent CLI channels:** Claude Code, Codex, GitHub Copilot, OpenCode and Pi use
+the standard update channel of their vendor, and their own updaters stay on.
+
+| CLI | macOS | Linux and Windows |
+|---|---|---|
+| Claude Code | Homebrew cask `claude-code` | npm `@anthropic-ai/claude-code` |
+| Codex | Homebrew cask `codex` | npm `@openai/codex` |
+| GitHub Copilot | Homebrew cask `copilot-cli` | npm `@github/copilot` |
+| OpenCode | Homebrew formula `opencode` | npm `@opencode/cli` |
+| Pi | npm `@earendil-works/pi-coding-agent` | npm `@earendil-works/pi-coding-agent` |
+
+npm uses the managed Node.js and one private global prefix, `<state>/npm-global`.
+`<state>` is `~/.local/state/dotfiles` on macOS and Linux, and
+`%LOCALAPPDATA%\dotfiles` on Windows. The commands are in
+`<state>/npm-global/bin`, or in `<state>\npm-global` on Windows. The managed shell
+profile puts that folder on `PATH` and sets `NPM_CONFIG_PREFIX` to the prefix, so
+`npm install -g` in that shell, also from the own updater of a CLI, uses the same
+prefix. A CLI that starts outside the managed shell environment can still use
+the default prefix of npm. The variable overrides a personal `prefix` in
+`~/.npmrc`, so your own `npm install -g` in that shell also goes into
+`<state>/npm-global`. When you remove the last npm CLI, that folder leaves `PATH`,
+and your own packages stay there without a command on `PATH`. nvm does not
+accept `NPM_CONFIG_PREFIX`. If you use nvm, or want your own prefix, unset the
+variable in a local hook, which runs after the managed profile.
+Install and Repair run
+`npm install --global --prefix <prefix> --ignore-scripts=false --allow-scripts=<package> <package>@latest`.
+Update runs it only when the `latest` tag is later than the installed version.
+`--ignore-scripts=false` overrides a personal `ignore-scripts=true`, because
+these CLIs need their install script.
+`--allow-scripts=<package>` approves the install script of that package. npm
+still runs the install scripts of its dependencies and shows a notice.
+Removal runs `npm uninstall --global --prefix <prefix> <package>`.
+The npm cache stays in `~/.npm`, or in `%LOCALAPPDATA%\npm-cache` on Windows.
+Setup refuses a link in `<state>/npm-global` and does not run npm through it.
+
+For a cask, Install, Update and Repair run `brew install`, `brew upgrade` and
+`brew reinstall` with `--cask --require-sha`. Setup accepts only a cask that
+matches the reviewed contract. Removal runs `brew uninstall --cask` without zap
+and needs the separate machine-wide removal choice, as with other Homebrew tools.
+
+These CLIs have no version pin. Update installs the latest npm release, or the
+latest release in the local Homebrew metadata, because setup does not run
+`brew update`. Update never moves a healthy CLI back to an earlier version.
+Repair of a CLI that fails its check installs the latest release. npm, the
+own updater of the CLI and T3 Code can also update them in place, and Check
+keeps ownership. Personal settings (`~/.claude`, `~/.codex`,
+`~/.copilot`, `~/.config/opencode`, `~/.pi`), accounts and sessions stay.
+
+**Keeping pinned tools current:** Update installs the checkout's versions of the
+other tools. A daily workflow proposes verified updates for the agent CLI
+archives and the GitHub tools in its update policy. Of the agent CLIs, the
+selections install only the T3, Muse Code and Kiro CLI pins. The workflow opens one grouped PR and
 holds major releases for review. A scheduled maintenance agent merges it after
 its native checks pass. Then run `git pull` and **Update tools** on each machine. The same agent
 updates the other pins from the Renovate dashboard. See [coverage and exceptions](docs/security/supply-chain.md#archive-pin-proposals).
-**GitHub Copilot CLI** uses the pinned standalone build from its official GitHub
-release (one native executable; no npm, Node or install script). On Windows it
-also installs the shared PowerShell 7 it needs. Copilot ignores its `autoUpdate`
-setting, so the managed shell environment sets `COPILOT_AUTO_UPDATE=false` while
-it is selected; nothing is written to `~/.copilot`. A `copilot` started without
-that environment (for example from an IDE or an unconfigured shell) can still
-update itself and rewrite the managed executable; Check then reports the change
-and Update or Repair restores the reviewed version. Sign in with `/login` inside
+
+**GitHub Copilot CLI** on Windows also installs the shared PowerShell 7 that it
+needs. Setup writes nothing to `~/.copilot`. Sign in with `/login` inside
 `copilot`, or set `GH_TOKEN` yourself.
+
 **Kiro CLI** (macOS and Linux) uses Kiro's pinned stable download: the
 `kiro-cli` command runs from a private copy of the macOS `Kiro CLI.app` bundle
-(the desktop app is not launched) or the Linux glibc archive. Kiro CLI otherwise
-replaces itself in the background, so setup owns exactly one setting,
-`"app.disableAutoupdates": true` in `${KIRO_HOME:-~/.kiro}/settings/cli.json`;
-your other Kiro settings stay yours and removal restores the original file. Use
-Update for new Kiro releases. Sign in with `kiro-cli login`.
+(the desktop app is not launched) or the Linux glibc archive. Setup owns exactly
+one setting, `"app.disableAutoupdates": false` in
+`${KIRO_HOME:-~/.kiro}/settings/cli.json`, so Kiro updates itself in place. An
+existing personal `true` needs explicit adoption. Your other Kiro settings stay
+yours, and removal restores the original file. Removal deletes the command link.
+After a Kiro update, removal keeps the whole updated copy as preserved files, and
+you can delete that folder yourself.
+Sign in with `kiro-cli login`.
+
 Kiro CLI is not offered on Windows. That is only a limitation of how Kiro ships
 it: its Windows build comes solely as an MSI installer, whose normal install is
 machine-wide, needs an admin prompt and leaves Kiro's own updater in charge, and
@@ -469,6 +527,7 @@ setup does not extract programs from vendor installers. If Kiro publishes a plai
 Windows download (for example a ZIP) someday, it can be added like the other
 platforms. Install Kiro yourself on Windows if you want it. Sentinel rules and
 skills also go to it.
+
 **Muse Code CLI** uses the pinned binary from Meta's `muse-stable` release
 manifest: one native executable for each platform. Setup does not run Meta's
 `install.sh` and does not install its launcher, which updates itself every hour.
@@ -476,17 +535,13 @@ Use Update for new Muse releases. Sign in with `muse login` (a Meta account,
 for example with a Muse subscription), and `muse usage` shows your allowance.
 T3 Code has its own Muse provider, which starts `muse` from `PATH`. Turn it on
 in the T3 Code provider settings after you sign in.
-**OpenCode CLI** uses the pinned native build from its official GitHub release:
-one executable for each platform, with no npm or install script. OpenCode
-otherwise updates itself, so the managed shell environment sets
-`OPENCODE_DISABLE_AUTOUPDATE=1` while it is selected. Setup writes nothing to
-`~/.config/opencode`. OpenCode starts a background server when you use it. Run
-`opencode service stop` before Update or removal, so that the old version does
-not stay in use. Sign in with `opencode auth login`.
-**Pi coding agent** uses the pinned build from its official GitHub release: one
-native executable with its support files for each platform. Setup does not run
-Pi's install script. A release build only reports a new version and does not
-update itself, so use Update for new Pi releases. Sign in with `/login` inside
+
+**OpenCode CLI**: setup writes nothing to `~/.config/opencode`. OpenCode starts
+a background server when you use it. Run `opencode service stop` before Update or
+removal, so that the old version does not stay in use. Sign in with
+`opencode auth login`.
+
+**Pi coding agent** uses npm on all three systems. Sign in with `/login` inside
 `pi`, or set the API key of your provider. Setup writes nothing to `~/.pi`.
 T3 Code has its own Pi provider, which starts `pi` from `PATH`.
 

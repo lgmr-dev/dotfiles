@@ -30,7 +30,9 @@ func brewInstallEvidence(output []byte, cellar, operation string) ([]brewInstall
 			continue
 		}
 		body := strings.TrimPrefix(line, marker)
-		if token, ok := strings.CutSuffix(body, " was successfully installed!"); ok {
+		token, installed := strings.CutSuffix(body, " was successfully installed!")
+		token, upgraded := strings.CutSuffix(token, " was successfully upgraded!")
+		if installed || upgraded {
 			name := "cask/" + token
 			if !brewPackageName.MatchString(token) || seen[name] {
 				return nil, errors.New("invalid operation-marked Homebrew cask summary")

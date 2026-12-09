@@ -144,7 +144,7 @@ func (d *BrewDriver) acceptMutation(ctx context.Context, before brewSnapshot, op
 	if err != nil {
 		return err
 	}
-	_, cask := d.Casks[intent.Resource]
+	cask := d.isCask(intent.Resource)
 	if cask {
 		name = "cask/" + name
 	}

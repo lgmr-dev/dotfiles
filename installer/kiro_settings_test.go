@@ -75,18 +75,16 @@ func TestKiroSettingsOnlyOwnTheSelfUpdateSwitch(t *testing.T) {
 			}
 			dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}})
 			values := kiroSettingsJSON(t, path)
-			if values["app.disableAutoupdates"] != true || original != "" && values["chat.defaultModel"] != "personal" {
-				t.Fatal("Kiro self-update stays enabled or personal settings changed", values)
+			if values["app.disableAutoupdates"] != false || original != "" && values["chat.defaultModel"] != "personal" {
+				t.Fatal("Kiro self-update stays disabled or personal settings changed", values)
 			}
-			// Kiro rewrites its own file when a setting changes; ownership is the
-			// field's value, not the formatting around it.
-			writeConfigFixture(t, path, "{\n  \"app.disableAutoupdates\": true,\n  \"chat.greeting.enabled\": false\n}\n")
+			writeConfigFixture(t, path, "{\n  \"app.disableAutoupdates\": false,\n  \"chat.greeting.enabled\": false\n}\n")
 			check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
 			if err != nil || check.Status != "ready" {
 				t.Fatal("a Kiro rewrite of personal settings invalidated ownership", check, err)
 			}
 			if original != "" {
-				writeConfigFixture(t, path, strings.Replace(original, "{\n", "{\n  \"app.disableAutoupdates\": true,\n", 1))
+				writeConfigFixture(t, path, strings.Replace(original, "{\n", "{\n  \"app.disableAutoupdates\": false,\n", 1))
 			}
 			dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
 			data, err := os.ReadFile(path)
@@ -107,7 +105,7 @@ func TestKiroSettingsOnlyOwnTheSelfUpdateSwitch(t *testing.T) {
 func TestKiroSettingsRemovalDeletesOnlyTheFoldersItCreated(t *testing.T) {
 	c, _, path := kiroSettingsController(t, SentinelLocations{})
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}})
-	if values := kiroSettingsJSON(t, path); len(values) != 1 || values["app.disableAutoupdates"] != true {
+	if values := kiroSettingsJSON(t, path); len(values) != 1 || values["app.disableAutoupdates"] != false {
 		t.Fatal("fresh Kiro settings own more than the self-update switch", values)
 	}
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
@@ -118,7 +116,7 @@ func TestKiroSettingsRemovalDeletesOnlyTheFoldersItCreated(t *testing.T) {
 
 func TestKiroSettingsRequireAdoptionOfAPersonalUpdateChoice(t *testing.T) {
 	c, _, path := kiroSettingsController(t, SentinelLocations{})
-	original := "{\"app.disableAutoupdates\":false,\"chat.defaultModel\":\"personal\"}\n"
+	original := "{\"app.disableAutoupdates\":true,\"chat.defaultModel\":\"personal\"}\n"
 	writeConfigFixture(t, path, original)
 	request := Request{Schema: 1, Mode: "apply", Selected: []string{"test"}}
 	preview, err := c.Preview(context.Background(), request)
@@ -127,8 +125,8 @@ func TestKiroSettingsRequireAdoptionOfAPersonalUpdateChoice(t *testing.T) {
 	}
 	request.Adopt = []string{kiroSettingsResource}
 	dispatchApproved(t, c, request)
-	if kiroSettingsJSON(t, path)["app.disableAutoupdates"] != true {
-		t.Fatal("adopted Kiro settings still update in the background")
+	if kiroSettingsJSON(t, path)["app.disableAutoupdates"] != false {
+		t.Fatal("adopted Kiro settings still block its own updates")
 	}
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
 	if data, err := os.ReadFile(path); err != nil || string(data) != original {

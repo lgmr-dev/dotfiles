@@ -2,10 +2,8 @@ package installer
 
 import (
 	"net/url"
-	"path/filepath"
 	"regexp"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -30,9 +28,8 @@ func TestCopilotCLIIsAPinnedStableSelectionOnEveryTarget(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := []string{"tool.copilot", "tool.git", "integration.shells"}
+			want := []string{"cli.copilot", "tool.git", "integration.shells"}
 			if target.OS == "windows" {
-				// Copilot runs shell commands with PowerShell 6 or later on Windows.
 				want = append(want, "tool.powershell")
 			}
 			for _, id := range want {
@@ -42,7 +39,7 @@ func TestCopilotCLIIsAPinnedStableSelectionOnEveryTarget(t *testing.T) {
 			}
 			for _, id := range closure {
 				resource, _ := catalog.Resource(id)
-				if resource.Capability && id != "copilot-cli" || slices.Contains([]string{"tool.node", "tool.fd", "tool.rg"}, id) {
+				if resource.Capability && id != "copilot-cli" || slices.Contains([]string{"tool.fd", "tool.rg"}, id) || id == "tool.node" && target.OS == "darwin" {
 					t.Fatal("Copilot CLI selected an unrelated capability or runtime", closure, id)
 				}
 			}
@@ -81,37 +78,6 @@ func TestCopilotCLIIsAPinnedStableSelectionOnEveryTarget(t *testing.T) {
 		}
 		if _, ok := pins["tool.copilot"]; ok {
 			t.Fatal("Copilot CLI glibc build selected without observed glibc", libc)
-		}
-	}
-}
-
-func TestCopilotUpdatesAreDisabledOnlyForSelectedCLI(t *testing.T) {
-	platform := nativePlatform(t)
-	repository, err := filepath.Abs("..")
-	if err != nil {
-		t.Fatal(err)
-	}
-	home := t.TempDir()
-	folders := ConfigFolders{Home: home, Config: filepath.Join(home, "config"), Data: filepath.Join(home, "data"), Documents: filepath.Join(home, "documents"), LocalAppData: filepath.Join(home, "local"), AppData: filepath.Join(home, "roaming"), Zsh: home}
-	c, err := NewNativeController(repository, "copilot-choice", filepath.Join(home, "state"), platform, folders)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, selected := range [][]string{{"codex"}, {"copilot-cli"}, {"codex", "copilot-cli"}} {
-		closure, err := c.Catalog.Closure(selected, platform.Context)
-		if err != nil {
-			t.Fatal(err)
-		}
-		driver, err := c.Driver.(*NativeDriver).ForSelection(closure, State{})
-		if err != nil {
-			t.Fatal(err)
-		}
-		found := false
-		for _, target := range driver.(*NativeDriver).Profiles.Targets["integration.shells"] {
-			found = found || strings.Contains(target.Script, "COPILOT_AUTO_UPDATE = 'false'") || strings.Contains(target.Script, "export COPILOT_AUTO_UPDATE=false")
-		}
-		if found != slices.Contains(selected, "copilot-cli") {
-			t.Fatal("Copilot update policy does not follow the selection", selected, found)
 		}
 	}
 }

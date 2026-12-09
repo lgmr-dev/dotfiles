@@ -110,7 +110,7 @@ esac
 `)
 			}
 		}
-		if err := configureShellProfiles(d, target, folders, a, filepath.Join(home, "starship.toml"), selected); err != nil {
+		if err := configureShellProfiles(d, target, folders, a, filepath.Join(home, "starship.toml"), selected, nil, ""); err != nil {
 			t.Fatal(variant, err)
 		}
 		catalog := &Catalog{Schema: 1, Resources: []Resource{

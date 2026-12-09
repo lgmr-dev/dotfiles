@@ -197,23 +197,24 @@ in the evidence.
       dashboard (My Pull Requests / Needs My Review / My Issues) with Nerd Font
       icons, and `gh extension list` identifies commit
       `c6dfbc17edfdbf1060fc06efe6aabb34f6a725f0`.
-- [ ] **Claude Code and Codex CLI**: select each alone, then both. Confirm
-      `claude --version` and `codex --version` match their archive pins. Launch
-      each CLI from a fresh terminal and exercise its first-run screen; sign in
-      only with your own account when testing authenticated model use. Run Check,
-      unchanged Update and Repair, then remove one CLI and confirm the other
-      still works. Final removal must preserve personal sessions, credentials,
-      configuration and any pre-existing Git. Claude's own updater is disabled
-      in the selected managed shell; installer Update owns its reviewed pin.
-- [ ] **GitHub Copilot CLI**: select it and confirm `copilot --version` matches
-      its archive pin from a fresh terminal, where `COPILOT_AUTO_UPDATE` is
-      `false`. Sign in with `/login` only with your own account. Check stays
-      ready after use; on Windows PowerShell 7 is present. Removal keeps
+- [ ] **Claude Code and Codex CLI**: select each alone, then both. From a
+      fresh terminal, `command -v claude codex` (or `Get-Command` on Windows)
+      names the npm prefix `<state>/npm-global` or the Homebrew bin folder.
+      `npm ls -g --prefix <state>/npm-global` or `brew list --cask` shows both.
+      Exercise the first-run screen of each CLI. Sign in only with your own
+      account. Run Check, unchanged Update and Repair, then remove one CLI and
+      confirm the other still works. Final removal keeps personal sessions,
+      credentials, configuration and any pre-existing Git.
+- [ ] **GitHub Copilot CLI**: select it. From a fresh terminal, `copilot` runs
+      from the npm prefix or Homebrew, and
+      `npm ls -g --prefix <state>/npm-global` or `brew list --cask` shows it.
+      Sign in with `/login` only with your own account. Check stays ready
+      after use. On Windows PowerShell 7 is present. Removal keeps
       `~/.copilot` sessions and settings and any outside Copilot install.
-- [ ] **Kiro CLI**: select it and confirm `kiro-cli --version`
-      matches its archive pin from a fresh terminal, and that
-      `~/.kiro/settings/cli.json` (or `$KIRO_HOME/settings/cli.json`) has
-      `"app.disableAutoupdates": true` beside your own settings. Sign in with
+- [ ] **Kiro CLI**: select it and confirm that `kiro-cli --version` runs
+      from a fresh terminal, and that `~/.kiro/settings/cli.json` (or
+      `$KIRO_HOME/settings/cli.json`) has
+      `"app.disableAutoupdates": false` beside your own settings. Sign in with
       `kiro-cli login` only with your own account. With Sentinel rules and
       skills selected, Kiro lists the 22 Sentinel skills (type `/` in chat).
       Removal restores `cli.json` and keeps `~/.kiro` sign-ins, sessions and
@@ -222,14 +223,15 @@ in the evidence.
       archive pin from a fresh terminal. Sign in with `muse login` only with
       your own account. Check stays ready after use. Removal keeps the Muse
       sign-in and sessions.
-- [ ] **OpenCode CLI**: select it and confirm `opencode --version` matches its
-      archive pin from a fresh terminal, where `OPENCODE_DISABLE_AUTOUPDATE`
-      is `1`. Sign in with `opencode auth login` only with your own account.
-      Run `opencode service stop`, then Check stays ready. Removal keeps
-      `~/.config/opencode` and the OpenCode sessions.
-- [ ] **Pi coding agent**: select it and confirm `pi --version` matches its
-      archive pin from a fresh terminal. Sign in with `/login` only with your
-      own account. Check stays ready after use. Removal keeps `~/.pi`.
+- [ ] **OpenCode CLI**: select it. From a fresh terminal, `opencode` runs from
+      the npm prefix or Homebrew, and `npm ls -g --prefix <state>/npm-global`
+      or `brew list` shows it. Sign in with `opencode auth login` only with
+      your own account. Run `opencode service stop`, then Check stays ready.
+      Removal keeps `~/.config/opencode` and the OpenCode sessions.
+- [ ] **Pi coding agent**: select it. From a fresh terminal, `pi` runs from
+      the npm prefix, and `npm ls -g --prefix <state>/npm-global` shows it.
+      Sign in with `/login` only with your own account. Check stays ready
+      after use. Removal keeps `~/.pi`.
 - [ ] **Sentinel rules and skills**: select it with at least one agent. Make
       sure that each agent file has the Sentinel block. Each of the 22 skill
       folders must have a `.sentinel-owned` file. Change one line in the block,

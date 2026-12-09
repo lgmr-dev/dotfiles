@@ -171,30 +171,38 @@ Untick tools in **Choose tools** to remove them and review the shared-dependency
 choices on the confirmation. Personal data and pre-existing packages are
 preserved; unchanged owned resources are removed/restored surgically.
 
-Claude Code and Codex CLI are separate selections. Select either or both;
-their standalone binaries do not require Node/npm. Authentication,
-sessions and personal CLI settings stay local. Claude's managed shell disables
-its own updater; use the setup menu's Update action for reviewed CLI pins.
+Claude Code, Codex, GitHub Copilot, OpenCode and Pi now come from npm or
+Homebrew. After `git pull`, run **Update tools**. It installs these CLIs from npm
+in `<state>/npm-global` or from Homebrew, removes their old archive folders from
+`PATH`, sets `NPM_CONFIG_PREFIX` in the managed shell to that prefix and turns
+on the vendor updates. A later **Choose tools** apply removes
+the old archive copies. A copy that you installed yourself with npm or Homebrew
+outside the private prefix stays yours. On macOS, a foreign command at the
+Homebrew bin path blocks the cask install until you remove it.
 
-GitHub Copilot CLI is a separate selection on every platform. A Copilot you
-installed with npm, `gh`, winget, Homebrew or its install script stays untouched;
-the dotfiles copy takes precedence in configured shells. Remove the other copy with
-its own tool if you no longer want it. Its cached updates under `~/.copilot/pkg`
-belong to that copy. The managed shell sets `COPILOT_AUTO_UPDATE=false`; on
-Windows, PowerShell 7 is added as Copilot's prerequisite.
+Claude Code and Codex CLI are separate selections. Select either or both.
+Authentication, sessions and personal CLI settings stay local. Their own
+updaters stay on. Each Update installs their latest npm release, or on macOS
+the latest release in the local Homebrew metadata.
+
+GitHub Copilot CLI is a separate selection on every platform. A Copilot that you
+installed with `gh`, winget, its install script, or with npm or Homebrew outside
+the private prefix, stays untouched. The dotfiles copy takes precedence in
+configured shells. Remove the other copy with its own tool if you no longer want
+it. On Windows, PowerShell 7 is added as Copilot's prerequisite.
 
 Kiro CLI is a separate selection on macOS and Linux. It is not offered on Windows,
 where Kiro ships it only as an MSI installer; install it yourself there if you want
 it (Sentinel rules and skills also go to it). If
 you installed Kiro CLI yourself, the dotfiles copy takes precedence in configured
 shells and your copy is left alone; remove it with its own uninstaller if you no
-longer want it. Setup sets only `app.disableAutoupdates` in
-`${KIRO_HOME:-~/.kiro}/settings/cli.json` (an existing `false` is shown for explicit
-adoption first) and restores your file on removal.
+longer want it. Setup sets only `app.disableAutoupdates` to `false` in
+`${KIRO_HOME:-~/.kiro}/settings/cli.json` (an existing `true` is shown for explicit
+adoption first) and restores your file on removal. Kiro then updates itself.
 
 v1.0.0 removed the old Pi setup, with its copied themes, keybindings and
 Sentinel target. **Pi coding agent** is a separate selection again. Setup
-installs only the pinned Pi binary and never writes `~/.pi`. A Pi that its own
+installs only the npm Pi package and never writes `~/.pi`. A Pi that its own
 installer or a package manager installed stays outside this installer's
 ownership, and so does your personal data. Keep an old checkout if a personal Pi
 configuration still links to it.
@@ -219,15 +227,16 @@ Chromium's sandbox (disclosed before approval).
 Linux OpenWhispr amd64 uses the official portable archive: its upstream launcher
 may disable the Chromium sandbox on restricted-userns systems, disclosed before
 approval. No Flatpak or Linux arm64 build is currently published. Zen Linux
-updates through setup and uses a stable personal profile across package generations.
+updates itself after one Update removes its old update policy. It uses a stable
+personal profile across package generations.
 Tailscale uses normal package removal, preserving service configuration and state;
 removing machine-wide owned packages requires the separate removal choice.
 
-VS Code's supported `update.mode: none` preference keeps the application on the
-reviewed installer version. Theme, font and update settings have one owner.
-A bundle that already self-updated stays protected and requires explicit
-replacement approval; changing the preference does not claim changed bytes.
-This application-wide preference can also propagate to other machines through
+VS Code's supported `update.mode` preference is now `default`, so Code can update
+itself. Theme, font and update settings have one owner. On macOS, Update keeps
+the app and Code updates it. On Linux, Update
+keeps an owned Code that is newer than the reviewed pin. This application-wide
+preference can also go to other machines through
 [Settings Sync](https://code.visualstudio.com/docs/configure/settings-sync).
 Exclude `update.mode` from sync in Code if those machines should update separately.
 

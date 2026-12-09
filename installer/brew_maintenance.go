@@ -95,6 +95,11 @@ func (d *BrewDriver) runSavedCommand(ctx context.Context, intent brewIntent, com
 			return err
 		}
 	}
+	if cask, ok := d.CommandCasks[intent.Resource]; ok {
+		if err := d.checkCommandCaskMutation(ctx, intent, cask); err != nil {
+			return err
+		}
+	}
 	if command.Arguments[0] == "uninstall" {
 		// All-version removal retains Homebrew's dependency checks, but bypasses
 		// its pin check. Revalidate classifications and consumers immediately

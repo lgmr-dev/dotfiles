@@ -22,7 +22,6 @@ func configureT3Settings(d *ProfileDriver, folders ConfigFolders, repository str
 	}
 	d.Targets[t3SettingsResource] = []ProfileTarget{{Path: filepath.Join(userdata, "settings.json"), Script: `{
 		"storageCleanup":{"worktreeOnMerge":true,"worktreeOnDelete":true},
-		"enableProviderUpdateChecks":false,
 		"sidebarAutoSettleAfterDays":null,
 		"idleCompaction":"onReturn",
 		"autoResumeLimitedThreads":true,

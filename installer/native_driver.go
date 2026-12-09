@@ -15,6 +15,7 @@ type NativeDriver struct {
 	Archives           *ArchiveDriver
 	Configurations     *ConfigDriver
 	Sentinel           *SentinelDriver
+	NPM                *NpmDriver
 	Desktop            *DesktopDriver
 	Fonts              *FontDriver
 	Profiles           *ProfileDriver
@@ -87,6 +88,9 @@ func (d *NativeDriver) provider(r Resource) (Driver, error) {
 	}
 	if d.Context.OS == "darwin" && r.ID == "tool.zsh" {
 		return macOSZshDriver{}, nil
+	}
+	if d.NPM != nil && r.Bindings[d.Context.OS].Provider == npmProvider {
+		return d.NPM, nil
 	}
 	if r.Bindings[d.Context.OS].Provider == "archive" {
 		return d.Archives, nil

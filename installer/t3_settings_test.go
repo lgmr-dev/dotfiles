@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -79,7 +80,6 @@ func TestT3SettingsOwnTheirFieldsAndWriteARealThemeFile(t *testing.T) {
 		"worktreeOnMerge": true,
 		"worktreeOnDelete": true
 	},
-	"enableProviderUpdateChecks": false,
 	"projectSettingsFolded": true,
 	"sidebarAutoSettleAfterDays": null,
 	"idleCompaction": "onReturn",
@@ -127,5 +127,62 @@ func TestT3SettingsRequireAdoptionOfAPersonalChoice(t *testing.T) {
 	}
 	if _, err := os.Lstat(filepath.Dir(theme)); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("removal left the themes folder that setup created", err)
+	}
+}
+
+func TestUpdateReturnsTheT3ProviderUpdateCheckToItsDefault(t *testing.T) {
+	c, settings, _ := t3SettingsController(t)
+	d := c.Driver.(*ProfileDriver)
+	current := d.Targets[t3SettingsResource][0].Script
+	d.Targets[t3SettingsResource][0].Script = strings.Replace(current, "{", `{"enableProviderUpdateChecks":false,`, 1)
+	original := "{\n  \"projectSettingsFolded\": true\n}\n"
+	writeConfigFixture(t, settings, original)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}})
+	if t3JSON(t, settings)["enableProviderUpdateChecks"] != false {
+		t.Fatal("the earlier recipe did not block T3 provider updates")
+	}
+
+	d.Targets[t3SettingsResource][0].Script = current
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+	values := t3JSON(t, settings)
+	if _, blocked := values["enableProviderUpdateChecks"]; blocked || values["projectSettingsFolded"] != true || values["defaultTheme"] != "rose-pine-moon" {
+		t.Fatal("Update did not return the provider update check to the T3 default", values)
+	}
+	if result, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"}); err != nil || result.Status != "ready" {
+		t.Fatal("T3 settings without the default field are not ready", result, err)
+	}
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
+	if data, err := os.ReadFile(settings); err != nil || string(data) != original {
+		t.Fatalf("removal did not restore the personal T3 settings: %q %v", data, err)
+	}
+}
+
+func TestT3RecipeThatDropsAManagedFieldKeepsItsValue(t *testing.T) {
+	c, d, _ := profileController(t)
+	c.Catalog.Resources = []Resource{
+		{ID: "test", Name: "Test", Capability: true, Requires: []string{t3SettingsResource}},
+		{ID: t3SettingsResource, Name: "T3 settings", Action: "profile", Scope: "user", Requires: []string{t3ThemeResource}},
+		{ID: t3ThemeResource, Name: "T3 theme", Action: "profile", Scope: "user"},
+	}
+	repository, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.Targets = map[string][]ProfileTarget{}
+	configureT3Settings(d, ConfigFolders{Home: c.Home}, repository)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}})
+	target := &d.Targets[t3SettingsResource][0]
+	dropped := strings.Replace(target.Script, `"idleCompaction":"onReturn",`, "", 1)
+	if dropped == target.Script {
+		t.Fatal("the T3 recipe has no idleCompaction field")
+	}
+	target.Script = dropped
+	request := Request{Schema: 1, Mode: "update"}
+	if preview, err := c.Dispatch(context.Background(), request); err == nil {
+		request.ExpectedPlan = preview.Plan.ID
+		_, _ = c.Dispatch(context.Background(), request)
+	}
+	if t3JSON(t, target.Path)["idleCompaction"] != "onReturn" {
+		t.Fatal("a recipe that lost a managed field deleted its value")
 	}
 }

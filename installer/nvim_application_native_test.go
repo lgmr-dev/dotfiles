@@ -281,11 +281,8 @@ func TestNativeNeovimInstalledApplicationLifecycle(t *testing.T) {
 		return ids
 	}
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"codex"}, RemoveShared: sharedRemoval()})
-	codex, err := d.Archives.CommandPath("tool.codex", "codex")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if output := run(codex, "--version"); !strings.Contains(output, d.Archives.Pins["tool.codex"].Version) {
+	codex := agentCommandPath(t, d, "cli.codex", "codex")
+	if output := run(codex, "--version"); !strings.Contains(output, "codex") {
 		t.Fatal("Codex did not survive shared Neovim prerequisite removal", output)
 	}
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{}, RemoveShared: sharedRemoval()})

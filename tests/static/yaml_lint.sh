@@ -3,12 +3,14 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 export REPO_ROOT
 
-files=$(find "$REPO_ROOT" -type f \( -name "*.yml" -o -name "*.yaml" \) -not -path "*/.git/*" -not -path "*/tests/.cache/*" -not -path "$REPO_ROOT/home/*")
-[[ -z "$files" ]] && { echo "no yaml files"; exit 0; }
+files=()
+while IFS= read -r -d '' f; do files+=("$f"); done < <(
+    find "$REPO_ROOT" -type f \( -name "*.yml" -o -name "*.yaml" \) -not -path "*/.git/*" -not -path "*/tests/.cache/*" -not -path "$REPO_ROOT/home/*" -print0
+)
+(( ${#files[@]} == 0 )) && { echo "no yaml files"; exit 0; }
 
 if command -v yamllint >/dev/null 2>&1; then
-    # shellcheck disable=SC2086  # $files is intentionally word-split
-    yamllint -d "{extends: relaxed, rules: {line-length: disable, document-start: disable}}" $files
+    yamllint -d "{extends: relaxed, rules: {line-length: disable, document-start: disable}}" "${files[@]}"
     echo "OK (yamllint)"
     exit 0
 fi

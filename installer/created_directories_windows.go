@@ -10,8 +10,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// RemoveDirectory removes only an empty directory. The caller has already
-// refused reparse points, which RemoveDirectory would unlink as links.
 func removeEmptyDirectory(dir string) (bool, error) {
 	remove := func() error {
 		path, err := windows.UTF16PtrFromString(dir)
@@ -33,8 +31,6 @@ func removeEmptyDirectory(dir string) (bool, error) {
 	return false, err
 }
 
-// removeOwned is os.Remove for an entry of the installer's own verified
-// scratch, such as an emptied operation workspace.
 func removeOwned(path string) error {
 	err := os.Remove(path)
 	if err == nil {
@@ -43,10 +39,6 @@ func removeOwned(path string) error {
 	return retryReadOnlyDirectory(path, err, func() error { return os.Remove(path) })
 }
 
-// OneDrive marks the folders it syncs read-only. Windows refuses to delete a
-// read-only directory, and os.Remove clears that attribute only for files.
-// Clear it on a real directory, retry once, and restore it if the directory
-// survives. Links, writable directories and other refusals keep the error.
 func retryReadOnlyDirectory(path string, err error, remove func() error) error {
 	if !errors.Is(err, windows.ERROR_ACCESS_DENIED) {
 		return err

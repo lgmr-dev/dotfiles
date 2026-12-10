@@ -21,8 +21,6 @@ func TestArchiveLatexConsoleRevisionUpgradesReadableLegacyGeneration(t *testing.
 	if _, err := d.Apply(context.Background(), r, Operation{Action: "install", Observed: before}, receipt); err != nil {
 		t.Fatal(err)
 	}
-	// Model the actual old persisted shape: no console_revision in either the
-	// published version or its matching intent. Payload ownership is unchanged.
 	version, err := d.version(r.ID, receipt.OperationID)
 	if err != nil {
 		t.Fatal(err)

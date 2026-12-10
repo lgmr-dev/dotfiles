@@ -10,9 +10,6 @@ import (
 	"time"
 )
 
-// The public command deliberately rejects a changed plan. A disposable native
-// fixture records a second read-only preview for diagnosis, never approval or
-// an automatic retry. It may differ from the observation at the failed instant.
 func nativeNeovimPlanDiagnostic(t *testing.T, repository, home string, request Request, reviewed Plan, environment ...string) {
 	t.Helper()
 	logPlan := func(label string, plan Plan) {
@@ -42,8 +39,6 @@ func nativeNeovimPlanDiagnostic(t *testing.T, repository, home string, request R
 func TestNativeNeovimPlanDiagnosticOnlyPreviewsOnce(t *testing.T) {
 	home := t.TempDir()
 	source := filepath.Join(home, "fixture.go")
-	// Replace only the external executable. The real test request/environment
-	// boundary must clear approval before the diagnostic reaches this process.
 	program := `package main
 import("encoding/json";"os";"path/filepath")
 func main(){

@@ -1,5 +1,3 @@
--- Leader must be set BEFORE lazy loads any plugin spec, otherwise
--- every plugin keymap that uses <leader> resolves to '\'.
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
@@ -46,17 +44,10 @@ require("lazy").setup({
   install = { missing = not read_only },
   spec = { { import = "plugins" } },
   change_detection = { notify = false },
-  -- Retain final command output/errors without streaming every clone percentage
-  -- through the installer's bounded native-worker reply.
   headless = vim.env.DOTFILES_NVIM_RUNTIME and { process = false, colors = false } or nil,
   performance = {
-    -- vim.loader encodes an entire source path in one filename (NAME_MAX).
-    -- Managed editor runtimes resolve to long version paths even on normal
-    -- startup. Disable optional bytecode caching; plugin lazy loading remains.
     cache = { enabled = false },
     rtp = {
-      -- Netrw stays enabled — it provides :Explore, gx URL-opening,
-      -- and is what `:E` resolves to.
       disabled_plugins = {
         "gzip",
         "tarPlugin",

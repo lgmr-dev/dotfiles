@@ -9,9 +9,6 @@ import (
 	"testing"
 )
 
-// The desktop fixture's PID JSON and visible-window token use the same bounded
-// read-only process boundary. Exercise real encoded PowerShell progress without
-// launching a GUI or relying on a particular module's first-load state.
 func TestDesktopQueryPowerShellProgress(t *testing.T) {
 	name := "pwsh"
 	if runtime.GOOS == "windows" {

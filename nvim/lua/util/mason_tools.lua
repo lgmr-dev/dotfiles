@@ -2,7 +2,6 @@ local M = {}
 
 local function expected_tools()
   local tools = {
-    -- LSP servers
     "lua-language-server",
     "pyright",
     "rust-analyzer",
@@ -11,25 +10,17 @@ local function expected_tools()
     "json-lsp",
     "neocmakelsp",
     "powershell-editor-services",
-    -- Formatters
     "stylua",
     "shfmt",
     "prettier",
     "ruff",
-    -- DAP adapters
     "js-debug-adapter",
   }
 
-  -- The Mason registry publishes clangd for macOS, Windows, and Linux x64,
-  -- but not Linux arm64. Linux installs clangd through APT on every
-  -- supported architecture instead, avoiding platform-dependent ownership.
   if vim.fn.has("linux") ~= 1 then
     table.insert(tools, 2, "clangd")
   end
 
-  -- Windows uses the installer's pinned standalone binaries. Mason's PyPI
-  -- venv recipe cannot install these at managed generation depth with the
-  -- default Windows path policy. POSIX keeps the reviewed Mason providers.
   if vim.fn.has("win32") ~= 1 then
     table.insert(tools, "clang-format")
     table.insert(tools, "gersemi")

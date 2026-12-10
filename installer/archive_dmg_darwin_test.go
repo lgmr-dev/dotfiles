@@ -10,8 +10,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// Apple's tar otherwise synthesizes AppleDouble files for mounted xattrs. The
-// bounded Go reader treats those as real files, breaking sealed app signatures.
 func TestNativeDMGPreservesBundleFilesWithoutSyntheticAppleDouble(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_DESKTOP_ARCHIVES") != "1" {
 		t.Skip("requires an opted-in disposable Mac for a private disk-image mount")
@@ -38,8 +36,6 @@ func TestNativeDMGPreservesBundleFilesWithoutSyntheticAppleDouble(t *testing.T) 
 			}
 		}
 	})
-	// Write inside the mounted fixture: hdiutil -srcfolder itself interprets
-	// ._ names as metadata and would discard this real-file preservation case.
 	bundle := filepath.Join(source, "Fixture.app")
 	for _, name := range []string{"Contents/Resources/note.txt", "Contents/Resources/._actual-file"} {
 		path := filepath.Join(bundle, name)

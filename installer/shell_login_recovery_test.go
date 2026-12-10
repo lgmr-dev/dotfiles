@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// Real controller construction, state, observation and publication; expose only
-// the actual shell integration to avoid installing unrelated native packages.
 func shellLoginControllerFactory(t *testing.T) (string, func() Controller) {
 	t.Helper()
 	if runtime.GOOS == "windows" {
@@ -67,7 +65,6 @@ func TestBashLoginOwnershipSurvivesHigherPriorityPersonalProfile(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// The existing schema-1 baseline is the whole migration contract.
 			var saved profileBaseline
 			if err := Decode(baseline, &saved); err != nil || saved.Schema != 1 {
 				t.Fatal("invalid original schema-1 baseline", err)

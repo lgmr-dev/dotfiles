@@ -183,8 +183,6 @@ func TestProfileRecoversAfterProcessDeathDuringPublication(t *testing.T) {
 					}
 					reapply := Request{Schema: 1, Mode: "apply", Selected: []string{"test"}}
 					if recovery == "restore" && (action == "adopt" || !unpublished && action != "install") {
-						// Restoration preserved the recreated first profile. Replacing
-						// this changed composite resource needs a new explicit choice.
 						reapply.Adopt = []string{"profile.test"}
 					}
 					dispatchApproved(t, c, reapply)
@@ -274,7 +272,6 @@ func TestScopedProfileRestorationRecoversAfterProcessDeath(t *testing.T) {
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
 }
 
-// Kill the actual child after its first physical rename, without provider hooks.
 func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, request Request, watched string, watchedIndex int) {
 	t.Helper()
 	f := profileCrashFixture{c.Home, c.StatePath, c.Source, *c.Catalog, c.Context, *d, request}
@@ -310,16 +307,10 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 			t.Error(err)
 		}
 	})
-	// Observe a real rename; watching the second target guarantees that the
-	// first target already published. The child has no fixture hooks or
-	// publication wrapper. Later targets keep publication in progress;
-	// assert the actual persisted cut after the kill, never assume it.
 	deadline := time.Now().Add(15 * time.Second)
 	moved := false
 	for time.Now().Before(deadline) && !moved {
 		state, err := LoadState(c.StatePath, c.Home)
-		// The observer deliberately races atomic state publication. Retry only
-		// its explicit changed-inode result within the existing deadline.
 		if err != nil && strings.Contains(err.Error(), "installer document changed while opening; retry discovery") {
 			continue
 		}
@@ -329,8 +320,6 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 		if state.Transaction == nil || state.Transaction.InFlight != "profile.test" {
 			continue
 		}
-		// Earlier adoptions deliberately retain previous copies. Watch only
-		// the operation the real engine has just recorded as in flight.
 		operation := state.Receipts["profile.test"].OperationID
 		workspace := profileWorkspace(d.Targets["profile.test"][watchedIndex].Path, operation, watchedIndex)
 		_, err = os.Lstat(filepath.Join(workspace, watched))

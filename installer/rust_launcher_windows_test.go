@@ -51,8 +51,6 @@ func TestWindowsRustLauncherWaitsForChildAfterConsoleInterrupt(t *testing.T) {
 	if err := awaitNativeFile(ready); err != nil {
 		t.Fatal(err)
 	}
-	// Reuse the existing bounded sender, which verifies it attached to exactly
-	// this fixture's private console before generating a console-wide Ctrl-C.
 	sender := exec.CommandContext(ctx, testExecutable, "-test.run=^TestNativeWorkerConsoleSignalSender$")
 	sender.Env = append(os.Environ(), "DOTFILES_NATIVE_CONSOLE_SIGNAL="+strconv.Itoa(command.Process.Pid))
 	sender.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NO_WINDOW}
@@ -70,8 +68,6 @@ func TestWindowsRustLauncherWaitsForChildAfterConsoleInterrupt(t *testing.T) {
 	}
 }
 
-// The controller changes only its new private console's inherited Ctrl-C
-// handling, then starts the real installed-entrypoint binary in that console.
 func TestWindowsRustLauncherConsoleController(t *testing.T) {
 	launcher := os.Getenv("DOTFILES_RUST_CONSOLE_LAUNCHER")
 	if launcher == "" {

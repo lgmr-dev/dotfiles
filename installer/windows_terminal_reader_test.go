@@ -105,8 +105,6 @@ func TestWindowsTerminalReaderSeparatesSliceWindows(t *testing.T) {
 
 func TestWindowsTerminalExtractionAllocationBudget(t *testing.T) {
 	data := terminalReaderFixture(t)
-	// The unchanged recipe used 18,360 allocations before parse reuse and 4,512
-	// afterwards on Go 1.27.1. Leave headroom without accepting the old cost.
 	const maxExtractionAllocations = 10000
 	allocations := testing.AllocsPerRun(3, func() {
 		if _, err := extractWindowsTerminal(data); err != nil {

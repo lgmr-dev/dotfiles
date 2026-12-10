@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// The existing native boundary fixtures persist real provider/engine journals;
-// no Windows package or process is installed by this regression.
 func completedWindowsVendorController(t *testing.T, kind string) (Controller, string, string, string, *int) {
 	t.Helper()
 	var c Controller
@@ -136,7 +134,6 @@ func TestWindowsPowerShellLegacyCompletedLifecycle(t *testing.T) {
 			if err != nil || check.Status != "ready" {
 				t.Fatal("completed legacy receipt blocks check", check, err)
 			}
-			// Re-entering the completed provider operation must only observe it.
 			if _, err := c.Driver.Apply(t.Context(), r, Operation{Action: "install"}, receipt); err != nil {
 				t.Fatal(err)
 			}

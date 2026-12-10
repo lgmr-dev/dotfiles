@@ -6,16 +6,13 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 # shellcheck source=tests/shell/active_fixture.sh
 source "$REPO_ROOT/tests/shell/active_fixture.sh"
 zshrc="$ACTIVE_ZSH"
-# The production composer binds the selected private plugin paths.
 grep -F '__DOTFILES_AUTOSUGGESTIONS=' "$zshrc" >/dev/null
 grep -F '/plugin.zsh-autosuggestions/current/zsh-autosuggestions.zsh' "$zshrc" >/dev/null
 grep -F 'zmodload -i zsh/complist' "$zshrc" >/dev/null \
     || { echo "FAIL: zshrc must load zsh/complist (native menu-select fallback)"; exit 1; }
-# fzf-tab requires zsh's own menu OFF (it draws the menu via fzf).
 grep -F "zstyle ':completion:*' menu no" "$zshrc" >/dev/null \
     || { echo "FAIL: zshrc must set 'menu no' so fzf-tab owns the menu"; exit 1; }
 
-# The selected managed executable initializes zoxide after native completion.
 awk '
     /^[[:space:]]*compinit[[:space:]]/ { compinit_call = NR }
     /zoxide.* init zsh/ { zoxide_line = NR }

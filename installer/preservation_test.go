@@ -8,8 +8,6 @@ import (
 	"testing"
 )
 
-// Model a provider operation with an unintended effect outside its requested
-// resource. It changes real files; the ordinary read-only probe sees the damage.
 type collateralDriver struct {
 	*fileDriver
 	removeNode bool

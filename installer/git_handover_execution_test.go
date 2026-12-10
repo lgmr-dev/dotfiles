@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// Execute must reach providers with the exact plan that was previewed. These
-// regressions approve and execute instead of stopping at preview.
 func executeApproved(t *testing.T, c Controller, request Request) (Plan, Result, error) {
 	t.Helper()
 	preview, err := c.Dispatch(context.Background(), request)
@@ -65,8 +63,6 @@ func TestGitSavedCheckoutTargetCanBeRemoved(t *testing.T) {
 	if err := os.Symlink(filepath.Dir(source), filepath.Dir(target)); err != nil {
 		t.Fatal(err)
 	}
-	// An earlier build bound this redirect without its checkout-overlap check
-	// and published a self-include into the defaults source.
 	earlier := c.Driver.(*NativeDriver)
 	earlier.shellSelection = nil
 	earlier.Profiles.Targets[gitSettingsResource][0].Path = source
@@ -92,7 +88,6 @@ func TestGitSavedCheckoutTargetCanBeRemoved(t *testing.T) {
 	}
 }
 
-// A changed current discovery cannot strand removal of the saved target.
 func TestGitRemovalUsesSavedTargetWhenDiscoveryIsUnusable(t *testing.T) {
 	for _, discovery := range []string{"relative", "dangling"} {
 		t.Run(discovery, func(t *testing.T) {

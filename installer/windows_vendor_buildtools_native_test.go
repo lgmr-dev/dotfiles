@@ -81,8 +81,6 @@ func TestWindowsBuildToolsNativeOwnedLifecycle(t *testing.T) {
 		}
 	})
 	driver.Run = session.run
-	// Match the public dependency order. Installing each vendor in a separate
-	// container missed Build Tools changing the shared runtime's registry views.
 	runtimeDriver := &WindowsVendorDriver{Directory: filepath.Join(root, "runtime"), WorkerDirectory: driver.WorkerDirectory,
 		PowerShell: driver.PowerShell, Pins: map[string]WindowsVendorPin{"tool.vcredist": windowsVendorNativePin()}, Query: queryWindowsVendor, Run: session.run}
 	runtimeResource := Resource{ID: "tool.vcredist", Action: "vcredist", Scope: "machine", Shared: true}

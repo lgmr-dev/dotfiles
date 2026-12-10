@@ -15,8 +15,6 @@ import (
 	"time"
 )
 
-// This covers the plugin/configuration layer against a real tmux executable.
-// Native provisioning of tmux itself is a separate provider acceptance test.
 func TestNativeArchiveTmuxPluginLifecyclePreservesStartupAndSessions(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_ARCHIVES") != "1" || runtime.GOOS == "windows" {
 		t.Skip("requires real POSIX archives and tmux")
@@ -50,9 +48,6 @@ func TestNativeArchiveTmuxPluginLifecyclePreservesStartupAndSessions(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The test's selected capability is the plugin layer, with tmux supplied by
-	// this fixture. Each archive and the real profile publisher still goes
-	// through the controller's production ownership and recovery paths.
 	fixture := &Catalog{Schema: 1, Resources: []Resource{{ID: "plugins", Name: "Plugin layer", Capability: true, Platforms: []string{"darwin", "linux"}, Requires: []string{"tmux.plugins"}}}}
 	for _, id := range []string{"tmux.plugins", "tmux.sensible", "tmux.yank", "tmux.resurrect", "tmux.continuum"} {
 		r, ok := catalog.Resource(id)
@@ -139,9 +134,6 @@ func TestNativeArchiveTmuxPluginLifecyclePreservesStartupAndSessions(t *testing.
 			t.Fatal(err)
 		}
 	}
-	// Re-run the command serialized by tmux's actual save binding through its
-	// own configuration parser; do not bypass a broken binding by invoking the
-	// script with a separately corrected path.
 	command := ""
 	for _, line := range strings.Split(invoke("list-keys", "-T", "prefix"), "\n") {
 		fields := strings.Fields(line)
@@ -183,9 +175,6 @@ func TestNativeArchiveTmuxPluginLifecyclePreservesStartupAndSessions(t *testing.
 		}
 	})
 	invoke("kill-server")
-	// kill-server acknowledges the request before the daemon necessarily exits.
-	// Reconnecting immediately can attach the new-session client to that dying
-	// server. Require actual process exit before proving a fresh startup.
 	deadline = time.Now().Add(5 * time.Second)
 	for {
 		err := server.Signal(syscall.Signal(0))

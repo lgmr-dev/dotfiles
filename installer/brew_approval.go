@@ -8,8 +8,6 @@ import (
 	"slices"
 )
 
-// Bind only owned roots/pool members and their installed consumers. Changes to
-// unrelated packages must not invalidate approval or become removal authority.
 type brewSnapshot struct {
 	Ledger    brewLedger
 	Packages  map[string]nativePackage
@@ -17,8 +15,6 @@ type brewSnapshot struct {
 	Keep      []string
 }
 
-// Only the mutation controller reads/writes this session value. Preview derives
-// independent snapshots and never changes the approval shared by selection clones.
 type brewApproval struct{ expected string }
 
 func brewProviderSnapshot(state brewLedger, installed map[string]nativePackage, keep []string) brewSnapshot {
@@ -150,9 +146,6 @@ func (d *BrewDriver) acceptMutation(ctx context.Context, before brewSnapshot, op
 	}
 	changed := map[string]bool{name: true}
 	if intent.Action == "remove" && !cask {
-		// Removal also relinquishes pool entries already absent, manually
-		// promoted or replaced before this approved operation. This changes
-		// only our ledger; their native packages are never removal targets.
 		for name, owned := range before.Ledger.Pool {
 			pkg, present := before.Packages[name]
 			if !present || pkg.Source != owned.Source || !pkg.Automatic {
@@ -191,8 +184,6 @@ func (d *BrewDriver) acceptMutation(ctx context.Context, before brewSnapshot, op
 	return err
 }
 
-// Resource observations carry the scoped inventory digest. There are no
-// additional catalog members to discover from arbitrary native packages.
 func (d *NativeDriver) ObserveInventory(context.Context, *Catalog, Context, State) (map[string]Observation, error) {
 	return map[string]Observation{}, nil
 }

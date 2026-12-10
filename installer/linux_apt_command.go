@@ -10,7 +10,6 @@ import (
 	"strings"
 )
 
-// The refresh recipe saved before 2026-10-24.
 var linuxAPTStrictRefresh = []string{"-o", "APT::Update::Error-Mode=any", "update"}
 
 func (d *LinuxAPTDriver) command(intent linuxAPTIntent, index int, kind string, input []byte, arguments []string) (nativeCommand, error) {
@@ -29,10 +28,6 @@ func (d *LinuxAPTDriver) command(intent linuxAPTIntent, index int, kind string, 
 			return nativeCommand{}, errors.New("invalid APT repository refresh")
 		}
 		program = d.Location.APTGet
-		// Plain apt-get update (owner decision 2026-10-24): a source that fails
-		// only with a warning keeps its previously verified lists, so an expired
-		// third-party key no longer blocks every install; errors still fail.
-		// Saved strict commands stay valid and are re-run unchanged.
 		args = []string{"update"}
 		if slices.Equal(arguments, linuxAPTStrictRefresh) {
 			args = slices.Clone(linuxAPTStrictRefresh)
@@ -53,14 +48,9 @@ func (d *LinuxAPTDriver) command(intent linuxAPTIntent, index int, kind string, 
 		if reinstall {
 			args = append(args, "--reinstall")
 		} else if intent.Action == "install" {
-			// If an outside installer wins the package-manager lock after our
-			// final observation, never upgrade its newly appeared root.
 			args = append(args, "--no-upgrade")
 		}
 		if intent.PreserveAutomatic {
-			// --mark-auto preserves an upgrading root; --only-upgrade also
-			// prevents TryToInstall from promoting an already-current root.
-			// Both are limited to a proved, already installed automatic root.
 			args = append(args, "--mark-auto", "--only-upgrade")
 		}
 		packageInput := intent.Package
@@ -180,7 +170,6 @@ func (d *LinuxAPTDriver) prepareDispatch(ctx context.Context, intent linuxAPTInt
 			return err
 		}
 	}
-	// Authentication may take time; recheck package protection afterwards.
 	return d.validateDispatch(ctx, intent, saved)
 }
 
@@ -226,8 +215,6 @@ func (d *LinuxAPTDriver) verifyCompletion(intent linuxAPTIntent) error {
 	return nil
 }
 
-// Recheck the native classification just before dispatch. In particular dpkg
-// itself does not treat apt-mark manual promotion as a dependency constraint.
 func (d *LinuxAPTDriver) validateDispatch(ctx context.Context, intent linuxAPTIntent, saved linuxAPTCommand) error {
 	if saved.Kind == "restore" {
 		names := []string{}

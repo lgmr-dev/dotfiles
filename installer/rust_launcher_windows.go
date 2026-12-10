@@ -7,8 +7,6 @@ import (
 	"strings"
 )
 
-// RunWindowsRustLauncher recognizes only the three fixed prepared entrypoints.
-// Normal installer invocation never takes this path. No shell or worker runs.
 func RunWindowsRustLauncher() (handled bool, exitCode int) {
 	executable, err := os.Executable()
 	if err != nil || rustOriginalCommand(filepath.Base(executable)) == "" {

@@ -7,8 +7,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Read the actual native system directory, not a caller-supplied PATH or
-// SystemRoot environment override. Windows PowerShell is an OS component.
 func DiscoverWindowsPowerShell() (string, error) {
 	directory, err := windows.GetSystemDirectory()
 	if err != nil {

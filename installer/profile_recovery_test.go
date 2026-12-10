@@ -10,9 +10,6 @@ import (
 	"testing"
 )
 
-// The boundary returns an error only after the actual filesystem provider has
-// published. Saved-shape cases below move the same real files back to each
-// interruption boundary; no planner or publication function is mocked.
 type profileUnrecordedPublication struct{ Driver }
 
 func (d profileUnrecordedPublication) Apply(ctx context.Context, r Resource, op Operation, receipt Receipt) (Observation, error) {

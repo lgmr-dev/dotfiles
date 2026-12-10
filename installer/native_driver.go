@@ -7,8 +7,6 @@ import (
 	"slices"
 )
 
-// NativeDriver routes one catalog resource to one provider. It has no fallback
-// cascade: a missing route is an error before approval or any mutation.
 type NativeDriver struct {
 	Catalog            *Catalog
 	Context            Context
@@ -34,11 +32,9 @@ type NativeDriver struct {
 	AppleCLT           *AppleCLTDriver
 	LinuxClipboard     LinuxClipboardCapability
 	StatePath          string
-	// Elevation is the interactive entrypoint's foreground sudo session.
-	// Machine requests leave it nil.
-	Elevation      func(context.Context) (func() error, error)
-	shellSelection func([]string, Receipt) (*ProfileDriver, error)
-	session        *nativeSession
+	Elevation          func(context.Context) (func() error, error)
+	shellSelection     func([]string, Receipt) (*ProfileDriver, error)
+	session            *nativeSession
 }
 
 func (d *NativeDriver) provider(r Resource) (Driver, error) {
@@ -187,8 +183,6 @@ func (d *NativeDriver) RestoreResource(ctx context.Context, id string, observed 
 	return restore.RestoreResource(ctx, id, observed, receipt)
 }
 
-// Recovery routes from saved provider identity, never today's catalog. The
-// selected adapter independently validates the journal against this receipt.
 func (d *NativeDriver) restoreProvider(id string, receipt Receipt) (ResourceRestoreDriver, error) {
 	provider := receipt.Before.Provider
 	if provider == "" {
@@ -242,8 +236,6 @@ func (d *NativeDriver) FinishTransaction(ctx context.Context, plan Plan, receipt
 	return report, nil
 }
 
-// ForSelection returns a per-request adapter; previews never mutate shared
-// driver state, including concurrent first-run previews before a lock exists.
 func (d *NativeDriver) ForSelection(wanted []string, state State) (Driver, error) {
 	clone := *d
 	if d.shellSelection != nil {
@@ -261,7 +253,6 @@ func (d *NativeDriver) ForSelection(wanted []string, state State) (Driver, error
 		clone.Profiles = &profiles
 	}
 	if d.Sentinel != nil {
-		// A CLI that this selection installs makes its agent a host.
 		sentinel := *d.Sentinel
 		sentinel.Selected = slices.Clone(wanted)
 		clone.Sentinel = &sentinel

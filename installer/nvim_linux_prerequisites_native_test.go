@@ -8,9 +8,6 @@ import (
 	"testing"
 )
 
-// Fresh Debian/Ubuntu acceptance must reach the existing complete Neovim
-// lifecycle with neither download nor ZIP extraction tools already installed.
-// It never removes packages to manufacture an absent baseline.
 func requireFreshLinuxMasonPrerequisitesAbsent(t *testing.T) {
 	t.Helper()
 	if runtime.GOOS != "linux" || os.Getenv("DOTFILES_TEST_LINUX_FRESH") != "1" {

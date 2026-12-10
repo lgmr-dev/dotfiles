@@ -10,9 +10,6 @@ import (
 	"testing"
 )
 
-// Interrupt at the provider/engine boundary, after real native publication but
-// before the engine records completion. Rewound positions below are persisted
-// rename cuts; separate subprocess tests exercise actual process termination.
 type interruptedConfigDriver struct{ *ConfigDriver }
 
 func (d interruptedConfigDriver) Apply(ctx context.Context, r Resource, op Operation, receipt Receipt) (Observation, error) {

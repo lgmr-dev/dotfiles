@@ -14,8 +14,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Test consumers must reap their own helpers before private home removal.
-// Assignment at creation avoids the child-spawn race after Cmd.Start.
 func startAgentCLI(ctx context.Context, cmd *exec.Cmd) (_ *agentCLIProcess, result error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -35,7 +33,6 @@ func startAgentCLI(ctx context.Context, cmd *exec.Cmd) (_ *agentCLIProcess, resu
 			return nil, err
 		}
 	}
-	// Cmd.Environ preserves Go's case-insensitive, last-value-wins behavior.
 	environment := cmd.Environ()
 	for _, entry := range environment {
 		if strings.ContainsRune(entry, 0) {
@@ -149,7 +146,6 @@ func startAgentCLI(ctx context.Context, cmd *exec.Cmd) (_ *agentCLIProcess, resu
 				break
 			}
 		}
-		// Await exact private job handles, including helpers retaining pipes/CWD.
 		cleanupErr := stopBuildToolsQueryJob(job)
 		status, rootErr := windows.WaitForSingleObject(process.Process, 2000)
 		if rootErr == nil && status != windows.WAIT_OBJECT_0 {

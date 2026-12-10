@@ -11,9 +11,6 @@ import (
 	"unicode/utf8"
 )
 
-// Profile blocks own only their delimited bytes. Everything outside a block,
-// including the original BOM, line endings and missing final newline, survives.
-// UTF-16 profiles are common in Windows PowerShell 5.1.
 func profileEncoding(data []byte) (func(string) []byte, string, error) {
 	encode := func(s string) []byte { return []byte(s) }
 	if bytes.HasPrefix(data, []byte{0xff, 0xfe}) || bytes.HasPrefix(data, []byte{0xfe, 0xff}) {
@@ -54,8 +51,6 @@ func profileEncoding(data []byte) (func(string) []byte, string, error) {
 	return encode, newline, nil
 }
 
-// Saved blocks omit their full file's BOM. Recognize only a marked UTF-16
-// fragment here; readProfile still requires a BOM on full UTF-16 files.
 func markedProfileEncoding(data []byte, begin string) (func(string) []byte, bool, error) {
 	encode, _, err := profileEncoding(data)
 	if err == nil {
@@ -76,17 +71,11 @@ func markedProfileEncoding(data []byte, begin string) (func(string) []byte, bool
 	return nil, false, err
 }
 
-// The leading newline belongs to the block. Removing a block from a file which
-// originally ended without a newline therefore restores the exact original.
 func profileBlock(data []byte, id string) (start, end int, err error) {
 	start, end, _, err = profileBlockBounds(data, id)
 	return start, end, err
 }
 
-// A block that opens its file can lose that leading newline: formatters drop a
-// file's leading blank lines (Neovim runs shfmt when saving a zsh profile).
-// The block is still found; missing is the lost newline, so the block's bytes
-// still equal the ones that were written.
 func profileBlockBounds(data []byte, id string) (start, end int, missing []byte, err error) {
 	if id == gitSettingsResource {
 		if err := validateGitEncoding(data); err != nil {
@@ -204,7 +193,6 @@ func replaceProfileBlock(data []byte, id string, replacement []byte, fields ...s
 	}
 	if start < 0 {
 		if id == gitSettingsResource {
-			// Git accepts a UTF-8 BOM only at the beginning of the file.
 			prefix := 0
 			if bytes.HasPrefix(data, []byte{0xef, 0xbb, 0xbf}) {
 				prefix = 3

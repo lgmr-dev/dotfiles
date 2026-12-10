@@ -8,8 +8,6 @@ import (
 	"testing"
 )
 
-// Ordinary Windows coverage uses the real system PowerShell 5.1/COM boundary.
-// It creates only private .lnk files, never a real Start menu entry or process.
 func TestDesktopShortcutNativePowerShell51COMPublication(t *testing.T) {
 	c, d, destination, _, _ := shortcutFixture(t)
 	var err error

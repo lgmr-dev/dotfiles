@@ -133,8 +133,6 @@ func TestLinuxAPTLegacyPendingInventoryWithoutAbsentReferencesStillRecovers(t *t
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Older inventories discarded both absent names. The saved command and
-	// operation-specific introduction evidence remain unchanged.
 	before := intent.Before[browser.Name]
 	before.Dependencies = nil
 	intent.Before[browser.Name] = before

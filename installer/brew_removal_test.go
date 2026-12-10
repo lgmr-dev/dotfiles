@@ -15,8 +15,6 @@ func TestBrewRemovalDeletesRetainedVersionsAndPreservesOutsideConsumers(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Homebrew keeps older kegs when automatic cleanup is disabled. Its ordinary
-	// uninstall removes only the active keg; --force selects all formula kegs.
 	root := installed["first"]
 	root.Version = "1.0,2.0"
 	installed["first"] = root
@@ -135,8 +133,6 @@ func TestBrewRemovalReportsOnlySurvivingIncidentalPackages(t *testing.T) {
 				t.Fatal(err)
 			}
 			if change == "subsequently-removed" {
-				// Exercise the persisted report shape independently of creation;
-				// an older completed receipt can outlive its retained package.
 				intent, err := d.intent(receipt.OperationID)
 				if err != nil {
 					t.Fatal(err)
@@ -160,8 +156,6 @@ func TestBrewRemovalReportsOnlySurvivingIncidentalPackages(t *testing.T) {
 			if err != nil || owned != (change == "outside-consumer" || change == "pin") {
 				t.Fatal("pool did not preserve or relinquish the dependency's current ownership", state.Pool, err)
 			}
-			// Model death after ledger publication but before the final completed
-			// intent: disclosure was durable first and must survive recovery.
 			intent, err := d.intent(receipt.OperationID)
 			if err != nil {
 				t.Fatal(err)

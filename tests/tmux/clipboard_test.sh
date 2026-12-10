@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Exercise actual tmux bindings with installed helpers and different sessions.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 tmux_binary="$(command -v tmux || true)"

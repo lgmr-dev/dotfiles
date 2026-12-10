@@ -8,8 +8,6 @@ import (
 	"testing"
 )
 
-// Only called after native acceptance fails. Never dump the settings document:
-// personal profiles and unrelated fields are outside this fixed projection.
 func windowsTerminalManagedDiff(before, after []byte) ([]string, error) {
 	values := []map[string]windowsTerminalCanonicalValue{}
 	for _, data := range [][]byte{before, after} {

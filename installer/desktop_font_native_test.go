@@ -13,9 +13,6 @@ import (
 	"time"
 )
 
-// The Linux option uses a private fontconfig file, home, data and cache directory;
-// it never updates the caller's font configuration or font cache. macOS/Windows
-// activation is permitted only in explicitly opted-in disposable hosted jobs.
 func TestNativeFontInstallConsumeRemove(t *testing.T) {
 	privateLinux := runtime.GOOS == "linux" && os.Getenv("DOTFILES_NATIVE_FONT_PRIVATE_LINUX") == "1"
 	hosted := os.Getenv("GITHUB_ACTIONS") == "true" && os.Getenv("RUNNER_ENVIRONMENT") == "github-hosted" && os.Getenv("DOTFILES_NATIVE_DESKTOP_FONTS") == "1"

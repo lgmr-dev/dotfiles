@@ -25,10 +25,6 @@ func brewShortName(full string) (string, error) {
 	return parts[len(parts)-1], nil
 }
 
-// Read the manager's installed inventory, including cask consumers. Unknown
-// native JSON fields are allowed: this is Homebrew's public v2 format, not our
-// persisted schema. Missing runtime metadata is resolved through Homebrew's own
-// installed-dependency query, never a guessed current formula dependency list.
 func brewInventory(ctx context.Context, run nativeCommandRunner) (map[string]nativePackage, error) {
 	data, err := run(ctx, false, "brew", nil, "info", "--json=v2", "--installed")
 	if err != nil {
@@ -69,8 +65,6 @@ func brewInventory(ctx context.Context, run nativeCommandRunner) (map[string]nat
 	}
 	installed := map[string]nativePackage{}
 	queryDependencies := func(kind, name string) ([]string, error) {
-		// --direct selects declared formula metadata instead of actual runtime
-		// dependencies. Keep Homebrew's runtime mode, including transitive edges.
 		data, err := run(ctx, false, "brew", nil, "deps", "--installed", "--"+kind, name)
 		if err != nil {
 			return nil, fmt.Errorf("inspect installed dependencies of %s: %w", name, err)

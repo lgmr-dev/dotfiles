@@ -63,9 +63,6 @@ func appleCLTNativeSnapshot(t *testing.T, ctx context.Context, path, destination
 		} else if err != nil {
 			t.Fatal(err)
 		}
-		// Only the fixed representative file is read, bounded by its observed
-		// size. Native compiler binaries can exceed a configuration-size cap;
-		// snapshotTree still streams the hash and rejects concurrent changes.
 		snapshot, err := snapshotTree(file, info.Size(), 1)
 		if err != nil {
 			t.Fatal(file, err)
@@ -93,8 +90,6 @@ func appleCLTNativeReceipts(t *testing.T, ctx context.Context) []string {
 	return sortedUnique(ids)
 }
 
-// Runs before the fixture moves tools. The real selected tools must be reused
-// and direct Apply must refuse them without dispatching a native mutation.
 func TestNativeAppleCLTPreinstalledReuse(t *testing.T) {
 	baseline := appleCLTNativeGuard(t)
 	ctx := context.Background()

@@ -12,8 +12,6 @@ import (
 	"strings"
 )
 
-// Only this reviewed app recipe is connected in production. Version and bundle
-// bytes are deliberately not ownership identities: vendor updates replace them.
 type brewCaskSpec struct {
 	Name                                           string
 	Application, UserApplication, Caskroom, Binary string
@@ -63,8 +61,6 @@ func (s brewCaskSpec) arguments(action, token string) []string {
 		if action == "repair" {
 			verb = "reinstall"
 		}
-		// The browser is a GUI app. Avoid claiming a shared command wrapper;
-		// uninstall still needs the explicit binary collision guard below.
 		return []string{verb, "--cask", "--appdir=" + filepath.Dir(s.Application), "--no-binaries", "--require-sha", token}
 	case "remove":
 		return []string{"uninstall", "--cask", token}
@@ -108,10 +104,6 @@ func (d *BrewDriver) caskIdentity(ctx context.Context, s brewCaskSpec, path stri
 	if err != nil || bound != path {
 		return true, false, errors.Join(errors.New("application parent was redirected"), err)
 	}
-	// Apple's codesign(1) separates sealed-symlink validation from optional
-	// sideband rejection. Official DMGs may retain Finder metadata; it is not
-	// executable identity. Keep all signature/resource and symlink checks without
-	// rewriting attributes, clearing quarantine or re-signing the vendor bundle.
 	_, err = d.Query(ctx, false, "/usr/bin/codesign", nil, "--verify", "--deep", "--strict=symlinks", "-R", "="+s.Requirement, path)
 	if err == nil {
 		return true, true, nil
@@ -144,8 +136,6 @@ func (d *BrewDriver) observeCask(ctx context.Context, r Resource, o Observation,
 		return unknown(err)
 	}
 	if !present && !owned {
-		// Reuse an authentic real user bundle even when Homebrew already records
-		// it at a user appdir. Never acquire its receipt or a symlinked launcher.
 		info, statErr := os.Lstat(s.UserApplication)
 		if statErr == nil && info.IsDir() {
 			_, healthy, err = d.caskIdentity(ctx, s, s.UserApplication)
@@ -194,9 +184,6 @@ func (d *BrewDriver) observeCask(ctx context.Context, r Resource, o Observation,
 	return o, err
 }
 
-// Inspect both current public metadata and the installed uninstall recipe.
-// Homebrew loads the latter for Remove/Reinstall; current API data alone cannot
-// constrain the files or hooks in that saved recipe.
 type brewApplicationMetadata struct {
 	Token       string                       `json:"token"`
 	FullToken   string                       `json:"full_token"`
@@ -249,7 +236,6 @@ func validateCaskArtifacts(artifacts []map[string]json.RawMessage, s brewCaskSpe
 		case "command_wrapper":
 			expected = []any{token, map[string]string{"executable": "$APPDIR/" + filepath.Base(s.Application) + "/Contents/MacOS/" + token}}
 		case "zap":
-			// Zap is never dispatched. No code artifacts are accepted here.
 			var zap []map[string]json.RawMessage
 			if json.Unmarshal(artifact[kind], &zap) != nil {
 				return errors.New("invalid unused zap metadata")
@@ -269,8 +255,6 @@ func validateCaskArtifacts(artifacts []map[string]json.RawMessage, s brewCaskSpe
 		if json.Unmarshal(artifact[kind], &actual) != nil {
 			return errors.New("invalid native app artifact")
 		}
-		// brew info expands API path variables; installed receipt artifacts also
-		// use physical paths. Both must resolve to this exact reviewed target.
 		if kind == "command_wrapper" {
 			expanded := []any{token, map[string]string{"executable": filepath.Join(s.Application, "Contents", "MacOS", token)}}
 			x, _ := json.Marshal(expanded)
@@ -353,8 +337,6 @@ func (d *BrewDriver) caskInstalledRecipe(s brewCaskSpec, token string) error {
 	if len(compact) != 0 {
 		return validateCaskMetadata(data, s, token, true)
 	}
-	// Homebrew 7 stores only URL overrides in Casks/token.json (empty for Zen).
-	// The exact removal artifacts and source live in the native tab receipt.
 	receiptPath := filepath.Join(root, "INSTALL_RECEIPT.json")
 	data, err = readDocument(receiptPath)
 	if err != nil {
@@ -433,9 +415,6 @@ func (d *BrewDriver) checkCaskMutation(ctx context.Context, intent brewIntent, s
 	return validateCaskMetadata(doc.Casks[0], s, intent.Package, false)
 }
 
-// Homebrew's own running-application test, with static JXA source. The bundle
-// identifier is data in argv; an application LaunchServices cannot resolve is
-// not running.
 const macApplicationScript = `'use strict';
 ObjC.import('AppKit')
 function run(argv) {

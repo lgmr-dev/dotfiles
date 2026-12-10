@@ -62,8 +62,6 @@ func (d *NvimSyncDriver) remove(ctx context.Context, r Resource, receipt Receipt
 	return d.Observe(ctx, r, receipt)
 }
 
-// Reuse the existing bounded per-entry deletion primitive. The original phase
-// manifest remains durable across partial deletion; it never acquires new files.
 func (d *NvimSyncDriver) FinishTransaction(ctx context.Context, plan Plan, receipts map[string]Receipt) (map[string][]string, error) {
 	report := map[string][]string{}
 	receipt, ok := receipts["nvim.sync"]
@@ -106,8 +104,6 @@ func (d *NvimSyncDriver) FinishTransaction(ctx context.Context, plan Plan, recei
 		}
 		report["nvim.sync"] = append(report["nvim.sync"], intent.Preserved...)
 		if !intent.Complete {
-			// Abandonment grants no deletion authority over this stage.
-			// Preserve it and its journal unchanged, including publication links.
 			publication := archiveIntent{Resource: "nvim.sync", Operation: operation}
 			for _, path := range []string{d.intentPath(operation), d.payload(operation), d.links().linkWorkspace(publication, "previous"), d.links().linkWorkspace(publication, "next")} {
 				if _, err := os.Lstat(path); err == nil {
@@ -152,8 +148,6 @@ func (d *NvimSyncDriver) FinishTransaction(ctx context.Context, plan Plan, recei
 		if err := errors.Join(cleanupErr, d.save(intent)); err != nil {
 			return report, err
 		}
-		// Empty generation directories carry no personal state. Nonempty ones
-		// contain preserved additions and are left in place without recursion.
 		remaining, err := os.ReadDir(filepath.Dir(d.payload(operation)))
 		if err == nil && len(remaining) == 0 {
 			err = os.Remove(filepath.Dir(d.payload(operation)))

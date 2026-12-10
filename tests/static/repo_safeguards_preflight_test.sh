@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# The mock gh command is invoked indirectly by the production script.
 # shellcheck disable=SC2034,SC2317,SC2329
 set -euo pipefail
 
@@ -88,8 +87,6 @@ make_state() {
     ' "$fixture/.github/rulesets/main-integrity.json" > "$state/integrity.json"
     cp "$fixture/.github/rulesets/main-review.json" "$state/review.json"
     cp "$fixture/.github/rulesets/main-owner-updates.json" "$state/owner.json"
-    # Live GitHub GETs include this default restriction independently of the
-    # checked-in source. Keep the boundary fixture honest if the source omits it.
     for policy in integrity review; do
         jq '(.rules[] | select(.type == "pull_request").parameters.require_extra_approval_for_unattributed_changes) = true' \
             "$state/$policy.json" > "$state/$policy.tmp"
@@ -900,9 +897,6 @@ run_safeguards "$state" "$mutation_log" --restore "$recovery_snapshot" >/dev/nul
 jq -e '.sha_pinning_required == true' "$state/actions.json" >/dev/null
 echo "ok  : rollback failure is explicit and the retained snapshot recovers on retry"
 
-# A stored schema-1 transaction against the historical schema-2 check policy
-# remains restorable after the new runtime policy ships. The committed
-# historical policy also predates the extra-approval field.
 historical_snapshot="$WORK/historical-snapshot"
 cp -R "$snapshot" "$historical_snapshot"
 cp "$REPO_ROOT/tests/static/fixtures/check-identities-v2.json" "$fixture/.github/check-identities.json"

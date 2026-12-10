@@ -7,8 +7,6 @@ import json
 from pathlib import Path
 import sys
 
-# The reviewed recipe uses full-line comments; installed JSONC is handled by
-# the Go scoped-settings parser and its independent lifecycle tests.
 source = Path(sys.argv[1]).read_text()
 settings = json.loads("\n".join(line for line in source.splitlines() if not line.lstrip().startswith("//")))
 bindings = {}

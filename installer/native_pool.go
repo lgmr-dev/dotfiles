@@ -6,29 +6,17 @@ import (
 	"slices"
 )
 
-// Native managers provide these observations. Dependencies name installed
-// runtime consumers' actual requirements, including virtual/capability
-// resolution where the manager uses them. This is not a package version solver.
 type nativePackage struct {
-	Name      string
-	Version   string
-	Automatic bool
-	Held      bool
-	// Omit the new native protection flag when false so legacy saved package
-	// identities remain stable; current observation always governs removal.
+	Name         string
+	Version      string
+	Automatic    bool
+	Held         bool
 	Protected    bool `json:",omitempty"`
 	Healthy      bool
 	Source       string
 	Dependencies []string
 }
 
-// nativeRemovalCandidates narrows an already approved attributable pool. The
-// native manager still refuses dependency-breaking removal at execution: this
-// snapshot never authorizes dependency-check bypass, cascading removal or
-// autoremove. Homebrew's formula-only --force means all installed versions;
-// its separate --ignore-dependencies bypass is forbidden.
-// Keep includes selected roots even when another operation introduced them as
-// incidental dependencies. A manually promoted incidental is no longer ours.
 func nativeRemovalCandidates(roots, pool, keep []string, installed map[string]nativePackage) ([]string, map[string][]string, error) {
 	candidates, protected, err := nativePoolCandidates(roots, pool, keep, installed)
 	if err != nil {
@@ -42,8 +30,6 @@ func nativeRemovalCandidates(roots, pool, keep []string, installed map[string]na
 	return candidates, protected, nil
 }
 
-// nativePoolCandidates also permits retained roots: callers must prove their
-// original manual classification and retain ownership of protected packages.
 func nativePoolCandidates(roots, pool, keep []string, installed map[string]nativePackage) ([]string, map[string][]string, error) {
 	wanted := map[string]bool{}
 	for _, name := range append(slices.Clone(pool), roots...) {
@@ -59,8 +45,6 @@ func nativePoolCandidates(roots, pool, keep []string, installed map[string]nativ
 		}
 		wanted[name] = true
 	}
-	// Iteration handles chains and cycles without maintaining reference counts.
-	// Removing one candidate from the set may protect its dependencies too.
 	protected := map[string][]string{}
 	for changed := true; changed; {
 		changed = false
@@ -80,7 +64,6 @@ func nativePoolCandidates(roots, pool, keep []string, installed map[string]nativ
 			}
 		}
 	}
-	// Report every immediate outside consumer, independent of map iteration order.
 	for name := range protected {
 		consumers := []string{}
 		for consumer, pkg := range installed {

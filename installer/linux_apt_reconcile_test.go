@@ -193,8 +193,6 @@ func TestLinuxAPTRetryPersistsRecoveredDeferredRemovalWhenRetained(t *testing.T)
 	if len(checkpoint) == 0 {
 		t.Fatal("native process boundary did not capture durable removal intent")
 	}
-	// Model a crash after the real provider's completion but before the executor
-	// saves its receipt. Keep every APT journal and ledger produced by Remove.
 	if err := os.WriteFile(c.StatePath, checkpoint, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -263,8 +261,6 @@ func TestLinuxAPTAutoPreservationDoesNotPreventMissingOrPartialRepair(t *testing
 				pkg.Healthy = false
 				f.installed[pkg.Name] = pkg
 			}
-			// Native boundaries model dpkg's successful configuration of the
-			// already unpacked package without requiring a version change.
 			run := f.driver.Run
 			f.driver.Run = func(ctx context.Context, command nativeCommand) ([]byte, error) {
 				out, err := run(ctx, command)

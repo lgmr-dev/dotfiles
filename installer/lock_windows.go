@@ -43,10 +43,6 @@ func lockFile(directory string, create bool) (func() error, error) {
 	return func() error { return windows.CloseHandle(handle) }, nil
 }
 
-// Root.Rename uses FileRenameInformationEx with POSIX replacement semantics on
-// Windows. MoveFileEx cannot replace an open destination even when a preview
-// shares delete access. Flush both the staged data (saveDocument) and the
-// published file; return every publication/flush failure to the journal caller.
 func publishState(from, to string) (result error) {
 	if filepath.Dir(from) != filepath.Dir(to) {
 		return errors.New("state publication must stay in one directory")

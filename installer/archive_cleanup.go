@@ -19,9 +19,6 @@ func (d *ArchiveDriver) cleanupPath(id, generation string) string {
 	return filepath.Join(d.resourceDirectory(id), "cleanup", generation+".json")
 }
 
-// A cleanup document keeps the publication proof after version.json itself is
-// deleted. The same entry list resumes partial deletion without treating a
-// locked file as personal data or granting authority over later user edits.
 func (d *ArchiveDriver) cleanGeneration(id, generation string) ([]string, error) {
 	path := d.versionDirectory(id, generation)
 	if !operationID.MatchString(generation) {

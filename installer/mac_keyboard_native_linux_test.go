@@ -20,7 +20,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// Linux input event codes (include/uapi/linux/input-event-codes.h).
 var linuxKeyCodes = map[string]uint16{
 	"Esc": 1, "1": 2, "2": 3, "3": 4, "4": 5, "5": 6, "6": 7, "7": 8, "8": 9, "9": 10, "0": 11, "Minus": 12, "Equal": 13,
 	"Backspace": 14, "Tab": 15, "Q": 16, "W": 17, "E": 18, "R": 19, "T": 20, "Y": 21, "U": 22, "I": 23, "O": 24, "P": 25,
@@ -44,7 +43,6 @@ func linuxKeyName(code uint16) string {
 	return fmt.Sprintf("code%d", code)
 }
 
-// The physical keys of a Mac-layout keyboard in its Linux mode.
 var macPhysical = map[string]string{"cmd": "LeftAlt", "opt": "LeftMeta", "ropt": "RightMeta", "ctrl": "LeftCtrl", "shift": "LeftShift"}
 
 type uinputKeyboard struct {
@@ -68,10 +66,9 @@ func newUinputKeyboard(t *testing.T, name string) *uinputKeyboard {
 			t.Fatal(err)
 		}
 	}
-	// Legacy struct uinput_user_dev: name, input_id, ff_effects_max, 4x64 absolute axes.
 	device := make([]byte, 80+8+4+4*64*4)
 	copy(device, name)
-	binary.LittleEndian.PutUint16(device[80:], 0x03) // BUS_USB
+	binary.LittleEndian.PutUint16(device[80:], 0x03)
 	binary.LittleEndian.PutUint16(device[82:], 0x1209)
 	binary.LittleEndian.PutUint16(device[84:], 0x0001)
 	binary.LittleEndian.PutUint16(device[86:], 1)
@@ -89,17 +86,15 @@ func newUinputKeyboard(t *testing.T, name string) *uinputKeyboard {
 func (k *uinputKeyboard) emit(t *testing.T, code uint16, value int32) {
 	t.Helper()
 	event := make([]byte, 48)
-	binary.LittleEndian.PutUint16(event[16:], 1) // EV_KEY
+	binary.LittleEndian.PutUint16(event[16:], 1)
 	binary.LittleEndian.PutUint16(event[18:], code)
 	binary.LittleEndian.PutUint32(event[20:], uint32(value))
-	// EV_SYN/SYN_REPORT follows in the second 24-byte record.
 	if _, err := k.file.Write(event); err != nil {
 		t.Fatal(err)
 	}
 	time.Sleep(k.delay)
 }
 
-// press holds the given physical keys in order, then releases them in reverse.
 func (k *uinputKeyboard) press(t *testing.T, keys ...string) {
 	t.Helper()
 	codes := []uint16{}
@@ -124,7 +119,6 @@ type evdevEvent struct {
 	Value      int32
 }
 
-// outputEvents reads the remapper's virtual keyboard.
 func outputEvents(t *testing.T, path string) <-chan evdevEvent {
 	t.Helper()
 	f, err := os.Open(path)
@@ -146,10 +140,6 @@ func outputEvents(t *testing.T, path string) <-chan evdevEvent {
 	return events
 }
 
-// combos turns output key events into the shortcuts an application receives:
-// each non-modifier press with the modifiers then held, and Super taps. A tap
-// names the modifiers held when Super went down: GNOME opens its overview only
-// for a bare tap:Super.
 func combos(events []evdevEvent) ([]string, map[uint16]bool) {
 	held, result := map[uint16]bool{}, []string{}
 	names := func() []string {
@@ -279,7 +269,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	d.session.Start = func(context.Context) (*nativeWorkerClient, error) { return workerFixture(d.session.Directory) }
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"mac-keyboard"}})
 
-	// The rule: exact operation-named bytes, root-owned, accepted by udev.
 	state, err := LoadState(c.StatePath, home)
 	if err != nil {
 		t.Fatal(err)
@@ -292,7 +281,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	if output, err := exec.CommandContext(ctx, tools["udevadm"], "verify", keyboardAccessRules).CombinedOutput(); err != nil {
 		t.Fatal("udev rejects the rule", err, nativeDiagnostic(output))
 	}
-	// The configuration is a live link to the checkout and valid for the pinned binary.
 	config := filepath.Join(folders.Config, "xremap", "config.yml")
 	if target, err := os.Readlink(config); err != nil || target != filepath.Join(repository, "xremap", "config.yml") {
 		t.Fatal("xremap configuration is not the checkout's live link", target, err)
@@ -309,7 +297,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 		t.Fatal("xremap does not start at login", err)
 	}
 
-	// Windows that identify as the applications the rules name.
 	focus := map[string]string{}
 	for _, window := range []struct{ instance, class string }{
 		{"ghostty", "com.mitchellh.ghostty"}, {"Navigator", "zen"}, {"org.gnome.Nautilus", "org.gnome.Nautilus"}, {"gnome-text-editor", "org.gnome.TextEditor"},
@@ -333,9 +320,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	}
 	focus[""] = string(match[1])
 
-	// The kernel console also reads the remapper's output: Alt+F1...F12 change
-	// the virtual terminal and Ctrl+Alt+Delete restarts the machine. Turn its
-	// keyboard off during the test, as a display server does.
 	if console, err := os.OpenFile("/dev/tty0", os.O_RDWR, 0); err == nil {
 		const kdgkbmode, kdskbmode, keyboardOff = 0x4B44, 0x4B45, 0x04
 		fd := int(console.Fd())
@@ -350,14 +334,11 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	}
 	keyboard := newUinputKeyboard(t, "dotfiles-test-keyboard")
 	linuxInputEventNode(t, regexp.MustCompile(`^dotfiles-test-keyboard$`), 10*time.Second)
-	// Start xremap exactly as the login session does.
-	// xremap outlives gio and keeps its output open: log to a file, not a pipe.
 	logPath := filepath.Join(t.TempDir(), "xremap.log")
 	log, err := os.Create(logPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A stand-in for Resources, the Ubuntu app that Cmd+Option+Esc opens.
 	apps := t.TempDir()
 	forceQuit := filepath.Join(apps, "force-quit")
 	if err := os.WriteFile(filepath.Join(apps, "resources"), []byte("#!/bin/sh\necho opened >> '"+forceQuit+"'\n"), 0o755); err != nil {
@@ -409,7 +390,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	}
 	editor, browser, files, terminal := "org.gnome.TextEditor", "zen", "org.gnome.Nautilus", "com.mitchellh.ghostty"
 	k := func(keys ...string) []string { return keys }
-	// Apps: Cmd is Ctrl, Option moves by word, Ctrl is unchanged.
 	check(editor, k("cmd", "C"), "Ctrl+C")
 	check(editor, k("cmd", "shift", "Z"), "Ctrl+Shift+Z")
 	check(editor, k("cmd", "Left"), "Home")
@@ -434,17 +414,12 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	check(editor, k("ctrl", "cmd", "Q"), "Super+L")
 	check(editor, k("cmd", "H"), "Super+H")
 	check(editor, k("ctrl", "cmd", "F"), "F11")
-	// Option+Space is a space, not the GNOME window menu (Alt+Space).
 	check(editor, k("opt", "Space"), "Space")
 	check(terminal, k("opt", "Space"), "Space")
-	// The right Option key is Option too. As Super, a tap would open the
-	// overview and Right Option+L would lock the screen.
 	check(editor, k("ropt"))
 	check(editor, k("ropt", "L"), "Alt+L")
 	check(editor, k("ropt", "Left"), "Ctrl+Left")
 	check(terminal, k("ropt", "C"), "Alt+C")
-	// Holding Cmd keeps Super held across Tabs, so GNOME's application
-	// switcher (Super+Tab, also in Ubuntu) stays open.
 	cmd, tab := linuxKeyCodes["LeftAlt"], linuxKeyCodes["Tab"]
 	var held []evdevEvent
 	switching := drive(editor, "cmd+tab+tab", func() {
@@ -469,8 +444,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	check(browser, k("cmd", "opt", "Up"), "Ctrl+PageUp")
 	check(browser, k("cmd", "T"), "Ctrl+T")
 	check(browser, k("cmd", "opt", "I"), "Ctrl+Shift+I")
-	// Browsers: the Ctrl text keys of a Mac text field. Ctrl+Tab and the
-	// Ctrl+Option chords stay. Other apps keep Linux Ctrl.
 	check(browser, k("ctrl", "A"), "Home")
 	check(browser, k("ctrl", "E"), "End")
 	check(browser, k("ctrl", "K"), "Shift+End", "Delete")
@@ -486,7 +459,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	check(files, k("cmd", "Up"), "Alt+Up")
 	check(files, k("cmd", "LeftBrace"), "Alt+Left")
 	check(files, k("cmd", "shift", "Dot"), "Ctrl+H")
-	// Terminals: Cmd is the terminal's own shortcut; Option is Meta.
 	check(terminal, k("cmd", "C"), "Ctrl+Shift+C")
 	check(terminal, k("cmd", "V"), "Ctrl+Shift+V")
 	check(terminal, k("cmd", "T"), "Ctrl+Shift+T")
@@ -496,7 +468,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	check(terminal, k("cmd", "K"), "Ctrl+L")
 	check(terminal, k("cmd", "3"), "Alt+3")
 	check(terminal, k("cmd", "shift", "RightBrace"), "Ctrl+PageDown")
-	// Ghostty's Mac keys for splits, prompts, scrolling and full screen.
 	check(terminal, k("cmd", "W"), "Ctrl+Super+W")
 	check(terminal, k("cmd", "opt", "W"), "Ctrl+Shift+W")
 	check(terminal, k("cmd", "shift", "W"), "Alt+F4")
@@ -506,8 +477,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	check(terminal, k("cmd", "Up"), "Ctrl+Shift+PageUp")
 	check(terminal, k("cmd", "Home"), "Shift+Home")
 	check(terminal, k("ctrl", "cmd", "F"), "Ctrl+Enter")
-	// Another terminal does not have these Ghostty keybindings. It would get
-	// Ctrl+Super+W as ^W and Ctrl+Enter as Return, so it keeps safe keys.
 	otherTerminal := "Gnome-terminal"
 	check(otherTerminal, k("cmd", "W"), "Ctrl+Shift+W")
 	check(otherTerminal, k("ctrl", "cmd", "F"), "F11")
@@ -519,11 +488,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	check(terminal, k("opt", "C"), "Alt+C")
 	check(terminal, k("opt", "Left"), "Alt+Left")
 	check(terminal, k("ctrl", "C"), "Ctrl+C")
-	// Navigation mirrors AeroSpace: Option(+Shift)+digit is Super(+Shift)+digit,
-	// GNOME's workspace keys as the README sets them up, and Ctrl+Option+L/H
-	// cycles windows like AeroSpace's focus right/left. No Alt or Ctrl stays
-	// pressed into the GNOME shortcut. Cmd+digit keeps its meaning, Option+Tab
-	// stays Alt+Tab and Ctrl+Option+J/K stay unmapped.
 	for _, window := range []string{editor, terminal} {
 		check(window, k("opt", "1"), "Super+1")
 		check(window, k("opt", "9"), "Super+9")
@@ -536,8 +500,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	}
 	check(terminal, k("cmd", "1"), "Alt+1")
 	check(editor, k("cmd", "1"), "Ctrl+1")
-	// GNOME keys that do nothing on a Mac do nothing: no closed window, text
-	// console, terminal, log out dialog or workspace change.
 	for _, window := range []string{editor, terminal} {
 		check(window, k("opt", "F4"))
 		check(window, k("opt", "Esc"))
@@ -548,7 +510,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 		check(window, k("ctrl", "opt", "Left"))
 		check(window, k("ctrl", "shift", "opt", "R"))
 	}
-	// Cmd+Option+Esc opens the app that ends other apps, like Force Quit.
 	check(editor, k("cmd", "opt", "Esc"))
 	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(100 * time.Millisecond) {
 		if data, _ := os.ReadFile(forceQuit); string(data) == "opened\n" {
@@ -559,7 +520,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 			break
 		}
 	}
-	// An unidentified window keeps plain Linux keys.
 	check("", k("cmd", "C"), "Alt+C")
 	check("", k("opt", "C"), "Super+C")
 	check("", k("ropt", "C"), "Super+C")
@@ -567,8 +527,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 	check("", k("opt", "shift", "1"), "Shift+Super+1")
 	check("", k("ctrl", "opt", "L"), "Ctrl+Super+L")
 
-	// No Cmd combination may reach a terminal as a bare control character.
-	// Ctrl+Super chords are Ghostty keybindings.
 	allowed := []string{"Ctrl+A", "Ctrl+E", "Ctrl+U", "Ctrl+L", "Ctrl+Enter", "Ctrl+Comma", "Ctrl+Equal", "Ctrl+Minus", "Ctrl+0", "Ctrl+PageUp", "Ctrl+PageDown",
 		"Ctrl+Super+W", "Ctrl+Super+LeftBrace", "Ctrl+Super+RightBrace"}
 	sweep := []string{"Esc", "Minus", "Equal", "Backspace", "Tab", "LeftBrace", "RightBrace", "Enter", "Semicolon", "Apostrophe", "Grave", "Backslash",
@@ -589,9 +547,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 		}
 	}
 
-	// No Mac chord may reach a GNOME shortcut that the chord does not mean on
-	// the Mac. These are the Ubuntu 26.04 defaults of GNOME 50, its dock and
-	// tiling extensions, and the IBus emoji keys, as combos() names them.
 	gnome := map[string]bool{"tap:Super": true}
 	for _, binding := range strings.Fields(`Alt+Space Alt+F2 Alt+F4 Alt+F5 Alt+F6 Alt+Shift+F6 Alt+F7 Alt+F8 Alt+F10
 		Alt+Esc Alt+Shift+Esc Alt+Tab Alt+Shift+Tab Alt+Grave Alt+Shift+Grave Alt+SysRq SysRq Shift+SysRq
@@ -631,13 +586,12 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 			}
 		}
 		if set == 8 {
-			continue // Shift alone
+			continue
 		}
 		for _, key := range sweep {
 			chords = append(chords, append(slices.Clone(modifiers), key))
 		}
 	}
-	// The right Option key gets the same chords as the left one.
 	for _, keys := range slices.Clone(chords) {
 		if i := slices.Index(keys, "opt"); i >= 0 {
 			right := slices.Clone(keys)
@@ -645,7 +599,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 			chords = append(chords, right)
 		}
 	}
-	// Each chord ends at a pass-through key, so no quiet period is needed.
 	sentinel := linuxKeyCodes["F24"]
 	keyboard.delay = 2 * time.Millisecond
 	for _, window := range []string{editor, browser, files, terminal, otherTerminal} {
@@ -690,8 +643,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 		return
 	}
 
-	// Updating the checkout replaces the keymap file (git unlinks it and creates
-	// a new one). The running remapper must reload it without a new login.
 	source := filepath.Join(repository, "xremap", "config.yml")
 	before, _ := os.ReadFile(logPath)
 	original, err := os.ReadFile(source)

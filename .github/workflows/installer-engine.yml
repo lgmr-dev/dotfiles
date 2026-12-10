@@ -19,8 +19,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Linux runs all steps in one job. On macOS and Windows, a second job
-        # runs most package steps and the archive and language steps at the same time.
         include:
           - runner: ubuntu-26.04
             target: linux/amd64
@@ -47,7 +45,6 @@ jobs:
             check: core packages
             part: packages
     runs-on: ${{ matrix.runner }}
-    # Existing checks, manager fixtures and the native package steps.
     timeout-minutes: 150
     defaults:
       run:
@@ -66,8 +63,6 @@ jobs:
           cache-dependency-path: installer/go.sum
       - name: Verify actual native runner target
         run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = '${{ matrix.target }}'
-      # Run before any other installer fixture: Windows uses real known folders,
-      # and the keyboard journey requires an actually absent installer state.
       - name: Exercise the public keyboard installation and personal-data journey
         if: matrix.part != 'packages'
         env:
@@ -97,8 +92,6 @@ jobs:
       - name: Install tmux integration test prerequisite
         if: runner.os == 'macOS'
         run: |
-          # This supplies the fixture executable; native tmux provisioning is
-          # tested separately when its production package provider is connected.
           if ! command -v tmux >/dev/null; then
             HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install tmux
           fi
@@ -145,8 +138,6 @@ jobs:
         env:
           DOTFILES_TEST_NATIVE_PACKAGES: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNative(APT|LinuxAPT)' .
-      # This step stays in the core job, after the same steps as before the split.
-      # In the core packages job, the read-only preview test found a new Library folder in its home.
       - name: Verify native Homebrew transaction and removal contracts
         if: ${{ !cancelled() && runner.os == 'macOS' && matrix.part != 'packages' }}
         env:
@@ -262,8 +253,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends xvfb xauth dbus-x11 x11-utils libglib2.0-bin fontconfig pango1.0-tools apt-utils xterm xdotool
-      # The hosted image deliberately chmods /usr/share 0777. A writable
-      # system parent is not an acceptable production installation boundary.
       - name: Establish trusted disposable system parent
         if: runner.os == 'Linux'
         run: bash ../scripts/prepare-disposable-linux-host.sh desktop
@@ -285,8 +274,6 @@ jobs:
         env:
           DOTFILES_TEST_WINDOWS_TERMINAL: '1'
         run: go test -v -count=1 -timeout 15m -run '^TestNativeWindowsTerminalConsumesScopedSettingsAndExits$' .
-      # Root creates the virtual keyboard, reads xremap's output and installs
-      # the real session rule on this disposable host.
       - name: Remap a Mac keyboard in identified windows, then remove it
         if: runner.os == 'Linux'
         env:
@@ -303,8 +290,6 @@ jobs:
           GHOSTTY_OLDEST_DEBIAN_IMAGE: debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
         run: go test -v -count=1 -timeout 20m -run '^TestNativeGhosttyLoadsOnOldestSupportedUbuntu$' .
 
-      # Linux applications run under Ubuntu's stock AppArmor user-namespace
-      # restriction, which the hosted image relaxes (Obsidian report 2026-10-22).
       - name: Launch configured desktop applications and verify update/removal
         env:
           DOTFILES_NATIVE_DESKTOP: '1'
@@ -347,8 +332,6 @@ jobs:
             sudo mv /opt/homebrew "$RUNNER_TEMP/preinstalled-homebrew"
           fi
           test ! -e /opt/homebrew
-          # This job proves fresh Homebrew with the runner's Apple toolchain.
-          # Fresh Command Line Tools provisioning has a separate fixture.
       - name: Bootstrap and verify retained infrastructure through the production worker
         working-directory: installer
         shell: bash
@@ -371,7 +354,6 @@ jobs:
     container:
       image: debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
       options: --cap-add SYS_PTRACE
-    # APT and editor acceptance.
     timeout-minutes: 185
     env:
       GOTOOLCHAIN: local
@@ -476,7 +458,6 @@ jobs:
           CGO_ENABLED=0 go -C installer test -c -o "$RUNNER_TEMP/installer.test" .
           baseline="$RUNNER_TEMP/preinstalled-apple-tools"
           DOTFILES_TEST_NATIVE_PACKAGES=1 DOTFILES_TEST_APPLE_CLT=1 "$RUNNER_TEMP/installer.test" -test.v -test.timeout=5m -test.run='^TestNativeAppleCLTPreinstalledReuse$'
-          # Inspect payload files, not receipt directory records, before moves.
           receipts="$(pkgutil --pkgs)"
           outside="$baseline/outside-receipt-paths.txt"
           (umask 077; set -C; : > "$outside")
@@ -549,8 +530,6 @@ jobs:
             flag: DOTFILES_NATIVE_WINDOWS_BUILDTOOLS_INSTALL
     env:
       GOTOOLCHAIN: local
-      # Distinct fresh containers prevent Build Tools from preinstalling the
-      # runtime before its separate fresh/changed-version lifecycle assertion.
       WINDOWS_TEST_IMAGE: mcr.microsoft.com/dotnet/framework/runtime:4.8-windowsservercore-ltsc2022@sha256:3983348680840ca6e53ad641e314c3c9184ca2fd19f88bc467600f7d9f6e9d73
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -623,13 +602,6 @@ jobs:
           docker pull $env:WINDOWS_TEST_IMAGE
           if ($LASTEXITCODE -ne 0) { throw 'Pinned Windows test image unavailable' }
       - name: Time the first containers after the image pull (diagnostic only)
-        # Evidence for the intermittent Build Tools first-inspection timeout
-        # (2026-10-23). A separate container timed after the lifecycle was fast
-        # (first WMI query under 0.6 s), so this runs first: the first
-        # PowerShell container after the pull, a bare container, then a second
-        # PowerShell container. It cannot fail the job. The lifecycle then no
-        # longer starts the first container after the pull, as in the
-        # VC-runtime job, whose Python check already runs first.
         continue-on-error: true
         timeout-minutes: 5
         shell: pwsh

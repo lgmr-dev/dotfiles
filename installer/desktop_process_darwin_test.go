@@ -19,9 +19,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// Query the executable vnode path, as Apple's libproc proc_pidpath does. ps
-// comm retains the invocation alias and cannot establish payload ownership.
-// libproc/XNU define PIDINFO=2, PIDPATHINFO=11 and MAXSIZE=4*MAXPATHLEN.
 func desktopDarwinOwnedProcesses(ctx context.Context, root string) ([]int, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -43,8 +40,6 @@ func desktopDarwinOwnedProcesses(ctx context.Context, root string) ([]int, error
 		var path [4096]byte
 		_, _, errno := unix.Syscall6(unix.SYS_PROC_INFO, 2, uintptr(pid), 11, 0, uintptr(unsafe.Pointer(&path[0])), uintptr(len(path)))
 		if errno == unix.ESRCH || errno == unix.ENOENT {
-			// Exited processes and removed executable vnodes have no live path.
-			// Neither can grant ownership or permission to signal a process.
 			continue
 		}
 		if errno != 0 {
@@ -128,8 +123,6 @@ func TestDesktopDarwinInventoryResolvesPublishedAliases(t *testing.T) {
 	if t.Failed() {
 		return
 	}
-	// Exercise the existing fixture cleanup through the same authoritative
-	// inventory, and prove it does not kill the outside process.
 	desktopStopOwned(t, "", root)
 	for _, process := range []*exec.Cmd{unrelated, removed} {
 		if err := process.Process.Signal(syscall.Signal(0)); err != nil {

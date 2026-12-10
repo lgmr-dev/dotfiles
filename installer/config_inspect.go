@@ -13,9 +13,6 @@ type configTargetState struct {
 	Desired configSnapshot       `json:"desired"`
 }
 
-// Resolve the deepest existing parent without creating missing directories.
-// The canonical destination participates in observation, so redirecting a known
-// folder or replacing a parent symlink invalidates the approved target identity.
 func bindConfigDestination(path string) (string, error) {
 	parent, suffix := filepath.Dir(path), []string{filepath.Base(path)}
 	for {
@@ -70,7 +67,6 @@ func inspectConfiguration(c *Catalog, manifest ConfigManifest, target Context, f
 		if err != nil {
 			return nil, o, err
 		}
-		// Repeat the overlap guard after resolving redirected parents.
 		for _, pair := range [][2]string{{repository, item.Destination}, {item.Destination, repository}} {
 			relative, err := filepath.Rel(pair[0], pair[1])
 			if err == nil && (relative == "." || filepath.IsLocal(relative)) {
@@ -119,8 +115,6 @@ func inspectConfiguration(c *Catalog, manifest ConfigManifest, target Context, f
 	if err != nil {
 		return nil, o, err
 	}
-	// Current bytes are already bound separately; Desired describes only input
-	// and destination. Editing a source never grants ownership of an old target.
 	desiredStates := append([]configTargetState{}, states...)
 	for i := range desiredStates {
 		desiredStates[i].Current = configSnapshot{}
@@ -129,9 +123,6 @@ func inspectConfiguration(c *Catalog, manifest ConfigManifest, target Context, f
 	return states, o, err
 }
 
-// A live link promises a location and source type, not frozen source bytes.
-// User edits through that link must neither revoke ownership nor deadlock link
-// recovery. Copies bind the exact payload because publication replaces bytes.
 func inspectConfigInput(target ResolvedConfigTarget) (configSnapshot, error) {
 	if target.Mode != "link" && target.Mode != "junction" {
 		return snapshotConfig(target.Source)

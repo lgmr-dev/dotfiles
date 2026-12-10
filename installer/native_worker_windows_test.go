@@ -15,9 +15,6 @@ import (
 )
 
 func enableNativeControllerInterrupt() error {
-	// Windows' inherited ignore-Ctrl-C attribute is independent of Go's signal
-	// subscriptions. A CI launcher may set it; explicitly enable this private
-	// fixture controller without changing the runner's handling.
 	if result, _, err := windows.NewLazySystemDLL("kernel32.dll").NewProc("SetConsoleCtrlHandler").Call(0, 0); result == 0 {
 		return fmt.Errorf("enable fixture controller Ctrl-C: %w", err)
 	}
@@ -26,8 +23,6 @@ func enableNativeControllerInterrupt() error {
 
 func TestNativeWorkerRetainsLockAfterConsoleInterrupt(t *testing.T) {
 	testNativeControllerLoss(t, func(command *exec.Cmd) {
-		// Create a private console for the fixture. Never signal the runner's
-		// console or detach the test process from its own console.
 		command.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NEW_CONSOLE, HideWindow: true}
 	}, func(command *exec.Cmd) error {
 		sender := exec.Command(command.Path, "-test.run=^TestNativeWorkerConsoleSignalSender$")
@@ -51,9 +46,6 @@ func TestNativeWorkerConsoleSignalSender(t *testing.T) {
 		t.Fatal(err)
 	}
 	kernel := windows.NewLazySystemDLL("kernel32.dll")
-	// FreeConsole affects only this short-lived helper and also succeeds when
-	// it has no console. CREATE_NO_WINDOW must not be used as proof that the
-	// process can attach immediately on every supported Windows host.
 	if result, _, err := kernel.NewProc("FreeConsole").Call(); result == 0 {
 		t.Fatal("detach signal helper", err)
 	}

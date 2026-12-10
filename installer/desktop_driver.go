@@ -11,12 +11,8 @@ import (
 	"strings"
 )
 
-// obsidianPortable is Linux Obsidian's official portable build.
 const obsidianPortable = "tool.obsidian-portable"
 
-// DesktopDriver publishes only the fixed application integrations below. Files,
-// adoption, interruption and restoration use the ordinary configuration journal.
-// Archives and generated inputs live below Directory, never in a user's config.
 type DesktopDriver struct {
 	Target     Context
 	Folders    ConfigFolders
@@ -144,19 +140,10 @@ func (d *DesktopDriver) recipe(id string) (desktopRecipe, error) {
 		if p.Folder == "" {
 			p.Folder = filepath.Join(d.Folders.Home, ".local", "share")
 		}
-		// Obsidian keeps the launcher file of its former Flatpak build, so an
-		// update replaces that owned launcher in place.
 		p.Destination = "applications/dotfiles-" + strings.TrimSuffix(strings.TrimPrefix(p.Package, "tool."), "-portable") + ".desktop"
-		// GNOME groups windows under a launcher by its StartupWMClass when the
-		// file name differs from the window class: Ghostty's GTK application ID,
-		// Zen's remoting name and Obsidian's desktop name, as in their upstream
-		// desktop entries. OpenWhispr sets its Electron desktop name to
-		// open-whispr.desktop, which Electron uses for WM_CLASS.
 		class := map[string]string{"tool.ghostty": "com.mitchellh.ghostty", "tool.zen": "zen", obsidianPortable: "md.obsidian.Obsidian", "tool.openwhispr": "open-whispr", "tool.t3-code-app": "com.t3tools.T3Code"}[p.Package]
 		p.Contents, err = desktopEntry(p.Name, p.Command, p.Icon, class, p.Package == "tool.zen")
 		if p.Package == obsidianPortable && err == nil {
-			// Chromium's sandbox needs unprivileged user namespaces, which Ubuntu
-			// restricts unless an AppArmor profile names the binary's path.
 			line := "\nExec=" + desktopExecArgument(p.Command) + "\n"
 			p.Contents = strings.Replace(p.Contents, line, strings.TrimSuffix(line, "\n")+" --no-sandbox %U\n", 1)
 			p.Contents = strings.Replace(p.Contents, "Categories=Development;", "Categories=Office;\nMimeType=x-scheme-handler/obsidian;", 1)
@@ -185,16 +172,6 @@ func (d *DesktopDriver) recipe(id string) (desktopRecipe, error) {
 	return p, err
 }
 
-// xremap runs in the graphical session from an XDG autostart entry, so its
-// window rules see that session. Its automatic desktop choice probes X display
-// :0, which is not the session display on every system: name the backend from
-// the session type. GNOME Wayland reports applications only through xremap's
-// Shell extension; without it no rule matches and keys stay plain.
-// --watch=config follows edits of the file and its replacement in the file's
-// own directory. The configuration is a live link into the checkout, where an
-// update (git) unlinks the file and creates a new one; the link's directory never
-// changes. Resolving the link at login makes xremap watch the checkout file, so a
-// pulled keymap reloads without a new login.
 func (d *DesktopDriver) xremapAutostart(p desktopRecipe) (desktopRecipe, error) {
 	command, err := d.Archives.CommandPath(p.Package, "xremap")
 	if err != nil {
@@ -224,10 +201,6 @@ func desktopExecArgument(argument string) string {
 	return strings.ReplaceAll("\""+arg+"\"", "\\", "\\\\")
 }
 
-// Desktop Entry specification: first quote the Exec argument, then escape the
-// value for the key/value file. Percent is a field code even inside quotes.
-// GLib checks that the program exists before it expands %%, so GIO cannot start
-// a program whose path contains a literal percent (hosted run, 2026-10-22).
 func desktopEntry(name, command, icon, class string, browser bool) (string, error) {
 	if !filepath.IsAbs(command) || !filepath.IsAbs(icon) || strings.ContainsAny(command+icon+name+class, "\x00\r\n") || strings.ContainsRune(command, '=') {
 		return "", errors.New("invalid desktop entry path")
@@ -288,8 +261,6 @@ func (d *DesktopDriver) configuration(r Resource, receipt Receipt) (*ConfigDrive
 		}
 		j, journalErr := c.readJournal(cr, receipt)
 		if journalErr == nil {
-			// COM shortcut bytes need not be deterministic. The existing journal,
-			// including legacy recipe-only inputs, owns the exact prepared source.
 			if len(j.Entries) != 1 || !d.shortcutInput(j.Entries[0].State.Target.Source) {
 				return nil, r, p, "", errors.New("saved shortcut input is outside private preparation storage")
 			}
@@ -322,7 +293,6 @@ func (d *DesktopDriver) Observe(ctx context.Context, r Resource, receipt Receipt
 	}
 	o, err := c.Observe(ctx, cr, receipt)
 	o.Desired = desired
-	// Inputs are prepared only after approval/dependency installation.
 	if !o.Unknown {
 		o.ApplyBlocked = ""
 	}
@@ -411,7 +381,6 @@ func (d *DesktopDriver) ResumeResource(ctx context.Context, r Resource, op Opera
 	if err != nil || current.Desired != op.Observed.Desired {
 		return current, errors.Join(errors.New("desktop recipe changed during saved operation"), err)
 	}
-	// The configuration journal continues binding the actual prepared input bytes.
 	if _, err = c.ResumeResource(ctx, cr, op, receipt); err != nil {
 		return current, err
 	}
@@ -431,8 +400,6 @@ func (d *DesktopDriver) prepareShortcut(ctx context.Context, p desktopRecipe, id
 	if d.Run == nil || !filepath.IsAbs(d.PowerShell) || !operationID.MatchString(operation) {
 		return "", errors.New("shortcut preparation requires a native session and saved operation")
 	}
-	// Each attempt has isolated files and native evidence. A lost/failed reply may
-	// leave its private directory intact, but cannot poison a later preparation.
 	payload, err := digest(struct{ Kind, Recipe, Operation, Attempt string }{"desktop-shortcut", identity, operation, rand.Text()})
 	if err != nil {
 		return "", err
@@ -469,8 +436,6 @@ $link.TargetPath=$target; $link.Arguments=''; $link.WorkingDirectory=[IO.Path]::
 	if fmt.Sprintf("%x", sha256.Sum256(data)) != strings.TrimSpace(string(output)) {
 		return "", fmt.Errorf("shortcut bytes differ from native preparation result (native output: %d bytes, PowerShell CLIXML: %t)", len(output), strings.Contains(string(output), "#< CLIXML"))
 	}
-	// Copy the verified bytes into a flushed exclusive file before atomic
-	// publication; never publish a COM-owned partial or follow its replacement.
 	ready := filepath.Join(directory, "ready.lnk")
 	file, err := os.OpenFile(ready, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {

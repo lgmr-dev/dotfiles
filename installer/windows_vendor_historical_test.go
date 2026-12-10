@@ -20,8 +20,6 @@ func windowsVendorHistoricalScript(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Git's immutable blob identity binds the fixture to the actual old source,
-	// rather than reconstructing a supposed old command from current constants.
 	object := append(fmt.Appendf(nil, "blob %d\x00", len(data)), data...)
 	if fmt.Sprintf("%x", sha1.Sum(object)) != "1cf1a58f06749d227ae95b564598e06cf69f4715" {
 		t.Fatal("historical vendor script no longer matches its Git object")

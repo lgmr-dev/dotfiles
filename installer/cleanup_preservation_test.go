@@ -12,8 +12,6 @@ func TestConfigurationCleanupRetryKeepsPreviouslyPreservedFile(t *testing.T) {
 	_, d, _, j := interruptedConfigController(t, "update", "completed-unsealed")
 	previous := filepath.Join(j.Entries[0].Workspace, "previous")
 	writeConfigFixture(t, previous, "personal edited copy")
-	// The first cleanup already disclosed this file, then died after saving
-	// its deletion intent and before sealing the journal.
 	j.Preserved = append(j.Preserved, previous)
 	j.Entries[0].Discarding = true
 	if err := saveDocument(d.journalPath(j.Operation), j); err != nil {

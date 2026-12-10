@@ -13,16 +13,8 @@ import (
 	"strings"
 )
 
-// Mac keyboard shortcuts on Linux run xremap as the logged-in user. It reads
-// keyboards and creates a virtual one. By owner choice (2026-10-21) one udev
-// rule tags those devices for logind's seat ACLs (uaccess) instead of adding the
-// account to the input group: only the user at the local screen gets access,
-// never an SSH session. It is the only root-owned file setup writes outside a
-// package. It is linked into place without replacing anything, names its
-// operation, and is removed only while its bytes are exactly the installed ones.
 const keyboardAccessRules = "/etc/udev/rules.d/70-dotfiles-mac-keyboard.rules"
 
-// uaccess must be tagged before 73-seat-late.rules applies the seat ACLs.
 const keyboardAccessBody = `KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
 SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"
 `
@@ -37,7 +29,6 @@ func keyboardAccessContent(operation string) []byte {
 		"# keyboard for the xremap key remapper. Unselect the tool to remove it.\n" + keyboardAccessBody)
 }
 
-// keyboardAccessOwner returns the operation that wrote these exact bytes.
 func keyboardAccessOwner(data []byte) (string, bool) {
 	match := keyboardAccessOperation.FindSubmatch(data)
 	if match == nil || !bytes.Equal(data, keyboardAccessContent(string(match[1]))) {
@@ -52,27 +43,24 @@ var defaultKeyboardAccessPrograms = keyboardAccessPrograms{Install: "/usr/bin/in
 
 type KeyboardAccessDriver struct {
 	Directory, WorkerDirectory string
-	// Sudo is empty when the controller already runs as root.
-	Sudo     string
-	Rules    string
-	Programs keyboardAccessPrograms
-	// Owner is the account that must own the rule: root, except in fixtures.
-	Owner        int
-	Issue        string
-	Run          func(context.Context, nativeCommand) ([]byte, error)
-	Authenticate func(context.Context) error
+	Sudo                       string
+	Rules                      string
+	Programs                   keyboardAccessPrograms
+	Owner                      int
+	Issue                      string
+	Run                        func(context.Context, nativeCommand) ([]byte, error)
+	Authenticate               func(context.Context) error
 }
 
 type keyboardAccessIntent struct {
-	Schema    int    `json:"schema"`
-	Operation string `json:"operation"`
-	Resource  string `json:"resource"`
-	Action    string `json:"action"`
-	// Expected is the installed fingerprint a removal may delete.
-	Expected string          `json:"expected,omitempty"`
-	Commands []nativeCommand `json:"commands"`
-	Attempts []int           `json:"attempts,omitempty"`
-	Complete bool            `json:"complete,omitempty"`
+	Schema    int             `json:"schema"`
+	Operation string          `json:"operation"`
+	Resource  string          `json:"resource"`
+	Action    string          `json:"action"`
+	Expected  string          `json:"expected,omitempty"`
+	Commands  []nativeCommand `json:"commands"`
+	Attempts  []int           `json:"attempts,omitempty"`
+	Complete  bool            `json:"complete,omitempty"`
 }
 
 func configureKeyboardAccess(apt *LinuxAPTLocation, issue, stateDirectory string, session *nativeSession) *KeyboardAccessDriver {
@@ -97,8 +85,7 @@ func (d *KeyboardAccessDriver) stagePath(op string) string {
 	return filepath.Join(d.Directory, "inputs", op+".rules")
 }
 
-// Neither name ends in .rules, so udev never reads a partial file.
-func (d *KeyboardAccessDriver) sibling(op, suffix string) string {
+func (d *KeyboardAccessDriver) udevIgnoredSibling(op, suffix string) string {
 	return filepath.Join(filepath.Dir(d.Rules), ".dotfiles-mac-keyboard-"+op[:16]+suffix)
 }
 
@@ -129,14 +116,13 @@ func (d *KeyboardAccessDriver) steps(in keyboardAccessIntent) []nativeCommand {
 	commands := []nativeCommand{}
 	switch in.Action {
 	case "install":
-		tmp := d.sibling(in.Operation, ".tmp")
+		tmp := d.udevIgnoredSibling(in.Operation, ".tmp")
 		commands = append(commands,
 			d.command(p.Install, "-m", "0644", "-o", "root", "-g", "root", "-T", d.stagePath(in.Operation), tmp),
-			// A hard link never replaces an existing rule.
 			d.command(p.Link, "-T", tmp, d.Rules),
 			d.command(p.Remove, "-f", "--", tmp))
 	case "remove":
-		aside := d.sibling(in.Operation, ".removing")
+		aside := d.udevIgnoredSibling(in.Operation, ".removing")
 		commands = append(commands, d.command(p.Move, "-T", d.Rules, aside), d.command(p.Remove, "-f", "--", aside))
 	}
 	commands = append(commands,
@@ -190,7 +176,6 @@ func (d *KeyboardAccessDriver) intent(r Resource, op string) (keyboardAccessInte
 	return in, nil
 }
 
-// read inspects one root-owned rule without following links.
 func (d *KeyboardAccessDriver) read(path string) ([]byte, os.FileInfo, error) {
 	info, err := os.Lstat(path)
 	if err != nil {
@@ -215,8 +200,6 @@ func (d *KeyboardAccessDriver) read(path string) ([]byte, os.FileInfo, error) {
 }
 
 func (d *KeyboardAccessDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {
-	// The rule serves only this capability, so it is not a shared machine
-	// resource kept after deselection; changing it still needs sudo.
 	o := Observation{Provider: "keyboard-access", Scope: "user", Privileged: true, Identity: d.Rules,
 		ApplyDetail: "udev rule " + d.Rules + ": keyboards and the virtual input device for the user logged in at this screen"}
 	if err := ctx.Err(); err != nil {
@@ -397,8 +380,6 @@ func (d *KeyboardAccessDriver) change(ctx context.Context, r Resource, action st
 	return d.Observe(ctx, r, receipt)
 }
 
-// dispatch runs one saved command once. A removal checks the exact installed
-// bytes immediately before moving the rule aside and before deleting it.
 func (d *KeyboardAccessDriver) dispatch(ctx context.Context, in *keyboardAccessIntent, index int, resume bool) error {
 	command := in.Commands[index]
 	err := d.result(command)
@@ -424,11 +405,10 @@ func (d *KeyboardAccessDriver) dispatch(ctx context.Context, in *keyboardAccessI
 	if in.Action == "remove" && index < 2 {
 		path := d.Rules
 		if index == 1 {
-			path = d.sibling(in.Operation, ".removing")
+			path = d.udevIgnoredSibling(in.Operation, ".removing")
 		}
 		data, _, readErr := d.read(path)
 		if index == 1 && errors.Is(readErr, os.ErrNotExist) {
-			// The moved rule is already gone: nothing is left to delete.
 		} else if readErr != nil || sha256Hex(data) != in.Expected {
 			return errors.Join(errors.New("the keyboard access rule changed during removal; preserve "+path), readErr)
 		}

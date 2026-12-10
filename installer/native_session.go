@@ -9,10 +9,6 @@ import (
 	"sync"
 )
 
-// The controller holds the engine lock for this entire session. Keep an
-// existing native lock while observing, and hand it to a worker only if a
-// native command is needed. Archive-only requests never start a worker or
-// create native state. The worker accepts no command before acquiring its lock.
 type nativeSession struct {
 	Directory string
 	Start     func(context.Context) (*nativeWorkerClient, error)
@@ -67,8 +63,6 @@ func (s *nativeSession) run(ctx context.Context, command nativeCommand) ([]byte,
 		return nil, err
 	}
 	if s.worker == nil {
-		// The engine lock remains held across handoff. Other controllers and
-		// previews cannot enter; an old surviving worker was excluded above.
 		if s.release != nil {
 			err := s.release()
 			s.release = nil

@@ -1,5 +1,3 @@
--- Run after the complete native Neovim install, with a disposable NOTES_VAULT.
--- Both modes use the actual locked plugin; no user vault or stub is involved.
 local ok, err = pcall(function()
   local mode = vim.env.DOTFILES_NOTES_SMOKE
   assert(mode == "absent" or mode == "existing", "notes smoke mode is required")

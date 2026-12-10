@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Reproduce the reviewed Mason snapshot after updating its release/hash lock."""
-
 import hashlib
 import io
 import json

@@ -12,9 +12,6 @@ import (
 
 var copyProfileFile = windows.NewLazySystemDLL("kernel32.dll").NewProc("CopyFileW")
 
-// CopyFileW preserves file attributes and security resource properties, but not
-// the DACL. Copy and verify ordinary ownership/permissions explicitly before
-// publishing; insufficient authority leaves the original profile untouched.
 func copyProfileMetadata(ctx context.Context, from, to string) (copyErr error) {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -53,8 +50,6 @@ func copyProfileMetadata(ctx context.Context, from, to string) (copyErr error) {
 	if want == "" {
 		return errors.New("cannot encode original profile permissions")
 	}
-	// Setting an already equivalent inherited DACL can change Windows' control
-	// flags. Preserve an exact copy without an unnecessary descriptor rewrite.
 	if copy.String() == want {
 		return nil
 	}

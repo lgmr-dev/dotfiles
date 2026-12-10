@@ -7,9 +7,6 @@ if ! command -v editorconfig-checker >/dev/null 2>&1; then
     echo "skipped: editorconfig-checker not installed (brew install editorconfig-checker)"
     exit 0
 fi
-# Feed editorconfig-checker an explicit pruned file list instead of relying on
-# the checker's recursive walker to apply excludes before entering generated
-# plugin caches.
 while IFS= read -r -d '' file; do
     editorconfig-checker "$file"
 done < <(find . \

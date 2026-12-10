@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Applies the GitHub-native security posture documented in
-# docs/security/branch-protection.md. CodeQL must prove the exact live main SHA
-# before the non-bypassable merge rule is published.
 set -euo pipefail
 
 usage() {

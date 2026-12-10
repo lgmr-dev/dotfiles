@@ -61,7 +61,7 @@ func TestBrewApprovalScopesOwnershipAndConsumers(t *testing.T) {
 				pkg.Version = "2"
 			case "manual-promotion":
 				pkg.Automatic = false
-				allowed["shared"] = true // Even a touched keg cannot change this.
+				allowed["shared"] = true
 			case "pin":
 				pkg.Held = true
 				allowed["shared"] = true

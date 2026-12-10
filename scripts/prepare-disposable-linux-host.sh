@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# The hosted Ubuntu image deliberately makes /usr/share recursively writable.
-# Restore only these reviewed test boundaries; never run on a personal host.
 set -euo pipefail
 
 if [[ "${GITHUB_ACTIONS:-}" != true || "${RUNNER_ENVIRONMENT:-}" != github-hosted || "$(uname -s)" != Linux ]]; then
@@ -17,9 +15,6 @@ case "${1:-}" in
 esac
 [[ "$#" -eq 1 ]] || { echo 'FAIL: unexpected host preparation arguments' >&2; exit 1; }
 
-# Ubuntu restricts unprivileged user namespaces through AppArmor by default;
-# the hosted image relaxes that. Desktop acceptance restores the stock policy
-# so applications run as they do on an ordinary Ubuntu desktop.
 if [[ "$1" == userns ]]; then
     setting=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
     test -r "$setting"
@@ -31,8 +26,6 @@ if [[ "$1" == userns ]]; then
     exit 0
 fi
 
-# Validate the complete fixed set before changing any mode. Resolving the full
-# path rejects redirected ancestors as well as a link at the final component.
 for path in "${paths[@]}"; do
     test -d "$path"
     test "$(readlink -e "$path")" = "$path"

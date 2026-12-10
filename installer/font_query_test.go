@@ -12,8 +12,6 @@ import (
 	"testing"
 )
 
-// This child reproduces PowerShell's separate success and diagnostic streams;
-// it never registers fonts or calls native font APIs.
 func TestFontQueryProcessFixture(t *testing.T) {
 	if len(os.Args) < 3 || os.Args[len(os.Args)-2] != "font-query-fixture" {
 		return
@@ -67,8 +65,6 @@ func fontQueryBoundaryFixture(t *testing.T, role string) (*FontDriver, []string)
 	}
 	d := &FontDriver{Target: Context{OS: "windows", Arch: "amd64"}, PowerShell: program}
 	d.Query = func(ctx context.Context, command nativeCommand) ([]byte, error) {
-		// Replace only the OS process, keeping the real query's input, output
-		// handling, error propagation and JSON validation.
 		command.Arguments = []string{"-test.run=^TestFontQueryProcessFixture$", "--", "font-query-fixture", role}
 		return runIntegrationQuery(ctx, command)
 	}
@@ -115,8 +111,6 @@ func TestFontQueryBoundsBothProcessStreams(t *testing.T) {
 	}
 }
 
-// Encoded PowerShell progress is CLIXML on stderr even when success output is
-// plain JSON. This read-only probe also runs against Windows PowerShell 5.1 in CI.
 func TestFontQueryPowerShellProgress(t *testing.T) {
 	name := "pwsh"
 	if runtime.GOOS == "windows" {

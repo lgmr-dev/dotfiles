@@ -11,10 +11,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// OneDrive marks the folders it syncs read-only, including the operation
-// workspaces beside a profile in a redirected Documents folder (observed
-// 2026-10-21). Windows refuses to delete a read-only directory, and os.Remove
-// clears that attribute only for files.
 func markReadOnlyDirectory(t *testing.T, dir string) {
 	t.Helper()
 	if err := os.Chmod(dir, 0555); err != nil {
@@ -39,7 +35,6 @@ func TestRemoveOwnedClearsReadOnlyDirectoryAttribute(t *testing.T) {
 				t.Fatal(err)
 			}
 			markReadOnlyDirectory(t, dir)
-			// Verify the native refusal before testing the policy.
 			if err := os.Remove(dir); !errors.Is(err, windows.ERROR_ACCESS_DENIED) {
 				t.Fatal("Windows did not refuse a read-only directory", err)
 			}
@@ -82,8 +77,6 @@ func TestReadOnlyDirectoryRemovalRestoresAttributeWhenOccupied(t *testing.T) {
 	}
 }
 
-// A completed publication whose emptied workspace OneDrive marked read-only
-// must finish cleanup instead of failing the whole apply on every retry.
 func TestProfileFinalizationRemovesReadOnlyWorkspace(t *testing.T) {
 	c, d, _ := profileController(t)
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}})
@@ -148,8 +141,6 @@ func TestConfigurationFinalizationRemovesReadOnlyWorkspace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The previous payload still sits inside; Windows does not apply a
-	// directory's read-only attribute to its children.
 	markReadOnlyDirectory(t, j.Entries[0].Workspace)
 	if _, err := d.FinishTransaction(context.Background(), Plan{}, nil); err != nil {
 		t.Fatal("read-only workspace failed finalization", err)

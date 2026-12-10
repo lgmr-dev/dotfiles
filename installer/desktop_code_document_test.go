@@ -72,8 +72,6 @@ function publish(result) {
 exports.activate = async () => {
 	try {
 		const uri = vscode.Uri.file(input.Document);
-		// Opening through the editor avoids openTextDocument's retained model
-		// reference, which can outlive tab closure by minutes.
 		await vscode.commands.executeCommand('vscode.open', uri, {preview:false});
 		const editor = vscode.window.activeTextEditor;
 		if (!editor || editor.document.uri.toString() !== uri.toString()) throw new Error('Document did not open in the active editor');
@@ -84,8 +82,6 @@ exports.activate = async () => {
 		if (!changed || !document.isDirty) throw new Error('Editor did not apply the edit');
 		if (!await document.save() || document.isDirty) throw new Error('Editor did not save the document');
 		if (fs.readFileSync(input.Document, 'utf8') !== input.Edited) throw new Error('Saved bytes differ');
-		// Observe disposal before reopening: a second lookup of a cached buffer is
-		// not proof that the saved document can be reopened from disk.
 		await new Promise((resolve, reject) => {
 			const timer = setTimeout(() => { subscription.dispose(); reject(new Error('Document did not close')); }, 10000);
 			const subscription = vscode.workspace.onDidCloseTextDocument(closed => {

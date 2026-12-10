@@ -11,9 +11,6 @@ import (
 	"time"
 )
 
-// A reused inspection never authorizes a change: Execute observes again and
-// must reproduce the approved plan identity. The bound keeps statuses and plans
-// from describing a machine that has moved on while menus stayed open.
 const inspectionReuse = 5 * time.Minute
 
 type inspection struct {
@@ -30,11 +27,6 @@ type backgroundInspection struct {
 	at       time.Time
 }
 
-// menuSession serves one interactive run. Each resolved selection is
-// inspected once; its plans, Check, the tool status and every review revision
-// reuse that observation. Only the controller goroutine uses a session, and an
-// inspection running in the background is cancelled or joined before any other
-// preview or the apply takes the same non-blocking locks.
 type menuSession struct {
 	c          Controller
 	state      State
@@ -49,9 +41,6 @@ func newMenuSession(c Controller, state State) *menuSession {
 	return &menuSession{c: c, state: state, drafts: map[string][]string{}, inspected: map[string]inspection{}}
 }
 
-// inspectionKey names everything an observation depends on besides the loaded
-// state: the resolved closure binds generated configuration and native keep
-// sets, and selects which resources are observed.
 func (s *menuSession) inspectionKey(request Request) (string, error) {
 	effective, err := effectiveRequest(s.state, request)
 	if err != nil {
@@ -84,11 +73,10 @@ func (c Controller) observeGuarded(ctx context.Context, state State, request Req
 	return observed, errors.Join(err, release())
 }
 
-// inspectInBackground starts observing while the user reads a menu.
 func (s *menuSession) inspectInBackground(ctx context.Context, request Request) {
 	key, err := s.inspectionKey(request)
 	if err != nil {
-		return // A later foreground inspection computes the same key and reports it.
+		return
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	b := &backgroundInspection{key: key, cancel: cancel, done: make(chan struct{}), at: time.Now()}
@@ -99,7 +87,6 @@ func (s *menuSession) inspectInBackground(ctx context.Context, request Request) 
 	s.background = b
 }
 
-// collect takes a finished background inspection, without waiting.
 func (s *menuSession) collect() {
 	b := s.background
 	if b == nil {
@@ -126,7 +113,6 @@ func (s *menuSession) close() {
 	}
 }
 
-// refresh discards every inspection after the system changed under a review.
 func (s *menuSession) refresh() error {
 	s.close()
 	state, err := LoadState(s.c.StatePath, s.c.Home)
@@ -155,8 +141,6 @@ func (s *menuSession) observe(ctx context.Context, request Request) (map[string]
 			s.inspected[key] = inspection{observed: b.observed, at: b.at}
 			return b.observed, nil
 		}
-		// A cancelled, failed or stale background inspection proves nothing;
-		// the foreground inspection below reports any persistent error.
 	}
 	at := time.Now()
 	observed, err := s.c.observeGuarded(ctx, s.state, request)
@@ -179,24 +163,19 @@ func (s *menuSession) plan(ctx context.Context, request Request) (Plan, error) {
 	return PlanChanges(s.c.Catalog, s.c.Context, s.state, request, observed, s.c.Source)
 }
 
-// ToolStatus describes recorded tools for the selection screen. It may become
-// Ready after the screen opens.
 type ToolStatus struct {
 	Ready   bool
 	Summary string
 	Tools   map[string]string
 }
 
-// toolStatus labels recorded tools from the plans Choose tools and Update would
-// make for the unchanged selection, worst first: needs action, needs repair,
-// update available.
 func (s *menuSession) toolStatus() ToolStatus {
 	if s.status != nil {
 		return *s.status
 	}
 	status := s.computeToolStatus()
 	if status.Ready {
-		s.status = &status // The screen polls; plan once per inspection.
+		s.status = &status
 	}
 	return status
 }
@@ -245,8 +224,6 @@ func (s *menuSession) computeToolStatus() ToolStatus {
 		case "repair":
 			mark(op, "needs repair")
 		case "install":
-			// A recorded component that disappeared is damage; a component the
-			// current checkout newly requires is part of an update.
 			if receipt, recorded := s.state.Receipts[op.Resource]; recorded && receipt.Status != "removed" {
 				mark(op, "needs repair")
 			} else {
@@ -266,14 +243,11 @@ func (s *menuSession) computeToolStatus() ToolStatus {
 	return ToolStatus{Ready: true, Summary: summary, Tools: tools}
 }
 
-// ReviewChoice is an optional decision shown with the confirmation. Toggling
-// one revises the whole proposal.
 type ReviewChoice struct {
 	Group, ID, Label, Detail string
 	Checked                  bool
 }
 
-// Proposal is a reviewed plan, its complete details and its optional choices.
 type Proposal struct {
 	Plan    Plan
 	Details string
@@ -281,7 +255,6 @@ type Proposal struct {
 	Choices []ReviewChoice
 }
 
-// Revise recomputes a proposal after the user changes its choices.
 type Revise func(context.Context, []ReviewChoice) (Proposal, error)
 
 const (
@@ -292,10 +265,6 @@ const (
 
 func reviewChoiceKey(group, id string) string { return group + "\x00" + id }
 
-// propose applies the review's decisions in their dependent order: retained
-// resources shape the plan that offers adoption, and the adopted plan decides
-// which shared dependencies become removable. Unchecked shared dependencies
-// become Keep roots.
 func (s *menuSession) propose(ctx context.Context, base Request, keepChoices bool, checked map[string]bool) (Proposal, Request, error) {
 	request := base
 	choices := []ReviewChoice{}
@@ -396,9 +365,6 @@ func (s *menuSession) sharedRemovalChoices(ctx context.Context, request Request,
 	if len(choices) == 0 {
 		return choices, nil
 	}
-	// Retained applications can still require an otherwise eligible resource.
-	// Ask the planner which candidates really become removable together; do not
-	// create Keep roots for resources that were never removal choices.
 	trial := request
 	trial.RemoveShared = slices.Clone(request.RemoveShared)
 	for _, choice := range choices {
@@ -413,8 +379,6 @@ func (s *menuSession) sharedRemovalChoices(ctx context.Context, request Request,
 	}), nil
 }
 
-// recordChoices accepts exactly the current proposal's choices back from the
-// interaction and remembers their checked state for later revisions.
 func recordChoices(offered, returned []ReviewChoice, checked map[string]bool) error {
 	if len(offered) != len(returned) {
 		return errors.New("review returned a different set of choices")
@@ -431,7 +395,6 @@ func recordChoices(offered, returned []ReviewChoice, checked map[string]bool) er
 	return nil
 }
 
-// checkResult turns a read-only plan into the Check report.
 func checkResult(c *Catalog, plan Plan) Result {
 	status := "ready"
 	reasons := []string{}

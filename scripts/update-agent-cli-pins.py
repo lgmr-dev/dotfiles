@@ -1,35 +1,4 @@
 #!/usr/bin/env python3
-"""Propose verified archive pin updates without major version changes.
-
-Claude Code, Codex, GitHub Copilot CLI, Kiro CLI and Muse Code move quickly, so a daily
-workflow runs this script and proposes the result as a pull request. Every
-pinned byte is verified the same way the reviewed pins were prepared:
-
-- Claude Code: the latest channel's release manifest must carry a valid
-  detached signature from Anthropic's release key (fixed fingerprint); each npm
-  platform package must match its published SHA-512 integrity, and the binary
-  inside it must match the signed manifest checksum.
-- Codex: each platform npm package must match its published SHA-512 integrity
-  and still contain the pinned commands and required files.
-- Copilot CLI: each asset must match both its GitHub release digest and the
-  release's SHA256SUMS.txt, and still contain its single executable. The
-  release must be at least three days old.
-- Kiro CLI (macOS/Linux): each file must match the size and SHA-256 in Kiro's
-  release manifest (no versioned manifest exists, so the current one is read at
-  bump time and the pin records the fixed-version URL). Linux ZIPs keep their
-  layout.
-- Muse Code: the muse-stable channel names a version and its manifest. Each
-  file must match the size and SHA-256 in that manifest. The manifest and the
-  files use fixed-version URLs, so the pin records them directly.
-
-Only version, URL and SHA-256 change; any other layout change fails that tool
-for manual review.
-GitHub recipes and manual exceptions are in archive-pin-updates.json.
-GitHub assets must match their published SHA-256 and the installed layout.
-A GitHub recipe release must be at least three days old.
-Network, signature checks and the clock are injectable for tests.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -75,16 +44,14 @@ MIN_RELEASE_AGE = datetime.timedelta(days=3)
 
 
 class BumpError(Exception):
-    """A release that cannot be pinned without manual review."""
+    pass
 
 
 class UnchangedRelease(Exception):
-    """A current release or a major release held for review."""
+    pass
 
 
 class Network:
-    """Bounded HTTPS access; only api.github.com requests carry a token."""
-
     def __init__(self, token: str = ""):
         self.token = token
 
@@ -192,7 +159,6 @@ def parse_sha256sums(text: str) -> dict:
 
 
 def parse_validsig(status: str, fingerprint: str) -> bool:
-    """gpg --status-fd: VALIDSIG ends with the primary key fingerprint."""
     for line in status.splitlines():
         fields = line.split()
         if len(fields) >= 3 and fields[:2] == ["[GNUPG:]", "VALIDSIG"] and fields[-1].upper() == fingerprint:
@@ -201,7 +167,6 @@ def parse_validsig(status: str, fingerprint: str) -> bool:
 
 
 def gpg_verify(manifest: bytes, signature: bytes, key: bytes) -> None:
-    """Verify Claude's detached manifest signature with only the pinned key."""
     with tempfile.TemporaryDirectory() as home:
         base = pathlib.Path(home)
         for name, data in (("key.asc", key), ("manifest.json", manifest), ("manifest.json.sig", signature)):
@@ -475,7 +440,7 @@ def apply_updates(pins: dict, tool: str, updates: dict) -> None:
 
 
 def main(argv=None, network=None, verify=gpg_verify, now=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Propose verified archive pin updates without major version changes.")
     parser.add_argument("--pins", type=pathlib.Path, default=PINS)
     parser.add_argument("--tools")
     parser.add_argument("--check-coverage", action="store_true")

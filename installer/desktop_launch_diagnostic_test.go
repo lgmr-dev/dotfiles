@@ -15,8 +15,6 @@ import (
 	"time"
 )
 
-// Use the public LaunchServices completion API once, through the published
-// application URL. Unlike open(1), it retains the underlying spawn error.
 const desktopMacLaunchSource = `import AppKit
 import Darwin
 
@@ -48,7 +46,6 @@ func launched(_ application: NSRunningApplication) {
 	print("LaunchServices terminated at completion: \(application.isTerminated)")
 	exit(0)
 }
-// Pure boundary classifier: no app, permission or Accessibility operation.
 if CommandLine.arguments == [CommandLine.arguments[0], "--check-zen-consent"] {
 	do {
 		let input = try JSONDecoder().decode(ConsentInput.self, from: FileHandle.standardInput.readDataToEndOfFile())
@@ -80,8 +77,6 @@ do {
 			catch { report(error as NSError); exit(5) }
 		}
 	}
-	// Zen's first open waits for Gatekeeper and XProtect; degraded hosted
-	// runners took about 50 s for it on 2026-10-28.
 	RunLoop.main.run(until: Date(timeIntervalSinceNow: 120))
 	if let error = consent?.inspection { report(error as NSError) }
 	FileHandle.standardError.write(Data("LaunchServices completion timed out\n".utf8))
@@ -160,7 +155,6 @@ func desktopFailureLogs(t *testing.T, folders ConfigFolders, id string) {
 	}
 }
 
-// The consent probe is read-only: it never requests permissions or presses UI.
 const desktopMacConsentSource = `import AppKit
 import ApplicationServices
 
@@ -251,8 +245,6 @@ func desktopMacZenConsentDiagnostics(t *testing.T, bundle string) {
 	}
 }
 
-// Compare the signed vendor executable with the published wrapper after a real
-// LaunchServices failure. These diagnostics cannot turn the failed GUI check green.
 func desktopMacZenFailureLogs(t *testing.T, wrapper, published, packageRoot string, environment []string) {
 	t.Helper()
 	vendor := filepath.Join(filepath.Dir(wrapper), "Zen.app")
@@ -318,8 +310,6 @@ func desktopMacZenFailureLogs(t *testing.T, wrapper, published, packageRoot stri
 				sample := exec.CommandContext(ctx, "/usr/bin/sample", strconv.Itoa(ids[0]), "1", "10")
 				sample.Stdout, sample.Stderr = &output, &output
 				sampleErr := sample.Run()
-				// sample ends with a long image inventory; keep the first thread
-				// stacks, rather than that inventory, within the diagnostic bound.
 				data := output.data.Bytes()
 				if len(data) > 8192 {
 					data = data[:8192]

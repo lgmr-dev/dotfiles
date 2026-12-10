@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// Model only native process IO. The adapter still creates and validates its own
-// intent, completion evidence, ownership ledger and observations.
 func brewMutationFixture(t *testing.T, mutate func(map[string]nativePackage)) (*BrewDriver, Resource, Receipt) {
 	t.Helper()
 	return brewMutationInventoryFixture(t, map[string]nativePackage{

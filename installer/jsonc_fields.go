@@ -8,8 +8,6 @@ import (
 	"unicode/utf8"
 )
 
-// Mask JSONC syntax without changing offsets. The standard JSON parser remains
-// responsible for values and structure; comment-like text inside strings stays.
 func jsoncMask(data []byte) (clean, lexical []byte, err error) {
 	if len(data) > maxProfileBytes || !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
 		return nil, nil, errors.New("JSONC settings must be bounded UTF-8")
@@ -92,7 +90,6 @@ func replaceJSONCFields(data []byte, fields []string, replacement []byte) ([]byt
 	if err != nil {
 		return nil, nil, err
 	}
-	// Validate the recipe with the same strict boundary used by other settings.
 	if _, _, err := replaceJSONFields(nil, fields, replacement); err != nil {
 		return nil, nil, err
 	}
@@ -129,8 +126,6 @@ func replaceJSONCFields(data []byte, fields []string, replacement []byte) ([]byt
 			start, end = p.value, p.end
 			if !keep {
 				start = p.key
-				// Remove one separator independently, leaving intervening comments
-				// and whitespace byte-for-byte intact.
 				right := len(lexical)
 				if index+1 < len(properties) {
 					right = properties[index+1].key
@@ -179,7 +174,6 @@ func settingsDocumentEmpty(data []byte, resource string) (bool, error) {
 			return false, err
 		}
 		properties, err := jsonProperties(clean)
-		// A personal comment added to an installer-created document is data.
 		return len(properties) == 0 && bytes.Equal(lexical, data), err
 	}
 	properties, err := jsonProperties(data)

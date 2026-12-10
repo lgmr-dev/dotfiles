@@ -9,8 +9,6 @@ import (
 	"testing"
 )
 
-// This boundary returns a healthy artifact but deliberately supplies no
-// transaction evidence tying its creation to the approved operation.
 type unprovedCompletionDriver struct{ *fileDriver }
 
 func (d *unprovedCompletionDriver) Apply(ctx context.Context, r Resource, op Operation, receipt Receipt) (Observation, error) {
@@ -27,8 +25,6 @@ func pendingCompletionFixture(t *testing.T) (*Catalog, *fileDriver, Request, str
 	if err != nil || result.Status != "needs-action" {
 		t.Fatalf("pending install: %+v %v", result, err)
 	}
-	// Decode the serialized contract so the same regression can exercise an
-	// older executable that did not persist provider operation identities.
 	data, err := os.ReadFile(d.statePath)
 	if err != nil {
 		t.Fatal(err)
@@ -50,8 +46,6 @@ func pendingCompletionFixture(t *testing.T) (*Catalog, *fileDriver, Request, str
 	return c, d, request, id
 }
 
-// Model a provider finishing its already journaled transaction after reboot.
-// The proof binds the exact artifact, not merely its location or existence.
 func completeAfterRestart(t *testing.T, c *Catalog, d *fileDriver, id string) {
 	t.Helper()
 	path := filepath.Join(d.dir, "node")
@@ -208,8 +202,6 @@ func TestRetryCannotReinterpretIntentUsingAnotherExecutableDigest(t *testing.T) 
 	if _, err := PlanChanges(c, linux, state, request, observed, "different-source"); err == nil || !strings.Contains(err.Error(), "executable SHA-256") {
 		t.Fatalf("retry silently reinterpreted an interrupted source: %v", err)
 	}
-	// Explicit abandonment still lets a current installer preserve the original
-	// evidence before the user reviews a separate plan from the new revision.
 	if _, err := PlanChanges(c, linux, state, Request{Schema: 1, Mode: "abandon"}, nil, "different-source"); err != nil {
 		t.Fatalf("source mismatch blocked explicit safe abandonment: %v", err)
 	}

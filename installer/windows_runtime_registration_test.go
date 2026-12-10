@@ -12,8 +12,6 @@ import (
 	"time"
 )
 
-// Captured from the actual Windows 11 all-tools failure. Exercise the pure
-// resolver in real PowerShell; never fabricate or edit machine registry keys.
 func TestWindowsRuntimeRegistrationReconciliation(t *testing.T) {
 	program := os.Getenv("DOTFILES_TEST_POWERSHELL")
 	if program == "" && runtime.GOOS == "windows" {

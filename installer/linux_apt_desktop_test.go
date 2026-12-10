@@ -10,16 +10,11 @@ import (
 	"testing"
 )
 
-// Model the official Debian/Ubuntu libxcb-image0 -> libxcb-util1 dependency at
-// the native command boundary, including operation-specific APT/dpkg evidence.
-// No native package process runs in this controller regression.
 func aptDesktopFixture(t *testing.T) (*linuxAPTFixture, Controller) {
 	t.Helper()
 	return aptDependencyFixture(t, "library.libxcb-image0", "library.libxcb-util1")
 }
 
-// Both real package relations exercise the same native command boundary: APT
-// installs an incidental dependency that can also be an independent selection.
 func aptDependencyFixture(t *testing.T, consumerID, dependencyID string) (*linuxAPTFixture, Controller) {
 	t.Helper()
 	return aptDependencyFixtureForArch(t, consumerID, dependencyID, "amd64")
@@ -33,8 +28,6 @@ func aptDependencyFixtureForArch(t *testing.T, consumerID, dependencyID, arch st
 	if err != nil {
 		t.Fatal(err)
 	}
-	// This real native dependency pair is fixture data, independent of which
-	// desktop applications the current product exposes.
 	for _, name := range []string{"libxcb-image0", "libxcb-util1"} {
 		catalog.Resources = append(catalog.Resources, Resource{
 			ID: "library." + name, Name: name, Platforms: []string{"linux"},
@@ -55,7 +48,6 @@ func aptDependencyFixtureForArch(t *testing.T, consumerID, dependencyID, arch st
 		}
 	}
 	consumer, dependency := f.driver.Packages[consumerID], f.driver.Packages[dependencyID]
-	// Other native library prerequisites are already healthy system packages.
 	for _, name := range f.driver.Packages {
 		if name != consumer && name != dependency {
 			f.installed[name+":"+arch] = nativePackage{Name: name + ":" + arch, Source: name, Version: "1.0", Healthy: true}
@@ -74,8 +66,6 @@ func aptDependencyFixtureForArch(t *testing.T, consumerID, dependencyID, arch st
 			for _, name := range names {
 				identity := name + ":" + arch
 				if old, exists := f.installed[identity]; exists {
-					// Real apt-get install promotes an explicit automatic root
-					// unless the saved command preserves its classification.
 					if name == root {
 						if old.Version != f.version && !slices.Contains(command.Arguments, "--mark-auto") || old.Version == f.version && !slices.Contains(command.Arguments, "--only-upgrade") && !slices.Contains(command.Arguments, "--reinstall") {
 							old.Automatic = false
@@ -318,8 +308,6 @@ func TestLinuxAPTDesktopChangedConsumerRemainsExternal(t *testing.T) {
 
 func TestLinuxAPTDesktopManualRootCanBeRetainedAndCollected(t *testing.T) {
 	f, c := aptDesktopFixture(t)
-	// Install the library first as an explicit manual root. This is a genuine
-	// second lifecycle, not a manual promotion of an incidental dependency.
 	c.Catalog.Resources = append(c.Catalog.Resources, Resource{ID: "util-only", Name: "Utility", Platforms: []string{"linux"}, Capability: true, Requires: []string{"library.libxcb-util1"}})
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"util-only"}})
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"desktop-fixture"}})

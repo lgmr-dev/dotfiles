@@ -16,8 +16,6 @@ type configRecoveryArtifact struct {
 	Problem  string         `json:"problem,omitempty"`
 }
 
-// The journal contains the original physical targets and baseline slots. Read
-// it independently of the current manifest, checkout and baseline document.
 func (d *ConfigDriver) readRecoveryJournal(resource string, receipt Receipt) (j configJournal, err error) {
 	if !filepath.IsAbs(d.Directory) || !resourceID.MatchString(resource) || !operationID.MatchString(receipt.OperationID) ||
 		!filepath.IsLocal(receipt.Recovery) || filepath.Clean(receipt.Recovery) != receipt.Recovery || filepath.Dir(filepath.Dir(receipt.Recovery)) != "recovery" {
@@ -211,9 +209,6 @@ func (d *ConfigDriver) RestoreResource(ctx context.Context, resource string, app
 			return err
 		}
 	}
-	// Restoration deliberately deletes no recovery data. Known unused payloads
-	// are small and reported, and unknown/user-edited files can never be mistaken
-	// for disposable staging. Normal forward cleanup remains separate.
 	j.Preserved = nil
 	for path, artifact := range configRecoveryFiles(j) {
 		if artifact.Problem != "" || artifact.Snapshot.Kind != "absent" {
@@ -240,12 +235,7 @@ func restoreConfigEntry(j configJournal, entry configPublication) error {
 	return restorePublicationFiles(target, previous, payload, displaced, configRecoveryPaths(entry), entry.State.Current, configPublicationResult(j, entry), j.Action == "remove")
 }
 
-// Both whole configurations and scoped profiles use these physical inverse
-// moves. No step overwrites or deletes a file; later user edits are displaced
-// only when an original is waiting to return to its recorded path.
 func restorePublicationFiles(target, previous, payload, displaced string, paths []string, original, result configSnapshot, returningBaseline bool) error {
-	// Each guard is a physical fact, not an inferred inverse phase. A retry
-	// sees the completed move and proceeds to the next rule without overwriting.
 	read := func() (map[string]configRecoveryArtifact, error) {
 		files := map[string]configRecoveryArtifact{}
 		for _, path := range paths {
@@ -260,9 +250,6 @@ func restorePublicationFiles(target, previous, payload, displaced string, paths 
 	if err != nil {
 		return err
 	}
-	// An absent backup never authorizes taking the active file out of place.
-	// The original may already have returned, or it may be unavailable. Leave
-	// the target intact; the recovery observation decides whether it is healthy.
 	if original.Kind != "absent" && files[previous].Snapshot.Kind == "absent" {
 		return nil
 	}

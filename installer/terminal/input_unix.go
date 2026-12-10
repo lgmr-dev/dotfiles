@@ -25,8 +25,6 @@ func prepareInput(input *os.File) (func() error, error) {
 	return func() error { return term.Restore(fd, state) }, nil
 }
 
-// discardPending drops keys typed before the current screen appeared. Raw mode
-// makes an unfinished canonical line readable too. The bound stops a flood.
 func discardPending(ctx context.Context, input *os.File) error {
 	delete(heldEscape, input.Fd())
 	for range 1 << 16 {
@@ -69,10 +67,6 @@ func nextByte(ctx context.Context, input *os.File, milliseconds int) (byte, bool
 	}
 }
 
-// An Escape that arrives while completing another one is a second key press,
-// not part of an escape sequence. Hold it for the next read instead of
-// discarding both presses as an unknown sequence. Only the screen's goroutine
-// reads keys.
 var heldEscape = map[uintptr]bool{}
 
 func readKey(ctx context.Context, input *os.File) (key, error) {
@@ -102,8 +96,6 @@ func readKey(ctx context.Context, input *os.File) (key, error) {
 	if second != '[' && second != 'O' {
 		return keyNone, nil
 	}
-	// Bound and consume a CSI sequence so unsupported keys/pasted escapes cannot
-	// turn their trailing bytes into a selection or approval key.
 	for i := 0; i < 16; i++ {
 		last, present, err := nextByte(ctx, input, 75)
 		if err != nil || !present {

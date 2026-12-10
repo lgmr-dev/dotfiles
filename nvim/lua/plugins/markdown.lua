@@ -110,8 +110,6 @@ return {
         bottom_pad = 0,
       },
 
-      -- Obsidian-style callouts (> [!NOTE], > [!WARNING], etc.) — these
-      -- come built-in; we just confirm the common ones are enabled.
       callout = {
         note = { raw = "[!NOTE]", rendered = "󰋽 Note", highlight = "RenderMarkdownInfo", quote_icon = "▌" },
         tip = { raw = "[!TIP]", rendered = "󰌶 Tip", highlight = "RenderMarkdownSuccess", quote_icon = "▌" },
@@ -149,7 +147,6 @@ return {
         quote = { raw = "[!QUOTE]", rendered = "󱆨 Quote", highlight = "RenderMarkdownQuote", quote_icon = "▌" },
       },
 
-      -- Links: render wikilinks (Obsidian syntax) as a small icon.
       link = {
         enabled = true,
         image = "󰥶 ",
@@ -168,9 +165,6 @@ return {
         style = "full",
       },
 
-      -- Rose Pine palette overrides for the rendered Markdown surfaces.
-      -- The plugin's defaults look fine on most colorschemes; these
-      -- pin our rose-pine variants so headings have consistent depth.
       win_options = {
         conceallevel = { default = vim.o.conceallevel, rendered = 2 },
         concealcursor = { default = vim.o.concealcursor, rendered = "" },
@@ -179,9 +173,6 @@ return {
     config = function(_, opts)
       require("render-markdown").setup(opts)
 
-      -- Rose Pine heading backgrounds, deepest at H1, fading out.
-      -- iris=#c4a7e7, foam=#9ccfd8, rose=#ebbcba, gold=#f6c177,
-      -- pine=#31748f, love=#eb6f92
       local hi = function(name, opts2)
         vim.api.nvim_set_hl(0, name, opts2)
       end

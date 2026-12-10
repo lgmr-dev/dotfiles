@@ -15,9 +15,6 @@ import (
 	"time"
 )
 
-// Execute the actual bootstrap extraction action, without invoking a download,
-// compiler or the known-folder bootstrap cache. Windows uses system PowerShell
-// 5.1, not the independently installed PowerShell 7 test tooling.
 func TestBootstrapToolchainExtraction(t *testing.T) {
 	var powershell string
 	var err error
@@ -45,7 +42,6 @@ func TestBootstrapToolchainExtraction(t *testing.T) {
 			archive, destination := filepath.Join(root, "verified.zip"), filepath.Join(root, "toolchain")
 			data := []byte("exact pinned input bytes\x00\xff\n")
 			files := map[string][]byte{"go/bin/go.exe": data, "go/src/unicode ü/file.txt": []byte("nested data")}
-			// The longest entry in the checksum-pinned go1.27.4 Windows ZIP.
 			files["go/src/internal/trace/testdata/generators/go122-syscall-steal-proc-gen-boundary-reacquire-new-proc-bare-m.go"] = data
 			if scenario == "escaping entry" {
 				files = map[string][]byte{"../outside.txt": data}
@@ -92,11 +88,8 @@ $imports = @($ast.FindAll({ param($node)
 }, $true))
 if ($imports.Count -ne 1) { throw 'Expected one bootstrap built-in module binding' }
 & $imports[0].Body.GetScriptBlock()
-# Production verifies the archive before extraction. Its Get-FileHash imports
-# the same Utility module as Add-Type; legitimate first-load progress is allowed.
 $ProgressPreference = 'Continue'
 if ((Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $ExpectedSHA256) { throw 'Fixture archive verification failed' }
-# Extraction itself must not execute per-entry PowerShell progress machinery.
 $ProgressPreference = 'Stop'
 if ($env:OS -eq 'Windows_NT' -and ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1)) { throw 'Requires system Windows PowerShell 5.1' }
 [Console]::Error.WriteLine("Extraction engine: PowerShell $($PSVersionTable.PSVersion), CLR $([Environment]::Version)")

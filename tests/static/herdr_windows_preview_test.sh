@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Herdr Windows ships the reviewed official archive and adjacent ConPTY runtime.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"

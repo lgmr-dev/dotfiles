@@ -10,9 +10,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Junctions link directories without requiring Developer Mode or the symbolic
-// link privilege. The mount-point buffer follows REPARSE_DATA_BUFFER's documented
-// UTF-16 byte offsets; no shell command parses the user's path.
 func createDirectoryLink(target, link string) (result error) {
 	if !filepath.IsAbs(target) {
 		return errors.New("junction target must be absolute")
@@ -63,8 +60,6 @@ func createDirectoryLink(target, link string) (result error) {
 	return windows.DeviceIoControl(handle, windows.FSCTL_SET_REPARSE_POINT, &buffer[0], uint32(len(buffer)), nil, 0, &returned, nil)
 }
 
-// EvalSymlinks does not follow Windows mount-point junctions. Ask the opened
-// native handle for its normalized final DOS path instead, including UNC paths.
 func resolveConfigPath(path string) (result string, resultErr error) {
 	if !filepath.IsAbs(path) {
 		return "", errors.New("native path resolution requires an absolute path")

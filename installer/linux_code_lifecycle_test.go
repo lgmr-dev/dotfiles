@@ -411,7 +411,6 @@ func TestLinuxCodeOldSavedInputsRetainTheirExactCommands(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Reproduce the old saved shape and its actual recorded command identity.
 	newer := intent.Code.debconfOverride()
 	intent.Code.AllowDowngrade, intent.Code.DeclineCopilot = false, false
 	if err := os.WriteFile(filepath.Join(intent.Code.Directory, "answer.dat"), []byte(linuxCodeDebconf), 0644); err != nil {

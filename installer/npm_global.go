@@ -18,9 +18,6 @@ const npmProvider = "npm-global"
 
 var npmPackageName = regexp.MustCompile(`^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$`)
 
-// NpmDriver installs npm packages into one private global prefix with the
-// managed Node.js. The prefix is the npm channel that T3 Code and the
-// package's own updater use later, so setup pins no version there.
 type NpmDriver struct {
 	Prefix, Records, Node, Path string
 	Windows                     bool
@@ -274,8 +271,6 @@ func (d *NpmDriver) Remove(ctx context.Context, r Resource, receipt Receipt) (Ob
 	return d.change(ctx, r, "remove", receipt)
 }
 
-// ResumeResource runs the saved npm command again. npm install and uninstall
-// are idempotent, so a second run finishes an interrupted one.
 func (d *NpmDriver) ResumeResource(ctx context.Context, r Resource, op Operation, receipt Receipt) (Observation, error) {
 	record, err := d.readRecord(r.ID)
 	if err != nil {

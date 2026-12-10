@@ -18,8 +18,6 @@ if ($Specs.Count -eq 0) {
     throw "No Neovim spec files found under $SpecRoot."
 }
 
-# Specs must not observe or write personal editor data: a published
-# managed runtime under the real stdpath data changes plugin behavior.
 $Isolated = Join-Path ([System.IO.Path]::GetTempPath()) ('dotfiles-nvim-spec-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $Isolated | Out-Null
 $PreviousXdg = @{}
@@ -31,9 +29,6 @@ foreach ($Name in 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME') {
 $Failures = 0
 $OriginalNativePreference = $PSNativeCommandUseErrorActionPreference
 try {
-    # Plenary directory harness exits through :cquit after joining child nvim
-    # jobs, which currently false-fails on Windows under PowerShell native
-    # command error promotion. Run each spec directly and aggregate real exits.
     $PSNativeCommandUseErrorActionPreference = $false
     foreach ($Spec in $Specs) {
         $SpecPath = $Spec.FullName -replace '\\', '/'

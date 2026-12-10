@@ -10,9 +10,6 @@ import (
 	"strings"
 )
 
-// BrewDriver owns only packages attributed to its recorded commands. Query is
-// the read-only native process boundary; Run uses the locked native worker.
-// The controller must hold both locks for the entire mutation, not per command.
 type BrewDriver struct {
 	Directory, Program, Cellar string
 	Packages                   map[string]string
@@ -101,8 +98,6 @@ func (d *BrewDriver) validate(r Resource) (string, error) {
 	return name, nil
 }
 
-// Do not persist inherited environment or credentials. These are the small
-// explicit process controls needed to prevent unrelated upgrades and cleanup.
 func validBrewEnvironment(value string) bool {
 	if value == "LC_ALL=C" {
 		return true
@@ -355,8 +350,6 @@ func (d *BrewDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (
 		if err != nil {
 			return o, err
 		}
-		// A package version is not its ownership identity: normal native updates
-		// must not strand an installer-created root. Source/pin changes do matter.
 		for consumer, p := range installed {
 			if slices.Contains(p.Dependencies, name) && consumer != name {
 				o.Consumers = append(o.Consumers, consumer)
@@ -553,8 +546,6 @@ func (d *BrewDriver) change(ctx context.Context, r Resource, action string, rece
 			return Observation{}, err
 		}
 		intent.Remove = sortedUnique(append(intent.Remove, removal...))
-		// For formulae --force selects all installed versions. Homebrew still
-		// checks outside dependents; --ignore-dependencies is never permitted.
 		arguments = append([]string{"uninstall", "--formula", "--force"}, removal...)
 		if len(removal) == 0 {
 			arguments = []string{"list", "--formula", "--versions"}
@@ -709,10 +700,6 @@ func (d *BrewDriver) finish(ctx context.Context, r Resource, receipt Receipt, in
 			state.Pool[added] = brewOwnership{Name: added, Source: pkg.Source, CreatedBy: intent.Operation}
 		}
 	}
-	// The ledger can be replayed after a crash between these writes. Intent is
-	// complete only after its root/pool publication, and Observe still probes the
-	// current native installation before returning completion.
-	// Persist retained-package disclosure before relinquishing pool ownership.
 	if err := saveDocument(d.intentPath(intent.Operation), intent); err != nil {
 		return Observation{}, err
 	}
@@ -726,8 +713,6 @@ func (d *BrewDriver) finish(ctx context.Context, r Resource, receipt Receipt, in
 	return d.Observe(ctx, r, receipt)
 }
 
-// Checks come from the trusted provider catalog, never from saved operations or
-// PATH. Data-only contract formulae omit them; production CLI mappings supply one.
 func (d *BrewDriver) check(ctx context.Context, r Resource) error {
 	command, ok := d.Checks[r.ID]
 	if !ok {

@@ -65,9 +65,6 @@ func TestWindowsPrivatePythonRequirementURLsRetainExtendedPaths(t *testing.T) {
 	}
 }
 
-// Use the actual LocalAppData prefix and the production generation layout.
-// Testing only t.TempDir homes on a provisioned runner misses default Windows'
-// path limit, particularly the temporary suffix added to each bytecode file.
 func TestNativeArchiveWindowsPythonDefaultPaths(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_ARCHIVES") != "1" {
 		t.Skip("enable verified native Python downloads on a disposable Windows host")
@@ -102,8 +99,6 @@ func TestNativeArchiveWindowsPythonDefaultPaths(t *testing.T) {
 	python := filepath.Join(payload, filepath.FromSlash(pin.Commands["python"]))
 
 	t.Run("working directory prevents recovery rename", func(t *testing.T) {
-		// The interpreter is outside this stage: failure must be caused by its
-		// working directory, not by an executable image inside the directory.
 		stage := filepath.Join(root, "interrupted-stage")
 		working := filepath.Join(stage, "payload")
 		if err := os.MkdirAll(working, 0700); err != nil {
@@ -150,8 +145,6 @@ func TestNativeArchiveWindowsPythonDefaultPaths(t *testing.T) {
 		if _, err := os.Lstat(backup); !errors.Is(err, os.ErrNotExist) {
 			t.Fatal("failed recovery move published a backup", err)
 		}
-		// Closing stdin ends this exact child. Reap it before the successful
-		// retry; no process-name-wide termination or registry changes are used.
 		stop()
 		if err := moveConfigExclusive(stage, backup); err != nil {
 			t.Fatal("recovery move remained blocked after child exit", err)
@@ -162,8 +155,6 @@ func TestNativeArchiveWindowsPythonDefaultPaths(t *testing.T) {
 		if err := preparePythonArchive(ctx, pin, payload); err != nil {
 			t.Fatal(err)
 		}
-		// The historical relative recipe still works at this control path. Its
-		// complete bytecode output must match, not just one co_filename probe.
 		reference := filepath.Join(root, "reference")
 		if err := downloadArchive(ctx, nil, pin, reference); err != nil {
 			t.Fatal(err)

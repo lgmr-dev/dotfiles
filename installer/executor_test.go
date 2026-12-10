@@ -16,8 +16,6 @@ import (
 	"time"
 )
 
-// Real filesystem operations form the system boundary in these engine tests.
-// Actual package management still requires native provider/entrypoint tests.
 type fileDriver struct {
 	dir, statePath, home string
 	fail, pending        string
@@ -276,8 +274,6 @@ func TestAbsentPendingArtifactNeverClaimsUnprovedOwnership(t *testing.T) {
 		t.Fatalf("absent pending artifact claimed ownership: %+v %v", state, err)
 	}
 	request.Retry = true
-	// Without a provider-bound completion receipt, appearing after a reboot
-	// cannot prove who created the artifact. Keep that unresolved case safe.
 	d.absentPending = false
 	if err := os.WriteFile(filepath.Join(d.dir, "node"), []byte("appeared after restart"), 0600); err != nil {
 		t.Fatal(err)
@@ -514,7 +510,6 @@ func TestRemovingManagedOverlayMustRestoreExistingBaseline(t *testing.T) {
 	if err := SaveState(d.statePath, state); err != nil {
 		t.Fatal(err)
 	}
-	// The provider deletes the overlay instead of restoring the saved original.
 	request.Selected = []string{}
 	result, err := applyFixture(c, d, approve(t, c, d, request))
 	if err == nil || result.Status == "ready" {

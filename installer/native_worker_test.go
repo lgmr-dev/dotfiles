@@ -39,8 +39,6 @@ func TestNativeWorkerFixture(t *testing.T) {
 			err = errors.Join(err, client.close())
 		}
 	case "hold":
-		// Model a native/elevated child that survives the controlling terminal's
-		// interrupt. The provider lock must survive for exactly this lifetime.
 		signal.Ignore(os.Interrupt)
 		err = os.WriteFile(filepath.Join(root, "started"), []byte("started"), 0600)
 		if err == nil {
@@ -62,7 +60,6 @@ func TestNativeWorkerFixture(t *testing.T) {
 			_, err = fmt.Fprint(os.Stdout, "installed once")
 		}
 	case "stream":
-		// Output before the release proves display while the child still runs.
 		fmt.Fprintln(os.Stdout, "first line")
 		err = awaitNativeFile(filepath.Join(root, "release"))
 		if err == nil {
@@ -205,7 +202,6 @@ func testNativeControllerLoss(t *testing.T, prepare func(*exec.Cmd), stop func(*
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		// The child has a bounded fixture lifetime even if this assertion fails.
 		if err := os.WriteFile(filepath.Join(root, "release"), []byte("release"), 0600); err != nil {
 			t.Error(err)
 		}
@@ -309,8 +305,6 @@ func TestNativeWorkerUnfinishedIntentCannotRepeatMutation(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(root, "commands", request.Operation+".json")
-	// Missing reply is also the oldest persisted shape. It cannot mean success
-	// or absence of side effects, even if the original command never started.
 	if err := saveDocument(path, nativeCommandRecord{Schema: 1, Command: hash}); err != nil {
 		t.Fatal(err)
 	}
@@ -322,8 +316,6 @@ func TestNativeWorkerUnfinishedIntentCannotRepeatMutation(t *testing.T) {
 	}
 }
 
-// Hide strings.Reader.WriteTo, as os/exec's pipe readers do. An embedded
-// bytes.Buffer accidentally promotes ReadFrom and bypasses the Write limit.
 func TestPythonPreparationOutputCannotBypassBound(t *testing.T) {
 	var output boundedCommandOutput
 	count, err := io.Copy(&output, struct{ io.Reader }{strings.NewReader(strings.Repeat("x", 2<<20))})

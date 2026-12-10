@@ -1,24 +1,3 @@
-// Windows Terminal 1.25 — reviewed scoped settings recipe.
-//
-// The installer merges these fields into the pinned unpackaged stable instance:
-//   %LOCALAPPDATA%\Microsoft\Windows Terminal\settings.json
-// Unrelated settings and discovered profiles remain personal. Never symlink the
-// complete file: Terminal itself may rewrite settings when discovering profiles.
-// Store, Preview and Canary settings are independent of this managed instance.
-//
-// The fragment intentionally contains ONLY user-authored keys:
-//   - modern keybindings and one fixed close-tab action
-//   - defaults (font, color scheme)
-//   - a repo-owned PowerShell 7 profile + defaultProfile
-//   - copyFormatting / copyOnSelect / historySize / initialRows / windowingBehavior / launchMode
-//   - the Rose Pine color scheme
-//   - the Rose Pine theme
-//   - useAcrylicInTabRow
-//
-// It does NOT contain machine-discovered `profiles.list[]` entries (WSL distros,
-// Azure Cloud Shell, Visual Studio shells, etc.). The one fixed profile below
-// exists so setup can make WT open the same PowerShell 7 profile that this repo
-// installs and configures, without depending on WT dynamic-profile discovery.
 {
     "$schema": "https://aka.ms/terminal-profiles-schema",
 

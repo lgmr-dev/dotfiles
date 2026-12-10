@@ -20,8 +20,6 @@ func configureKiroSettings(d *ProfileDriver, target Context, folders ConfigFolde
 	d.Targets[kiroSettingsResource] = []ProfileTarget{{Path: filepath.Join(kiroHome(folders.Home, locations.KiroHome), "settings", "cli.json"), Script: `{"app.disableAutoupdates":false}`}}
 }
 
-// Saved ownership keeps its approved settings file. A different KIRO_HOME
-// later is refused for this resource only, never retargeted or abandoned.
 func retainKiroSettingsTarget(d *ProfileDriver, state State) error {
 	receipt := state.Receipts[kiroSettingsResource]
 	if receipt.Recovery == "" || receipt.Ownership == "reused" || len(d.Targets[kiroSettingsResource]) != 1 {

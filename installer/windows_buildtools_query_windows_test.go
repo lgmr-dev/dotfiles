@@ -100,8 +100,6 @@ func TestWindowsBuildToolsQueryContainsOnlyItsOwnProcessTree(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// Hold the exact child handle before allowing its parent to exit. The
-			// regression cannot confuse a recycled PID with this owned process.
 			child, err := windows.OpenProcess(windows.SYNCHRONIZE|windows.PROCESS_TERMINATE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
 			if err != nil {
 				t.Fatal(err)
@@ -109,7 +107,6 @@ func TestWindowsBuildToolsQueryContainsOnlyItsOwnProcessTree(t *testing.T) {
 			defer windows.CloseHandle(child)
 			defer func() {
 				if status, _ := windows.WaitForSingleObject(child, 0); status == uint32(windows.WAIT_TIMEOUT) {
-					// Keep the failed-before fixture disposable too.
 					windows.TerminateProcess(child, 1)
 					windows.WaitForSingleObject(child, 5000)
 				}
@@ -146,9 +143,6 @@ func TestWindowsBuildToolsQueryContainsOnlyItsOwnProcessTree(t *testing.T) {
 				}
 			}
 			if status, err := windows.WaitForSingleObject(child, 0); err != nil || status != windows.WAIT_OBJECT_0 {
-				// Preserve the immediate quiescence failure. The bounded diagnostic
-				// distinguishes final process-object rundown from an uncontained
-				// child without changing the assertion or terminating another PID.
 				var before, after uint32
 				beforeErr := windows.GetExitCodeProcess(child, &before)
 				started := time.Now()
@@ -232,8 +226,6 @@ func TestWindowsBuildToolsQueryHelper(t *testing.T) {
 		t.Fatal(err)
 	}
 	child := exec.Command(program, buildToolsQueryFixtureArgs("hold", directory)...)
-	// Deliberately inherit output handles: waiting only for the root or for
-	// pipe EOF would hang even after this parent exits.
 	child.Stdout, child.Stderr = os.Stdout, os.Stderr
 	if err := child.Start(); err != nil {
 		t.Fatal(err)
@@ -270,8 +262,6 @@ func TestWindowsBuildToolsQueryHelper(t *testing.T) {
 	os.Exit(0)
 }
 
-// A child created after the captured membership cannot be silently covered by
-// the earlier HANDLE proof. Exercise the real job boundary, without test hooks.
 func TestWindowsBuildToolsQueryRejectsChangedMembership(t *testing.T) {
 	job, err := windows.CreateJobObject(nil, nil)
 	if err != nil {
@@ -293,7 +283,6 @@ func TestWindowsBuildToolsQueryRejectsChangedMembership(t *testing.T) {
 	commandLine := windows.ComposeCommandLine(append([]string{program}, buildToolsQueryFixtureArgs("hold", t.TempDir())...))
 	start := func() windows.Handle {
 		t.Helper()
-		// CreateProcess may modify its command-line buffer.
 		arguments, err := windows.UTF16PtrFromString(commandLine)
 		if err != nil {
 			t.Fatal(err)
@@ -362,8 +351,6 @@ func TestWindowsBuildToolsQueryRejectsChangedMembership(t *testing.T) {
 	}
 }
 
-// Force a real private member to exit between the two independent kernel
-// snapshots. Its earlier Active count cannot invalidate the later complete list.
 func TestWindowsBuildToolsQueryAcceptsExitedMemberDuringCapture(t *testing.T) {
 	job, err := windows.CreateJobObject(nil, nil)
 	if err != nil {
@@ -413,8 +400,6 @@ func TestWindowsBuildToolsQueryAcceptsExitedMemberDuringCapture(t *testing.T) {
 	if _, err := windows.ResumeThread(process.Thread); err != nil {
 		t.Fatal(err)
 	}
-	// Startup may include other private members. Hold every ready member's
-	// exact HANDLE, then force only this root to exit between the snapshots.
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := waitBuildToolsQueryFixtureFile(ctx, filepath.Join(directory, "ready")); err != nil {
@@ -447,8 +432,6 @@ func TestWindowsBuildToolsQueryAcceptsExitedMemberDuringCapture(t *testing.T) {
 		if err := windows.QueryFullProcessImageName(handle, 0, &image[0], &size); err != nil {
 			t.Fatal(err)
 		}
-		// These handles already have proved job membership. The image is a
-		// diagnostic, never process selection or termination authority.
 		t.Logf("ready private member pid=%d image=%s root=%t", pid, filepath.Base(windows.UTF16ToString(image[:size])), pid == process.ProcessId)
 	}
 	if !foundRoot {
@@ -504,9 +487,6 @@ func TestWindowsBuildToolsQueryMembershipDiagnosticKeepsAccountingOnQueryError(t
 	}
 }
 
-// Fresh goroutines at varied stack depths exercise stack growth in the actual
-// Windows syscall path. The empty kernel job must overwrite every sentinel; no
-// mocked query or caller-owned process is involved.
 func TestWindowsBuildToolsQueryWritesOutputAcrossStackGrowth(t *testing.T) {
 	job, err := windows.CreateJobObject(nil, nil)
 	if err != nil {
@@ -570,8 +550,6 @@ func queryBuildToolsJobAtStackDepth(job windows.Handle, depth int, kind string) 
 	return err
 }
 
-// Exercise the native query boundary with explicit Windows API results. Other
-// tests retain real private jobs, exact HANDLE waits and late-member refusal.
 func TestWindowsBuildToolsQueryCompletesExitingMemberSnapshot(t *testing.T) {
 	calls := 0
 	members, err := completeBuildToolsQueryMembers(time.Now().Add(time.Second), func(members *buildToolsJobMembers) error {

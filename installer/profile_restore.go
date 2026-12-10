@@ -104,8 +104,6 @@ func (d *ProfileDriver) ObserveRestore(ctx context.Context, id string, receipt R
 		}
 		recovery := profileRecoveryPaths(e)
 		if e.Before.Kind != "absent" && files[recovery[1]].Snapshot.Kind == "absent" && target.Snapshot.Kind == "absent" {
-			// An empty managed-block fingerprint does not prove restoration
-			// when the personal profile and its saved original are both gone.
 			o.Healthy = false
 		}
 		if e.Before.Kind != "absent" && (e.Moved || e.Published) && files[recovery[1]].Snapshot.Kind == "absent" && files[recovery[2]].Snapshot != e.After {
@@ -171,8 +169,6 @@ func (d *ProfileDriver) RestoreResource(ctx context.Context, id string, approved
 		return err
 	}
 	defer func() { resultErr = errors.Join(resultErr, release()) }()
-	// A failed inspection has not chosen a recovery direction. Keep the
-	// original retry/abandon choices until restoration can actually start.
 	for path, file := range profileRecoveryFiles(j) {
 		if file.Problem != "" {
 			return fmt.Errorf("cannot inspect recovery path %s: %s; preserve the saved operation and resolve this path before restoring", path, file.Problem)
@@ -190,8 +186,6 @@ func (d *ProfileDriver) RestoreResource(ctx context.Context, id string, approved
 			return err
 		}
 	}
-	// No recovery data is deleted. Keep every unconsumed original, staged file
-	// and conflict, including unknown bytes, and disclose their physical paths.
 	files := profileRecoveryFiles(j)
 	for _, e := range append(append([]profilePublication{}, j.Entries...), j.Restoration...) {
 		for _, path := range profileRecoveryPaths(e)[1:] {

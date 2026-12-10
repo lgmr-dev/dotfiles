@@ -282,8 +282,6 @@ func TestArchiveLatexInterruptedStageUsesFreshNativeCommandIdentities(t *testing
 
 func TestArchivePythonBuildUsesNativeTemporaryDirectory(t *testing.T) {
 	d, commands := latexPreparationFixture(t)
-	// A versioned payload already consumes much of Windows' working-directory
-	// allowance. Pip adds a build subdirectory of its own below TEMP/TMP.
 	d.Directory = filepath.Join(d.Directory, strings.Repeat("long-home-", 8))
 	receipt := Receipt{OperationID: strings.Repeat("a", 64), Status: "in-progress"}
 	before, err := d.Observe(context.Background(), Resource{ID: "tool.shared"}, receipt)

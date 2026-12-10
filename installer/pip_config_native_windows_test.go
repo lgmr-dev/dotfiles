@@ -25,8 +25,6 @@ func TestNativeWindowsPipConfigurationIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	python := filepath.Join(payload, "python.exe")
-	// pip --isolated still reads site and machine configuration unless the
-	// null-device spelling exactly matches Python's os.devnull.
 	configuration := filepath.Join(payload, "pip.ini")
 	writeConfigFixture(t, configuration, "[global]\nrequire-virtualenv = true\n")
 	run := func(config string) string {

@@ -393,7 +393,6 @@ func TestNvimSyncDamagedManifestCannotPublishOrAcquireNewOwnership(t *testing.T)
 			if err != nil {
 				t.Fatal(err)
 			}
-			// Reproduce interruption after manifest persistence but before publication.
 			intent.Complete = false
 			if err := d.save(intent); err != nil {
 				t.Fatal(err)

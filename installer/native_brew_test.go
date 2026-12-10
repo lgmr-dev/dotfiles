@@ -13,15 +13,11 @@ import (
 	"testing"
 )
 
-// Like the APT contract, this intentionally uses the real package database of
-// an opted-in disposable runner. Local data-only formulae avoid external builds.
 func TestNativeBrewFormulaBadgeSurvivesInheritedNoEmoji(t *testing.T) {
 	f := newNativeBrewFixture(t)
 	name := f.prefix + "-badge"
 	f.formula(name, "1.0", "", fmt.Sprintf("    (share/%q).install %q", name, "data.txt"))
 	f.require("", "trust", "--tap", f.tap)
-	// The real worker inherits this user preference. Homebrew must still emit
-	// the operation badge needed to prove which installation we performed.
 	t.Setenv("HOMEBREW_NO_EMOJI", "1")
 	directory, err := bindConfigDestination(filepath.Join(f.root, "driver"))
 	if err != nil {
@@ -139,8 +135,6 @@ func TestNativeBrewTransactionAndRemovalBoundary(t *testing.T) {
 	if output := require("", "list", "--formula", "--versions", names[4]); !bytes.Contains(output, []byte(names[4]+" 1.0")) {
 		t.Fatal("exact removal swept an unrelated pre-existing orphan", string(output))
 	}
-	// Now exercise the actual adapter with the same real native packages. The
-	// first half above independently validates the native manager contracts.
 	directory := filepath.Join(root, "driver")
 	directory, err = bindConfigDestination(directory)
 	if err != nil {
@@ -269,8 +263,6 @@ func TestNativeBrewTransactionAndRemovalBoundary(t *testing.T) {
 	if _, present := inspect()[names[4]]; !present {
 		t.Fatal("adapter swept the pre-existing orphan")
 	}
-	// Repeat through the real controller's preview/approval, locks, journal and
-	// selection binding. This proves adapter contracts are composed correctly.
 	engineRoot := filepath.Join(directory, "controller")
 	session := &nativeSession{Directory: filepath.Join(engineRoot, "native", "worker")}
 	session.Start = func(context.Context) (*nativeWorkerClient, error) { return workerFixture(session.Directory) }

@@ -19,8 +19,6 @@ import (
 	"strings"
 )
 
-// WindowsVendorPin identifies a reviewed Microsoft VC++ x64 runtime bundle.
-// BundleID is the exact registered Burn bundle, not its broad upgrade family.
 type WindowsVendorPin struct {
 	Version  string `json:"version"`
 	URL      string `json:"url"`
@@ -42,8 +40,6 @@ func (pin WindowsVendorPin) Validate() error {
 	return nil
 }
 
-// Query is read-only PowerShell; Run must be the existing locked native session.
-// No package-manager cascade or executable from PATH participates in installation.
 type WindowsVendorDriver struct {
 	Directory, WorkerDirectory, PowerShell string
 	Pins                                   map[string]WindowsVendorPin
@@ -158,7 +154,6 @@ func (d *WindowsVendorDriver) readIntent(operation string) (windowsVendorIntent,
 	}
 	for attempt, command := range intent.Commands {
 		want, err := d.command(intent, attempt)
-		// Historical completed commands are evidence only; pending dispatch stays exact.
 		if intent.Complete && windowsVendorHistoricalArguments(command.Arguments) {
 			want.Arguments = command.Arguments
 		}
@@ -172,9 +167,6 @@ func (d *WindowsVendorDriver) readIntent(operation string) (windowsVendorIntent,
 }
 
 func windowsVendorHistoricalArguments(arguments []string) bool {
-	// Original script: Git blob 1cf1a58f06749d227ae95b564598e06cf69f4715.
-	// The immutable testdata source proves both exact encodings independently
-	// of today's recipe. Historical commands can never authorize dispatch.
 	hash, err := digest(arguments)
 	return err == nil && (hash == "7f72021d092e9f6e0657b02f431af482b77827805f0e6eec936beb18aad8f663" ||
 		hash == "9779fca32a17aba79f699228caf24f1d917727290d6614e3f8642f23cd80e2ac")
@@ -243,10 +235,6 @@ func (d *WindowsVendorDriver) Observe(ctx context.Context, r Resource, receipt R
 		if err != nil {
 			return o, err
 		}
-		// A completed reboot-required installation may publish its final DLLs at
-		// the next boot. The registered bundle/packages must remain exactly the
-		// same and the native probe must establish genuine, loadable DLLs. Core
-		// recovery updates the pending receipt only after an explicit retry.
 		postRestart := (receipt.Status == "needs-action" || receipt.Status == "in-progress") && *reply.ExitCode != 0 && snapshot.Boot != intent.Before.Boot && snapshot.Healthy &&
 			snapshot.BundleID == intent.After.BundleID && snapshot.Version == intent.After.Version && maps.Equal(snapshot.Packages, intent.After.Packages)
 		if intent.Action == "remove" && !o.Present || intent.Action != "remove" && o.Present && (fingerprint == o.Fingerprint || postRestart) {

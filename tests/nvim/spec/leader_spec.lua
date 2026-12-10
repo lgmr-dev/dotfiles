@@ -1,10 +1,3 @@
--- Regression guard: leader MUST be set before lazy.setup runs, otherwise
--- every `<leader>X` keymap from plugin specs resolves to '\X'.
---
--- The harness sets leader BEFORE require("vim-options") just like the real
--- init.lua does. We verify that order by reading init.lua and asserting
--- the first reference to vim.g.mapleader appears before "lazy").setup".
-
 describe("leader ordering", function()
   it("mapleader assignment precedes lazy.setup in init.lua", function()
     local repo_root = _G.TEST_REPO_ROOT

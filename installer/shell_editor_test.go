@@ -11,8 +11,6 @@ import (
 	"testing"
 )
 
-// Writes the generated POSIX profiles into home and returns the shared
-// environment file and the managed nvim path that SUDO_EDITOR may name.
 func editorShellEnvironment(t *testing.T, home string, selected []string) (env, nvim string) {
 	t.Helper()
 	platform := nativePlatform(t)
@@ -38,9 +36,6 @@ func editorShellEnvironment(t *testing.T, home string, selected []string) (env, 
 	return "", ""
 }
 
-// Owner request 2026-10-24: selected Neovim is the editor everywhere, including
-// sudoedit for root-owned files such as /etc/hosts. Personal values stay when
-// Neovim is not selected.
 func TestNeovimIsTheShellEditor(t *testing.T) {
 	zsh, err := exec.LookPath("zsh")
 	if err != nil {
@@ -50,11 +45,10 @@ func TestNeovimIsTheShellEditor(t *testing.T) {
 		name     string
 		selected []string
 		space    bool
-		want     string // "<nvim>" stands for the managed command path
+		want     string
 	}{
 		{"selected", []string{"config.zsh", "config.nvim"}, false, "nvim|nvim|<nvim>"},
 		{"unselected keeps personal values", []string{"config.zsh"}, false, "nano|nano|nano"},
-		// sudo splits SUDO_EDITOR on whitespace and sudo-rs accepts no escape.
 		{"whitespace path leaves SUDO_EDITOR", []string{"config.nvim"}, true, "nvim|nvim|nano"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -80,9 +74,6 @@ func TestNeovimIsTheShellEditor(t *testing.T) {
 	}
 }
 
-// Real sudo (Apple's on macOS, sudo-rs on Ubuntu 26.04) must run the generated
-// SUDO_EDITOR as the invoking user with their HOME and write the edit back to
-// the root-owned file. Only a disposable runner with passwordless sudo opts in.
 func TestNativeSudoEditorUsesGeneratedNeovim(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_SUDO_EDITOR") != "1" {
 		t.Skip("set DOTFILES_TEST_SUDO_EDITOR=1 on a disposable runner with passwordless sudo")
@@ -105,8 +96,6 @@ func TestNativeSudoEditorUsesGeneratedNeovim(t *testing.T) {
 		}
 		return string(output)
 	}
-	// Like /etc/hosts, the file sits where no path component is writable by the
-	// user: sudo-rs checks every one (sudo only the parent), refusing /tmp.
 	dir := strings.TrimSpace(sudo("mktemp", "-d", "/etc/dotfiles-sudoedit.XXXXXXXX"))
 	if name, ok := strings.CutPrefix(dir, "/etc/dotfiles-sudoedit."); !ok || len(name) != 8 || strings.ContainsAny(name, "/ \t") {
 		t.Fatalf("unexpected sudo temporary directory %q", dir)

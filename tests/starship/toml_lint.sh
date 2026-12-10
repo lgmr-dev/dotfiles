@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
-# Lint the starship toml — parse-check only. Uses taplo when healthy, with a
-# tomllib fallback for the known macOS taplo dynamic-store panic.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-# config-schema.json is .github/config-schema.json of Starship v1.28.0 (ISC, see
-# LICENSES/starship-ISC.txt). Taplo uses it instead of the $schema URL, so the
-# lint does not use the network. Replace it when the Starship pin changes.
 SCHEMA_URL="file://$REPO_ROOT/tests/starship/config-schema.json"
 
 if command -v taplo >/dev/null 2>&1; then

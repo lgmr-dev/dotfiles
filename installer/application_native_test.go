@@ -105,8 +105,6 @@ func TestNativeArchiveInstalledCommandMachineLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Windows obtains actual known folders; environment variables cannot fake
-	// them. Only the explicitly opted-in disposable hosted account is mutated.
 	before := map[string]configSnapshot{}
 	if runtime.GOOS == "windows" {
 		folders, err := DiscoverConfigFolders()
@@ -147,8 +145,6 @@ func TestNativeArchiveInstalledCommandMachineLifecycle(t *testing.T) {
 	invoke := installedMachineFixture(t, repository, home, 3*time.Minute)
 	removeAll := Request{Schema: 1, Mode: "apply", Selected: []string{}}
 	if runtime.GOOS == "windows" {
-		// Herdr selects the shared PowerShell runtime. Full removal includes
-		// its explicit per-item choice, just as the interactive UI does.
 		removeAll.RemoveShared = []string{"tool.powershell"}
 	}
 	herdrSelected := false
@@ -181,8 +177,6 @@ func TestNativeArchiveInstalledCommandMachineLifecycle(t *testing.T) {
 	}
 }
 
-// Configuration consumption is part of the installed-command lifecycle. The
-// archive pin/version checks alone cannot prove the configured app accepts it.
 func exerciseInstalledHerdrConfiguration(t *testing.T, repository, home string) {
 	t.Helper()
 	platform := nativePlatform(t)

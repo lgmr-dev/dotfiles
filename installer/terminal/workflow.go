@@ -12,19 +12,12 @@ import (
 	"golang.org/x/term"
 )
 
-// Workflow connects the native terminal to the lifecycle controller. One
-// full-screen session spans every menu and review; each interaction restores
-// cooked input before returning. BeginApply releases the screen before any
-// approved change, provider prompt or elevation, and the progress of that
-// work stays in the ordinary scrollback. Close releases a remaining screen.
 type Workflow struct {
 	Input, Output *os.File
 	screen        *Console
 	progress      *progressView
 }
 
-// open reuses the screen session; an earlier apply display ends first, for
-// example when a changed system brings back the review.
 func (w *Workflow) open() (*Console, error) {
 	if err := w.closeProgress(); err != nil {
 		return nil, err
@@ -39,8 +32,6 @@ func (w *Workflow) open() (*Console, error) {
 	return w.screen, nil
 }
 
-// Close releases the screen and ends an apply display whose result was never
-// reported, for example after a failed migration phase.
 func (w *Workflow) Close() error {
 	return errors.Join(w.closeScreen(), w.closeProgress())
 }
@@ -125,8 +116,6 @@ func (w *Workflow) BeginApply(ctx context.Context) (context.Context, error) {
 	if err := w.Close(); err != nil {
 		return ctx, err
 	}
-	// Progress rewrites lines with escape sequences: keep Windows virtual
-	// terminal output enabled until the display ends.
 	restore, err := prepareOutput(w.Output)
 	if err != nil {
 		return ctx, err
@@ -163,10 +152,6 @@ func reportHeadline(status string) string {
 	return status
 }
 
-// Disclosures follow the actionable reasons under their own heading, so a
-// note about an unexercised application never reads as the failure. A failure
-// is one message whose continuation lines, such as native output, stay
-// together beneath it.
 func reportText(result engine.Result) string {
 	var actions, notes []string
 	for _, line := range strings.Split(result.Message, "\n") {
@@ -194,8 +179,6 @@ func reportText(result engine.Result) string {
 	return text
 }
 
-// Retirement records are installed as durable completion evidence in the
-// engine. Present their actual effect without changing any approval fields.
 func displayAction(catalog *engine.Catalog, op engine.Operation) string {
 	r, _ := catalog.Resource(op.Resource)
 	if r.Action == "retire" && op.Action == "install" {
@@ -223,8 +206,6 @@ func planSummary(catalog *engine.Catalog, plan engine.Plan) []string {
 	}
 }
 
-// planHighlights names removals, replacements, administrator changes and
-// items that need action, so the counts are explained without the details.
 func planHighlights(catalog *engine.Catalog, plan engine.Plan) []string {
 	lines := []string{}
 	for _, op := range plan.Operations {
@@ -296,9 +277,6 @@ func planText(catalog *engine.Catalog, plan engine.Plan, details string) []strin
 	return lines
 }
 
-// Read is a scrollable document, not a clipped option detail. Every approval
-// field and explanation remains reachable in narrow or resized terminals.
-// Enter and Esc both close it; Ctrl-C quits.
 func (c *Console) Read(ctx context.Context, title string, lines []string) error {
 	return c.interact(func() error { return c.read(ctx, title, lines) })
 }
@@ -350,11 +328,9 @@ func (c *Console) read(ctx context.Context, title string, lines []string) error 
 	}
 }
 
-// confirmRow is one line of the confirmation's scrolling region. Choice rows,
-// Apply and Back are selectable; plan highlights and group names are not.
 type confirmRow struct {
 	text   string
-	choice int // index into the proposal's choices, or -1
+	choice int
 	action string
 }
 
@@ -386,12 +362,6 @@ func confirmRows(catalog *engine.Catalog, proposal engine.Proposal) []confirmRow
 
 func (row confirmRow) selectable() bool { return row.choice >= 0 || row.action != "" }
 
-// Confirmation leads with the consequential counts, then names removals,
-// replacements and administrator changes, then the optional decisions as
-// checkboxes. Toggling one recomputes the whole plan; d opens every planned
-// change. By the owner's decision Apply is the initial choice. Keys typed
-// before this screen appeared, or while a revision was computed, are
-// discarded, so type-ahead can never approve a plan, and EOF never consents.
 func (c *Console) confirm(ctx context.Context, catalog *engine.Catalog, proposal engine.Proposal, revise engine.Revise) (accepted bool, resultErr error) {
 	resultErr = c.interact(func() error {
 		if err := discardPending(ctx, c.input); err != nil {
@@ -431,7 +401,6 @@ func (c *Console) confirm(ctx context.Context, catalog *engine.Catalog, proposal
 			if cursor >= offset+region {
 				offset = cursor - region + 1
 			}
-			// Reveal the plan highlights above the first decision when they fit.
 			if first := slices.IndexFunc(rows, confirmRow.selectable); cursor == first && cursor < region {
 				offset = 0
 			}
@@ -461,7 +430,6 @@ func (c *Console) confirm(ctx context.Context, catalog *engine.Catalog, proposal
 				previous = screen
 			}
 			if working != "" {
-				// Recompute with ordinary input, then show the revised plan.
 				choices := slices.Clone(proposal.Choices)
 				index := rows[cursor].choice
 				choices[index].Checked = !choices[index].Checked

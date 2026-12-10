@@ -10,9 +10,6 @@ import (
 	"strings"
 )
 
-// YamllintPin is the fixed wheel-only closure: yamllint, pathspec and PyYAML.
-// PythonPinID is bound to the selected managed interpreter before validation.
-// No user/system Python environment, PyPI resolver or source build is involved.
 type YamllintPin struct {
 	Pathspec    ArchivePin `json:"pathspec"`
 	PyYAML      ArchivePin `json:"pyyaml"`

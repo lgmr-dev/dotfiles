@@ -14,8 +14,6 @@ import (
 	"time"
 )
 
-// Failure-only diagnostics on the already opted-in disposable runner. Neither
-// experiment publishes a payload or changes the original lifecycle result.
 func diagnosePortableGitFailure(t *testing.T, failed nativeCommand, pin ArchivePin) {
 	t.Helper()
 	if runtime.GOOS != "windows" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted" || os.Getenv("DOTFILES_NATIVE_WINDOWS_GIT_MAKE") != "1" {
@@ -33,7 +31,6 @@ func diagnosePortableGitFailure(t *testing.T, failed nativeCommand, pin ArchiveP
 		return
 	}
 	payload := filepath.Dir(failed.Program)
-	// Seven-character sibling names preserve the production payload path length.
 	prepare := func(name string) (string, []string, error) {
 		root := filepath.Join(filepath.Dir(payload), name)
 		if len(root) != len(payload) || filepath.Base(payload) != "payload" {
@@ -53,9 +50,6 @@ func diagnosePortableGitFailure(t *testing.T, failed nativeCommand, pin ArchiveP
 		}
 		return root, append(os.Environ(), portableGitPreparationEnvironment(root, home, temp)...), nil
 	}
-	// The exact upstream SFX supports this dialog but -y suppresses errors. Accept
-	// only its exact prefilled fixture output directory, then capture its own PID's
-	// dialog. No keys/clicks are sent to other applications or unknown prompts.
 	root, environment, err := prepare("diag-ui")
 	if err != nil {
 		t.Log("PortableGit dialog fixture:", err)
@@ -125,7 +119,6 @@ func capturePortableGitDialog(t *testing.T, root string, environment []string) {
 	query.Stdout, query.Stderr, query.WaitDelay = &stdout, &stderr, 2*time.Second
 	queryErr := query.Run()
 	t.Logf("PortableGit own-PID dialog capture: %s query=%v context=%v diagnostics=%s", stdout.data.Bytes(), queryErr, ctx.Err(), nativeDiagnostic(stderr.data.Bytes()))
-	// Own process only; a failure dialog is intentionally left open for capture.
 	killErr := command.Process.Kill()
 	waitErr := command.Wait()
 	t.Logf("PortableGit diagnostic process stop: kill=%v wait=%v output=%s", killErr, waitErr, nativeDiagnostic(extractorOutput.data.Bytes()))

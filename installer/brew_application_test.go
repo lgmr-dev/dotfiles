@@ -124,7 +124,6 @@ func TestNativeAppLifecyclePreservesVendorUpdatesAndPersonalProfiles(t *testing.
 		t.Fatal(err)
 	}
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"zen"}})
-	// A normal signed update may replace the complete bundle directory and bytes.
 	if err := os.RemoveAll(f.spec.Application); err != nil {
 		t.Fatal(err)
 	}
@@ -301,8 +300,6 @@ func TestNativeAppDoesNotPublishAFormulaCommandDirectory(t *testing.T) {
 
 func TestNativeAppCommandInspectionErrorStaysLocal(t *testing.T) {
 	f := newCaskBoundaryFixture(t)
-	// A non-directory parent reports missing on Windows. An overlong component
-	// produces a genuine inspection error on every supported filesystem instead.
 	f.spec.Binary = filepath.Join(filepath.Dir(f.d.Directory), strings.Repeat("z", 256))
 	f.d.Casks[f.r.ID] = f.spec
 	if _, err := os.Lstat(f.spec.Binary); err == nil || errors.Is(err, os.ErrNotExist) {
@@ -343,8 +340,6 @@ func TestNativeAppRemovalProtectsPromotedFormulaPool(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A formerly automatic formula remains recorded after the owner promotes it.
-	// Cask removal has no authority to update or relinquish this pool member.
 	ledger.Pool["outside"] = brewOwnership{Name: "outside", Source: "outside", CreatedBy: f.receipt.OperationID}
 	if err := saveDocument(filepath.Join(f.d.Directory, "packages.json"), ledger); err != nil {
 		t.Fatal(err)
@@ -377,7 +372,6 @@ func TestNativeAppSchema3CompletionRemainsReadable(t *testing.T) {
 	if err != nil || intent.Schema != 5 || !slices.Contains(intent.Commands[0].Environment, "HOMEBREW_NO_EMOJI=") {
 		t.Fatal("new cask intent did not bind its output controls", intent, err)
 	}
-	// Serialize the earlier schema exactly, including the worker's command hash.
 	intent.Schema = 3
 	intent.Commands[0].Environment = slices.DeleteFunc(intent.Commands[0].Environment, func(v string) bool { return v == "HOMEBREW_NO_EMOJI=" })
 	command := intent.Commands[0]

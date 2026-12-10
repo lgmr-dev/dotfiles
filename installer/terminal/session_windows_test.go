@@ -30,8 +30,6 @@ func startNativeSession(t *testing.T, mode string) *nativeSession {
 	if err := windows.CreatePseudoConsole(windows.Coord{X: 80, Y: 24}, windows.Handle(inputRead.Fd()), windows.Handle(outputWrite.Fd()), 0, &console); err != nil {
 		t.Fatal(errors.Join(err, inputRead.Close(), inputWrite.Close(), outputRead.Close(), outputWrite.Close()))
 	}
-	// Drain output before CreateProcess and throughout ClosePseudoConsole. The
-	// latter can emit a final frame and deadlock an undrained synchronous pipe.
 	s := &nativeSession{input: inputWrite, output: outputRead}
 	var process windows.ProcessInformation
 	s.finish = func() error {
@@ -68,8 +66,6 @@ func startNativeSession(t *testing.T, mode string) *nativeSession {
 		return windows.ResizePseudoConsole(console, windows.Coord{X: int16(width), Y: int16(height)})
 	}
 	watchSession(t, s)
-	// These ends are no longer needed after CreateProcess; also close on any
-	// failure before that point. ConPTY retains its own references.
 	defer func() {
 		if err := errors.Join(inputRead.Close(), outputWrite.Close()); err != nil {
 			t.Error(err)
@@ -80,9 +76,6 @@ func startNativeSession(t *testing.T, mode string) *nativeSession {
 		t.Fatal(err)
 	}
 	defer attributes.Delete()
-	// This attribute takes HPCON itself as lpValue, unlike the other attributes
-	// which take a pointer to a value. Pass it as uintptr at the syscall boundary
-	// rather than fabricate a Go unsafe.Pointer from a Windows handle.
 	update := windows.NewLazySystemDLL("kernel32.dll").NewProc("UpdateProcThreadAttribute")
 	ok, _, callErr := update.Call(uintptr(unsafe.Pointer(attributes.List())), 0, windows.PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE, uintptr(console), unsafe.Sizeof(console), 0, 0)
 	if ok == 0 {
@@ -90,10 +83,6 @@ func startNativeSession(t *testing.T, mode string) *nativeSession {
 	}
 	startup := windows.StartupInfoEx{ProcThreadAttributeList: attributes.List()}
 	startup.Cb = uint32(unsafe.Sizeof(startup))
-	// Explicit null standard handles let ConPTY initialize console handles.
-	// Omitting this flag inherits a CI parent's redirected pipes, even though
-	// the child has attached to the new console. Microsoft/node-pty uses this
-	// same STARTF_USESTDHANDLES + null-handle combination in PtyConnect.
 	startup.Flags = windows.STARTF_USESTDHANDLES
 	command, err := windows.UTF16PtrFromString(windows.ComposeCommandLine([]string{os.Args[0], "-test.run=^TestTerminalChild$"}))
 	if err != nil {

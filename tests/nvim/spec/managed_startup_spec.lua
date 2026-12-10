@@ -120,10 +120,6 @@ describe("published managed runtime startup", function()
       vim.list_extend(args, { "-c", "edit " .. vim.fn.fnameescape(file) })
     end
     vim.list_extend(args, { "-c", "lua " .. finish })
-    -- An actual external UI resumes ordinary startup. Drain its binary redraw
-    -- notifications instead of dispatching them as RPC calls to this test's
-    -- Neovim server. External messages retain diagnostics without a terminal's
-    -- hit-enter pagination, exactly as documented by :help ui-messages.
     local read_error
     local child = vim.system(args, {
       env = env,
@@ -150,8 +146,6 @@ describe("published managed runtime startup", function()
       "git",
       "-C",
       lazy,
-      -- A fixture commit must not leave detached maintenance writing into the
-      -- published runtime after the snapshot begins. Startup remains unmodified.
       "-c",
       "maintenance.auto=false",
       "-c",
@@ -209,9 +203,6 @@ describe("published managed runtime startup", function()
   end
 
   it("reports bundled overrides without deleting them or creating directories", function()
-    -- No compiler is needed to expose the old mutation: its cleanup deleted
-    -- this file and get_install_dir created missing bookkeeping/query dirs.
-    -- Match Neovim's own loader: Windows bundles lua.dll, POSIX bundles lua.so.
     local bundled_lua = assert(vim.api.nvim_get_runtime_file("parser/lua.*", false)[1])
     assert(vim.uv.fs_copyfile(bundled_lua, runtime .. "/site/parser/lua.so"))
     local probe = parser_probe()

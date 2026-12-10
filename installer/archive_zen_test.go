@@ -22,7 +22,6 @@ func TestZenLauncherKeepsProfileSelectionAndPayloadStable(t *testing.T) {
 		if err := os.Mkdir(root, 0700); err != nil {
 			t.Fatal(err)
 		}
-		// This fixture is the upstream process boundary, not a mocked provider.
 		for _, name := range []string{"zen", "zen-bin"} {
 			if err := os.WriteFile(filepath.Join(root, name), []byte("#!/bin/sh\nprintf '%s\\n' \"$MOZ_LEGACY_PROFILES\" \"$@\"\n"), 0700); err != nil {
 				t.Fatal(err)
@@ -42,8 +41,6 @@ func TestZenLauncherKeepsProfileSelectionAndPayloadStable(t *testing.T) {
 		if err != nil || string(out) != "1\nhttps://example.com/a b?c=$d\n" {
 			t.Fatal(string(out), err)
 		}
-		// nsProfileLock's documented O_CREAT|O_TRUNC operation must leave the
-		// sealed content/mode fingerprint unchanged, under any caller umask.
 		lock, err := os.OpenFile(filepath.Join(root, ".parentlock"), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
 		if err != nil {
 			t.Fatal(err)

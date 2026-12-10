@@ -12,8 +12,6 @@ import (
 	"time"
 )
 
-// Exercise the production discovery, catalog and controller without permitting
-// package or profile mutations. Fresh package lifecycle uses the disposable gate.
 func TestNativeBrewApplicationPreviewReadOnly(t *testing.T) {
 	if runtime.GOOS != "darwin" || os.Getenv("DOTFILES_TEST_NATIVE_INVENTORY") != "1" && os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" {
 		t.Skip("requires explicit native inventory inspection")
@@ -60,9 +58,6 @@ func TestNativeBrewApplicationPreviewReadOnly(t *testing.T) {
 	if !found["tool.git"] || !found["infra.homebrew"] {
 		t.Fatal("dashboard did not resolve its native prerequisites", found)
 	}
-	// Homebrew 7.0.11 and later saves its choice of git and curl in its own
-	// cache, ~/Library/Caches/Homebrew, for each brew command, also for
-	// --version. Any other file in the home folder fails.
 	cache := filepath.Join("Library", "Caches", "Homebrew")
 	created := []string{}
 	err = filepath.WalkDir(home, func(path string, entry os.DirEntry, err error) error {
@@ -105,9 +100,6 @@ func TestNativeBrewInstalledApplicationLifecycle(t *testing.T) {
 		}
 		return got
 	}
-	// The earlier plugin fixture needs tmux. Remove that runner prerequisite now
-	// so this test proves native installation, not reuse or PATH hiding. Homebrew's
-	// outside-dependency protection remains enabled, even during fixture setup.
 	if _, present := inventory()["tmux"]; present {
 		command := exec.CommandContext(ctx, location.Program, "uninstall", "--formula", "--force", "tmux")
 		command.Env = append(os.Environ(), brewProcessControls...)
@@ -176,8 +168,6 @@ func TestNativeBrewInstalledApplicationLifecycle(t *testing.T) {
 		t.Fatal("fresh shell did not resolve actual native and private tools", output)
 	}
 	apply(Request{Schema: 1, Mode: "update"})
-	// Damage the owned package's actual native linkage before repair. Merely
-	// hiding its executable on PATH would not test the provider's repair path.
 	unlink := exec.CommandContext(ctx, location.Program, "unlink", "tmux")
 	unlink.Env = append(os.Environ(), brewProcessControls...)
 	if output, err := unlink.CombinedOutput(); err != nil {

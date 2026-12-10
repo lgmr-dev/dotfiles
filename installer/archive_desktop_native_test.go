@@ -106,7 +106,6 @@ func TestNativeDesktopArchiveLifecycles(t *testing.T) {
 				if test.Command == "code" {
 					args = append(args, "--user-data-dir", filepath.Join(home, "code-data"), "--extensions-dir", filepath.Join(home, "code-extensions"))
 					if runtime.GOOS == "windows" {
-						// Match the upstream code.cmd entrypoint without a shell.
 						program = filepath.Join(payload, "Code.exe")
 						args = append([]string{desktopCodeCLI(t, payload, pin)}, args...)
 						environment = append(environment, "ELECTRON_RUN_AS_NODE=1")
@@ -208,7 +207,6 @@ func desktopCodeCLI(t *testing.T, payload string, pin ArchivePin) string {
 	return ""
 }
 
-// Opt-in Linux fixture: a disposable Xvfb session must already be running.
 func desktopNativeWindow(t *testing.T, home string, environment []string, program string, args ...string) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -238,7 +236,6 @@ func desktopNativeWindow(t *testing.T, home string, environment []string, progra
 			output, err := probe.CombinedOutput()
 			if err == nil && strings.Contains(string(output), "dotfiles-desktop-proof") {
 				cancel()
-				// A signalled exit is expected after observing the mapped window.
 				if err := <-done; err != nil {
 					var signalled *exec.ExitError
 					if !errors.As(err, &signalled) && !errors.Is(err, context.Canceled) {

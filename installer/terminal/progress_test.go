@@ -55,9 +55,6 @@ func TestProgressRewritesCarriageReturnLinesAndIndentsOutput(t *testing.T) {
 	}
 }
 
-// Windows PowerShell children serialize progress and information records as
-// CLIXML on stderr. The live display hides that markup, including a document
-// the 4096-byte wrap splits, and keeps the plain lines around it.
 func TestProgressHidesPowerShellCLIXMLRecords(t *testing.T) {
 	view, screen := progressFixture(t)
 	view.Step("[1/2] Remove the earlier fd")
@@ -100,7 +97,6 @@ func TestProgressWrapsEndlessLinesAtCharacterBoundaries(t *testing.T) {
 	}
 }
 
-// A display failure must not fail the provider's pipe; the report returns it.
 func TestProgressKeepsDisplayFailureForTheReport(t *testing.T) {
 	view, _ := progressFixture(t)
 	if err := view.output.Close(); err != nil {

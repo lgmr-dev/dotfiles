@@ -15,8 +15,6 @@ import (
 
 var operationID = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
-// retiredCapabilities maps a capability that a later release merged into
-// another one to its successor. A saved selection keeps the same tools.
 var retiredCapabilities = map[string]string{"sentinel-skills": "sentinel"}
 
 const supportFloor = "v1.2.0"
@@ -156,9 +154,6 @@ func LoadState(path, target string) (State, error) {
 	return state, nil
 }
 
-// OpenRoot uses delete-sharing on Windows, allowing atomic publication while
-// a preview reads the previous version. Reads remain bounded and beneath the
-// directory; a changed inode or symlink is rejected before parsing.
 func readDocument(path string) (data []byte, result error) {
 	directory := filepath.Dir(path)
 	info, err := os.Lstat(directory)
@@ -200,7 +195,6 @@ func readDocument(path string) (data []byte, result error) {
 	return data, err
 }
 
-// SaveState publishes only complete JSON. The old state survives a failed write.
 func SaveState(path string, state State) (result error) {
 	return saveDocument(path, state)
 }
@@ -278,9 +272,6 @@ func archiveTransaction(directory string, transaction Transaction) (string, erro
 	return relative, saveDocument(path, transaction)
 }
 
-// The ledger directory itself must be a real directory. Higher-level known
-// folders may intentionally be redirected; callers bind their resolved path
-// to the target identity before planning.
 func prepareStateDirectory(directory string) error {
 	if err := os.MkdirAll(directory, 0700); err != nil {
 		return err

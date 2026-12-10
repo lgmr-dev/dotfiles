@@ -46,8 +46,6 @@ func copyNativeProfile(ctx context.Context, from, _ string, output *os.File, ori
 	if info.Size() > maxProfileBytes {
 		return errors.New("profile grew beyond its size bound")
 	}
-	// Linux stores POSIX ACLs and extended metadata in xattrs. Native calls
-	// work on both glibc and musl and avoid a GNU coreutils prerequisite.
 	originalAttributes, err := profileAttributes(int(input.Fd()))
 	if err != nil {
 		return err

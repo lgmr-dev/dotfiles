@@ -12,17 +12,12 @@ import (
 	"time"
 )
 
-// Driver is the external system boundary. Production adapters must probe real
-// consumption, publish with their scoped recovery contract, and verify writes.
 type Driver interface {
 	Observe(context.Context, Resource, Receipt) (Observation, error)
 	Apply(context.Context, Resource, Operation, Receipt) (Observation, error)
 	Remove(context.Context, Resource, Receipt) (Observation, error)
 }
 
-// SelectionDriver binds generated configuration to the resolved graph for this
-// request. It returns an independent adapter without writing to the filesystem.
-// State is the already-loaded request snapshot and must not be mutated.
 type SelectionDriver interface {
 	ForSelection([]string, State) (Driver, error)
 }
@@ -47,31 +42,19 @@ func mutating(action string) bool {
 	return action == "install" || action == "repair" || action == "update" || action == "remove" || action == "adopt"
 }
 
-// InventoryDriver may discover additional managed members before planning.
-// Inventory hashes in either its results or ordinary resource observations bind
-// protected provider state to approval. VerifyInventory checks that state before
-// each mutation and at finalization, allowing only provider-proved changes.
 type InventoryDriver interface {
 	ObserveInventory(context.Context, *Catalog, Context, State) (map[string]Observation, error)
 	VerifyInventory(context.Context, *Catalog, Context, State, Plan) error
 }
 
-// MutationGuard protects providers whose processes can survive the controller.
-// It runs before observation or journal changes, including explicit abandonment.
-// Acquire it after the engine lock, and release it after all journal writes.
 type MutationGuard interface {
 	AcquireMutation(context.Context) (func() error, error)
 }
 
-// TransactionDriver seals provider-side completion before the core clears its
-// intent. Recovery may consist entirely of keep/forget operations, without
-// invoking Apply again. This hook runs only after approval, under both guards.
 type TransactionDriver interface {
 	FinishTransaction(context.Context, Plan, map[string]Receipt) (map[string][]string, error)
 }
 
-// Log names the apply's complete step and native output record, when one
-// was written.
 type Result struct {
 	Status  string `json:"status"`
 	Plan    Plan   `json:"plan"`
@@ -79,8 +62,6 @@ type Result struct {
 	Log     string `json:"log,omitempty"`
 }
 
-// ErrPlanChanged means the approved plan no longer matches the machine or
-// state. Execute returns it before any journal write or mutation.
 var ErrPlanChanged = errors.New("machine or selection changed; review a fresh plan before applying")
 
 func Observe(ctx context.Context, c *Catalog, target Context, state State, request Request, driver Driver) (map[string]Observation, error) {
@@ -91,9 +72,6 @@ func Observe(ctx context.Context, c *Catalog, target Context, state State, reque
 	return observeSelection(ctx, c, target, state, request, driver)
 }
 
-// observeSelection uses an adapter already bound to this request. Execute must
-// observe through the same binding it mutates with; binding a bound clone again
-// can rebuild request-specific diagnostics and change the approved plan.
 func observeSelection(ctx context.Context, c *Catalog, target Context, state State, request Request, driver Driver) (map[string]Observation, error) {
 	request, err := effectiveRequest(state, request)
 	if err != nil {
@@ -114,8 +92,6 @@ func observeSelection(ctx context.Context, c *Catalog, target Context, state Sta
 	return observeResources(ctx, c, target, state, request, driver)
 }
 
-// The executor supplies its already approved selection for final verification.
-// It must not reinterpret the newly written journal as a fresh recovery request.
 func observeResources(ctx context.Context, c *Catalog, target Context, state State, request Request, driver Driver) (map[string]Observation, error) {
 	roots := append(append([]string{}, request.Selected...), request.Keep...)
 	for id := range state.Receipts {
@@ -142,8 +118,6 @@ func observeResources(ctx context.Context, c *Catalog, target Context, state Sta
 	if err != nil {
 		return nil, err
 	}
-	// Absent, unselected inventory members still bind the provider snapshot to
-	// approval; their unused native prerequisites are outside this discovery.
 	observed := maps.Clone(inventory)
 	for _, id := range ids {
 		r, _ := c.Resource(id)
@@ -166,8 +140,6 @@ func observeResources(ctx context.Context, c *Catalog, target Context, state Sta
 	return observed, nil
 }
 
-// Execute requires a freshly recomputed plan with the exact approved identity.
-// A single OS lock covers reobservation, journal writes and every mutation.
 func Execute(ctx context.Context, c *Catalog, target Context, source, home, statePath string, request Request, driver Driver) (result Result, resultErr error) {
 	result = Result{Status: "failed"}
 	if err := ctx.Err(); err != nil {
@@ -366,7 +338,6 @@ func Execute(ctx context.Context, c *Catalog, target Context, source, home, stat
 				state.Receipts[r.ID] = receipt
 			}
 		case "forget":
-			// Recheck restored personal artifacts after the remaining operations.
 			if completedBaselineRemoval(receipt, op.Observed) {
 				removed[r.ID] = receipt
 			}
@@ -424,8 +395,6 @@ func Execute(ctx context.Context, c *Catalog, target Context, source, home, stat
 				receipt.Recovery = filepath.Join("recovery", plan.ID, r.ID)
 			}
 			if op.Action == "remove" {
-				// Restoration can be required even after the user deletes the
-				// installed overlay. Bind removal to the just-approved target.
 				receipt.After = fresh
 			}
 			receipt.OperationID, err = digest(struct{ Plan, Resource, Action string }{plan.ID, r.ID, op.Action})
@@ -488,16 +457,11 @@ func Execute(ctx context.Context, c *Catalog, target Context, source, home, stat
 			return result, err
 		}
 		if r.ReplanAfter && (op.Action == "install" || op.Action == "repair" || op.Action == "update") && blocked[r.ID] == "" {
-			// Preserve original selections and intent. The bootstrap receipt is
-			// complete, but newly available inventory has not been approved and
-			// the whole requested installation has not yet been verified.
 			result.Status = "needs-action"
 			result.Message = r.Name + " is ready. Resume to review the newly available provider inventory before continuing."
 			return result, nil
 		}
 	}
-	// Earlier operations can affect later checks (PATH, providers, runtimes).
-	// Read-only verification must prove the resulting selection before readiness.
 	reportStep(ctx, "Verifying the resulting installation")
 	final, err := observeResources(ctx, c, target, state, Request{Selected: plan.Selected, Keep: plan.Keep}, driver)
 	if err != nil {
@@ -538,9 +502,6 @@ func Execute(ctx context.Context, c *Catalog, target Context, source, home, stat
 		}
 		state.Receipts[id] = removedReceipt(receipt, after)
 	}
-	// A successful consumer can still have damaged another resource. Verify
-	// identities for every retained/kept artifact, including unselected ones,
-	// and recheck the post-operation identity of every completed mutation.
 	for _, op := range plan.Operations {
 		if blocked[op.Resource] != "" {
 			continue
@@ -568,9 +529,6 @@ func Execute(ctx context.Context, c *Catalog, target Context, source, home, stat
 			return result, fmt.Errorf("final provider inventory verification failed; recovery journal retained: %w", err)
 		}
 	}
-	// A later removal may collect a dependency retained by an earlier one.
-	// Refresh disclosures from the final provider observation, without changing
-	// ownership or discarding a report when the artifact cannot be verified.
 	for id, receipt := range state.Receipts {
 		if after, ok := final[id]; ok && receipt.Status == "removed" && !after.Unknown {
 			if receipt.After.RemovalDeferred && removalCompleted(receipt, after) {
@@ -631,8 +589,6 @@ func Execute(ctx context.Context, c *Catalog, target Context, source, home, stat
 	return result, nil
 }
 
-// Cleanup can discover edited recovery files that must be retained. Persist
-// and disclose that information before clearing the transaction's intent.
 func finalizeTransaction(ctx context.Context, driver Driver, plan Plan, state *State) ([]string, error) {
 	provider, ok := driver.(TransactionDriver)
 	if !ok {
@@ -653,8 +609,6 @@ func finalizeTransaction(ctx context.Context, driver Driver, plan Plan, state *S
 	return sortedUnique(paths), nil
 }
 
-// Corrupt historical evidence is preserved, not global mutation authority.
-// Evidence for an in-flight or just-completed operation still gates completion.
 func journalRequired(plan Plan, receipts map[string]Receipt, operation string) bool {
 	for id, receipt := range receipts {
 		if receipt.OperationID != operation {
@@ -679,9 +633,6 @@ func journalRequired(plan Plan, receipts map[string]Receipt, operation string) b
 	return false
 }
 
-// Enumerating existing journals alone cannot detect deleted completion proof.
-// Unstarted in-progress intent may have no provider journal yet; only completed
-// receipts required by this plan must already have one before finalization.
 func requireCompletedJournals(plan Plan, receipts map[string]Receipt, provider, directory string) error {
 	for _, receipt := range receipts {
 		if receipt.OperationID == "" || receipt.Status != "ready" && receipt.Status != "removed" {
@@ -698,9 +649,6 @@ func requireCompletedJournals(plan Plan, receipts map[string]Receipt, provider, 
 	return nil
 }
 
-// ExistingPreservedPaths omits preserved copies a person has since deleted.
-// Only a definite not-exist answer omits a path; any other inspection result
-// keeps it. Receipts, journals and ownership decisions keep every recorded path.
 func ExistingPreservedPaths(paths []string) []string {
 	kept := []string{}
 	for _, path := range paths {
@@ -720,14 +668,10 @@ func preservedPaths(state State) []string {
 	return sortedUnique(paths)
 }
 
-// Deleting an overlay with a pre-existing baseline is data loss, not cleanup.
-// Both the immediate check and final verification must prove restoration.
 func baselineRestored(before, after Observation) bool {
 	return !before.Unknown && !after.Unknown && after.Pending == "" && before.Present == after.Present && (!before.Present || sameArtifact(before, after))
 }
 
-// An incidental package can fulfill a later absent install in this same plan.
-// Durable evidence from an unrelated historical operation cannot widen approval.
 func introducedByEarlierOperation(plan Plan, state State, index int, op Operation, fresh Observation) bool {
 	if op.Action != "install" || op.Observed.Unknown || op.Observed.Present || fresh.Unknown || !fresh.Present || !fresh.Healthy || fresh.Pending != "" || fresh.Provider != op.Observed.Provider || fresh.Identity != op.Observed.Identity || fresh.Scope != op.Observed.Scope || fresh.Privileged != op.Observed.Privileged || fresh.CompletedOperation == "" {
 		return false

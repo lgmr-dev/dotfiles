@@ -1,11 +1,8 @@
-# Regression tests for the generated tmux Rose Pine status bar.
-
 BeforeAll {
     $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
     $env:TMUX_ROSEPINE_SOURCE_ONLY = '1'
     . (Join-Path $script:RepoRoot 'tmux/rose-pine.ps1')
 
-    # Rounded pill caps (Catppuccin/Omer look), NOT arrow chevrons.
     $script:CapLeft = [char]::ConvertFromUtf32(0xE0B6)
     $script:CapRight = [char]::ConvertFromUtf32(0xE0B4)
 }
@@ -26,37 +23,27 @@ Describe 'rose-pine renderer' {
         $opt = @{}
         foreach ($c in $cmds) { $opt[$c.Argv[2]] = $c.Argv[3] }
 
-        # Bar background uses the terminal default so the empty status surface
-        # follows terminal transparency; only pill interiors get explicit bg.
         $opt['status-style'] | Should -Be "fg=$Subtle,bg=default"
-        # Current window: gold number fill + rounded caps; inactive: muted fill.
         $opt['window-status-current-format'] | Should -Match ([regex]::Escape("bg=$Gold"))
         $opt['window-status-current-format'] | Should -Match ([regex]::Escape($script:CapLeft))
         $opt['window-status-current-format'] | Should -Match ([regex]::Escape($script:CapRight))
         $opt['window-status-current-format'] | Should -Match ([regex]::Escape("bg=default"))
         $opt['window-status-format'] | Should -Match ([regex]::Escape("bg=$Muted"))
         $opt['window-status-format'] | Should -Match ([regex]::Escape("bg=default"))
-        # Zoom marker on the current window only.
         $opt['window-status-current-format'] | Should -Match ([regex]::Escape('#{?window_zoomed_flag,'))
         $opt['window-status-format'] | Should -Not -Match ([regex]::Escape('window_zoomed_flag'))
-        # Standalone pills separated by a single space (connect_separator=no).
         $opt['window-status-separator'] | Should -Be ' '
-        # Session pill: prefix turns the accent love, otherwise foam.
         $opt['status-left'] | Should -Match ([regex]::Escape("#{?client_prefix,$Love,$Foam}"))
         $opt['status-left'] | Should -Match ([regex]::Escape("bg=default"))
         $opt['status-left'] | Should -Match '#S'
         $opt['status-left'] | Should -Not -Match '#W'
-        # Directory pill basename + one terminal-edge safety cell.
         $opt['status-right'] | Should -Match ([regex]::Escape('#{b:pane_current_path}'))
         $opt['status-right'] | Should -Match ([regex]::Escape($Rose))
         $opt['status-right'] | Should -Match ([regex]::Escape("bg=default"))
         $opt['status-right'] | Should -Match ' $'
-        # tmux owns multiplexer context only. Starship owns username,
-        # time/path/git; host stays out of the daily surface.
         $opt['status-right'] | Should -Not -Match ([regex]::Escape('#{user}'))
         $opt['status-right'] | Should -Not -Match ([regex]::Escape('#{host_short}'))
         $opt['status-right'] | Should -Not -Match '%a %d %b %H:%M'
-        # stays pinned to the top like the shared tmux.conf
         ($cmds | Where-Object { $_.Argv[2] -eq 'status-position' }).Argv[3] | Should -Be 'top'
     }
 

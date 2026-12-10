@@ -17,7 +17,6 @@ local function git_environment()
     GIT_CONFIG_PARAMETERS = "",
     GIT_TEMPLATE_DIR = "",
     GIT_TERMINAL_PROMPT = "0",
-    -- git status otherwise refreshes the index while proving cleanliness.
     GIT_OPTIONAL_LOCKS = "0",
   })
 end
@@ -60,8 +59,6 @@ local function git_args(...)
     "-c",
     "core.hooksPath=/dev/null",
     "-c",
-    -- This checkout intentionally bypasses Git's system/global configuration.
-    -- Git for Windows otherwise rejects long managed generation paths.
     "core.longpaths=true",
     "-c",
     "init.templateDir=",

@@ -12,9 +12,6 @@ import (
 	"time"
 )
 
-// This test-only helper uses the hosted runner's existing Accessibility grant.
-// It never requests a grant or writes policy/quarantine. The exact dialog shape
-// was observed on macOS 26.6.2/25G83 in native job 118261425211.
 const desktopMacZenOpenSource = `import ApplicationServices
 
 struct ConsentNode: Codable {
@@ -87,8 +84,6 @@ func consentWindow(_ window: AXUIElement) throws -> (ConsentDialog, [AXUIElement
 	let raw = try consentAttribute(window, kAXChildrenAttribute)
 	guard let raw = raw else { return (ConsentDialog(role: role, subrole: subrole, children: []), []) }
 	guard let children = raw as? [AXUIElement] else { throw consentError("Invalid consent-window children") }
-	// XProtect may show a progress window first. Inspect only the observed flat
-	// six-child prompt; every other shape waits without action until timeout.
 	guard children.count == 6 else { return (ConsentDialog(role: role, subrole: subrole, children: []), []) }
 	var nodes: [ConsentNode] = []
 	for child in children {
@@ -191,8 +186,6 @@ final class ZenFirstOpen {
 			window = observed[0]
 			(dialog, children) = try consentWindow(window)
 		} catch {
-			// A progress window can disappear during an AX read. No action has
-			// happened; keep the first error for the bounded timeout diagnostic.
 			if inspection == nil { inspection = error }
 			return nil
 		}

@@ -14,8 +14,6 @@ import (
 	"time"
 )
 
-// This is deliberately separate from the fast core suite: it provisions the
-// complete checkbox through the compiled entrypoint on a disposable native host.
 func TestNativeNeovimInstalledApplicationLifecycle(t *testing.T) {
 	if os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("DOTFILES_TEST_NVIM_APPLICATION") != "1" {
 		t.Skip("requires an explicitly opted-in disposable native GitHub runner")
@@ -34,8 +32,6 @@ func TestNativeNeovimInstalledApplicationLifecycle(t *testing.T) {
 	stateDirectory := filepath.Join(home, ".local", "state", "dotfiles")
 	var environment []string
 	if runtime.GOOS == "windows" {
-		// Exercise Neovim's native LocalAppData default, as the public command
-		// does without XDG overrides. The disposable HOME stays private.
 		t.Setenv("XDG_DATA_HOME", "")
 		environment = []string{"XDG_DATA_HOME="}
 		folders, err = DiscoverConfigFolders()
@@ -50,8 +46,6 @@ func TestNativeNeovimInstalledApplicationLifecycle(t *testing.T) {
 	if _, err := os.Lstat(stateDirectory); !os.IsNotExist(err) {
 		t.Fatal("native public Neovim acceptance needs a fresh installer state", err)
 	}
-	// Observe every configuration/profile target before the production command
-	// can touch it, then require exact restoration after the final removal.
 	c, err := NewNativeController(repository, "read-only-native-fixture", stateDirectory, target, folders)
 	if err != nil {
 		t.Fatal(err)
@@ -163,8 +157,6 @@ func TestNativeNeovimInstalledApplicationLifecycle(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// Change only the executable build ID. The public check must continue
-		// accepting the intact Rust generation prepared by the previous binary.
 		build := exec.Command("go", "build", "-trimpath", "-ldflags=-buildid=dotfiles-fixture-rebuild", "-o", binary, "./cmd/dotfiles")
 		if output, err := build.CombinedOutput(); err != nil {
 			t.Fatalf("rebuild installed entrypoint: %v%s", err, nativeDiagnostic(output))
@@ -198,8 +190,6 @@ func TestNativeNeovimInstalledApplicationLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Construct the production command path/environment after native prerequisites
-	// exist. Normal init must find the published runtime without an explicit root.
 	c, err = NewNativeController(repository, "read-only-native-fixture", stateDirectory, platform, folders)
 	if err != nil {
 		t.Fatal(err)
@@ -213,12 +203,12 @@ func TestNativeNeovimInstalledApplicationLifecycle(t *testing.T) {
 		command.Dir = repository
 		config := folders.Config
 		if runtime.GOOS == "windows" {
-			config = "" // Native Neovim uses its actual LocalAppData config target.
+			config = ""
 		}
 		command.Env = append(os.Environ(), d.NvimSync.Environment...)
 		data := folders.Data
 		if runtime.GOOS == "windows" {
-			data = "" // Exercise the native stdpath default in the real consumer too.
+			data = ""
 		}
 		command.Env = append(command.Env, "HOME="+home, "USERPROFILE="+home, "LOCALAPPDATA="+folders.LocalAppData, "APPDATA="+folders.AppData,
 			"XDG_CONFIG_HOME="+config, "XDG_DATA_HOME="+data, "XDG_STATE_HOME="+filepath.Join(home, ".local", "state"),

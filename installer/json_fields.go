@@ -27,9 +27,6 @@ func validateJSONFields(fields []string) error {
 	return nil
 }
 
-// Decode values with the standard parser, retaining their byte offsets. Only
-// owned field values and necessary separators change; unrelated bytes survive.
-// Duplicate keys and non-object roots cannot supply an unambiguous baseline.
 func jsonProperties(data []byte) ([]jsonProperty, error) {
 	if !utf8.Valid(data) || len(data) > maxProfileBytes {
 		return nil, errors.New("JSON settings must be bounded UTF-8")

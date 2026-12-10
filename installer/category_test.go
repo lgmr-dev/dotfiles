@@ -91,8 +91,6 @@ func TestCatalogCategoryValidation(t *testing.T) {
 	}
 }
 
-// Removal is unticking in Choose tools: the list keeps every available tool,
-// with the saved leaf selections checked.
 func TestCategorizedSelectionStartsFromExistingLeafSelections(t *testing.T) {
 	c, d := controllerFixture(t)
 	runController(t, c, []string{"editor"})

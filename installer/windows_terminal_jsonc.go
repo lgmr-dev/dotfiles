@@ -18,8 +18,6 @@ func windowsTerminalProperties(data []byte) ([]jsonProperty, error) {
 	return jsonProperties(clean)
 }
 
-// The pinned Terminal owns migration of its historical combined action/keys
-// schema. Do not guess generated IDs or overwrite an overlapping old binding.
 func (r *windowsTerminalReader) rejectLegacyBindings(data []byte) error {
 	array, present, err := r.get(data, "actions")
 	if err != nil || !present {
@@ -39,8 +37,6 @@ func (r *windowsTerminalReader) rejectLegacyBindings(data []byte) error {
 	return nil
 }
 
-// These path helpers are private to the compiled Terminal recipe. Projection
-// validation rejects every path not declared by that recipe.
 func windowsTerminalGet(data []byte, path string) ([]byte, bool, error) {
 	return windowsTerminalLookup(data, path, windowsTerminalProperties)
 }
@@ -90,8 +86,6 @@ func windowsTerminalSet(data []byte, path string, value []byte) ([]byte, error) 
 	index := slices.IndexFunc(properties, func(p jsonProperty) bool { return p.name == parts[0] })
 	if index >= 0 && value != nil {
 		p := properties[index]
-		// Do not rewrite equal values: comments/formatting in a personal value
-		// need not change when the desired setting itself has not changed.
 		a, err := windowsTerminalValue(data[p.value:p.end])
 		if err != nil {
 			return nil, err
@@ -109,8 +103,6 @@ func windowsTerminalSet(data []byte, path string, value []byte) ([]byte, error) 
 		result, _, err := replaceJSONCFields(data, []string{parts[0]}, nil)
 		return result, err
 	}
-	// The shared writer adds the key/separator. Replace the placeholder value
-	// afterwards so restoring a JSONC leaf also restores its own comments.
 	result, _, err := replaceJSONCFields(data, []string{parts[0]}, []byte("{"+string(mustTerminalKey(parts[0]))+":null}"))
 	if err != nil {
 		return nil, err
@@ -128,7 +120,6 @@ func windowsTerminalSet(data []byte, path string, value []byte) ([]byte, error) 
 }
 
 func mustTerminalKey(value string) []byte {
-	// All keys come from the fixed ASCII recipe, never external JSON paths.
 	return []byte(`"` + value + `"`)
 }
 
@@ -205,8 +196,6 @@ func windowsTerminalFindEntry(array []byte, collection windowsTerminalCollection
 		}
 		var key string
 		if json.Unmarshal(clean, &key) != nil {
-			// A key chord array could overlap our fixed keys and needs explicit
-			// user normalization before it can provide an unambiguous baseline.
 			if collection.Key == "keys" {
 				var keys []string
 				if json.Unmarshal(clean, &keys) != nil {

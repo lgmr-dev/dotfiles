@@ -112,7 +112,6 @@ describe("pinned Git checkout", function()
   end)
 
   it("checks out files beyond MAX_PATH inside a supported repository root", function()
-    -- core.longpaths extends files, not repository discovery or the Windows CWD.
     local nested = string.rep("nested-managed-files/", 16) .. "proof.txt"
     write(remote .. "/" .. nested, { "locked long-file proof" })
     git("-c", "core.longpaths=true", "-C", remote, "add", nested)
@@ -120,8 +119,6 @@ describe("pinned Git checkout", function()
     opts.commit = git("-C", remote, "rev-parse", "HEAD")
     assert.is_true(#(opts.target .. "/" .. nested) > 320)
 
-    -- The production helper bypasses all system/global config. Its explicit
-    -- command setting must support these files without a fixture override.
     assert.are.equal(vim.fs.normalize(opts.target), checkout.ensure(opts))
     local valid, reason = checkout.verify(opts)
     assert.is_true(valid, reason)
@@ -132,10 +129,6 @@ describe("pinned Git checkout", function()
 
   if vim.fn.has("win32") == 1 then
     it("refuses an unsupported native Git root without replacing the original target", function()
-      -- Exact native failure: 254 UTF-16 units in the stage, 266 in .git/config.
-      -- Count native units even when the temporary root is Unicode. Discovery
-      -- precedes config, so even a system longpaths setting cannot fix it.
-      -- https://github.com/git-for-windows/git/blob/v2.56.0.windows.2/compat/mingw.c
       local stage_suffix = ".stage." .. tostring(vim.fn.getpid())
       local target_suffix = "/cache/example.nvim"
       local padding = 254 - #stage_suffix - vim.str_utfindex(root, "utf-16") - 1 - #target_suffix

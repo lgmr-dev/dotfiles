@@ -1,5 +1,3 @@
--- which-key.nvim must keep the <leader>? buffer-local keymap popup. We inspect
--- the spec by dofile so the assertion holds without the plugin being cloned.
 describe("which-key spec", function()
   local repo_root = _G.TEST_REPO_ROOT
 

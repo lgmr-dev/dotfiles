@@ -8,7 +8,6 @@ import (
 	"syscall"
 )
 
-// rmdir(2) removes only an empty directory and refuses a link in its place.
 func removeEmptyDirectory(dir string) (bool, error) {
 	err := syscall.Rmdir(dir)
 	switch {
@@ -20,8 +19,6 @@ func removeEmptyDirectory(dir string) (bool, error) {
 	return false, err
 }
 
-// removeOwned is os.Remove for an entry of the installer's own verified
-// scratch. POSIX directory permissions do not prevent their own removal.
 func removeOwned(path string) error {
 	return os.Remove(path)
 }

@@ -34,15 +34,10 @@ func publicSetupCommand(ctx context.Context, repository string, args ...string) 
 	return exec.CommandContext(ctx, "bash", append([]string{filepath.Join(repository, "setup.sh")}, args...)...)
 }
 
-// screens splits terminal output at full-screen clears. POSIX passes the
-// console's "\x1b[H\x1b[2J" through; ConPTY repaints each cleared frame as
-// "\x1b[2J\x1b[H" plus its content. Both contain the clear itself.
 func (s *nativeSession) screens() []string {
 	return strings.Split(s.text(), "\x1b[2J")
 }
 
-// nextScreen waits for a complete redraw after the first seen ones, whose
-// newest screen satisfies want, and returns it with the redraw count.
 func (s *nativeSession) nextScreen(t *testing.T, seen int, want func(string) bool, timeout time.Duration) (string, int) {
 	t.Helper()
 	deadline := time.Now().Add(timeout)
@@ -59,8 +54,6 @@ func (s *nativeSession) nextScreen(t *testing.T, seen int, want func(string) boo
 	}
 }
 
-// chooseMenu waits for a main menu after the first seen ones and moves from
-// its actual initial entry to label. It returns the menus seen so far.
 func (s *nativeSession) chooseMenu(t *testing.T, seen int, label string) int {
 	t.Helper()
 	labels := []string{"Choose tools", "Update tools", "Check installation", "Exit"}
@@ -109,8 +102,6 @@ func testPublicSetupChild(t *testing.T) {
 	fmt.Println("public-setup-complete; terminal-restored=true")
 }
 
-// The public wrappers, real catalog, providers and native terminal are connected
-// here. Machine calls only inspect; every mutation is approved by actual keys.
 func TestNativePublicInteractiveLifecycle(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_PUBLIC_UI") != "1" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted" {
 		t.Skip("requires the explicitly opted-in disposable hosted UI lane")
@@ -165,8 +156,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 	if _, err := os.Lstat(stateDirectory); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("public first-run acceptance requires an absent state directory", err)
 	}
-	// Always preserve the original operation journals/payloads. The public Go
-	// compiler cache is excluded explicitly; it is not installer ownership state.
 	journalRoot := stateDirectory
 	defer func() { archivePublicJourney(t, journalRoot, filepath.Join(evidence, "installer-state.tar.gz")) }()
 	personal := filepath.Join(private, "personal document ü.txt")
@@ -200,8 +189,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 		t.Fatal("initial public preview", preview)
 	}
 	before := publicTree(t, stateDirectory)
-	// Every interaction is a separate process/session. Subtest cleanup requires
-	// its successful exit before the following state or consumer assertion.
 	journey := func(name, action string, request engine.Request, approve bool) {
 		t.Helper()
 		if !t.Run(name, func(t *testing.T) {
@@ -224,7 +211,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 			}
 			menus := 0
 			if _, err := os.Stat(statePath); err == nil {
-				// Removal is unticking in Choose tools; Update also repairs.
 				label := map[string]string{"choose": "Choose tools", "remove": "Choose tools", "update": "Update tools", "check": "Check installation"}[action]
 				if label == "" {
 					t.Fatal("unknown action", action)
@@ -242,8 +228,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 					options = append(options, Option{ID: resource.ID, Label: resource.Name, Category: resource.Category})
 				}
 				rows := selectionRows(options, true)
-				// All rows fit in this terminal. Assert actual platform filtering,
-				// then select explicit independent children from the real catalog.
 				last := rows[len(rows)-1].Label
 				s.waitFor(t, last)
 				for _, row := range rows {
@@ -291,8 +275,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				// Optional decisions are checkboxes on the confirmation. Tick
-				// each requested replacement and wait for its revised plan.
 				for _, id := range request.Adopt {
 					resource, ok := catalog.Resource(id)
 					if !ok {
@@ -324,8 +306,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 				for _, summary := range planSummary(catalog, expected.Plan) {
 					s.waitFor(t, summary)
 				}
-				// Leave the details. A ticked replacement keeps the cursor on
-				// its checkbox; move down to Apply before approving.
 				s.send(t, "\x1b")
 				if approve {
 					screen, seen = s.nextScreen(t, seen, confirmation, time.Minute)
@@ -400,7 +380,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 	if broken.Status != "needs-action" || !strings.Contains(broken.Message, "tool.rg") {
 		t.Fatal("actual missing entrypoint was not detected", broken)
 	}
-	// The menu's repair path is Update, which repairs failed checks.
 	journey("05-repair", "update", engine.Request{Schema: 1, Mode: "update"}, true)
 	consume()
 	for cycle := 0; cycle < 2; cycle++ {
@@ -418,10 +397,6 @@ func TestNativePublicInteractiveLifecycle(t *testing.T) {
 	}
 	check("09-final-check")
 	if runtime.GOOS == "windows" {
-		// Later public fixtures also require a fresh native known folder. After
-		// this exclusive fixture has completed removal, retain its whole state
-		// unchanged beside the original path (same volume), then archive it.
-		// Never relocate a failed or unfinished journey to force progress.
 		before := publicTree(t, stateDirectory)
 		journalRoot = retainCompletedPublicJourney(t, stateDirectory, folders.Home)
 		if !reflect.DeepEqual(before, publicTree(t, journalRoot)) {

@@ -33,8 +33,6 @@ func xremapAutostartFixture(t *testing.T) (desktopRecipe, string) {
 	return p, config
 }
 
-// xremap's automatic backend probes X display :0, which is not every session's
-// display. The entry picks the backend from the session type at login.
 func TestMacKeyboardAutostartRunsXremapForTheSession(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("native Linux desktop entry consumer")
@@ -47,8 +45,6 @@ func TestMacKeyboardAutostartRunsXremapForTheSession(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(p.Command), 0700); err != nil {
 		t.Fatal(err)
 	}
-	// The configuration is a live link into the checkout: xremap must receive
-	// the checkout file, whose directory sees git's replacement on update.
 	checkout, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

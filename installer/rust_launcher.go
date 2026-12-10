@@ -21,9 +21,6 @@ func rustOriginalCommand(name string) string {
 	}
 }
 
-// Pinned stable Rust expands each top-level @file as UTF-8, one argument per
-// line, without recursively expanding its contents. Inspect that same boundary
-// solely to preserve an explicit caller sysroot; pass the original argv through.
 func rustLauncherArguments(args []string, sysroot string) ([]string, error) {
 	ended := false
 	inspect := func(arg string) bool {
@@ -55,7 +52,6 @@ func rustLauncherArguments(args []string, sysroot string) ([]string, error) {
 			return nil, errors.New("Rust argument file exceeds 16 MiB or is not UTF-8")
 		}
 		for _, line := range strings.SplitAfter(string(data), "\n") {
-			// Rust str::lines removes LF or CRLF, but keeps a bare final CR.
 			if strings.HasSuffix(line, "\n") {
 				line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
 			}
@@ -80,16 +76,11 @@ func runRustLauncher(executable, sysroot string, args []string, input io.Reader,
 	}
 	command := exec.Command(filepath.Join(filepath.Dir(executable), rustOriginalCommand(filepath.Base(executable))), arguments...)
 	if clippy {
-		// Pinned Clippy accepts SYSROOT and gives explicit CLI/argfile roots
-		// precedence. Preserve its first positional Cargo wrapper argument.
 		if _, supplied := os.LookupEnv("SYSROOT"); !supplied {
 			command.Env = append(os.Environ(), "SYSROOT="+sysroot)
 		}
 	}
 	command.Stdin, command.Stdout, command.Stderr = input, output, diagnostic
-	// Windows sends Ctrl-C/Break to every attached process in the console group.
-	// Keep this forwarding parent alive until the real compiler handles the same
-	// event and exits; killing it on context cancellation would lose its status.
 	interrupt := make(chan os.Signal, 1)
 	signal.Notify(interrupt, os.Interrupt)
 	defer signal.Stop(interrupt)

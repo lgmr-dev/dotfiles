@@ -1,6 +1,3 @@
 # AGENTS.md
 
-The guide for coding agents in this repository is [CLAUDE.md](./CLAUDE.md).
-Read it before you change a file. Do not copy its content into this file.
-
-`README.md` is the operator guide.
+The guide for coding agents is [CLAUDE.md](./CLAUDE.md). Do not copy it here.

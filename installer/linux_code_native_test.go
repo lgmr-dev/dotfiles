@@ -14,9 +14,6 @@ import (
 	"time"
 )
 
-// This explicitly opted-in fixture uses the actual native worker and official
-// DEB. A disposable container proves package semantics, not the hosted GUI or
-// AppArmor boundary; the public desktop fixture proves that separately.
 func TestNativeLinuxCodeDEBLifecycle(t *testing.T) {
 	hosted := os.Getenv("GITHUB_ACTIONS") == "true" && os.Getenv("RUNNER_ENVIRONMENT") == "github-hosted"
 	_, containerMarker := os.Stat("/.dockerenv")
@@ -64,7 +61,6 @@ func TestNativeLinuxCodeDEBLifecycle(t *testing.T) {
 	run(key, "/usr/bin/tee", paths[1])
 	run("code code/add-microsoft-repo boolean true\ncode code/add-copilot-command boolean true\n", "/usr/bin/debconf-set-selections")
 	t.Cleanup(func() {
-		// Only fixture-created paths are removed, after checking their bytes.
 		for i, want := range []string{repo, key} {
 			data, err := os.ReadFile(paths[i])
 			if err != nil || string(data) != want {
@@ -122,9 +118,6 @@ func TestNativeLinuxCodeDEBLifecycle(t *testing.T) {
 	r := Resource{ID: "tool.vscode", Name: "Code", Action: "vscode"}
 	for _, action := range []string{"install", "repair", "update", "remove"} {
 		if action == "update" {
-			// Install the exact payload with deliberately newer package metadata,
-			// through dpkg itself. This is a synthetic external-version fixture,
-			// not a claim that an unpublished upstream release was downloaded.
 			stage := filepath.Join(root, "external-version")
 			privateRun := func(program string, args ...string) {
 				t.Helper()
@@ -192,8 +185,6 @@ func TestNativeLinuxCodeDEBLifecycle(t *testing.T) {
 			t.Fatal(err)
 		}
 		receipt := aptFixtureReceipt("native-code-" + action)
-		// A controller restart must recover the successfully completed install,
-		// using its original command/input, without rerunning maintainer scripts.
 		if action == "install" {
 			d.Run = func(ctx context.Context, command nativeCommand) ([]byte, error) {
 				out, err := session.run(ctx, command)

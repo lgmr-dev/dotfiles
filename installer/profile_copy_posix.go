@@ -11,8 +11,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// Reserve the destination exclusively before any native metadata copy. The
-// original stays active until a complete staged copy has passed verification.
 func copyProfileMetadata(ctx context.Context, from, to string) (result error) {
 	if err := ctx.Err(); err != nil {
 		return err

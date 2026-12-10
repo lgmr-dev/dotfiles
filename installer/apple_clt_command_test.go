@@ -10,9 +10,6 @@ import (
 	"testing"
 )
 
-// The actual fixed recipe runs in the real native subprocess worker with only
-// Apple's three command boundaries replaced by private filesystem fixtures.
-// sudo is removed from this fixture command; no real native package tool runs.
 func TestAppleCLTScriptNativeWorkerBoundaries(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("Apple recipe requires POSIX processes")
@@ -154,8 +151,6 @@ esac
 				t.Fatal("owned sentinel was not cleaned", err)
 			}
 			if scenario == "switch-fails" {
-				// Operation-attributed package success permits only final selection;
-				// the finish mode does not rerun list/install or need its sentinel.
 				finish, err := f.d.command(bootstrapReceipt("a").OperationID, 1, "finish", baseline, "", "16.10@200")
 				if err != nil {
 					t.Fatal(err)

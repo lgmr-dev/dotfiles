@@ -1,5 +1,3 @@
--- Read the LSP plugin spec and check the Mason setup commands and the neocmake resolver.
-
 local repo_root = _G.TEST_REPO_ROOT
 local fh = assert(io.open(repo_root .. "/nvim/lua/plugins/lsp-config.lua", "r"))
 local src = fh:read("*a")
@@ -9,25 +7,14 @@ local mason_fh = assert(io.open(repo_root .. "/nvim/lua/util/mason_tools.lua", "
 local mason_src = mason_fh:read("*a")
 mason_fh:close()
 
--- Strip Lua comments so test patterns don't false-positive on comment text
--- like "-- don't add a BufWritePre formatter here".
 local function strip_comments(s)
-  -- block comments first
   s = s:gsub("%-%-%[%[.-%]%]", "")
-  -- line comments
   s = s:gsub("%-%-[^\n]*", "")
   return s
 end
 local code_only = strip_comments(src)
 
 describe("LSP setup", function()
-  -- setup.{sh,ps1} invoke these through util.mason_tools.run_checked. The
-  -- upstream command still has to lazy-load mason-tool-installer, and the
-  -- wrapper must turn command errors or missing postconditions into a nonzero
-  -- Neovim exit instead of letting headless setup fake-green.
-  -- VeryLazy never fires without a UI, so each command MUST also be a lazy `cmd`
-  -- load-trigger or the headless invocation dies with "E492: Not an editor
-  -- command". Regression guard for exactly that.
   for _, mcmd in ipairs({ "MasonToolsInstallSync", "MasonToolsUpdateSync" }) do
     it("registers " .. mcmd .. " as a cmd load-trigger (headless setup phase)", function()
       assert.is_truthy(

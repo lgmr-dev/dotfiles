@@ -22,8 +22,6 @@ func (d *ProfileDriver) complete(ctx context.Context, r Resource, receipt Receip
 	return d.Observe(ctx, r, receipt)
 }
 
-// Forward installation and scoped restoration use the same saved publication
-// steps. Each phase is durable in the parent journal before the next move.
 func (d *ProfileDriver) publishProfile(ctx context.Context, j *profileJournal, e *profilePublication) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -32,9 +30,6 @@ func (d *ProfileDriver) publishProfile(ctx context.Context, j *profileJournal, e
 		if err := verifyConfigSnapshot(e.Path, e.Before); err != nil {
 			return err
 		}
-		// Keeping an absent profile absent writes nothing. Creating its parent
-		// or workspace would leave a folder, such as a removed agent's root,
-		// that neither the original nor the result contains.
 		if e.Before.Kind != "absent" || e.After.Kind != "absent" {
 			if err := os.MkdirAll(filepath.Dir(e.Path), 0700); err != nil {
 				return err
@@ -54,8 +49,6 @@ func (d *ProfileDriver) publishProfile(ctx context.Context, j *profileJournal, e
 				return err
 			}
 			if err == nil {
-				// Without durable staging proof, matching bytes do not prove
-				// that a copy/write restored its original metadata before death.
 				preserved := filepath.Join(e.Workspace, "unfinished-"+rand.Text())
 				j.Preserved = sortedUnique(append(j.Preserved, preserved))
 				if err := saveDocument(d.journalPath(j.Operation), j); err != nil {
@@ -87,8 +80,6 @@ func (d *ProfileDriver) publishProfile(ctx context.Context, j *profileJournal, e
 			}
 		}
 		e.Staged = true
-		// The durable staged file is now the recovery payload. Retaining
-		// another full profile copy in historical JSON can retain secrets.
 		e.Content = nil
 		if err := saveDocument(d.journalPath(j.Operation), j); err != nil {
 			return err
@@ -132,8 +123,6 @@ func (d *ProfileDriver) publishProfile(ctx context.Context, j *profileJournal, e
 				return err
 			}
 		} else if e.After.Kind != "absent" {
-			// A matching file which appeared while our staged file still
-			// exists is not evidence that this operation published it.
 			next, err := snapshotTree(filepath.Join(e.Workspace, "next"), maxProfileBytes, 1)
 			if err != nil || next.Kind != "absent" {
 				return errors.Join(errors.New("another profile appeared before publication; preserve both files"), err)
@@ -150,9 +139,6 @@ func (d *ProfileDriver) publishProfile(ctx context.Context, j *profileJournal, e
 	return nil
 }
 
-// Only the reserved staged copy becomes writable. The published profile keeps
-// its original mode, including the Windows read-only attribute. A crash before
-// mode restoration leaves unproved staging bytes for ordinary recovery.
 func writeStagedProfile(path string, content []byte) error {
 	info, err := os.Lstat(path)
 	if err != nil {
@@ -210,8 +196,6 @@ func (d *ProfileDriver) FinishTransaction(ctx context.Context, plan Plan, receip
 		if err == nil && (j.Schema != 1 || !resourceID.MatchString(j.Resource) || j.Operation != name[:64] || j.Sealed && !j.Complete) {
 			err = errors.New("invalid profile journal identity or completion")
 		}
-		// The Sentinel installer now owns the rules block of dotfiles 1.0, and
-		// setup no longer parses it. A sealed journal of that block is history.
 		if err == nil && j.Resource == sentinelEarlierRules && j.Sealed {
 			report[j.Resource] = sortedUnique(append(report[j.Resource], j.Preserved...))
 			continue
@@ -257,8 +241,6 @@ func (d *ProfileDriver) FinishTransaction(ctx context.Context, plan Plan, receip
 			if needsLocks {
 				return nil, err
 			}
-			// A completed historical target can have moved or gone offline.
-			// Keep its evidence visible without trapping unrelated transactions.
 			report[""] = append(report[""], path)
 		}
 		if !j.Sealed {
@@ -291,8 +273,6 @@ func (d *ProfileDriver) FinishTransaction(ctx context.Context, plan Plan, receip
 				} else if err == nil {
 					j.Preserved = append(j.Preserved, e.Workspace)
 				}
-				// The workspace shared the target's parent; only now can a
-				// folder the first publication created be empty again.
 				if j.Complete && !j.Cancelled {
 					if kept := removeCreatedDirectories(e.Created); kept != "" {
 						j.Preserved = append(j.Preserved, kept)

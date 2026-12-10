@@ -7,14 +7,6 @@ import (
 	"strings"
 )
 
-// This is the CLT-only recipe from Homebrew/install at
-// 35da6871c4be7d7fdab2fd505fb7fa667926a2a5, install.sh:827-846.
-// Apple supplies the compatible signed package through softwareupdate; this is
-// not a pinned package version. No Homebrew installer, prefix or package is used.
-// Compared with upstream, preserve somebody else's sentinel, fail on errors,
-// and report an operation marker only after the exact native install succeeds.
-// Bash 3.2 does not apply errexit to a failed [[...]] command: assertions below
-// use explicit exits, including inside the shell fixtures exercising this recipe.
 const appleCLTScript = `set -eu
 operation="$1"
 mode="$2"

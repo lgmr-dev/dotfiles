@@ -43,8 +43,6 @@ func TestProfileMaintenancePreservesEditedBlocksAndTheFirstBaseline(t *testing.T
 					t.Fatal(err)
 				}
 				writeConfigFixture(t, path, string(edited))
-				// A partially missing integration has the same approval contract
-				// as one whose marked block was edited.
 				writeConfigFixture(t, second, "# recreated second profile\n")
 				ui := &scriptedInteraction{t: t, answers: slices.Clone(answers), accept: true}
 				result, err := c.Run(context.Background(), ui)
@@ -55,8 +53,6 @@ func TestProfileMaintenancePreservesEditedBlocksAndTheFirstBaseline(t *testing.T
 				if err != nil || !bytes.Equal(actual, edited) {
 					t.Fatal("declining replacement changed the edited block", err)
 				}
-				// The declined resource leaves an unfinished selection. Archive
-				// that intent through the menu before making a different choice.
 				runController(t, c, []string{"abandon"})
 				result = runController(t, c, append(slices.Clone(answers[:len(answers)-1]), []string{"profile.test"})...)
 				state, err := LoadState(c.StatePath, c.Home)

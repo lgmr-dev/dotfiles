@@ -18,15 +18,10 @@ const (
 	gitPrivacyGuardChoice   = "git-privacy-guard"
 )
 
-// Git reads XDG settings before ~/.gitconfig, and includes expand in place.
-// Prepending defaults here preserves both personal override layers. This file
-// stays regular and writable; --global never writes through an included file.
 func configureGitSettings(d *ProfileDriver, folders ConfigFolders, repository string, selected []string) error {
 	d.GitIssue = folders.GitIssue
 	d.GitAttributionOff = slices.Contains(selected, gitAttributionOffChoice)
 	d.GitPrivacyGuard = slices.Contains(selected, gitPrivacyGuardChoice)
-	// The checkout source is independent of Git's discovered target. Bind it
-	// first so a saved target remains removable when discovery later fails.
 	source := filepath.Join(repository, "git", "config")
 	if !canonicalGitPath(source) {
 		return errors.New("Git settings require explicit canonical paths without control characters")
@@ -51,7 +46,7 @@ func canonicalGitPath(value string) bool {
 
 func gitIncludeScript(source string, attributionOff, privacyGuard bool) string {
 	if source == "" {
-		return "" // No canonical source: removal remains possible, publication is blocked.
+		return ""
 	}
 	quote := strings.NewReplacer("\\", "\\\\", "\"", "\\\"").Replace
 	script := "[include]\n\tpath = \"" + quote(filepath.ToSlash(source)) + "\"\n"
@@ -91,9 +86,6 @@ func blockGitCheckoutOverlap(d *ProfileDriver, target string) {
 	}
 }
 
-// Keep removal and recovery attached to the originally approved path when a
-// caller changes HOME/XDG between shells. New publication at another path needs
-// explicit removal of the old integration first.
 func retainGitSettingsTarget(d *ProfileDriver, state State) error {
 	receipt := state.Receipts[gitSettingsResource]
 	if receipt.Recovery == "" || receipt.Ownership == "reused" {
@@ -120,8 +112,6 @@ func retainGitSettingsTarget(d *ProfileDriver, state State) error {
 	targets := d.Targets[gitSettingsResource]
 	moved := true
 	if discovery := d.Issues[gitSettingsResource]; len(targets) == 0 && discovery != "" {
-		// Removal does not need today's discovery. Its failure blocks only new
-		// publication and keeps the original cause beside the saved target.
 		d.GitIssue = strings.TrimSpace(d.GitIssue + " " + discovery)
 		d.Issues = maps.Clone(d.Issues)
 		delete(d.Issues, gitSettingsResource)
@@ -134,7 +124,6 @@ func retainGitSettingsTarget(d *ProfileDriver, state State) error {
 	d.Targets = maps.Clone(d.Targets)
 	d.Targets[gitSettingsResource] = []ProfileTarget{{Path: saved, Script: targets[0].Script}}
 	if moved {
-		// Discovery already checked an unchanged target.
 		blockGitCheckoutOverlap(d, saved)
 	}
 	_, err = d.readBaseline(gitSettingsResource, receipt)

@@ -13,10 +13,6 @@ import (
 	"time"
 )
 
-// GUI descendants may inherit launcher output and live beyond the launcher.
-// Regular OS handles let Wait report that launcher's exit without waiting for
-// descendant-held copy pipes. The fixture later proves ownership/window/settings
-// and stops only its own GUI processes before reading the final bounded log.
 func runDesktopLauncher(ctx context.Context, command *exec.Cmd, logPath string) error {
 	output, err := os.OpenFile(logPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
@@ -39,8 +35,6 @@ func readDesktopLauncherOutput(path string) ([]byte, error) {
 	return data, err
 }
 
-// The fixture child is bounded even if its parent assertion fails. It writes
-// only under the test's private directory and never launches a GUI application.
 func TestDesktopLauncherFixtureChild(t *testing.T) {
 	role, directory := os.Getenv("DOTFILES_DESKTOP_LAUNCH_ROLE"), os.Getenv("DOTFILES_DESKTOP_LAUNCH_DIRECTORY")
 	switch role {
@@ -125,8 +119,6 @@ func TestDesktopLauncherReturnsWhileLiveChildKeepsOutputOpen(t *testing.T) {
 			t.Fatal(err)
 		}
 	case <-ctx.Done():
-		// Release the exact private child so the failed-before regression also
-		// joins the waiter; it must not leave a goroutine or descendant behind.
 		release()
 		select {
 		case <-done:

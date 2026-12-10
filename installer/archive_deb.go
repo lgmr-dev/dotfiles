@@ -12,16 +12,10 @@ import (
 	"time"
 )
 
-// The system decoder receives only the already verified open archive. It emits
-// tar bytes to the existing bounded extractor; it never installs a package or
-// runs its maintainer scripts. dpkg-deb processes --fsys-tarfile sequentially and
-// supports "-" for stdin: https://manpages.debian.org/trixie/dpkg/dpkg-deb.1.en.html
 func readDebianArchive(ctx context.Context, file *os.File, decoder string, readTar func(io.Reader) error) error {
 	return readNativeTar(ctx, file, decoder, []string{"--fsys-tarfile", "-"}, readTar)
 }
 
-// Decode only verified bytes; the existing tar reader owns path/link and size
-// validation. A failed decoder (including its checksum trailer) stays fatal.
 func readNativeTar(ctx context.Context, file *os.File, decoder string, arguments []string, readTar func(io.Reader) error) error {
 	if !filepath.IsAbs(decoder) || filepath.Clean(decoder) != decoder || strings.ContainsAny(decoder, "\x00\r\n") {
 		return errors.New("native archive requires an absolute decoder path")
@@ -47,7 +41,6 @@ func readNativeTar(ctx context.Context, file *os.File, decoder string, arguments
 		cancel()
 	}
 	closeErr := stream.Close()
-	// Always reap the decoder, including malformed tar and cancellation paths.
 	waitErr := command.Wait()
 	if waitErr != nil {
 		waitErr = fmt.Errorf("decode verified native archive: %w%s", waitErr, nativeDiagnostic(diagnostic.data.Bytes()))

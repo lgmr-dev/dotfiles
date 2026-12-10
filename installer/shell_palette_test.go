@@ -62,8 +62,6 @@ func TestSelectedPOSIXPaletteWorksWithoutZsh(t *testing.T) {
 				script += "test \"$(alias ls)\" = \"alias ls='lsd'\"; "
 			}
 			script += "printf '%s' \"$LS_COLORS\""
-			// Isolate initialization stderr from Bash's own non-TTY startup notice.
-			// The profile still runs in an actual interactive Bash process.
 			cmd := exec.Command("bash", "--noprofile", "--norc", "+m", "-ic", script)
 			var stderr bytes.Buffer
 			cmd.Stderr = &stderr

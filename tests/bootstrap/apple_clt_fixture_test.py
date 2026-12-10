@@ -1,5 +1,3 @@
-"""Missing Apple payload preparation records existing outside receipt files."""
-
 import os
 from pathlib import Path
 import subprocess

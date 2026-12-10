@@ -12,8 +12,6 @@ import (
 	"time"
 )
 
-// HomebrewLocation is observed at the process boundary, never inferred from
-// architecture or the user's home. It carries no inherited environment.
 type HomebrewLocation struct {
 	Program, Prefix, Cellar string
 }
@@ -28,9 +26,6 @@ func (location HomebrewLocation) validate() error {
 }
 
 func DiscoverHomebrew(ctx context.Context) (*HomebrewLocation, error) {
-	// The supported macOS bootstrap has one declared prefix. Inspect it when
-	// shell initialization has not added brew to PATH yet, then read its actual
-	// prefix and Cellar just as for a PATH-discovered installation.
 	return discoverHomebrew(ctx, "/opt/homebrew/bin/brew")
 }
 
@@ -78,8 +73,6 @@ func (location HomebrewLocation) query(ctx context.Context, privileged bool, pro
 	}
 	limit := 30 * time.Second
 	if brew && len(args) > 0 && args[0] == "linkage" {
-		// One affected-set inspection may traverse many existing consumers.
-		// The caller's earlier deadline or cancellation still wins.
 		limit = 5 * time.Minute
 	}
 	ctx, cancel := context.WithTimeout(ctx, limit)
@@ -95,8 +88,6 @@ func (location HomebrewLocation) query(ctx context.Context, privileged bool, pro
 	output, diagnostic := boundedCommandOutput{limit: 8 << 20}, boundedCommandOutput{}
 	command.Stdout, command.Stderr = &output, &diagnostic
 	if err := command.Run(); err != nil {
-		// exec reports a killed process as ExitError; retain the deadline cause
-		// so incomplete inspection cannot be mistaken for broken linkage.
 		return output.data.Bytes(), fmt.Errorf("native inspection failed: %w%s", errors.Join(err, ctx.Err()), nativeDiagnostic(diagnostic.data.Bytes()))
 	}
 	return output.data.Bytes(), nil
@@ -157,8 +148,6 @@ func homebrewCommandDirectories(platform NativePlatform, catalog *Catalog, selec
 	return nil
 }
 
-// Existing package infrastructure is reused and never acquired or removed by
-// selecting a tool. Fresh infrastructure creation has a separate bootstrap path.
 type existingHomebrewDriver struct{ HomebrewLocation }
 
 func (d existingHomebrewDriver) Observe(ctx context.Context, _ Resource, _ Receipt) (Observation, error) {

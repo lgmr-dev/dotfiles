@@ -93,8 +93,6 @@ func TestNativeAppleCLTRecordOutsideReceiptPreservation(t *testing.T) {
 		if err != nil {
 			t.Fatal(name, err)
 		}
-		// A historical BOM can name a removed installer temporary file. Its
-		// absence grants no ownership, and no pre-existing artifact needs saving.
 		if snapshot.Snapshot.Kind != "absent" {
 			saved.Outside[name] = snapshot
 		}

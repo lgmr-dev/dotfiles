@@ -28,24 +28,13 @@ type ConfigManifest struct {
 	Targets []ConfigTarget `json:"targets"`
 }
 
-// ConfigFolders holds actual known-folder results, never reconstructed Windows
-// paths. Each selected root may be redirected independently, including to a
-// different volume. The resolver does not create or traverse destinations.
 type ConfigFolders struct {
 	Home, Config, LocalAppData, AppData, Documents string
-	// Zsh is discovered at the process boundary. An explicit folder fixture must
-	// never inherit the caller's ZDOTDIR; empty means Home.
-	Zsh string
-	// Data is the observed XDG_DATA_HOME (or native default), independently of
-	// Config. An empty fixture uses the target OS default, never caller settings.
-	Data string
-	// Programs is FOLDERID_Programs, observed independently on Windows.
-	Programs string
-	// Git follows HOME/XDG_CONFIG_HOME even on Windows, independently of native
-	// application known folders. Discovery supplies the complete global path.
-	GitConfig string
-	// GitIssue blocks only Git integration when process overrides prevent it.
-	GitIssue string
+	Zsh                                            string
+	Data                                           string
+	Programs                                       string
+	GitConfig                                      string
+	GitIssue                                       string
 }
 
 type ResolvedConfigTarget struct {
@@ -133,7 +122,6 @@ func (m ConfigManifest) Resolve(c *Catalog, target Context, folders ConfigFolder
 		}
 		source := filepath.Join(repository, filepath.FromSlash(item.Source))
 		destination := filepath.Join(root, filepath.FromSlash(item.Path))
-		// A source nested in its destination would be moved/deleted by adoption.
 		for _, pair := range [][2]string{{source, destination}, {destination, source}, {destination, repository}, {repository, destination}} {
 			relative, err := filepath.Rel(pair[0], pair[1])
 			if err == nil && (relative == "." || filepath.IsLocal(relative)) {

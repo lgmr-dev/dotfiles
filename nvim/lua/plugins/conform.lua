@@ -27,8 +27,6 @@ return {
       json5 = { "prettier" },
       yaml = { "prettier" },
       markdown = { "prettier" },
-      -- ps1 has no external formatter here; LSP fallback only formats it if
-      -- powershell_es advertises formatting on that host.
     },
     format_on_save = function(bufnr)
       if vim.b[bufnr].skip_format_on_save then

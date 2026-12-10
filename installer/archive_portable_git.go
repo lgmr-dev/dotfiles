@@ -19,8 +19,6 @@ import (
 
 var portableGitVersion = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+\.windows\.[0-9]+$`)
 
-// PortableGit is the complete upstream distribution, including its interactive
-// tools. These are runtime prerequisites, not an alternative reduced Git build.
 var portableGitRequiredFiles = []string{
 	"cmd/git.exe", "cmd/git-gui.exe", "cmd/gitk.exe", "bin/bash.exe", "bin/sh.exe",
 	"git-bash.exe", "git-cmd.exe", "usr/bin/bash.exe", "usr/bin/ssh.exe", "usr/bin/ssh-keygen.exe",
@@ -62,10 +60,6 @@ func validatePortableGitPin(pin ArchivePin) error {
 	return errors.New("PortableGit requires the runtime files of one OpenSSL generation")
 }
 
-// Run only the checksum-verified, fixed upstream self-extractor. Its documented
-// post-install step creates private MSYS devices/configuration and DLL links;
-// manually unpacking and omitting that step does not produce usable Git.
-// https://github.com/git-for-windows/build-extra/blob/main/portable/root/README.portable
 func (d *ArchiveDriver) preparePortableGit(ctx context.Context, intent archiveIntent, payload string) error {
 	pin := intent.Pin
 	if err := validatePortableGitPin(pin); err != nil {
@@ -97,8 +91,6 @@ func (d *ArchiveDriver) preparePortableGit(ctx context.Context, intent archiveIn
 		}
 	}
 	environment := portableGitPreparationEnvironment(payload, home, temporary)
-	// A resumed archive publication preserves an incomplete stage and starts a
-	// fresh one. Give each attempt distinct worker IDs so no old reply is reused.
 	attempt := rand.Text()
 	run := func(phase, program string, commandEnvironment []string, args ...string) error {
 		operation, err := digest([]string{intent.Operation, attempt, phase})
@@ -111,10 +103,6 @@ func (d *ArchiveDriver) preparePortableGit(ctx context.Context, intent archiveIn
 		}
 		return nil
 	}
-	// The upstream Git project's own Windows CI uses these SFX switches. The
-	// extractor itself is not long-path aware; an extended output path keeps
-	// nested distribution files addressable without shortening our owned paths.
-	// https://github.com/git/git/blob/master/ci/install-dependencies.ps1
 	outputPath := payload
 	if runtime.GOOS == "windows" {
 		outputPath = windowsExtendedPath(payload)
@@ -125,17 +113,10 @@ func (d *ArchiveDriver) preparePortableGit(ctx context.Context, intent archiveIn
 	var stagedScript string
 	var stagedInfo os.FileInfo
 	var stagedHash [sha256.Size]byte
-	// The SFX does not propagate its child post-install exit status. Complete
-	// the upstream manual preparation if its script remains, using an ordinary
-	// working-directory spelling rather than the SFX's extended current path.
-	// https://github.com/git-for-windows/build-extra/blob/main/post-install.bat
 	if info, err := os.Lstat(filepath.Join(payload, "post-install.bat")); err == nil {
 		if !info.Mode().IsRegular() || info.Size() > 64<<10 {
 			return errors.New("PortableGit post-install script is not a bounded regular file")
 		}
-		// Its final DEL names post-install.bat literally. Running unchanged bytes
-		// from a sibling keeps CMD's input readable after that upstream cleanup;
-		// %~dp0 still resolves to the same payload. Never ignore a failed exit.
 		source, err := os.Open(filepath.Join(payload, "post-install.bat"))
 		if err != nil {
 			return err
@@ -176,18 +157,12 @@ func (d *ArchiveDriver) preparePortableGit(ctx context.Context, intent archiveIn
 	if err := errors.Join(checkArchivePayload(root, pin), root.Close()); err != nil {
 		return err
 	}
-	// Set only this distribution's configuration before its immutable snapshot.
-	// The command-line flag also permits opening the long staging config path.
 	if err := run("long-paths", filepath.Join(payload, "cmd", "git.exe"), environment, "-c", "core.longpaths=true", "config", "--file", filepath.Join(payload, "etc", "gitconfig"), "core.longpaths", "true"); err != nil {
 		return err
 	}
 	if err := run("runtime", filepath.Join(payload, "bin", "bash.exe"), environment, "--noprofile", "--norc", "-p", "-c", portableGitRuntimeProbe, "dotfiles-portable-git", pin.Version); err != nil {
 		return err
 	}
-	// .NET's suggestion registration creates a subdirectory beneath TMP. Give
-	// only GCM the extended native spelling of the same private directory; the
-	// MSYS environment converter treats TMP/TEMP specially and may remove it.
-	// https://learn.microsoft.com/dotnet/standard/io/file-path-formats#skip-normalization
 	credentialEnvironment := slices.Clone(environment)
 	for index, value := range credentialEnvironment {
 		if strings.HasPrefix(value, "TMP=") {
@@ -199,8 +174,6 @@ func (d *ArchiveDriver) preparePortableGit(ctx context.Context, intent archiveIn
 	if err := run("credential-runtime", filepath.Join(payload, "ucrt64", "bin", "git-credential-manager.exe"), credentialEnvironment, "--version"); err != nil {
 		return err
 	}
-	// Retain the execution copy on every failed preparation. Successful cleanup
-	// is limited to the exact file and bytes we created, after the child exits.
 	if stagedScript != "" {
 		current, err := os.Lstat(stagedScript)
 		if err != nil || !current.Mode().IsRegular() || !os.SameFile(stagedInfo, current) || current.Size() != stagedInfo.Size() {
@@ -214,13 +187,9 @@ func (d *ArchiveDriver) preparePortableGit(ctx context.Context, intent archiveIn
 			return err
 		}
 	}
-	// All later fingerprint/cleanup work sees only the prepared distribution.
 	return os.Remove(program)
 }
 
-// Git's Windows access/fopen implementation recognizes /dev/null explicitly;
-// Go's uppercase Windows os.DevNull (NUL) is rejected as a config-file path.
-// https://github.com/git-for-windows/git/blob/v2.56.0.windows.1/compat/mingw.c
 func portableGitPreparationEnvironment(payload, home, temporary string) []string {
 	return []string{
 		"HOME=" + home, "USERPROFILE=" + home, "APPDATA=" + home, "LOCALAPPDATA=" + home,
@@ -229,9 +198,6 @@ func portableGitPreparationEnvironment(payload, home, temporary string) []string
 		"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_COUNT=0", "GIT_CONFIG_PARAMETERS=", "GIT_EXEC_PATH=" + filepath.Join(payload, "ucrt64", "libexec", "git-core"),
 		"GIT_TEMPLATE_DIR=" + filepath.Join(payload, "ucrt64", "share", "git-core", "templates"),
 		"BASH_ENV=", "ENV=", "CDPATH=", "MSYSTEM=UCRT64", "MSYS2_PATH_TYPE=strict", "MSYS2_ENV_CONV_EXCL=", "MSYS_NO_PATHCONV=",
-		// MSYS can read this ordinary system-attribute link file without native
-		// symlink privileges; Go can fingerprint it without unsupported LX tags.
-		// https://github.com/git-for-windows/msys2-runtime/blob/main/winsup/cygwin/environ.cc
 		"MSYS=winsymlinks:sys",
 	}
 }

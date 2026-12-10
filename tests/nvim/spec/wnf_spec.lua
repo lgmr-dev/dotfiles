@@ -20,7 +20,6 @@ describe(":WNF (Write Without Formatting)", function()
   end)
 
   it("sets vim.b.skip_format_on_save before writing", function()
-    -- Stash a marker that proves the flag was set during the write
     local saw_skip = false
     vim.api.nvim_create_autocmd("BufWritePre", {
       buffer = 0,
@@ -37,7 +36,6 @@ describe(":WNF (Write Without Formatting)", function()
 
   it("clears the flag after BufWritePost", function()
     vim.cmd("WNF")
-    -- BufWritePost is synchronous in headless mode, so the autocmd has fired.
     assert.is_nil(vim.b.skip_format_on_save, "skip_format_on_save flag was not cleared")
   end)
 end)

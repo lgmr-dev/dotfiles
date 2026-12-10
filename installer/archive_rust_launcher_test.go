@@ -26,8 +26,6 @@ func TestArchiveRustCheckAndUpdateSurviveUnrelatedInstallerRebuild(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The installed generation retains its original launcher. Only the process
-	// supplying future preparations has changed, with the same launcher recipe.
 	newBytes := []byte("unrelated installer rebuild")
 	if err := os.WriteFile(d.WindowsRustLauncher, newBytes, 0755); err != nil {
 		t.Fatal(err)

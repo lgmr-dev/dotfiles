@@ -17,8 +17,6 @@ func TestDesktopVSCodeWitnessRequiresFreshLaunchEvidence(t *testing.T) {
 	if err := os.WriteFile(first.Path, previous, 0600); err != nil {
 		t.Fatal(err)
 	}
-	// Match the existing per-launch extension cleanup while deliberately retaining
-	// the first launch's witness. It must not authorize the next application's use.
 	extension := filepath.Join(home, ".vscode", "extensions", "dotfiles-fixture.native-settings-1.0.0")
 	if err := os.RemoveAll(extension); err != nil {
 		t.Fatal(err)

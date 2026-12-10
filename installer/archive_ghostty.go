@@ -18,9 +18,6 @@ func validateGhosttyLibrariesPin(pin ArchivePin) error {
 	return nil
 }
 
-// The upstream package bundles layer-shell but retains a build-directory RUNPATH.
-// Keep the upstream ELF bytes intact and supply its adjacent library directory
-// for both CLI and desktop launches. Resources remain discoverable in usr/share.
 const ghosttyLibraryLauncher = `#!/bin/sh
 set -eu
 ghostty_bin_dir=$(CDPATH= cd -- "$(/usr/bin/dirname -- "$0")" && pwd -P)

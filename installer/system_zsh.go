@@ -6,8 +6,6 @@ import (
 	"os"
 )
 
-// macOS ships /bin/zsh as an operating-system component. It is always reused,
-// never claimed as an installer-owned package or removed with the profile.
 type macOSZshDriver struct{}
 
 func (macOSZshDriver) Observe(ctx context.Context, _ Resource, _ Receipt) (Observation, error) {

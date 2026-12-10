@@ -7,11 +7,6 @@ import (
 	"strings"
 )
 
-// APT writes its history's Install list before invoking dpkg. An End-Date is
-// also written on failure. New ownership therefore needs both a successful
-// operation-bound history entry and dpkg's actual install/configuration records.
-// The caller must use fresh operation-local files and verify the current package
-// database separately; these records do not prove a package is still installed.
 type aptInstalledPackage struct {
 	Name      string
 	Version   string
@@ -21,7 +16,6 @@ type aptInstalledPackage struct {
 var aptPackageName = regexp.MustCompile(`^[a-z0-9][a-z0-9+.-]*:[a-z0-9][a-z0-9-]*$`)
 var aptInstallItem = regexp.MustCompile(`^([a-z0-9][a-z0-9+.-]*:[a-z0-9][a-z0-9-]*) \(([^ ,()\t\r\n]+)(, automatic)?\)(, |$)`)
 
-// approvedDowngrade, when supplied, is the exact saved fixed-Code history tuple.
 func aptInstallEvidence(history, dpkgLog []byte, operation string, approvedDowngrade ...string) ([]aptInstalledPackage, error) {
 	if !operationID.MatchString(operation) || len(history) == 0 || len(history) > 8<<20 || len(dpkgLog) > 8<<20 ||
 		strings.ContainsRune(string(history), '\x00') || strings.ContainsRune(string(dpkgLog), '\x00') {
@@ -112,9 +106,6 @@ func aptInstallEvidence(history, dpkgLog []byte, operation string, approvedDowng
 	proven := map[string]bool{}
 	for i := range packages {
 		pkg := &packages[i]
-		// APT resolves Architecture: all through a native-architecture cache
-		// entry, but dpkg records the installed identity as name:all. Use that
-		// actual identity only when no competing exact-architecture record exists.
 		if installed[pkg.Name] == "" && configured[pkg.Name] == "" {
 			name, _, _ := strings.Cut(pkg.Name, ":")
 			if installed[name+":all"] == pkg.Version && configured[name+":all"] == pkg.Version {

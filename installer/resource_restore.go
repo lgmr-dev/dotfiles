@@ -7,8 +7,6 @@ import (
 	"strings"
 )
 
-// Restoration is deliberately separate from forward retry: it consumes only
-// supported saved intent, without trusting or requiring today's source/catalog.
 type ResourceRestoreDriver interface {
 	ObserveRestore(context.Context, string, Receipt) (Observation, error)
 	RestoreResource(context.Context, string, Observation, Receipt) error
@@ -36,12 +34,8 @@ func executeResourceRestore(ctx context.Context, path string, state *State, plan
 	if err != nil || verified.RestoredOperation != receipt.OperationID {
 		return result, errors.Join(errors.New("file restoration lacks saved-operation proof"), err)
 	}
-	// Do not replace the old ownership fingerprint with whatever was restored.
-	// A preserved user edit must still require explicit adoption next time.
 	receipt.After.Preserved = sortedUnique(append(receipt.After.Preserved, verified.Preserved...))
 	state.Receipts[op.Resource] = receipt
-	// Save the disclosure before archiving, so another interruption cannot
-	// strand the user's retained paths outside the ordinary state history.
 	if err := SaveState(path, *state); err != nil {
 		return result, err
 	}

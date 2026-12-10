@@ -7,12 +7,8 @@ import (
 	"strings"
 )
 
-// MigrationRelease is the last release with migrate. It moves a v0.4.x
-// installation to this installer. This checkout only names it.
 const MigrationRelease = "v1.0.1"
 
-// EarlierInstallationHints lists the marks of a v0.4.x installation that
-// migrate did not retire. Setup only reports them.
 func EarlierInstallationHints(platform NativePlatform, folders ConfigFolders) []string {
 	hints := []string{}
 	exists := func(path string) bool {
@@ -44,8 +40,6 @@ func EarlierInstallationHints(platform NativePlatform, folders ConfigFolders) []
 	return hints
 }
 
-// NixHomebrewIssue identifies a Homebrew prefix still run from the Nix
-// store by nix-homebrew. Setup must not reuse it as native infrastructure.
 func NixHomebrewIssue(location HomebrewLocation) string {
 	issue := "Homebrew at " + location.Prefix + " is managed by nix-homebrew; run migrate from a " + MigrationRelease + " checkout to convert it before setup uses Homebrew"
 	for _, path := range []string{filepath.Join(location.Prefix, ".managed_by_nix_darwin"), filepath.Join(location.Prefix, "Library", ".homebrew-is-managed-by-nix")} {

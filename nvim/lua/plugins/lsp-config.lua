@@ -20,11 +20,6 @@ return {
   },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
-    -- event = VeryLazy drives the interactive auto-install (run_on_start).
-    -- cmd ALSO registers these as lazy load-triggers so the headless setup
-    -- phase's checked MasonToolsInstallSync wrapper actually loads this plugin.
-    -- VeryLazy never fires without a UI, which is why a clean headless install
-    -- previously failed with "E492: Not an editor command".
     event = "VeryLazy",
     cmd = {
       "MasonToolsInstall",
@@ -45,21 +40,12 @@ return {
   {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
-    -- Mason must publish its bin PATH before a file on argv enables its LSP.
     dependencies = { "williamboman/mason.nvim", "hrsh7th/cmp-nvim-lsp" },
     config = function()
       local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-      -- Keep LSP log size sane
-      vim.lsp.log.set_level("ERROR") -- module form; the bare set_log_level call is deprecated in 0.11
+      vim.lsp.log.set_level("ERROR")
 
-      -- NOTE: format-on-save lives in conform.nvim, NOT here.
-      -- Don't add a BufWritePre formatter here or it will race conform.
-
-      -- Do not force one global compilation-database directory. clangd discovers a database
-      -- per active file by searching its ancestors and build/ subdirectories;
-      -- a process-wide override would freeze every client to the startup cwd and
-      -- leak one project's flags into another project opened in the same session.
       local clangd_cmd = { "clangd", "--background-index", "--clang-tidy" }
 
       local function get_neocmake_cmd()
@@ -67,9 +53,6 @@ return {
         if vim.fn.has("win32") == 1 then
           exe = "neocmakelsp.exe"
         end
-        -- Prefer the real Mason package binary over Mason's PATH shim. On
-        -- Windows the shim is a .cmd wrapper, and killing the wrapper can leave
-        -- the actual neocmakelsp.exe child alive after headless nvim exits.
         local mason_exe = require("util.managed_runtime").path("mason/packages/neocmakelsp/" .. exe)
         if vim.fn.executable(mason_exe) == 1 then
           return { mason_exe, "stdio" }
@@ -84,8 +67,6 @@ return {
       })
 
       vim.lsp.config("lua_ls", {
-        -- LuaLS otherwise writes logs and generated definitions beside its
-        -- executable, changing the installer's immutable Mason generation.
         cmd = {
           "lua-language-server",
           "--logpath=" .. vim.fs.joinpath(vim.fn.stdpath("state"), "lua-language-server", "log"),
@@ -112,9 +93,6 @@ return {
         settings = {
           ["rust-analyzer"] = {
             cargo = { allFeatures = true },
-            -- rust-analyzer removed the nested `checkOnSave = { command = ... }`
-            -- schema: `checkOnSave` is now a boolean and the command moved to
-            -- `check.command`. The old nested form is silently ignored.
             checkOnSave = true,
             check = { command = "clippy" },
           },
@@ -155,11 +133,6 @@ return {
         bundle_path = require("util.managed_runtime").path("mason/packages/powershell-editor-services"),
       })
 
-      -- powershell_es starts via `pwsh` and runs the PowerShellEditorServices
-      -- bundle; on a host without pwsh (e.g. Linux), enabling it makes opening a
-      -- .ps1 throw a spawn failure ("language server is either not installed").
-      -- Gate it on BOTH pwsh and the bundle existing so ps1 LSP cleanly no-ops
-      -- where it cannot run, and attaches where it can.
       local enabled_servers = {
         "clangd",
         "lua_ls",
@@ -176,15 +149,6 @@ return {
       end
       vim.lsp.enable(enabled_servers)
 
-      -- Race fix: if a buffer opened *before* mason-tool-installer finished
-      -- installing its server, that buffer has no LSP client. Re-fire FileType
-      -- for each loaded buffer, which re-runs the vim.lsp.enable() attach check
-      -- (LSP is FileType-driven) WITHOUT reloading the buffer. The previous
-      -- version issued :edit, which throws E37 ("No write since last change") on
-      -- any buffer with unsaved edits; the pcall swallowed it, silently leaving
-      -- every modified buffer stranded with no LSP. Re-asserting &filetype inside
-      -- the buffer's own context fires FileType for exactly that buffer and never
-      -- touches its contents.
       vim.api.nvim_create_autocmd("User", {
         pattern = "MasonToolsUpdateCompleted",
         callback = function()
@@ -203,7 +167,6 @@ return {
         end,
       })
 
-      -- Diagnostic UI
       vim.diagnostic.config({
         virtual_text = { spacing = 2, prefix = "●" },
         signs = true,
@@ -213,7 +176,6 @@ return {
         float = { border = "rounded", source = "if_many" },
       })
 
-      -- Keymaps
       local opts = { noremap = true, silent = true }
       vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
       vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
@@ -223,8 +185,6 @@ return {
       vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, opts)
       vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
       vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
-      -- Nvim 0.11+: vim.diagnostic.goto_prev/goto_next are deprecated in
-      -- favor of vim.diagnostic.jump.
       vim.keymap.set("n", "[d", function()
         vim.diagnostic.jump({ count = -1, float = true })
       end, opts)

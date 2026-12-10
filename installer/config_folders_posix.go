@@ -9,8 +9,6 @@ import (
 	"strings"
 )
 
-// DiscoverConfigFolders is read-only. Missing configuration directories are
-// legitimate on first run; creation belongs to an approved resource operation.
 func DiscoverConfigFolders() (ConfigFolders, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {

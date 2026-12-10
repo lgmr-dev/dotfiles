@@ -17,9 +17,6 @@ import (
 	"time"
 )
 
-// This is a real provider/worker lifecycle, not a simulator. The temporary
-// repository contains only uniquely named data packages and is removed during
-// cleanup. Neither maintainer scripts nor unrelated package upgrades are needed.
 func TestNativeLinuxAPTDriverLifecycle(t *testing.T) {
 	if runtime.GOOS != "linux" || os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" || os.Getenv("GITHUB_ACTIONS") != "true" {
 		t.Skip("requires an explicitly opted-in disposable GitHub Linux runner")
@@ -145,8 +142,6 @@ func TestNativeLinuxAPTDriverLifecycle(t *testing.T) {
 	require(true, location.APTGet, "-o", "APT::Update::Error-Mode=any", "update")
 	require(true, location.APTGet, "--yes", "--no-remove", "--no-install-recommends", "install", names[4])
 	require(true, location.APTMark, "auto", names[4])
-	// Remove only this fixture's cached repository index. The provider must
-	// refresh it itself before any absent fixture root becomes discoverable.
 	listEntries, err := os.ReadDir("/var/lib/apt/lists")
 	if err != nil {
 		t.Fatal(err)

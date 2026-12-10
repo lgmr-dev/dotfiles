@@ -24,9 +24,6 @@ const maxArchiveBytes int64 = 1 << 30
 const maxPackageBytes int64 = 2 << 30
 const maxPackageEntries = 100000
 
-// ArchivePin describes upstream bytes and bounded preparation metadata.
-// It never supplies an arbitrary command or a remote script.
-// Paths are portable, relative to the extracted payload after StripComponents.
 type ArchivePin struct {
 	Version             string                  `json:"version"`
 	URL                 string                  `json:"url"`
@@ -58,8 +55,6 @@ type ArchivePin struct {
 	AzureCLI            *AzureCLIPin            `json:"azure_cli,omitempty"`
 }
 
-// Corrections are reviewed data in the pin, never commands. Apply only to the
-// new checksum-verified payload, with the exact reviewed count (one by default).
 type ArchiveReplacement struct {
 	File   string `json:"file"`
 	Before string `json:"before"`
@@ -130,8 +125,6 @@ func (p ArchivePin) Validate() error {
 	return validateArchivePreparation(p)
 }
 
-// Apply Windows filename constraints everywhere so a pin has one interpretation
-// on all hosts (including reserved devices, alternate streams and trailing dots).
 func portableArchivePath(name string) bool {
 	if !canonicalRelative(name) {
 		return false
@@ -148,8 +141,6 @@ func portableArchivePath(name string) bool {
 	return true
 }
 
-// Download before extraction, verify the complete compressed bytes, and never
-// execute a fetched installer. The destination must be a fresh private directory.
 func downloadArchive(ctx context.Context, client *http.Client, pin ArchivePin, destination string) error {
 	return downloadArchiveWithDeb(ctx, client, pin, destination, "")
 }
@@ -159,11 +150,8 @@ func downloadArchiveWithDeb(ctx context.Context, client *http.Client, pin Archiv
 		return err
 	}
 	if client == nil {
-		// archiveTransfer bounds the whole download, reconnections included.
 		client = &http.Client{}
 	}
-	// Preserve an injected transport (native tests use TLS) but prohibit redirects
-	// that weaken transport authentication or introduce URL credentials.
 	safe := *client
 	safe.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 || req.URL.Scheme != "https" || req.URL.User != nil {
@@ -276,7 +264,6 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 			return root.MkdirAll(filepath.FromSlash(name), 0755)
 		}
 		if mode&os.ModeSymlink != 0 {
-			// Links are published last; they cannot redirect any extraction write.
 			links[name] = link
 			return nil
 		}
@@ -306,10 +293,6 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 				return err
 			}
 			if header.Typeflag == tar.TypeXGlobalHeader {
-				// Git source archives carry a global commit comment. Go
-				// parses these records but does not apply global file
-				// attributes: accept comments, reject semantic overrides.
-				// https://pkg.go.dev/archive/tar#TypeXGlobalHeader
 				entries++
 				if entries > maxPackageEntries {
 					return errors.New("archive exceeds entry limit")
@@ -331,7 +314,6 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 				return err
 			}
 		}
-		// Consume the trailer so truncated streams and bad gzip CRCs fail.
 		trailing, err := io.Copy(io.Discard, io.LimitReader(stream, remaining+1))
 		if err != nil {
 			return err
@@ -381,8 +363,6 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 			}
 			link := ""
 			if member.Mode()&os.ModeSymlink != 0 {
-				// Unix ZIP links store the target as member data. Bound that
-				// data before the same deferred publication checks used by tar.
 				data, readErr := io.ReadAll(io.LimitReader(input, 4097))
 				remaining -= int64(len(data))
 				if len(data) > 4096 || remaining < 0 {
@@ -433,9 +413,6 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 	return syncConfigDirectory(destination)
 }
 
-// The extraction directory is new and empty. Probe its filesystem, not the OS:
-// Linux can use a case-folding mount and macOS can use case-sensitive APFS.
-// Python's Linux terminfo archive legitimately contains case-distinct names.
 func archiveCaseSensitivity(root *os.Root) (sensitive bool, result error) {
 	const first = ".dotfiles-case-probe-A"
 	const second = ".dotfiles-case-probe-a"

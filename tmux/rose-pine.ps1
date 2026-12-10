@@ -1,7 +1,3 @@
-# Maintainer-only generator for the tmux Rose Pine pill bar.
-# Generate each variant with pwsh -File tmux/rose-pine.ps1 -Variant main|moon|dawn.
-# Pure ASCII source; glyphs are built from codepoints. No live terminal changes.
-
 param(
     [string]$Variant = 'main'
 )
@@ -46,33 +42,20 @@ function Get-TmuxRosePineCommand {
 
     $p = Get-TmuxRosePinePalette -Variant $Variant
 
-    # Nerd Font glyphs (codepoints -> runtime string keeps this .ps1 pure ASCII).
-    #   capLeft/capRight : rounded pill caps (half circles), NOT arrow chevrons.
-    #   iSession/iFolder : left session pill + right directory pill icons.
-    #   iZoom            : zoom marker shown on the current window when zoomed.
     $capLeft = [char]::ConvertFromUtf32(0xE0B6)
     $capRight = [char]::ConvertFromUtf32(0xE0B4)
     $iSession = [char]::ConvertFromUtf32(0xEB7F)
     $iFolder = [char]::ConvertFromUtf32(0xF413)
     $iZoom = [char]::ConvertFromUtf32(0xF065)
 
-    # Session accent turns love while the prefix is held; otherwise use foam
-    # for the Omer-style cool accent without the iris/purple cast.
     $sessAccent = "#{?client_prefix,$($p.love),$($p.foam)}"
     $barBg = 'default'
 
-    # status-left: rounded session pill. icon segment (accent bg) + name segment
-    # (overlay bg). Trailing space separates it from the window list.
     $statusLeft = "#[fg=$sessAccent,bg=$barBg]$capLeft#[fg=$($p.base),bg=$sessAccent] $iSession #[fg=$($p.text),bg=$($p.overlay)] #S #[fg=$($p.overlay),bg=$barBg]$capRight "
 
-    # window cells: name segment (overlay bg) + number segment on the RIGHT
-    # (Catppuccin number_position=right, fill=number). Current window fills the
-    # number in gold and appends a zoom marker; inactive fills it muted.
     $winFormat = "#[fg=$($p.overlay),bg=$barBg]$capLeft#[fg=$($p.subtle),bg=$($p.overlay)] #W #[fg=$($p.base),bg=$($p.muted)] #I #[fg=$($p.muted),bg=$barBg]$capRight"
     $winCurrentFormat = "#[fg=$($p.overlay),bg=$barBg]$capLeft#[fg=$($p.text),bg=$($p.overlay)] #W#{?window_zoomed_flag, $iZoom,} #[fg=$($p.base),bg=$($p.gold)] #I #[fg=$($p.gold),bg=$barBg]$capRight"
 
-    # status-right: rounded directory pill (basename only). One terminal-edge
-    # safety cell so the last visible glyph is not clipped by Windows Terminal.
     $statusRight = "#[fg=$($p.overlay),bg=$barBg]$capLeft#[fg=$($p.subtle),bg=$($p.overlay)] $iFolder #[fg=$($p.rose),bg=$($p.overlay)]#{b:pane_current_path} #[fg=$($p.overlay),bg=$barBg]$capRight "
 
     $cmds = [System.Collections.Generic.List[object]]::new()

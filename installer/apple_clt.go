@@ -9,11 +9,6 @@ import (
 	"strings"
 )
 
-// AppleCLTDriver supplies only the hidden retained infra.apple-clt prerequisite.
-// Existing healthy selected Xcode/CLT is reused without ownership. It never
-// updates/removes Apple tools or reruns Homebrew over an existing prefix.
-// The controller must bind and approve the observed absence before Apply, and
-// may inject foreground Authenticate. Run uses the noninteractive native worker.
 type AppleCLTDriver struct {
 	Directory, WorkerDirectory string
 	Query                      nativeCommandRunner
@@ -95,8 +90,6 @@ func (d *AppleCLTDriver) inspect(ctx context.Context) (Observation, error) {
 		o.Fingerprint, err = digest(evidence)
 		return o, err
 	}
-	// Apple documents uninstall by removing this payload; historical receipts
-	// remain for Software Update. Occupied or broken payloads are still protected.
 	if _, err := os.Lstat(d.clt); err == nil {
 		o.Unknown, o.Pending = true, "existing Apple Command Line Tools need native repair or selection; preserve them, complete Apple setup and check again"
 		return o, nil

@@ -40,8 +40,6 @@ func (p *recordedProgress) context() context.Context {
 
 func TestControllerBackReturnsToMainMenuWithDraftSelection(t *testing.T) {
 	c, d := controllerFixture(t)
-	// First run opens the tools; back shows the menu. Going back from the
-	// review reaches the menu again, and the tools reopen with the draft.
 	u := &scriptedInteraction{t: t, accept: true, reviewBack: 1, answers: [][]string{goBack, {"apply"}, {"editor"}, {"apply"}, {"editor"}}}
 	result, err := c.Run(context.Background(), u)
 	if err != nil || result.Status != "ready" || len(u.answers) != 0 {
@@ -109,8 +107,6 @@ func TestNativeWorkerStreamsOutputWhileTheCommandRuns(t *testing.T) {
 	if err := <-done; err != nil || string(output) != "first line\nsecond line\n" || progress.text() != "first line\nsecond line\n" {
 		t.Fatalf("evidence or display changed: %q %q %v", output, progress.text(), err)
 	}
-	// A saved result is replayed without running the command again; the
-	// display says so instead of implying a new execution.
 	request := workerCommand(root, "once")
 	request.Operation = strings.Repeat("d", 64)
 	for range 2 {

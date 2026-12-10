@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Validate every JSON / JSONC file in the repo.
 set -euo pipefail
 REPO_ROOT="${DOTFILES_JSON_LINT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)}"
 CACHE_DIR="$REPO_ROOT/tests/.cache"
@@ -8,11 +7,6 @@ err=$(mktemp "$CACHE_DIR/json-lint.XXXXXX")
 trap 'rm -f "$err"' EXIT
 
 strip_jsonc_comments() {
-    # Prefer a string-aware Python pass that only strips a // when it is OUTSIDE
-    # a quoted string (so URL values like "https://..." and quoted // text
-    # survive). Gate on python3 and fall back to the simple sed strip when it is
-    # absent, matching the repo's skip-gracefully convention (yaml_lint /
-    # toml_lint also gate on python3).
     if ! command -v python3 >/dev/null 2>&1; then
         sed -E 's|//[^"]*$||g' "$1"
         return
@@ -55,7 +49,6 @@ for line in text.splitlines(keepends=True):
 PY
 }
 
-# Standard JSON files: lazy-lock.json, .editorconfig-checker.json, etc.
 if command -v jq >/dev/null 2>&1; then
     fail=0
     while IFS= read -r -d '' f; do
@@ -70,7 +63,6 @@ else
     echo "skipped json: jq not installed"
 fi
 
-# JSONC: strip // line comments and run through jq.
 if command -v jq >/dev/null 2>&1; then
     fail=0
     while IFS= read -r -d '' f; do

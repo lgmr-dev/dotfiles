@@ -35,8 +35,6 @@ func TestBrewFailedUpgradeCannotFinishWithRootOnlyNoop(t *testing.T) {
 		} else {
 			maintained = slices.Equal(command.Arguments, []string{"reinstall", "--formula", "outside"})
 			if !maintained {
-				// The root is already current, so a repeated upgrade exits zero
-				// without revisiting the dependent repair which failed earlier.
 				output = []byte("first 1.0 already installed")
 			}
 		}

@@ -66,8 +66,6 @@ func TestWindowsUnassignableOwnerDoesNotRecommendElevation(t *testing.T) {
 		runRestrictedProfileProcess(t, t.TempDir(), "TestWindowsUnassignableOwnerDoesNotRecommendElevation", "DOTFILES_UNASSIGNABLE_OWNER_TEST=1")
 		return
 	}
-	// The system executable is read only. Copy only into a private fixture;
-	// its TrustedInstaller owner cannot be assigned by an ordinary admin token.
 	system, err := windows.GetSystemDirectory()
 	if err != nil {
 		t.Fatal(err)

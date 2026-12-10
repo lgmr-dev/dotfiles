@@ -21,8 +21,6 @@ import (
 	"time"
 )
 
-// Agent consumers use an isolated home and no authentication or provider routing.
-// Even help/configuration commands must never load a runner's personal account.
 func agentCLIEnvironment(home string) []string {
 	environment := []string{}
 	for _, entry := range os.Environ() {
@@ -87,8 +85,6 @@ func agentCodexProtocol(ctx context.Context, cancel context.CancelFunc, cmd *exe
 	_, writeErr := io.WriteString(stdin, "{\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"dotfiles-acceptance\",\"version\":\"1\"}}}\n")
 	acknowledged := make(chan error, 1)
 	go func() {
-		// Keep consuming after the acknowledgement; root exit and stream EOF
-		// are distinct events when an app-server launches background helpers.
 		defer func() { _, err := io.Copy(io.Discard, stdout); completed <- err }()
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
@@ -147,8 +143,6 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Codex refuses helper aliases in the OS temporary directory. Keep this
-	// isolated disposable home under the runner account, as a real user would.
 	home, err := os.MkdirTemp(userHome, ".dotfiles-agent-cli-test-")
 	if err != nil {
 		t.Fatal(err)
@@ -185,8 +179,6 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 	for path, contents := range witnesses {
 		writeConfigFixture(t, path, contents)
 	}
-	// Exercise the independent choices incrementally. Each public request keeps
-	// its existing deadline rather than combining two large fresh downloads.
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"t3-code"}})
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"t3-code", "claude-code"}})
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"t3-code", "claude-code", "codex"}})
@@ -217,8 +209,6 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 	}
 	d := c.Driver.(*NativeDriver)
 	commands := map[string]string{}
-	// T3 starts a Codex probe, and a stopped probe can keep the Codex backfill lease:
-	// https://github.com/openai/codex/blob/rust-v0.173.0/codex-rs/rollout/src/metadata.rs#L34
 	resources := map[string]string{"codex": "cli.codex", "claude": "cli.claude-code", "t3": "tool.t3"}
 	for _, agent := range []struct{ command, product string }{{"codex", "Codex"}, {"claude", "Claude Code"}, {"t3", "T3 Code"}} {
 		commands[agent.command] = agentCommandPath(t, d, resources[agent.command], agent.command)
@@ -243,8 +233,6 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 		removeShared = append(removeShared, "cli.claude-code", "cli.codex", "cli.copilot", "cli.opencode")
 	}
 	if platform.OS == "windows" {
-		// Copilot's PowerShell 7 prerequisite is shared; this disposable state
-		// must end empty for the later public migration fixture.
 		removeShared = append(removeShared, "tool.powershell")
 	} else {
 		commands["kiro"] = exerciseInstalledKiroCLI(t, d, home, witnesses, apply, selected)
@@ -340,7 +328,6 @@ func exerciseT3Server(t *testing.T, command, home string) {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, command, "serve", "--host", "127.0.0.1", "--port", strconv.Itoa(port), "--base-dir", filepath.Join(home, ".t3"))
 	cmd.Dir, cmd.Env, cmd.WaitDelay = filepath.Join(home, "personal-project"), agentCLIEnvironment(home), 2*time.Second
-	// Startup can print a one-time pairing secret. Never export it as diagnostics.
 	process, err := startAgentCLI(ctx, cmd)
 	if err != nil {
 		t.Fatal(err)

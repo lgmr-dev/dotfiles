@@ -16,7 +16,6 @@ func kiroSettingsController(t *testing.T, locations SentinelLocations) (Controll
 	c.Catalog.Resources[0].Requires = []string{kiroSettingsResource}
 	c.Catalog.Resources[1].ID = kiroSettingsResource
 	d.Targets = map[string][]ProfileTarget{}
-	// Kiro CLI is offered on macOS and Linux; exercise that recipe on every host.
 	configureKiroSettings(d, Context{OS: "linux", Arch: "amd64"}, ConfigFolders{Home: c.Home}, locations)
 	return c, d, d.Targets[kiroSettingsResource][0].Path
 }
@@ -89,7 +88,6 @@ func TestKiroSettingsOnlyOwnTheSelfUpdateSwitch(t *testing.T) {
 			dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
 			data, err := os.ReadFile(path)
 			if original == "" {
-				// Removal leaves the personal greeting setting Kiro added.
 				if err != nil || strings.Contains(string(data), "disableAutoupdates") || kiroSettingsJSON(t, path)["chat.greeting.enabled"] != false {
 					t.Fatal("removal kept the owned field or lost a personal one", string(data), err)
 				}

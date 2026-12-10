@@ -9,8 +9,6 @@ import (
 	"testing"
 )
 
-// Exercise the real application composer and profile controller across fresh
-// instances without provisioning tool packages on the developer workstation.
 func TestGeneratedShellProfilesRestoreAfterFreshControllerSelectionChanges(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX generated environment lifecycle")
@@ -27,8 +25,6 @@ func TestGeneratedShellProfilesRestoreAfterFreshControllerSelectionChanges(t *te
 			}
 			folders := ConfigFolders{Home: home, Config: filepath.Join(home, ".config"), Zsh: home}
 			platform := nativePlatform(t)
-			// Supply a private Homebrew prefix only for selected PATH composition.
-			// The declarative Git fixture below never queries or mutates packages.
 			if platform.OS == "darwin" {
 				platform.Homebrew = &HomebrewLocation{Program: filepath.Join(home, "brew", "bin", "brew"), Prefix: filepath.Join(home, "brew"), Cellar: filepath.Join(home, "brew", "Cellar")}
 			}
@@ -51,8 +47,6 @@ func TestGeneratedShellProfilesRestoreAfterFreshControllerSelectionChanges(t *te
 				first := Resource{ID: "first", Name: "First", Category: "Shell fixtures", Capability: true, Requires: []string{"integration.shells", "tool.git"}}
 				second := Resource{ID: "second", Name: "Second", Category: "Shell fixtures", Capability: true, Requires: []string{"integration.shells"}}
 				if platform.OS == "darwin" {
-					// Use the real read-only macOS clipboard provider. Its reused
-					// OS commands must survive without retaining shell profiles.
 					first.Requires = append(first.Requires, "tool.clipboard")
 				}
 				c.Catalog = &Catalog{Schema: 1, Resources: append(resources, first, second)}
@@ -105,9 +99,6 @@ func TestGeneratedShellProfilesRestoreAfterFreshControllerSelectionChanges(t *te
 	}
 }
 
-// Retention must follow real runtime dependencies: system clipboard commands
-// need no private PATH; the Windows archive still does. Use the actual complete
-// Neovim graph so a retained helper cannot conceal a shell restoration failure.
 func TestRetainedClipboardShellDependencyMatchesProvider(t *testing.T) {
 	catalog, err := DefaultCatalog()
 	if err != nil {

@@ -40,8 +40,6 @@ describe("reviewed Mason registry", function()
     local source = require("mason-registry").sources:get(1):get()
     assert.is_true(source:is_installed())
     local before = source:get_info()
-    -- Exact locked upstream implementation: a fixed installed version must
-    -- return without consulting GitHub, even with an expired refresh timestamp.
     before.download_timestamp = 0
     vim.fn.writefile({ vim.json.encode(before) }, source.root_dir .. "/info.json")
     local result

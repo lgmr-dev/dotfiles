@@ -9,7 +9,6 @@ import (
 )
 
 func archivePinID(pin ArchivePin) string {
-	// ArchivePin contains only JSON-serializable fields.
 	id, err := digest(pin)
 	if err != nil {
 		panic(err)
@@ -17,10 +16,6 @@ func archivePinID(pin ArchivePin) string {
 	return id
 }
 
-// A launcher recipe changes only when its reviewed revision changes. The
-// operation/version still records the exact copied executable hash, and the
-// payload snapshot verifies those bytes. Unrelated installer builds must not
-// invalidate an already verified Rust generation.
 func archiveDesiredID(pin ArchivePin) string {
 	if pin.WindowsRustLauncher != nil {
 		launcher := *pin.WindowsRustLauncher
@@ -58,8 +53,6 @@ func archiveLinkTarget(path string) (string, error) {
 	return target, nil
 }
 
-// Every move is no-replace, with intent already durable. The next run derives
-// progress from these three link targets; it cannot overwrite an outside link.
 func (d *ArchiveDriver) switchLink(intent archiveIntent, remove bool) error {
 	current := d.currentLink(intent.Resource)
 	previous := d.linkWorkspace(intent, "previous")
@@ -151,7 +144,6 @@ func (d *ArchiveDriver) cleanLinks(id string) ([]string, error) {
 		if actual == "" {
 			continue
 		}
-		// Removing a link never recursively deletes its package referent.
 		if err := os.Remove(path); err != nil {
 			return nil, err
 		}
@@ -183,7 +175,6 @@ func (d *ArchiveDriver) BinaryDirectories(id string) ([]string, error) {
 	return paths, nil
 }
 
-// RequiredFilePath exposes only a declared, verified non-command entry file.
 func (d *ArchiveDriver) RequiredFilePath(id, name string) (string, error) {
 	pin, err := d.validate(id)
 	if err != nil {

@@ -9,8 +9,6 @@ import (
 	"time"
 )
 
-// These pipes belong to the fixture, so root exit cannot close a reader before
-// its final bytes arrive. Windows additionally owns descendants in a private job.
 type agentCLIProcess struct {
 	input, output, diagnostic *os.File
 	wait                      func(bool) error

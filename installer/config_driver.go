@@ -10,26 +10,20 @@ import (
 	"strings"
 )
 
-// ConfigDriver applies the bounded canonical mapping. It runs under the engine
-// lock and starts no surviving writers. User baselines stay on the destination
-// volume so restoration preserves native permissions, ACLs and symbolic links.
 type ConfigDriver struct {
 	Catalog               *Catalog
 	Manifest              ConfigManifest
 	Target                Context
 	Folders               ConfigFolders
 	Repository, Directory string
-	// Fixed native integrations may still be unfinished after their file phase.
-	allowCompleteRestore bool
+	allowCompleteRestore  bool
 }
 
 type configBaselineTarget struct {
 	Destination string         `json:"destination"`
 	Original    configSnapshot `json:"original"`
 	Backup      string         `json:"backup"`
-	// Created lists an absent target's missing folders, nearest first, which
-	// its first publication creates. Older baselines omit it.
-	Created []string `json:"created,omitempty"`
+	Created     []string       `json:"created,omitempty"`
 }
 
 func sameConfigBaselineTarget(left, right configBaselineTarget) bool {
@@ -53,7 +47,7 @@ type configPublication struct {
 	Workspace  string                   `json:"workspace"`
 	Restore    configBaselineTarget     `json:"restore"`
 	Phase      string                   `json:"phase,omitempty"`
-	Discarding bool                     `json:"discarding,omitempty"` // Legacy flag grants no deletion authority.
+	Discarding bool                     `json:"discarding,omitempty"`
 	Cleanup    map[string][]configEntry `json:"cleanup,omitempty"`
 }
 
@@ -237,8 +231,6 @@ func (d *ConfigDriver) Observe(ctx context.Context, r Resource, receipt Receipt)
 		}
 		return o, nil
 	}
-	// Include every recovery artifact in approval, not just the partially
-	// published target. Editing a saved baseline invalidates a retry too.
 	recovery := []configSnapshot{}
 	for _, entry := range j.Entries {
 		for _, path := range []string{filepath.Join(entry.Workspace, "partial"), filepath.Join(entry.Workspace, "next"), filepath.Join(entry.Workspace, "previous"), entry.Restore.Backup} {
@@ -387,9 +379,6 @@ func (d *ConfigDriver) complete(ctx context.Context, r Resource, receipt Receipt
 	return d.Observe(ctx, r, receipt)
 }
 
-// The durable operation reserves a fresh, identity-named workspace before
-// touching targets. No second ownership marker is needed. Unknown contents are
-// never deleted; target ownership still requires verified publication proof.
 func verifyConfigWorkspace(j configJournal, entry configPublication, initialize bool) error {
 	info, err := os.Lstat(entry.Workspace)
 	if errors.Is(err, os.ErrNotExist) && initialize {
@@ -437,8 +426,6 @@ func (d *ConfigDriver) stage(j configJournal, entry configPublication) error {
 		return errors.Join(errors.New("configuration source changed before staging"), err)
 	}
 	partial := filepath.Join(entry.Workspace, "partial")
-	// Only this private unpublished payload is disposable. A user baseline or
-	// installed target is never recursively removed by staging.
 	root, err := os.OpenRoot(entry.Workspace)
 	if err != nil {
 		return err
@@ -553,8 +540,6 @@ func (d *ConfigDriver) publish(j *configJournal, index int) error {
 	return verifyConfigSnapshot(target, result)
 }
 
-// Seal only complete publications. Unfinished files remain under their exact
-// original operation; even explicit abandonment cannot discard a half-move.
 func (d *ConfigDriver) FinishTransaction(ctx context.Context, plan Plan, receipts map[string]Receipt) (map[string][]string, error) {
 	preserved := map[string][]string{}
 	directory := filepath.Join(d.Directory, "configuration", "operations")
@@ -601,8 +586,6 @@ func (d *ConfigDriver) FinishTransaction(ctx context.Context, plan Plan, receipt
 			preserved[header.Resource] = sortedUnique(append(preserved[header.Resource], header.Preserved...))
 			continue
 		}
-		// Completion is independent of today's source, manifest and baseline document.
-		// Those inputs still govern application; they cannot strand completed history.
 		receipt := Receipt{Recovery: header.Recovery, OperationID: header.Operation}
 		j, err := d.readRecoveryJournal(header.Resource, receipt)
 		if err != nil {
@@ -630,8 +613,6 @@ func (d *ConfigDriver) FinishTransaction(ctx context.Context, plan Plan, receipt
 			if err := d.cleanWorkspace(&j, i); err != nil {
 				return nil, err
 			}
-			// Workspaces shared the target's parent; only now can a folder
-			// the first publication created be empty again.
 			if entry := j.Entries[i]; j.Action == "remove" && !j.Cancelled && entry.Restore.Original.Kind == "absent" {
 				if kept := removeCreatedDirectories(entry.Restore.Created); kept != "" {
 					j.Preserved = append(j.Preserved, kept)
@@ -649,8 +630,6 @@ func (d *ConfigDriver) FinishTransaction(ctx context.Context, plan Plan, receipt
 
 func (d *ConfigDriver) cleanWorkspace(j *configJournal, index int) error {
 	entry := &j.Entries[index]
-	// An altered baseline is retained and disclosed even when it lives in an
-	// earlier operation's workspace. Normal observation flags the affected tool.
 	if entry.Restore.Original.Kind != "absent" && j.Action != "remove" {
 		if err := verifyConfigSnapshot(entry.Restore.Backup, entry.Restore.Original); err != nil {
 			j.Preserved = append(j.Preserved, entry.Restore.Backup)
@@ -684,8 +663,6 @@ func (d *ConfigDriver) cleanWorkspace(j *configJournal, index int) error {
 	}
 	for _, child := range children {
 		path := filepath.Join(entry.Workspace, child.Name())
-		// Once disclosed as personal data, a path cannot become cleanup
-		// material on retry, even when another sibling was already removed.
 		if cleanupPreserved(path, j.Preserved) {
 			continue
 		}
@@ -730,7 +707,6 @@ func (d *ConfigDriver) cleanWorkspace(j *configJournal, index int) error {
 		}
 		kept, err := discardRecordedTree(path, entries, maxConfigBytes, maxConfigEntries, j.Preserved...)
 		j.Preserved = sortedUnique(append(j.Preserved, kept...))
-		// Persist preservation even if another leaf is temporarily locked.
 		if saveErr := saveDocument(d.journalPath(j.Operation), j); err != nil || saveErr != nil {
 			return errors.Join(err, saveErr)
 		}
@@ -739,8 +715,6 @@ func (d *ConfigDriver) cleanWorkspace(j *configJournal, index int) error {
 		return err
 	}
 	if j.Action == "remove" {
-		// The original baseline was restored from a previously sealed
-		// workspace. Remove its empty container, preserving foreign contents.
 		return removeEmptyConfigWorkspace(filepath.Dir(entry.Restore.Backup))
 	}
 	return nil

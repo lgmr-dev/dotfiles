@@ -8,9 +8,6 @@ import (
 	"testing"
 )
 
-// This boundary fixture publishes real resource/completion files and a separate
-// provider journal. It models a controller failure after provider completion;
-// native provider fixtures separately exercise their actual recovered journals.
 type finalizingFileDriver struct {
 	*fileDriver
 	interrupt, failFinalization bool

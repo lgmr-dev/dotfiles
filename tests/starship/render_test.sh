@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Check that the user's starship.toml shows the username, which tmux does not.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 

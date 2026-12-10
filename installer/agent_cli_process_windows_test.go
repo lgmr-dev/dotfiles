@@ -96,8 +96,6 @@ func TestAgentCLIWindowsProtocolFixture(t *testing.T) {
 	}
 	startup := windows.StartupInfo{Cb: uint32(unsafe.Sizeof(windows.StartupInfo{})), Flags: windows.STARTF_USESTDHANDLES, StdInput: handle, StdOutput: handle, StdErr: handle}
 	var child windows.ProcessInformation
-	// Match Rust std: inheritance enabled, NUL stdio, no handle allowlist.
-	// Extra inherited parent pipe handles remain open in the descendant.
 	if err := windows.CreateProcess(application, arguments, nil, nil, true, windows.CREATE_NO_WINDOW, nil, cwd, &startup, &child); err != nil {
 		t.Fatal(err)
 	}
@@ -107,8 +105,6 @@ func TestAgentCLIWindowsProtocolFixture(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(directory, "child.pid.tmp"), []byte(strconv.Itoa(int(child.ProcessId))), 0600); err != nil {
 		t.Fatal(err)
 	}
-	// A rename may publish the name before releasing its DELETE-access handle.
-	// Hold that native access until the reader has attempted the published file.
 	markerPath, err := windows.UTF16PtrFromString(filepath.Join(directory, "child.pid.tmp"))
 	if err != nil {
 		t.Fatal(err)

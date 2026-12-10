@@ -43,7 +43,6 @@ describe("notes_path.resolve", function()
 
   it("never throws on missing env vars", function()
     assert.has_no.errors(function()
-      -- Use a non-WSL Linux marker so we don't shell out to cmd.exe in CI.
       resolve(function()
         return { sysname = "Linux", release = "6.5.0" }
       end, stub_env({}))

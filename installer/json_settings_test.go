@@ -176,8 +176,6 @@ func TestJSONSettingsAbandonmentReleasesOnlyRecordedApplicationLocks(t *testing.
 			if err != nil {
 				t.Fatal(err)
 			}
-			// Recreate the saved boundary after lock acquisition but before
-			// publication, as if that controller had died there.
 			if _, err := lockJSONSettingsTarget(d.Directory, state.Receipts["profile.test"].OperationID, path); err != nil {
 				t.Fatal(err)
 			}

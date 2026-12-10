@@ -13,10 +13,6 @@ import (
 	"time"
 )
 
-// Each apply keeps its own complete record of steps and native output beside
-// the state, so a cause that scrolled away stays inspectable. Only the newest
-// logs are retained. A log is a record for people, never ownership evidence,
-// and its failures are reported as notes rather than failing the apply.
 const keptApplyLogs = 20
 
 var applyLogName = regexp.MustCompile(`^apply-[0-9]{8}T[0-9]{6}Z-[0-9]+\.log$`)
@@ -42,8 +38,6 @@ func (l *applyLog) close() error {
 	return errors.Join(l.err, l.file.Close())
 }
 
-// openApplyLog prunes the oldest logs individually, then creates a private
-// new one. A prune failure is returned with the usable log.
 func openApplyLog(stateDirectory string, now time.Time) (*applyLog, error) {
 	directory := filepath.Join(stateDirectory, "logs")
 	if err := prepareStateDirectory(directory); err != nil {
@@ -72,8 +66,6 @@ func openApplyLog(stateDirectory string, now time.Time) (*applyLog, error) {
 	return &applyLog{file: file}, pruneErr
 }
 
-// attach records every step and native output line, and still forwards them
-// to any display already carried by the context.
 func (l *applyLog) attach(ctx context.Context) context.Context {
 	display, _ := ctx.Value(progressKey{}).(Progress)
 	output := io.Writer(l)

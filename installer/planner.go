@@ -7,63 +7,32 @@ import (
 )
 
 type Observation struct {
-	// Unknown means inspection could not establish presence or identity. Pending
-	// must explain the resource-local problem; it can never authorize mutation.
-	Unknown     bool   `json:"unknown,omitempty"`
-	Present     bool   `json:"present"`
-	Healthy     bool   `json:"healthy"`
-	HealthIssue string `json:"health_issue,omitempty"`
-	Provider    string `json:"provider,omitempty"`
-	Identity    string `json:"identity,omitempty"`
-	Version     string `json:"version,omitempty"`
-	Fingerprint string `json:"fingerprint,omitempty"`
-	// Desired binds mutable configuration source bytes to approval without
-	// confusing the desired payload with the currently owned target's identity.
-	Desired string `json:"desired,omitempty"`
-	// ApplyBlocked explains unavailable inputs without blocking restoration of
-	// an already owned target from its independent recovery baseline.
-	ApplyBlocked string `json:"apply_blocked,omitempty"`
-	// ApplyDetail is bounded provider disclosure, never artifact or mutation authority.
-	ApplyDetail string `json:"apply_detail,omitempty"`
-	// RemovalDetail is bounded disclosure, never artifact or mutation authority.
-	RemovalDetail string `json:"removal_detail,omitempty"`
-	// Preserved reports user edits retained independently of the uninstall
-	// baseline. These paths are informational and never authorize deletion.
-	Preserved []string `json:"preserved,omitempty"`
-	// External applications may consume verified native dependencies without
-	// being exercised themselves. This disclosure grants no mutation authority.
-	UnverifiedApplications []string `json:"unverified_applications,omitempty"`
-	// Notes are bounded informational guidance about the resource, such as a
-	// manual follow-up. They never change status or authorize mutation.
-	Notes []string `json:"notes,omitempty"`
-	// Consumers lists external or uncertain consumers. Dependencies proved to
-	// belong to this graph are resolved by the planner, not counted twice here.
-	Consumers  []string `json:"consumers,omitempty"`
-	Pending    string   `json:"pending,omitempty"`
-	Scope      string   `json:"scope,omitempty"`
-	Privileged bool     `json:"privileged,omitempty"`
-	// Adoptable means this provider can preserve and restore the exact current
-	// baseline. It is an offered operation, never implicit ownership or consent.
-	Adoptable bool `json:"adoptable,omitempty"`
-	// CompletedOperation is returned only after a driver verifies its durable
-	// provider transaction against this exact observed artifact. Existence, a
-	// matching path, or a before/after inventory difference is not evidence.
-	CompletedOperation string `json:"completed_operation,omitempty"`
-	// RemovalDeferred proves the resource root was released by CompletedOperation
-	// into the provider-owned pool. Physical presence remains truthful; Preserved
-	// must disclose the retained package. It never authorizes external ownership.
-	RemovalDeferred bool `json:"removal_deferred,omitempty"`
-	// RestoredOperation proves only cancellation/restoration of saved intent;
-	// it never grants ownership or completion of the original installation.
-	RestoredOperation string `json:"restored_operation,omitempty"`
-	// Restoring means the saved operation has committed to restoration. Until
-	// it is archived, the UI must not offer forward resume or abandonment.
-	Restoring bool `json:"restoring,omitempty"`
-	// Inventory binds provider-owned members and protected inputs to approval,
-	// including unselected members. It is separate from this resource's artifact
-	// identity and may change through a provider-proved operation.
-	Inventory      string          `json:"inventory,omitempty"`
-	ResourceResume *ResourceResume `json:"resource_resume,omitempty"`
+	Unknown                bool            `json:"unknown,omitempty"`
+	Present                bool            `json:"present"`
+	Healthy                bool            `json:"healthy"`
+	HealthIssue            string          `json:"health_issue,omitempty"`
+	Provider               string          `json:"provider,omitempty"`
+	Identity               string          `json:"identity,omitempty"`
+	Version                string          `json:"version,omitempty"`
+	Fingerprint            string          `json:"fingerprint,omitempty"`
+	Desired                string          `json:"desired,omitempty"`
+	ApplyBlocked           string          `json:"apply_blocked,omitempty"`
+	ApplyDetail            string          `json:"apply_detail,omitempty"`
+	RemovalDetail          string          `json:"removal_detail,omitempty"`
+	Preserved              []string        `json:"preserved,omitempty"`
+	UnverifiedApplications []string        `json:"unverified_applications,omitempty"`
+	Notes                  []string        `json:"notes,omitempty"`
+	Consumers              []string        `json:"consumers,omitempty"`
+	Pending                string          `json:"pending,omitempty"`
+	Scope                  string          `json:"scope,omitempty"`
+	Privileged             bool            `json:"privileged,omitempty"`
+	Adoptable              bool            `json:"adoptable,omitempty"`
+	CompletedOperation     string          `json:"completed_operation,omitempty"`
+	RemovalDeferred        bool            `json:"removal_deferred,omitempty"`
+	RestoredOperation      string          `json:"restored_operation,omitempty"`
+	Restoring              bool            `json:"restoring,omitempty"`
+	Inventory              string          `json:"inventory,omitempty"`
+	ResourceResume         *ResourceResume `json:"resource_resume,omitempty"`
 }
 
 type Receipt struct {
@@ -120,16 +89,12 @@ type Plan struct {
 }
 
 func operationPrivileged(resource Resource, observed Observation) bool {
-	// A retirement can use different native providers per host, and recovery
-	// can have only user steps left. The verified remaining steps declare this
-	// authority; the catalog's possible machine scope does not require it.
 	if resource.Action == "retire" {
 		return observed.Privileged
 	}
 	return observed.Privileged || resource.Scope == "machine" || observed.Scope == "machine"
 }
 
-// PlanChanges is pure: probes, prompts, IO and provider mutation live outside it.
 func PlanChanges(c *Catalog, ctx Context, state State, request Request, observed map[string]Observation, source string) (Plan, error) {
 	for id, o := range observed {
 		if o.Unknown && (o.Pending == "" || o.Present || o.CompletedOperation != "" || o.RestoredOperation != "") {
@@ -304,8 +269,6 @@ func PlanChanges(c *Catalog, ctx Context, state State, request Request, observed
 		}
 		plan.Operations = append(plan.Operations, op)
 	}
-	// A reboot or host-side action blocks the whole consumer chain, including
-	// resources already present whose health would otherwise look sufficient.
 	blocked := map[string]string{}
 	for i := range plan.Operations {
 		op := &plan.Operations[i]
@@ -348,7 +311,6 @@ func PlanChanges(c *Catalog, ctx Context, state State, request Request, observed
 	if err != nil {
 		return plan, fmt.Errorf("installed state needs migration: %w", err)
 	}
-	// Integration cleanup must run before removing its runtime prerequisites.
 	slices.Reverse(oldOrder)
 	for _, id := range oldOrder {
 		if slices.Contains(wanted, id) {
@@ -404,8 +366,6 @@ func PlanChanges(c *Catalog, ctx Context, state State, request Request, observed
 		}
 		plan.Operations = append(plan.Operations, op)
 	}
-	// A retained application/integration still needs its prerequisites. A
-	// removed checkbox is not permission to break an artifact we preserved.
 	retained := []string{}
 	for _, op := range plan.Operations {
 		if op.Action == "retain" {
@@ -483,16 +443,10 @@ func effectiveRequest(state State, request Request) (Request, error) {
 	return request, nil
 }
 
-// Fingerprints describe this resource's own content, not dependency health.
-// Adapters report health separately so an approved prerequisite repair may
-// make its consumers healthy without invalidating their ownership evidence.
 func sameArtifact(a, b Observation) bool {
 	return a.Unknown == b.Unknown && a.Present == b.Present && a.Provider == b.Provider && a.Identity == b.Identity && a.Fingerprint == b.Fingerprint && a.Version == b.Version && a.Scope == b.Scope && a.Privileged == b.Privileged
 }
 
-// Only an explicit retry can recover interrupted mutation ownership. Older
-// receipts lack OperationID and therefore cannot acquire authority from this
-// path. Abandonment preserves their uncertain outcome for explicit adoption.
 func recoverCompletion(receipt Receipt, observed Observation) Receipt {
 	if observed.RemovalDeferred && (receipt.Status == "in-progress" || receipt.Status == "needs-action") && removalCompleted(receipt, observed) {
 		return removedReceipt(receipt, observed)
@@ -502,8 +456,6 @@ func recoverCompletion(receipt Receipt, observed Observation) Receipt {
 		(receipt.Ownership != "created" && (receipt.Ownership != "uncertain" || receipt.Before.Present && !receipt.Adopted)) {
 		return receipt
 	}
-	// A receipt that already proves this operation keeps the inputs that the
-	// operation applied.
 	if receipt.After.CompletedOperation == observed.CompletedOperation {
 		observed.Desired = receipt.After.Desired
 	}
@@ -515,8 +467,6 @@ func recoverCompletion(receipt Receipt, observed Observation) Receipt {
 	return receipt
 }
 
-// Keep the original removal identity until the entire transaction is sealed.
-// A later finalization failure must still be able to retry RemoveShared.
 func removedReceipt(receipt Receipt, after Observation) Receipt {
 	receipt.Ownership, receipt.Status, receipt.Reason = "reused", "removed", "removal restored its baseline"
 	receipt.After = after

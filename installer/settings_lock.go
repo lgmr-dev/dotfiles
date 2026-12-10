@@ -28,11 +28,6 @@ func readSettingsLockOwner(path string) (settingsLockOwner, os.FileInfo, error) 
 	return owner, info, err
 }
 
-// The scoped JSON and Git publishers uses a <file>.lock directory. Publish
-// its ownership record with that directory atomically so a killed controller
-// can reacquire only its saved lock. The nonempty directory also prevents a
-// competing stale-lock cleanup from discarding an interrupted transaction.
-// Never remove an unrecorded application lock or infer ownership from its age.
 func lockProfileSettings(ctx context.Context, directory, operation string, targets []ProfileTarget, fields []string, resource string) (func() error, error) {
 	if len(fields) == 0 && resource != gitSettingsResource {
 		return func() error { return nil }, nil
@@ -109,8 +104,6 @@ func lockJSONSettingsTarget(directory, operation, target string) (func() error, 
 		if err != nil || !os.SameFile(current, info) {
 			return errors.Join(fmt.Errorf("settings lock changed; preserve %s", lock), err)
 		}
-		// Release the public lock path atomically. Cleanup cannot remove a new
-		// application lock created after this rename.
 		if err := moveConfigExclusive(lock, stage); err != nil {
 			return err
 		}
@@ -121,9 +114,6 @@ func lockJSONSettingsTarget(directory, operation, target string) (func() error, 
 	}, nil
 }
 
-// Finalization also runs on approved abandonment. A journal is saved before
-// acquiring application locks, so even death before the first publication has
-// a durable target/operation record from which to release only our own locks.
 func finishProfileSettingsLocks(directory string, journal profileJournal) error {
 	if len(journal.Fields) == 0 && journal.Resource != gitSettingsResource {
 		return nil
@@ -135,8 +125,6 @@ func finishProfileSettingsLocks(directory string, journal profileJournal) error 
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
-		// Git uses a regular file here; other applications may use links.
-		// Only our marked ordinary directory can belong to this operation.
 		var actual settingsLockOwner
 		if err == nil && info.IsDir() && info.Mode()&os.ModeSymlink == 0 {
 			actual, _, err = readSettingsLockOwner(lock)
@@ -163,8 +151,6 @@ func finishProfileSettingsLocks(directory string, journal profileJournal) error 
 			if _, err := os.Lstat(stage); errors.Is(err, os.ErrNotExist) {
 				continue
 			}
-			// Like publication workspaces, this operation's recorded temporary
-			// directory can be removed when empty. Remove refuses a raced-in file.
 			if entries, readErr := readPlainDirectory(stage); readErr == nil && len(entries) == 0 {
 				if err := removeOwned(stage); err != nil {
 					return err

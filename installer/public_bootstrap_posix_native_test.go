@@ -21,9 +21,6 @@ import (
 	"time"
 )
 
-// Unlike installedMachineFixture, every invocation enters the public launcher:
-// a fresh cache must download and verify Go, extract it and build cmd/dotfiles.
-// No native package is selected; all writes stay in this home.
 func TestNativePOSIXPublicBootstrapSetupLifecycle(t *testing.T) {
 	if os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted" || os.Getenv("DOTFILES_TEST_PUBLIC_POSIX_BOOTSTRAP") != "1" {
 		t.Skip("verified public bootstrap requires an explicitly opted-in disposable GitHub-hosted POSIX runner")
@@ -75,9 +72,6 @@ func TestNativePOSIXPublicBootstrapSetupLifecycle(t *testing.T) {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
-		// The ordinary public-wrapper subprocess regression observes the final
-		// exec's umask directly, on cold and warm paths. This real engine keeps
-		// the same caller setting while using its explicit private file modes.
 		cmd := exec.CommandContext(ctx, "bash", "-c", `umask 0027; exec bash "$1" machine`, "public-bootstrap", filepath.Join(repository, entrypoint+".sh"))
 		cmd.Dir, cmd.Stdin, cmd.WaitDelay = home, bytes.NewReader(data), 2*time.Second
 		output, diagnostic := boundedCommandOutput{limit: 8 << 20}, boundedCommandOutput{limit: 64 << 10}
@@ -156,8 +150,6 @@ func TestNativePOSIXPublicBootstrapSetupLifecycle(t *testing.T) {
 		}
 		return result
 	}
-	// ripgrep is a private archive with the shared shell integration. It
-	// needs no native package, and its profile block shares the personal file.
 	profile := filepath.Join(home, ".zshrc")
 	personal := "# personal profile; preserve\nexport PERSONAL=value\n"
 	writeConfigFixture(t, profile, personal)
@@ -185,8 +177,6 @@ func TestNativePOSIXPublicBootstrapSetupLifecycle(t *testing.T) {
 	t.Log("public setup cold and warm lifecycle passed: real pinned Go; exact executable SHA-256 approval; setup apply/update/check/removal; personal restoration; requested caller umask 0027 and private cache")
 }
 
-// Go module contents are read-only. Let the executing, pinned host Go remove
-// only this fixture's module cache before t.TempDir attempts its normal cleanup.
 func cleanPublicBootstrapModules(t *testing.T, cache string) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -195,8 +185,6 @@ func cleanPublicBootstrapModules(t *testing.T, cache string) {
 		"GOPATH="+filepath.Join(cache, "gopath"), "GOMODCACHE="+filepath.Join(cache, "gopath", "pkg", "mod"),
 		"GOCACHE="+filepath.Join(cache, "go-build"), "HOME="+filepath.Join(cache, "compiler-home"),
 		"XDG_CONFIG_HOME="+filepath.Join(cache, "compiler-config"))
-	// Disable collection in this private config before cleanup: Go otherwise
-	// starts a telemetry child that can recreate directories during TempDir removal.
 	for _, args := range [][]string{{"telemetry", "off"}, {"clean", "-modcache"}} {
 		cmd := exec.CommandContext(ctx, filepath.Join(runtime.GOROOT(), "bin", "go"), args...)
 		cmd.Env = env
@@ -217,10 +205,8 @@ func TestPublicBootstrapModuleCleanupPreservesInheritedCache(t *testing.T) {
 	if err := os.Chmod(module, 0555); err != nil {
 		t.Fatal(err)
 	}
-	// Register recovery before the assertion so even a regression does not leave
-	// this test's read-only fixture behind.
 	t.Cleanup(func() { cleanPublicBootstrapModules(t, cache) })
-	if os.Geteuid() != 0 { // Root can remove read-only directories by design.
+	if os.Geteuid() != 0 {
 		if err := os.RemoveAll(module); !errors.Is(err, os.ErrPermission) {
 			t.Fatalf("read-only module did not reproduce native TempDir cleanup failure: %v", err)
 		}

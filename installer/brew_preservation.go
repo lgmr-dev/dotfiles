@@ -7,8 +7,6 @@ import (
 	"strings"
 )
 
-// Native maintenance may rebuild or update an existing package; it must not
-// acquire it or change its source, pin or user/manual classification.
 type brewClassification struct {
 	Source    string `json:"source"`
 	Held      bool   `json:"held"`

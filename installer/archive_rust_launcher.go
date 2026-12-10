@@ -9,9 +9,6 @@ import (
 	"path/filepath"
 )
 
-// The catalog declares the recipe revision. The process boundary supplies the
-// installed executable's hash, binding preparation and the generation's provenance.
-// An unbound catalog template is readable but cannot prepare a Windows toolchain.
 type WindowsRustLauncherPin struct {
 	Revision int    `json:"revision"`
 	SHA256   string `json:"sha256,omitempty"`
@@ -25,9 +22,6 @@ func validateWindowsRustLauncherPin(pin ArchivePin) error {
 	return nil
 }
 
-// Verify once before download/preparation, then copy these same verified bytes.
-// Historical raw Windows toolchains remain readable for check/update/removal;
-// an unfinished old preparation cannot silently change its executable recipe.
 func (d *ArchiveDriver) readWindowsRustLauncher(pin ArchivePin) ([]byte, error) {
 	launcher := pin.WindowsRustLauncher
 	if launcher == nil {

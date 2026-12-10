@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Exercise the real helper against private mounted directories, never the
-# runner's original /usr/share. Mounts disappear with the private namespace.
 set -euo pipefail
 if [[ "${GITHUB_ACTIONS:-}" != true || "${RUNNER_ENVIRONMENT:-}" != github-hosted || "$(uname -s)" != Linux ]]; then
     echo 'FAIL: native host preparation tests require disposable GitHub-hosted Linux' >&2
@@ -74,8 +72,6 @@ test "$(stat -c %a /usr/share/zsh/vendor-completions)" = 777
 echo 'PASS: desktop recipe changes only its reviewed parent'
 FIXTURE
 
-# The userns recipe changes exactly one kernel setting, to Ubuntu's stock value;
-# the trap restores this job's original value for later steps.
 helper="$repo/scripts/prepare-disposable-linux-host.sh"
 for extra in extra userns; do
     if bash "$helper" userns "$extra"; then

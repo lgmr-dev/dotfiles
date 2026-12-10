@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Applies the reviewed stable-check cutover documented in
-# docs/security/branch-protection.md. Every live read and proof gate completes
-# before the first mutation. The three changed resources are snapshotted and
-# automatically restored if application or readback fails.
 set -euo pipefail
 
 usage() {
@@ -650,7 +646,6 @@ capture_and_validate_live_state() {
         echo "FAIL: live Actions enabled/allowed posture is unexpected." >&2
         return 1
     fi
-    # Both sides of this runtime cutover already require action SHA pinning.
     jq -e '.sha_pinning_required == true' "$capture_dir/actions-live.json" >/dev/null || {
         echo "FAIL: required contexts must coincide with sha_pinning_required=true." >&2
         return 1

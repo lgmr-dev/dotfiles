@@ -1,8 +1,3 @@
-# ---- Rose Pine file listing colors ------------------------------------------
-# lsd reads LS_COLORS for file/directory names. Keep this before the lsd
-# functions so every shortcut inherits the same palette. Dotfiles owns this
-# palette by default; set DOTFILES_LS_COLORS before profile startup for an
-# explicit override.
 $script:RosePineLsColors = @(
     'no=38;2;224;222;244'
     'fi=38;2;224;222;244'
@@ -54,10 +49,6 @@ if ([string]::IsNullOrWhiteSpace($env:DOTFILES_LS_COLORS)) {
     $env:LS_COLORS = $env:DOTFILES_LS_COLORS
 }
 
-# ---- lsd directory listings --------------------------------------------------
-# Keep this guarded so profile startup stays silent and clean before setup has
-# provisioned lsd. The upstream shell aliases include ls/l/la/lla/lt; functions
-# are required in PowerShell because useful entries carry arguments.
 if (Get-Command lsd -ErrorAction SilentlyContinue) {
     foreach ($name in 'ls', 'l', 'la', 'lla', 'lt') {
         Remove-Item "Alias:$name" -ErrorAction SilentlyContinue

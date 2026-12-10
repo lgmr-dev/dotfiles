@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Boot a session and check that the options we care about really apply.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
@@ -11,7 +10,6 @@ fi
 session_name="dotfiles-opt-$$"
 sock_name="dotfiles-opt-$$"
 
-# Isolate user plugins and deploy exactly the managed theme files.
 isolated_home="$(mktemp -d)"
 export HOME="$isolated_home"
 
@@ -25,8 +23,6 @@ for variant in main moon dawn; do
     cp "$REPO_ROOT/tmux/rose-pine.$variant.conf" "$HOME/.tmux.rose-pine.$variant.conf"
 done
 
-# A migrated machine may retain TPM while the managed plugin attachment is
-# absent. Loading the new configuration must never execute that old manager.
 mkdir -p "$HOME/.local/share/dotfiles/tmux-plugins/tpm"
 cat > "$HOME/.local/share/dotfiles/tmux-plugins/tpm/tpm" <<'SH'
 #!/bin/sh
@@ -34,12 +30,6 @@ cat > "$HOME/.local/share/dotfiles/tmux-plugins/tpm/tpm" <<'SH'
 SH
 chmod +x "$HOME/.local/share/dotfiles/tmux-plugins/tpm/tpm"
 
-# Capture the config-load output. tmux WARNS-but-continues on an unknown option
-# (the option checks below still pass), which is exactly how a tmux 3.5+-only
-# option like `extended-keys-format` slipped past CI yet broke real tmux 3.4 on
-# Ubuntu 24.04. Assert the load is error-free so a future version-incompatible
-# option fails here instead of in a user's terminal. `|| true` keeps `set -e`
-# from killing us before we can report the captured error.
 load_output="$(tmux -L "$sock_name" -f "$REPO_ROOT/tmux/tmux.conf" \
     new-session -d -s "$session_name" 'sleep 30' 2>&1 || true)"
 if printf '%s\n' "$load_output" | grep -qiE 'invalid option|unknown option|invalid command|unknown command'; then
@@ -105,15 +95,6 @@ if ! grep -Fx 'source-file -q ~/.tmux.plugins.conf' "$posix_conf" >/dev/null; th
     exit 1
 fi
 
-# Live variant switch must PERSIST across repeated sourcing. The config uses
-# `set -go @rosepine-variant` (only-if-unset), so a user's `tmux set -g
-# @rosepine-variant moon` is NOT clobbered back to main every time the config is
-# re-sourced. Detect the moon variant by its generated pill config color
-# (#393552) because the status canvas uses bg=default so terminal transparency
-# can show through. Re-sourcing an already-set `-go` option makes
-# tmux `source-file` exit nonzero ("already set"), which is expected -- the
-# point is that the value is preserved -- so tolerate the nonzero exit with
-# `|| true`.
 check @rosepine-variant main
 check status-style "fg=#908caa,bg=default"
 tmux -L "$sock_name" set -g @rosepine-variant moon
@@ -132,7 +113,6 @@ if [[ "$(show status-left)" != *"#393552"* ]]; then
 fi
 echo "  @rosepine-variant persists across repeated source (set -go, not clobbered)"
 
-# Obsolete Windows configuration must never be sourced, even if still present.
 printf '%s\n' 'set -g @dotfiles-test-windows-config loaded' > "$HOME/.tmux.windows.conf"
 tmux -L "$sock_name" source-file "$REPO_ROOT/tmux/tmux.conf" || true
 if tmux -L "$sock_name" show-options -gv @dotfiles-test-windows-config >/dev/null 2>&1; then

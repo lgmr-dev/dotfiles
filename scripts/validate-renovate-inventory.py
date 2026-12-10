@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Compare Renovate's official local extraction with the reviewed inventory."""
-
 from __future__ import annotations
 
 import collections

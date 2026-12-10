@@ -1,4 +1,3 @@
-# Build and launch the installer from this trusted checkout. No system installs.
 $ErrorActionPreference = 'Stop'
 $ForwardedArguments = @($args)
 if ($args.Count -ne 0 -and ($args.Count -ne 1 -or $args[0] -cne 'machine')) {
@@ -8,8 +7,6 @@ if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64' -or
     ($env:PROCESSOR_ARCHITEW6432 -and $env:PROCESSOR_ARCHITEW6432 -ne 'AMD64')) {
     throw 'This launcher requires native Windows amd64; macOS/Linux use installer-bootstrap.sh'
 }
-# Bind the built-in modules to the current engine, even through a PS7 -> native
-# process -> Windows PowerShell 5.1 launch. Preserve the launching module path.
 function Import-BootstrapModule {
     foreach ($Name in @('Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Utility')) {
         Import-Module ([IO.Path]::Combine($PSHOME, 'Modules', $Name, "$Name.psd1")) -ErrorAction Stop
@@ -51,7 +48,6 @@ $Stage = Join-Path $Cache ('.prepare.' + [Guid]::NewGuid().ToString('N'))
 $LockPath = Join-Path $Cache 'lock'
 $Lock = $null
 $PreviousLocation = Get-Location
-# Keep phase diagnostics off stdout: machine mode returns only its JSON result.
 function Invoke-BootstrapPhase {
     param([string]$Name, [scriptblock]$Action)
     $Timer = [Diagnostics.Stopwatch]::StartNew()
@@ -120,10 +116,6 @@ function Get-SourceIdentity {
     try { ([BitConverter]::ToString($Hasher.ComputeHash($Bytes))).Replace('-', '').ToLowerInvariant() }
     finally { $Hasher.Dispose() }
 }
-# A verified build is reused without extracting or running the toolchain only
-# when nothing it could have been built from changed: this script, the pin and
-# every file under installer/, a superset of the compiler-selected inputs. A
-# reparse point there returns no fingerprint and takes the full verified path.
 function Get-CheckoutFingerprint {
     $Root = [IO.Path]::GetFullPath((Join-Path $Checkout 'installer'))
     $Lines = [Collections.Generic.List[string]]::new()
@@ -155,8 +147,6 @@ try {
     try { $Lock = [IO.File]::Open($LockPath, 'OpenOrCreate', 'ReadWrite', 'None') }
     catch [IO.IOException] { throw 'Another bootstrap is running; retry after it finishes' }
     New-Item -ItemType Directory -Path $Stage | Out-Null
-    # Fingerprinting only selects reuse. Any failure takes the full path, which
-    # reports the underlying problem itself.
     try { $Fingerprint = Get-CheckoutFingerprint } catch { $Fingerprint = $null }
     $Binary = $null
     if ($Fingerprint) {
@@ -178,8 +168,6 @@ try {
             try {
                 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
                 Invoke-BootstrapPhase 'download' {
-                    # Windows PowerShell 5.1 progress can dominate transfer time.
-                    # Keep the explicit phase diagnostics and restore caller policy.
                     $PreviousProgress = $ProgressPreference
                     try {
                         $ProgressPreference = 'SilentlyContinue'
@@ -194,12 +182,8 @@ try {
             Move-Item -LiteralPath $Download -Destination $Archive
         }
         Invoke-BootstrapPhase 'archive verification' { Assert-Archive }
-        # Execute only bytes freshly extracted from the reverified cached archive.
-        # The reported version of an extracted compiler is not an integrity check.
         $Toolchain = Join-Path $Stage 'toolchain'
         Invoke-BootstrapPhase 'toolchain extraction' {
-            # Avoid per-entry PowerShell/progress overhead in the archive module.
-            # This built-in API is available in the Windows PowerShell 5.1 runtime.
             Add-Type -AssemblyName System.IO.Compression.FileSystem
             [IO.Compression.ZipFile]::ExtractToDirectory($Archive, $Toolchain)
         }
@@ -225,7 +209,6 @@ try {
         (Get-SHA256 $Binary) -cne [IO.File]::ReadAllText("$Binary.sha256").Trim()) {
         throw "Cached installer is damaged; remove $Binary and retry"
     }
-    # Record the mapping only if nothing changed while this build was verified.
     if (-not $Reused -and $Fingerprint) {
         try { $Current = Get-CheckoutFingerprint } catch { $Current = $null }
         if ($Current -ceq $Fingerprint) {

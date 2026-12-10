@@ -10,9 +10,6 @@ import (
 
 const linuxAPTInventoryFormat = "${Package}:${Architecture}\t${Version}\t${db:Status-Want}\t${db:Status-Status}\t${db:Status-Eflag}\t${source:Package}\t${Pre-Depends}\t${Depends}\t${Provides}\t${Essential}\t${Protected}\n"
 
-// Resolve every installed alternative conservatively, including virtual
-// Provides. dpkg remains the final authority at removal; this is not a version
-// solver, and ambiguous alternatives never grant extra removal authority.
 var linuxAPTDependency = regexp.MustCompile(`^([a-z0-9][a-z0-9+.-]*)(?::([a-z0-9][a-z0-9-]*))?(?:\s+\((?:<<|<=|=|>=|>>)\s+[^()\s]+\))?$`)
 
 func linuxAPTDependencies(value string) ([]string, error) {
@@ -107,9 +104,6 @@ func parseLinuxAPTInventory(output, automatic []byte) (map[string]nativePackage,
 			if resolved := aliases[dependency]; len(resolved) != 0 {
 				pkg.Dependencies = append(pkg.Dependencies, resolved...)
 			} else {
-				// An absent alternative is still an existing declaration. Keep
-				// its name so preview can disclose its outside consumers before
-				// an approved operation installs that alternative.
 				pkg.Dependencies = append(pkg.Dependencies, dependency)
 			}
 		}

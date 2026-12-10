@@ -66,8 +66,6 @@ func TestNativeConfigurationReadoptionRetainsTheFirstUninstallBaseline(t *testin
 	}
 }
 
-// Update and Choose tools with an unchanged selection both repair; each must
-// offer to preserve edited copies before replacing them.
 func TestNativeConfigurationUpdateAndRepairOfferToPreserveEditedCopies(t *testing.T) {
 	for mode, answers := range map[string][][]string{"update": {{"update"}, {"config.test"}}, "apply": {{"apply"}, {"test"}, {"config.test"}}} {
 		t.Run(mode, func(t *testing.T) {
@@ -244,8 +242,6 @@ func TestNativeConfigurationSealedHistoryDoesNotBlockUnrelatedFinalization(t *te
 					t.Fatal(err)
 				}
 			}
-			// Integrity checks belong to the affected resource's observation.
-			// Historical cleanup must not poison another transaction's finalize.
 			if _, err := d.FinishTransaction(context.Background(), Plan{}, nil); err != nil {
 				t.Fatal("sealed history blocked finalization", err)
 			}

@@ -10,8 +10,6 @@ import (
 	"strings"
 )
 
-// Resolve vcvars only when the already-approved native phase runs: the compiler
-// may be installed earlier in that same plan. Never retain a caller environment.
 func withCompilerEnvironment(discover func(context.Context) (map[string]string, error), run func(context.Context, nativeCommand) ([]byte, error)) func(context.Context, nativeCommand) ([]byte, error) {
 	return func(ctx context.Context, command nativeCommand) ([]byte, error) {
 		environment, err := discover(ctx)
@@ -41,8 +39,6 @@ func withCompilerEnvironment(discover func(context.Context) (map[string]string, 
 	}
 }
 
-// Neovim's data root is independent of its configuration root. Windows appends
-// nvim-data even with XDG_DATA_HOME set (Neovim src/nvim/os/stdpaths.c).
 func configureNvimSync(repository, stateDirectory string, platform NativePlatform, folders ConfigFolders, catalog *Catalog, archives *ArchiveDriver, session *nativeSession) (*NvimSyncDriver, error) {
 	if session == nil {
 		return nil, errors.New("Neovim synchronization requires its native session")

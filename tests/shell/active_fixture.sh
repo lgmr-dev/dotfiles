@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Source from shell checks. The batch shares one freshly generated fixture;
-# standalone checks own and clean their own temporary export.
 ACTIVE_SHELL_OWNED=''
 active_shell_cleanup() {
     if [[ -n "$ACTIVE_SHELL_OWNED" ]]; then rm -rf "$ACTIVE_SHELL_OWNED"; fi

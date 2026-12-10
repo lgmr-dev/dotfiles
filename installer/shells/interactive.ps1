@@ -38,8 +38,6 @@ function Test-DotfilesInteractiveInvocation {
     return $true
 }
 
-# Tests can provide a deterministic invocation context before dot-sourcing the
-# profile; real shells do not define this variable and always use runtime data.
 $invocationContext = Get-Variable -Name DotfilesProfileInvocationContext -ValueOnly -ErrorAction SilentlyContinue
 $interactive = if ($invocationContext -is [hashtable]) {
     Test-DotfilesInteractiveInvocation @invocationContext

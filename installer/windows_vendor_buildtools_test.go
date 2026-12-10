@@ -265,8 +265,6 @@ func TestWindowsBuildToolsCompilerEnvironmentRejectsExtraVariables(t *testing.T)
 	}
 }
 
-// Exercise the production inventory projection in PowerShell; only its native
-// vswhere process boundary is replaced by JSON returned from that process.
 func TestWindowsBuildToolsPackageInventoryPreservesMultiplicity(t *testing.T) {
 	program := os.Getenv("DOTFILES_TEST_POWERSHELL")
 	if program == "" {

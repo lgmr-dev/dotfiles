@@ -22,7 +22,6 @@ func TestWindowsVendorPowerShellSyntax(t *testing.T) {
 		}
 	}
 	for _, script := range []string{windowsVendorObserveScript, windowsVendorInstallScript, windowsAppObserveScript, windowsAppChangeScript} {
-		// The Windows CreateProcess limit includes the executable and encoded script.
 		if len(strings.Join(windowsVendorArguments(script), " "))+len(program)+4 >= 32767 {
 			t.Fatal("vendor PowerShell command exceeds the Windows command-line limit")
 		}
@@ -110,8 +109,6 @@ foreach ($value in @('', '14.51', '14.51.36247.0.1', '14.51.text', '14.51.36247.
 	}
 }
 
-// This is an actual official bundle pin, verified against Microsoft's winget
-// manifest and downloaded bytes. It is test data, not a production pin source.
 func windowsVendorNativePin() WindowsVendorPin {
 	return WindowsVendorPin{
 		Version: "14.51.36247.0", BundleID: "{0e3bb569-69d6-4c34-bff9-c2f81db5e5f0}", Size: 18731856,
@@ -194,8 +191,6 @@ func TestWindowsVendorNativeOwnedLifecycle(t *testing.T) {
 		}
 	})
 	driver.Run = session.run
-	// Exercise an actual changed-version upgrade, not a second installation of
-	// the same bundle. This older Microsoft winget pin was downloaded and hashed.
 	driver.Pins[resource.ID] = WindowsVendorPin{Version: "14.50.35719.0", BundleID: "{91ee571b-0e8a-4c65-9eaf-2e2f5fc60c00}", Size: 18558944,
 		SHA256: "8995548dfffcde7c49987029c764355612ba6850ee09a7b6f0fddc85bdc5c280",
 		URL:    "https://download.visualstudio.microsoft.com/download/pr/6f02464a-5e9b-486d-a506-c99a17db9a83/8995548DFFFCDE7C49987029C764355612BA6850EE09A7B6F0FDDC85BDC5C280/VC_redist.x64.exe"}

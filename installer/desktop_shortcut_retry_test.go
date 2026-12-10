@@ -16,8 +16,6 @@ import (
 	"unicode/utf16"
 )
 
-// This child substitutes only the Windows COM process boundary. The controller,
-// native command records, source files and configuration publication are real.
 func TestDesktopShortcutProcessFixture(t *testing.T) {
 	if os.Getenv("DOTFILES_SHORTCUT_FIXTURE") != "1" {
 		return
@@ -176,8 +174,6 @@ func TestDesktopShortcutResumesJournalWithoutRegeneratingInput(t *testing.T) {
 				t.Fatal(err)
 			}
 			if legacy {
-				// Existing releases record one recipe-only input. No schema rewrite
-				// or new native command is needed to read/resume that exact source.
 				old := filepath.Join(d.Directory, "desktop", "inputs", desired+".lnk")
 				if err := moveConfigExclusive(journal.Entries[0].State.Target.Source, old); err != nil {
 					t.Fatal(err)
@@ -193,8 +189,6 @@ func TestDesktopShortcutResumesJournalWithoutRegeneratingInput(t *testing.T) {
 				}
 				journal.Before.Desired = observed.Desired
 			}
-			// This is the existing persisted cut after target publication and before
-			// the configuration journal's completion marker is saved.
 			journal.Complete = false
 			if err := saveDocument(configuration.journalPath(journal.Operation), journal); err != nil {
 				t.Fatal(err)
@@ -290,8 +284,6 @@ func TestDesktopShortcutPowerShellProgressPreservesHashProtocol(t *testing.T) {
 	d.PowerShell = program
 	d.Run = func(_ context.Context, command nativeCommand) ([]byte, error) {
 		script := shortcutPowerShellScript(t, command.Arguments)
-		// Substitute only COM creation; file hashing,
-		// progress serialization and the durable native worker are real.
 		begin := strings.Index(script, "$link=(New-Object -ComObject WScript.Shell)")
 		end := strings.Index(script, "(Get-FileHash")
 		if begin < 0 || end <= begin {

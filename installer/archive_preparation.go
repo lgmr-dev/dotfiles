@@ -12,8 +12,6 @@ import (
 	"strings"
 )
 
-// These fixed preparations use the archive
-// provider's existing generation, publication and ownership lifecycle.
 func validateArchivePreparation(pin ArchivePin) error {
 	if pin.WindowsVenvRevision < 0 || pin.WindowsVenvRevision > 1 || pin.WindowsVenvRevision != 0 &&
 		!(pin.Latex2text != nil && slices.Contains([]string{"Scripts/latex2text.exe", "commands/latex2text.exe"}, pin.Commands["latex2text"]) || pin.Yamllint != nil && slices.Contains([]string{"Scripts/yamllint.exe", "commands/yamllint.exe"}, pin.Commands["yamllint"])) {

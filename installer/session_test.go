@@ -11,7 +11,6 @@ import (
 	"testing"
 )
 
-// countingDriver counts complete inspections by their first resource.
 type countingDriver struct {
 	*fileDriver
 	mutex  sync.Mutex
@@ -51,7 +50,6 @@ func TestSessionInspectsEachResolvedSelectionOnce(t *testing.T) {
 	s := newMenuSession(c, state)
 	defer s.close()
 	ctx := context.Background()
-	// Apply with the recorded selection, Update and Check share one closure.
 	for _, request := range []Request{{Schema: 1, Mode: "apply", Selected: []string{"agent"}}, {Schema: 1, Mode: "update"}, {Schema: 1, Mode: "check"}} {
 		if _, err := s.plan(ctx, request); err != nil {
 			t.Fatal(err)
@@ -87,7 +85,6 @@ func TestSessionReusesBackgroundInspectionAndJoinsItBeforeOtherWork(t *testing.T
 	if !slices.ContainsFunc(plan.Operations, func(op Operation) bool { return op.Resource == "node" }) {
 		t.Fatal("reused inspection lost resources", plan)
 	}
-	// A preview elsewhere must not race the background's non-blocking lock.
 	s.inspectInBackground(ctx, Request{Schema: 1, Mode: "apply", Selected: state.Selected})
 	s.close()
 	if s.background != nil {
@@ -141,8 +138,6 @@ func TestReviewRejectsChoicesItDidNotOffer(t *testing.T) {
 	}
 }
 
-// Toggling a decision in one review recomputes the dependent plan; the user
-// never sees a separate screen per question.
 func TestOneReviewRevisesSharedRemovalInPlace(t *testing.T) {
 	c, d := controllerFixture(t)
 	runController(t, c, []string{"apply"}, []string{"agent"})
@@ -160,7 +155,6 @@ func TestOneReviewRevisesSharedRemovalInPlace(t *testing.T) {
 	}
 }
 
-// revisingInteraction behaves like the terminal: one review, one toggle.
 type revisingInteraction struct {
 	*scriptedInteraction
 	t      *testing.T

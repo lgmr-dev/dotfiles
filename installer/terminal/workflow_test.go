@@ -91,8 +91,6 @@ func TestRetirementReviewNamesRemovalsAndShowsCompleteScope(t *testing.T) {
 	}
 }
 
-// The native PTY/ConPTY journey publishes a real private file. This is proof of
-// the connected controller/terminal boundary, not native package installation.
 type workflowFiles struct{ directory string }
 
 func (d workflowFiles) Observe(_ context.Context, r engine.Resource, receipt engine.Receipt) (engine.Observation, error) {
@@ -140,7 +138,6 @@ func testWorkflowChild(t *testing.T, mode string, before *term.State) {
 	c := engine.Controller{Catalog: catalog, Context: engine.Context{OS: runtime.GOOS, Arch: runtime.GOARCH}, Home: home,
 		StatePath: filepath.Join(home, "ledger", "state.json"), Source: "native-ui-fixture", Driver: workflowFiles{home}}
 	if mode == "workflow-shared" {
-		// Start from an installed tool whose runtime only it needs.
 		request := engine.Request{Schema: 1, Mode: "apply", Selected: []string{"agent"}}
 		preview, err := c.Dispatch(context.Background(), request)
 		if err != nil {
@@ -187,7 +184,6 @@ func testWorkflowChild(t *testing.T, mode string, before *term.State) {
 	fmt.Printf("workflow=%s\nrestored=true\n", result.Status)
 }
 
-// Back returns to the main menu, whose last entry exits; Ctrl-C quits.
 func TestNativeControllerWorkflowAppliesOnlyAfterExplicitConfirmation(t *testing.T) {
 	for _, mode := range []string{"apply", "back", "declined", "tools-back", "type-ahead", "double-escape", "quit"} {
 		t.Run(mode, func(t *testing.T) {
@@ -204,8 +200,6 @@ func TestNativeControllerWorkflowAppliesOnlyAfterExplicitConfirmation(t *testing
 				s.waitForCount(t, "Choose the tools you want installed", 2)
 				s.send(t, "\x03")
 			case "double-escape":
-				// Two quick Escapes close the details and then leave the
-				// confirmation; neither press may be lost.
 				s.send(t, " \r")
 				s.waitFor(t, "Apply these changes?")
 				s.send(t, "d")
@@ -214,7 +208,6 @@ func TestNativeControllerWorkflowAppliesOnlyAfterExplicitConfirmation(t *testing
 				s.waitFor(t, "What would you like to do?")
 				s.send(t, "k\r")
 			case "type-ahead":
-				// The extra Enter arrives before the confirmation exists.
 				s.send(t, " \r\r")
 				s.waitFor(t, "Apply these changes?")
 				s.send(t, "\x1b")
@@ -254,11 +247,8 @@ func TestNativeControllerWorkflowAppliesOnlyAfterExplicitConfirmation(t *testing
 	}
 }
 
-// One review shows the shared dependency as a checkbox; toggling it revises
-// the counts in place before the user applies.
 func TestNativeWorkflowRevisesSharedRemovalInOneReview(t *testing.T) {
 	s := startNativeSession(t, "workflow-shared")
-	// The hosted public journey navigates with these same screen helpers.
 	s.chooseMenu(t, 0, "Choose tools")
 	s.waitFor(t, "All 1 installed tools are healthy and current.")
 	s.send(t, " ")

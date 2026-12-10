@@ -18,9 +18,6 @@ func cleanupPreserved(path string, preserved []string) bool {
 	return false
 }
 
-// Deletion authority is a bounded, durable list of entries. Missing entries
-// are normal after our own partial cleanup; changed and new entries survive.
-// No recursive removal is used, including after a crash or a sharing violation.
 func discardRecordedTree(path string, entries []configEntry, byteLimit int64, entryLimit int, kept ...string) ([]string, error) {
 	if err := validateCleanupEntries(entries, entryLimit); err != nil {
 		return nil, err
@@ -53,8 +50,6 @@ func discardRecordedTree(path string, entries []configEntry, byteLimit int64, en
 			preserved = append(preserved, name)
 			continue
 		}
-		// Recheck each leaf at the removal boundary, after inspecting siblings.
-		// Directories are removed only when empty, so new children survive.
 		current, err := inspectTree(name, byteLimit, entryLimit)
 		if err != nil {
 			return sortedUnique(preserved), err
@@ -69,9 +64,6 @@ func discardRecordedTree(path string, entries []configEntry, byteLimit int64, en
 			continue
 		}
 		if len(current) != 1 {
-			// These children survived the planned leaf removals or appeared
-			// afterwards. Preserve them individually; never widen a retry's
-			// retention to unchanged siblings that were temporarily locked.
 			for _, child := range current[1:] {
 				preserved = append(preserved, filepath.Join(name, child.Path))
 			}

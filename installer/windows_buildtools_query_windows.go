@@ -16,15 +16,8 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Inspection runs Visual Studio's VsDevCmd and a compile-and-run probe. On hosted
-// Windows Server 2025 with Visual Studio, three inspections took 28.7 s on image
-// 20261007 and one cold first inspection exceeded 30 s on 20261021, failing the
-// installer itself (owner decision 2026-10-23: 30 s left no headroom).
 const buildToolsInspectionTimeout = 2 * time.Minute
 
-// Compiler inspection can spawn a persistent telemetry child. Contain only this
-// read-only query in a job before it executes; never apply this cancellation
-// policy to the durable mutation worker or to pre-existing compiler consumers.
 func queryWindowsBuildTools(ctx context.Context, privileged bool, program string, input []byte, arguments ...string) ([]byte, error) {
 	if privileged || !filepath.IsAbs(program) || filepath.Clean(program) != program {
 		return nil, errors.New("Build Tools inspection cannot elevate or use a relative executable")
@@ -42,8 +35,6 @@ func queryWindowsBuildTools(ctx context.Context, privileged bool, program string
 	if err != nil {
 		return nil, err
 	}
-	// Only these three pipe handles may cross CreateProcess. In particular the
-	// unnamed job handle must remain owned by this supervisor, not its children.
 	var pipes [3][2]*os.File
 	defer func() {
 		for _, pair := range pipes {
@@ -84,10 +75,6 @@ func queryWindowsBuildTools(ctx context.Context, privileged bool, program string
 	if err := setBuildToolsQueryJobLimits(job); err != nil {
 		return nil, err
 	}
-	// WinBase.h: ProcThreadAttributeValue(13, FALSE, TRUE, FALSE). Job-list
-	// assignment is atomic with creation on Windows 10 / Server 2016+, also
-	// Go's minimum Windows baseline. A supervisor crash cannot strand a query
-	// between creation and assignment. The handle is not inherited.
 	const procThreadAttributeJobList = 0x0002000d
 	if err := attributes.Update(procThreadAttributeJobList, unsafe.Pointer(&job), unsafe.Sizeof(job)); err != nil {
 		return nil, err
@@ -146,8 +133,6 @@ func queryWindowsBuildTools(ctx context.Context, privileged bool, program string
 			break
 		}
 	}
-	// The root may exit while vctip still owns a pipe. Reap the job before
-	// waiting for pipe EOF; do not confuse root exit with process-tree exit.
 	cleanupErr := stopBuildToolsQueryJob(job)
 	if cleanupErr != nil {
 		for _, pair := range pipes {
@@ -165,10 +150,6 @@ func queryWindowsBuildTools(ctx context.Context, privileged bool, program string
 	return output.data.Bytes(), nil
 }
 
-// TerminateJobObject initiates termination, but job accounting and exit codes
-// can settle before process HANDLEs signal. Capture exact job members first and
-// await those handles within one shared reap bound. Newly added membership cannot
-// authorize a success claim from an incomplete snapshot; natural exits can.
 func stopBuildToolsQueryJob(job windows.Handle) (result error) {
 	deadline := time.Now().Add(5 * time.Second)
 	handles, capture, captureErr := captureBuildToolsQueryProcesses(job, deadline)
@@ -193,9 +174,6 @@ var (
 	buildToolsSetJobInformation = windows.NewLazySystemDLL("kernel32.dll").NewProc("SetInformationJobObject")
 )
 
-// x/sys's generated QueryInformationJobObject wrapper takes uintptr without
-// uintptrescapes. Keep a typed pointer until LazyProc.Call's annotated boundary,
-// so Go retains and does not move the output buffer while the kernel writes it.
 func queryBuildToolsJobInformation(job windows.Handle, class int32, data unsafe.Pointer, size uint32) error {
 	ok, _, err := buildToolsGetJobInformation.Call(uintptr(job), uintptr(class), uintptr(data), uintptr(size), 0)
 	if ok == 0 {
@@ -204,7 +182,6 @@ func queryBuildToolsJobInformation(job windows.Handle, class int32, data unsafe.
 	return nil
 }
 
-// Keep the fixed query-job limit buffer at the same annotated syscall boundary.
 func setBuildToolsQueryJobLimits(job windows.Handle) error {
 	limits := windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION{}
 	limits.BasicLimitInformation.LimitFlags = windows.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
@@ -227,15 +204,11 @@ type buildToolsJobMembers struct {
 	PIDs     [256]uintptr
 }
 
-// Keep both accounting snapshots for failure evidence only. The original
-// baseline still controls the lifetime-membership guard.
 type buildToolsQueryCapture struct {
 	Before, After buildToolsJobAccounting
 	AfterError    error
 }
 
-// Query only the private job, never a machine-wide PID/name inventory. The fixed
-// buffer bounds this compiler inspection; overflow is an error, not truncation.
 func captureBuildToolsQueryProcesses(job windows.Handle, deadline time.Time) ([]windows.Handle, buildToolsQueryCapture, error) {
 	before, err := readBuildToolsJobAccounting(job)
 	if err != nil {
@@ -244,9 +217,6 @@ func captureBuildToolsQueryProcesses(job windows.Handle, deadline time.Time) ([]
 	return captureBuildToolsQueryProcessesAfterAccounting(job, before, deadline)
 }
 
-// Accounting and the PID list are separate snapshots. An earlier Active count
-// may include a member that has since exited; only the list's own counts prove
-// completeness. The lifetime Total is checked again after exact HANDLE waits.
 func captureBuildToolsQueryProcessesAfterAccounting(job windows.Handle, before buildToolsJobAccounting, deadline time.Time) ([]windows.Handle, buildToolsQueryCapture, error) {
 	capture := buildToolsQueryCapture{Before: before}
 	members, err := completeBuildToolsQueryMembers(deadline, func(members *buildToolsJobMembers) error {
@@ -280,10 +250,6 @@ func captureBuildToolsQueryProcessesAfterAccounting(job windows.Handle, before b
 	return handles, capture, nil
 }
 
-// Windows can return a successful but short PID list while members exit, even
-// with ample buffer capacity. Only accept a complete snapshot. Re-query that
-// narrow state within the original shared reap deadline; never rebase the
-// lifetime accounting or retry API, capacity, PID or HANDLE failures.
 func completeBuildToolsQueryMembers(deadline time.Time, query func(*buildToolsJobMembers) error) (buildToolsJobMembers, error) {
 	var members buildToolsJobMembers
 	for attempts := 0; ; attempts++ {
@@ -332,9 +298,6 @@ func terminateBuildToolsQueryProcesses(job windows.Handle, handles []windows.Han
 	return nil
 }
 
-// Failure-only evidence from the private job. Keep the refusal authoritative even
-// if this later snapshot is unavailable or incomplete. No paths or environment
-// values are queried, and at most the existing 256-member bound can be printed.
 func buildToolsQueryMembershipDiagnostic(job windows.Handle, capture buildToolsQueryCapture, after buildToolsJobAccounting, captured int) string {
 	before := capture.Before
 	detail := fmt.Sprintf("baseline(total=%d active=%d terminated=%d) final(total=%d active=%d terminated=%d) captured_handles=%d", before.Total, before.Active, before.Terminated, after.Total, after.Active, after.Terminated, captured)

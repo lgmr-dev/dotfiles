@@ -13,8 +13,6 @@ import (
 	"time"
 )
 
-// All paths and environment are supplied by the process boundary. Construction
-// is pure; the native session owns the lifetime of each mutating headless phase.
 type NvimSyncOptions struct {
 	Repository, Directory, RuntimeDirectory, Executable string
 	Environment                                         []string
@@ -128,8 +126,6 @@ func (d *NvimSyncDriver) command(intent nvimSyncIntent, step int, check bool) na
 	}
 	args := []string{"--headless", "-i", "NONE", "--cmd", "lua vim.opt.rtp:prepend(vim.env.DOTFILES_NVIM_CONFIG)"}
 	env := append(slices.Clone(d.Environment), "DOTFILES_NVIM_CONFIG="+filepath.Join(d.Repository, "nvim"), "DOTFILES_NVIM_RUNTIME="+payload, "DOTFILES_NVIM_LOCKFILE="+filepath.Join(payload, fmt.Sprintf(".lazy-lock-%d.json", intent.Attempt)), "DOTFILES_TREESITTER_SYNC_INSTALL=", "NVIM_APPNAME=nvim", "NVIM_LOG_FILE="+os.DevNull, "VIMINIT=", "EXINIT=", "NVIM=", "HOME="+filepath.Join(payload, ".home"), "USERPROFILE="+filepath.Join(payload, ".home"), "LOCALAPPDATA="+filepath.Join(payload, ".local"), "APPDATA="+filepath.Join(payload, ".roaming"), "XDG_CONFIG_HOME="+d.Repository, "XDG_DATA_HOME="+filepath.Join(payload, ".data"), "XDG_STATE_HOME="+filepath.Join(payload, ".state"), "XDG_CACHE_HOME="+filepath.Join(payload, ".cache"), "NPM_CONFIG_CACHE="+filepath.Join(payload, ".cache", "npm"), "NPM_CONFIG_USERCONFIG="+filepath.Join(payload, ".home", ".npmrc"), "CARGO_HOME="+filepath.Join(payload, ".cargo"), "RUSTUP_HOME="+rustupHome, "PIP_CONFIG_FILE="+pipConfigNullDevice(), "PIP_CACHE_DIR="+filepath.Join(payload, ".cache", "pip"), "PIP_TARGET=", "PIP_PREFIX=")
-	// npm's vendored node-gyp imports Python beside immutable Node sources.
-	// Keep interpreter caches out of those archives during sync and verification.
 	env = append(env, "PYTHONDONTWRITEBYTECODE=1")
 	command := nativeCommand{Program: d.Executable, Environment: env}
 	if check {
@@ -258,8 +254,6 @@ func (d *NvimSyncDriver) Observe(ctx context.Context, r Resource, receipt Receip
 }
 
 func (d *NvimSyncDriver) unreadableEvidence(o Observation, operation string, cause error) Observation {
-	// The validated receipt or owned-generation ID supplies these locations,
-	// never damaged JSON.
 	journal := d.intentPath(operation)
 	o.Unknown, o.Present, o.Healthy = true, false, false
 	o.CompletedOperation, o.ResourceResume = "", nil
@@ -392,8 +386,6 @@ func (d *NvimSyncDriver) apply(ctx context.Context, r Resource, receipt Receipt,
 	reportDetail(ctx, "Neovim: verifying the synchronized runtime in a clean headless session")
 	output, err := d.query(ctx, d.command(intent, 0, true))
 	if err != nil {
-		// Neovim commands can report an error while exiting zero. A failed
-		// postcondition must permit a separately approved rerun of the recipe.
 		intent.Failed, intent.Step = true, 0
 		return Observation{}, errors.Join(errors.New(nativeErrorDetail(err, output)), d.save(intent))
 	}

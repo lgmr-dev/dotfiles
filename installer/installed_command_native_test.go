@@ -13,8 +13,6 @@ import (
 	"time"
 )
 
-// Both archive and native-package acceptance use the installed executable and
-// real machine protocol. No controller or process boundary is substituted.
 func installedMachineFixture(t *testing.T, repository, home string, timeout time.Duration, environment ...string) func(Request) Result {
 	t.Helper()
 	binary := filepath.Join(home, "dotfiles")

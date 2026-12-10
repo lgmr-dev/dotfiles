@@ -26,8 +26,6 @@ func TestWindowsBuildToolsProbeRequiresExecutionWitness(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 			defer cancel()
-			// Only the external process is a fixture. The production capture and
-			// validation execute unchanged through the real Windows command shell.
 			script := "$ErrorActionPreference='Stop'; $cmd=Join-Path ([Environment]::SystemDirectory) 'cmd.exe'; $command=" + powershellLiteral(test.command) + "; " + windowsBuildToolsProbeRun + "; Write-Output 'verified-probe'"
 			command := exec.CommandContext(ctx, program, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script)
 			output, err := command.CombinedOutput()

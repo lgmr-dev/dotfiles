@@ -15,7 +15,6 @@ import (
 )
 
 func normalTerminalEnd(err error) bool {
-	// Linux reports EIO, Darwin EOF when the last slave closes.
 	return errors.Is(err, io.EOF) || errors.Is(err, os.ErrClosed) || errors.Is(err, syscall.EIO)
 }
 

@@ -150,7 +150,6 @@ func TestProfileBlockOpeningTheFileSurvivesFormatterAndLifecycle(t *testing.T) {
 	if at < 0 || len(opening) == at || len(bytes.TrimPrefix(opening, []byte{0xef, 0xbb, 0xbf})) != 0 {
 		t.Fatalf("fixture block does not open a new profile: %q", data)
 	}
-	// shfmt, which Neovim runs on save, drops a file's leading blank lines.
 	formatted := append(append(bytes.Clone(opening), data[at:]...), "# personal\n"...)
 	if err := os.WriteFile(path, formatted, 0600); err != nil {
 		t.Fatal(err)
@@ -282,9 +281,6 @@ func TestProfileRemovalDeletesOnlyNewEmptyProfile(t *testing.T) {
 	}
 }
 
-// Missing parent folders belong to an absent original. Removal restores that
-// absence unless a person has used a folder since; older baselines without the
-// record keep their folders.
 func TestProfileRemovalRestoresCreatedFolders(t *testing.T) {
 	for _, variant := range []string{"unused", "personal", "older-baseline"} {
 		t.Run(variant, func(t *testing.T) {
@@ -334,8 +330,6 @@ func TestProfileRemovalRestoresCreatedFolders(t *testing.T) {
 	}
 }
 
-// Folder cleanup is cosmetic: a folder that cannot be removed is disclosed
-// and finalization still completes, so Retry and Abandon stay available.
 func TestProfileFolderCleanupFailureIsDisclosedNotFatal(t *testing.T) {
 	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
 		t.Skip("requires POSIX permissions enforced for an ordinary user")

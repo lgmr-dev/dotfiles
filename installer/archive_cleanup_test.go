@@ -30,7 +30,6 @@ func TestArchiveResumesRecordedPartialGenerationCleanup(t *testing.T) {
 			if err := saveDocument(d.cleanupPath("tool.shared", current.Version), cleanup); err != nil {
 				t.Fatal(err)
 			}
-			// Complete the native removal but stop before engine finalization.
 			state, err := LoadState(c.StatePath, c.Home)
 			if err != nil {
 				t.Fatal(err)
@@ -76,7 +75,6 @@ func TestArchiveReplacementNeverReclaimsPreviouslySavedGeneration(t *testing.T) 
 	}
 	writeConfigFixture(t, filepath.Join(old, "tool"), "user version")
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "repair", Adopt: []string{"tool.shared"}})
-	// Restoring the original bytes does not revoke the earlier promise to keep it.
 	if err := os.WriteFile(filepath.Join(old, "tool"), []byte("version one"), 0755); err != nil {
 		t.Fatal(err)
 	}

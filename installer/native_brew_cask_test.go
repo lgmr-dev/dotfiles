@@ -14,8 +14,6 @@ func TestNativeBrewCaskDependencyUpdatePreservesExternalApplication(t *testing.T
 	testNativeBrewSharedLibrary(t, false, true)
 }
 
-// The cask's binary invokes an actual compiled external formula consumer. The
-// installer may maintain that formula but cannot acquire or rewrite the cask.
 func (f *nativeBrewFixture) installConsumerCask(name, formula, program string) string {
 	f.t.Helper()
 	payload := archiveTar(f.t, []archiveFixtureEntry{{Name: "fixture/application", Text: "#!/bin/sh\nexec " + shellLiteral(program) + " \"$@\"\n", Mode: 0755}})

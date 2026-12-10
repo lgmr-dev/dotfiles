@@ -13,8 +13,6 @@ import (
 	"strings"
 )
 
-// NativePlatform holds provider observations, not persisted target identity.
-// A session change must not make the installation belong to another machine.
 type NativePlatform struct {
 	Context
 	Distro                     string
@@ -37,8 +35,6 @@ type NativePlatform struct {
 	GitHubToken                string
 }
 
-// DiscoverPlatform observes the native machine without running shell input or
-// installing anything. Linux guests use the same discovery as other Linux hosts.
 func DiscoverPlatform() (NativePlatform, error) {
 	target := NativePlatform{Context: Context{OS: runtime.GOOS, Arch: runtime.GOARCH}}
 	if err := target.Context.Validate(); err != nil {
@@ -86,9 +82,6 @@ const distroReleaseNumber = `[0-9]+(\.[0-9]+)*`
 
 var distroRelease = regexp.MustCompile("^" + distroReleaseNumber + "$")
 
-// Read the exact distribution ID. ID_LIKE is not a support promise: derivatives
-// do not become supported merely because they use APT. Never source os-release.
-// https://www.freedesktop.org/software/systemd/man/latest/os-release.html
 func linuxDistribution(data []byte) (string, string, string, error) {
 	id, release := "linux", ""
 	for _, line := range strings.Split(string(data), "\n") {
@@ -99,7 +92,6 @@ func linuxDistribution(data []byte) (string, string, string, error) {
 		if len(value) >= 2 && (value[0] == '\'' || value[0] == '"') && value[len(value)-1] == value[0] {
 			value = value[1 : len(value)-1]
 		}
-		// The specification requires readers to use the last repeated key.
 		if key == "VERSION_ID" {
 			release = value
 			continue
@@ -118,8 +110,6 @@ func linuxDistribution(data []byte) (string, string, string, error) {
 	return id, release, "apt", nil
 }
 
-// Inspect the system shell's actual ELF loader; distro branding and a glibc
-// compatibility shim do not turn a musl installation into a glibc target.
 func linuxLibc(shell string) (libc string, result error) {
 	f, err := elf.Open(shell)
 	if err != nil {

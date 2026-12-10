@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Fail-closed publication of the immutable dotfiles release that main names."""
-
 from __future__ import annotations
 
 import argparse
@@ -117,12 +115,10 @@ def validate_notes(text: str, tag: str) -> str:
 
 
 def release_body(notes: str) -> str:
-    """The public release body is the reviewed notes from their Highlights section on."""
     return notes[notes.index("## Highlights"):].rstrip() + "\n"
 
 
 def validate_manifest(root: pathlib.Path = ROOT) -> dict[str, Any]:
-    """Return the release that the manifest names: its version, notes and native job matrix."""
     data = load_json(root / MANIFEST_PATH)
     if not isinstance(data, dict) or set(data) != {"schema", "version"} or data["schema"] != 3:
         fail("release manifest must hold only schema 3 and version")
@@ -212,10 +208,6 @@ def sha256_file(path: pathlib.Path) -> str:
 
 
 def verify_merged_pr(manifest: dict[str, Any], commit: str) -> dict[str, Any]:
-    """Prove that the release commit is the squash merge of one PR whose head passed every check.
-
-    The workflow token can read each of these REST endpoints.
-    """
     repository = manifest["repository"]
     pulls = load_json_from_gh([f"repos/{repository}/commits/{commit}/pulls"])
     matching = [
@@ -318,12 +310,6 @@ def verify_or_publish_tag(manifest: dict[str, Any], tag: str, expected_sha: str)
 
 
 def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) -> dict[str, Any]:
-    """Wait for a first-attempt native run of the release commit and return it after it passes.
-
-    The push run on main comes first. When it does not exist, does not pass or
-    gets a new attempt, an exact-tag run replaces it. The release keeps an
-    exact-tag run that passed or still runs, and starts a new one otherwise.
-    """
     def runs(event: str, branch: str) -> list[dict[str, Any]]:
         raw = output(
             [
@@ -580,8 +566,6 @@ def ensure_draft_release(
 
 
 def publish_draft(manifest: dict[str, Any], draft: dict[str, Any]) -> dict[str, Any]:
-    # The merge that set the version is the approval. The release workflow
-    # publishes only after every gate before this call passed.
     tag = manifest["tag"]
     print("\nEvery deterministic publication gate passed. Publishing the immutable release.")
     run(["gh", "release", "edit", tag, "--draft=false", "--latest", "--verify-tag"], capture=False)
@@ -600,12 +584,10 @@ def publish_draft(manifest: dict[str, Any], draft: dict[str, Any]) -> dict[str, 
 
 
 def previous_release(manifest: dict[str, Any]) -> str | None:
-    """Return the latest published tag that the new release follows, or None when the version is out."""
     tag = manifest["tag"]
-    # This endpoint returns only published releases, never a draft.
-    existing = run(["gh", "api", f"repos/{manifest['repository']}/releases/tags/{tag}"], check=False)
-    if existing.returncode == 0:
-        if json.loads(existing.stdout).get("immutable") is not True:
+    published = run(["gh", "api", f"repos/{manifest['repository']}/releases/tags/{tag}"], check=False)
+    if published.returncode == 0:
+        if json.loads(published.stdout).get("immutable") is not True:
             fail(f"{tag} is published but not immutable")
         return None
     pages = load_json_from_gh(["--paginate", "--slurp", f"repos/{manifest['repository']}/releases?per_page=100"])
@@ -621,7 +603,6 @@ def previous_release(manifest: dict[str, Any]) -> str | None:
 
 
 def newest_older_tag(tag: str) -> str:
-    """Return the newest older version tag on the release history, for a repository with no release yet."""
     older = [name for name in output(["git", "tag", "--list", "v*"]).split() if SEMVER.fullmatch(name) and semver(name) < semver(tag)]
     if not older:
         fail(f"the repository has no release and no version tag older than {tag}")
@@ -677,7 +658,7 @@ def load_json_from_gh(arguments: list[str]) -> Any:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Fail-closed publication of the immutable dotfiles release that main names.")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("check", help="validate the release manifest and its notes")
     publish_parser = subparsers.add_parser(

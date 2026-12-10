@@ -45,8 +45,6 @@ jobs:
         run: |
           set -euxo pipefail
           sudo apt-get update
-          # clangd is a test runtime dependency: clangd_projects_spec.lua starts
-          # two real clients and deliberately refuses static/mock proof.
           sudo apt-get install -y ca-certificates clangd curl ruby shellcheck tmux zsh python3-pip unzip
           sudo apt-get install -y --no-install-recommends dbus-daemon gir1.2-ibus-1.0 ibus libx11-data libxkbcommon0 python3-gi
           curl -fsSL "https://github.com/starship/starship/releases/download/${STARSHIP_VERSION}/starship-x86_64-unknown-linux-gnu.tar.gz" -o /tmp/starship.tar.gz
@@ -63,20 +61,14 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/cargo-bins/cargo-binstall/${CARGO_BINSTALL_COMMIT}/install-from-binstall-release.sh" -o /tmp/cargo-binstall.sh
           printf '%s  %s\n' "$CARGO_BINSTALL_INSTALLER_SHA256" /tmp/cargo-binstall.sh | sha256sum -c -
           bash /tmp/cargo-binstall.sh
-          # taplo-cli 0.10.0 has no cargo-binstall prebuilt (quickinstall 404) and
-          # fails to source-build on the current runner Rust (time-crate E0119), so
-          # pin 0.9.3, which has a quickinstall prebuilt and installs without compiling.
           "$HOME/.cargo/bin/cargo-binstall" -y taplo-cli@0.9.3 hyperfine
           python3 -m pip install --user --break-system-packages --disable-pip-version-check yamllint editorconfig-checker
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.local/bin:$PATH"
 
-          # Ubuntu 26.04 images ship PowerShell; Microsoft's matching apt repo
-          # does not publish it. Require the image runtime so parse tests run.
           command -v pwsh
           pwsh -NoLogo -NoProfile -Command 'if ($PSVersionTable.PSVersion.Major -lt 7) { throw "PowerShell 7 is required" }; $PSVersionTable.PSVersion'
 
-          # Neovim pinned release tarball avoids AppImage/FUSE and old asset-name drift.
           curl -fsSL "https://github.com/neovim/neovim/releases/download/${NVIM_LINUX_VERSION}/nvim-linux-x86_64.tar.gz" -o /tmp/nvim-linux-x86_64.tar.gz
           printf '%s  %s\n' "$NVIM_LINUX_X86_64_SHA256" /tmp/nvim-linux-x86_64.tar.gz | sha256sum -c -
           sudo rm -rf /opt/nvim-linux-x86_64

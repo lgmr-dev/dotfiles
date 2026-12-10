@@ -84,9 +84,6 @@ func TestRustLauncherRejectsUnreadableInvalidOrOversizedArgumentFiles(t *testing
 	}
 }
 
-// A real child process records the received argv and streams. It can also wait
-// for an interrupt inside a private Windows console; no internal mock replaces
-// process creation, Go's Windows quoting, or exit-status propagation.
 func buildRustLauncherFixture(t *testing.T, output string) {
 	t.Helper()
 	source := filepath.Join(t.TempDir(), "main.go")

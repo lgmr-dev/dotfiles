@@ -1,4 +1,3 @@
-"""Piped setup cannot discover a checkout or bootstrap into the caller's home."""
 import os
 from pathlib import Path
 import shutil
@@ -24,8 +23,6 @@ class LocalOnlyTests(unittest.TestCase):
     def test_powershell_piped_wrapper_fails_before_creating_state(self):
         with tempfile.TemporaryDirectory() as temporary:
             environment = {**os.environ, "USERPROFILE": temporary, "HOME": temporary, "LOCALAPPDATA": temporary}
-            # PowerShell itself creates module/cache directories on first startup.
-            # Establish that runtime baseline before asserting wrapper side effects.
             subprocess.run([shutil.which("pwsh"), "-NoProfile", "-NonInteractive", "-Command", "exit 0"],
                            cwd=temporary, env=environment, capture_output=True, check=True)
             before = sorted(str(path.relative_to(temporary)) for path in Path(temporary).rglob("*"))

@@ -57,8 +57,6 @@ func TestNativeTailscalePackageLifecycle(t *testing.T) {
 	if got := string(run("/usr/bin/tailscale", "version")); !strings.Contains(got, d.APT.Debs["tool.tailscale"].Version) {
 		t.Fatal("wrong Tailscale version")
 	}
-	// This contacts the actual daemon without supplying credentials or joining
-	// a network. Do not print its JSON: it can contain machine/account metadata.
 	var status struct{ BackendState string }
 	if err := json.Unmarshal(run("/usr/bin/tailscale", "status", "--json"), &status); err != nil || status.BackendState != "NeedsLogin" {
 		t.Fatal("fresh daemon did not reach unauthenticated readiness", status.BackendState, err)
@@ -93,7 +91,6 @@ func TestNativeTailscalePackageLifecycle(t *testing.T) {
 		}
 	}
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
-	// Machine-wide applications need a separate explicit removal choice.
 	retained, err := linuxAPTInventory(ctx, platform.APT.query)
 	if err != nil {
 		t.Fatal(err)

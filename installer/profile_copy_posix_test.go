@@ -16,9 +16,6 @@ func TestProfileCopyRefusesAnUnpreservableOwner(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("root can preserve the fixture owner; this assertion requires an ordinary account")
 	}
-	// This public protocol-number table is a readable, root-owned fixture.
-	// Unlike protected executables on macOS it has no restricted file flags
-	// that could fail the copy before ownership is checked.
 	source := "/etc/protocols"
 	var before unix.Stat_t
 	if err := unix.Stat(source, &before); err != nil {

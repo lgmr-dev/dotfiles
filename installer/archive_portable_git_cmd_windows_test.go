@@ -10,9 +10,6 @@ import (
 	"testing"
 )
 
-// This exercises real CMD using only private fixture files, with no vendor
-// download or installation. The archive lifecycle below mocks only extraction
-// and the runtime process; its post-install process is the actual interpreter.
 func TestPortableGitPostInstallKeepsCMDInput(t *testing.T) {
 	const script = "@echo running post-install\r\n@rmdir etc\\post-install\r\n@DEL post-install.bat\r\n"
 	cmd := filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe")

@@ -1,4 +1,3 @@
-"""Release certification boundaries; all GitHub/Git process boundaries are isolated."""
 import argparse
 import copy
 import hashlib
@@ -72,7 +71,6 @@ class ReleaseTests(unittest.TestCase):
         release.validate_job_evidence(evidence, self.manifest, "2" * 40, self.tag)
 
     def publish(self, parent, fail_at=None, previous="v1.1.0"):
-        """Run the release with every gate replaced by a step that records its name."""
         commit = "2" * 40
         steps = []
 
@@ -119,7 +117,6 @@ class ReleaseTests(unittest.TestCase):
         gates = ["previous_release", "verify_merged_pr", "run", "verify_or_publish_tag", "select_release_run",
                  "archive_release_jobs", "verify_public_clone", "create_certification", "ensure_draft_release",
                  "publish_draft"]
-        # The manifest before this PR had no version field.
         self.assertEqual(self.publish({"schema": 2, "current": {"tag": "v1.1.0"}}), gates)
         for gate in gates[:-1]:
             with self.subTest(gate=gate), self.assertRaisesRegex(release.ReleaseError, gate):

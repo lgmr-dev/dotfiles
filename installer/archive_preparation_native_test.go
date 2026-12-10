@@ -120,8 +120,6 @@ func TestNativeLatexPreparationLifecycleAndStablePython(t *testing.T) {
 	}
 	nativePrivatePythonWindowsPaths(t, home, payload, converter)
 	nativePrivatePythonConsoleDirectory(t, converter)
-	// Reproduce Windows pipe encoding on every host; the managed command must
-	// establish UTF-8 itself, independent of the parent interpreter locale.
 	t.Setenv("PYTHONIOENCODING", "cp1252")
 	t.Setenv("PYTHONUTF8", "0")
 	if output := nativePreparedCommand(t, home, converter, `\alpha`); strings.TrimSpace(output) != "α" {
@@ -131,8 +129,6 @@ func TestNativeLatexPreparationLifecycleAndStablePython(t *testing.T) {
 	if err != nil || check.Status != "ready" {
 		t.Fatal("ordinary converter use changed its archive", check, err)
 	}
-	// Remove the old base generation entirely and repoint only its stable link.
-	// A venv tied to the resolved old generation cannot survive this probe.
 	moved := filepath.Join(home, "python-v2")
 	if err := os.Rename(pythonPayload, moved); err != nil {
 		t.Fatal(err)
@@ -192,8 +188,6 @@ func TestNativeRustPreparationLifecycleAndBundledTools(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// The real installed binary is also the fixed native Rust launcher.
-		// Build it before replacing PATH with the reviewed compiler environment.
 		d.WindowsRustLauncher = filepath.Join(c.Home, "installer-rust-launcher.exe")
 		build := exec.Command("go", "build", "-trimpath", "-o", d.WindowsRustLauncher, "./cmd/dotfiles")
 		if output, err := build.CombinedOutput(); err != nil {
@@ -247,9 +241,6 @@ func TestNativeRustPreparationLifecycleAndBundledTools(t *testing.T) {
 		executable += ".exe"
 	}
 	if runtime.GOOS == "windows" {
-		// Keep the real long fixture path: the original compiler must expose
-		// its default physical sysroot, while the managed launcher keeps an
-		// extended-length root that MSVC can consume without MAX_PATH loss.
 		original := filepath.Join(filepath.Dir(paths["rustc"]), rustOriginalCommand("rustc.exe"))
 		physical := strings.TrimSpace(nativePreparedCommand(t, c.Home, original, "", "--print", "sysroot"))
 		managed := strings.TrimSpace(nativePreparedCommand(t, c.Home, paths["rustc"], "", "--print", "sysroot"))

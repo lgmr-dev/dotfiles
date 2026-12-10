@@ -9,8 +9,6 @@ import (
 	"testing"
 )
 
-// Individual resource fingerprints protect known packages. This independent
-// inventory represents provider inputs outside those resource identities.
 type fileInventoryDriver struct{ *fileDriver }
 
 func (d *fileInventoryDriver) ObserveInventory(ctx context.Context, c *Catalog, target Context, state State) (map[string]Observation, error) {

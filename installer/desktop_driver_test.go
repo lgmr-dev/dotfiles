@@ -19,7 +19,6 @@ func desktopFixture(t *testing.T) (Controller, *DesktopDriver, string) {
 	pin, client, _ := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "code", Text: "#!/bin/sh\nexit 0\n", Mode: 0755}, {Name: "icon.png", Text: "icon", Mode: 0644}}), "tar.gz")
 	pin.Commands = map[string]string{"ghostty": "code"}
 	pin.RequiredFiles = []string{"code", "icon.png", "usr/share/icons/hicolor/256x256/apps/com.mitchellh.ghostty.png"}
-	// Fixed recipe, including the declared upstream icon location.
 	data := archiveTar(t, []archiveFixtureEntry{{Name: "code", Text: "#!/bin/sh\nexit 0\n", Mode: 0755}, {Name: "icon.png", Text: "icon", Mode: 0644}, {Name: "usr/share/icons/hicolor/256x256/apps/com.mitchellh.ghostty.png", Text: "icon", Mode: 0644}})
 	pin, client, _ = archivePinFor(t, data, "tar.gz")
 	pin.Commands = map[string]string{"ghostty": "code"}
@@ -44,8 +43,6 @@ func TestDesktopPublicationUsesStablePayloadAndRestoresPersonalLauncher(t *testi
 	request.Adopt = []string{"desktop.ghostty"}
 	dispatchApproved(t, c, request)
 	data, err := os.ReadFile(destination)
-	// Desktop-entry escaping doubles native backslashes twice. Normalize those
-	// separators only for this stable-generation assertion on Windows fixtures.
 	portable := strings.ReplaceAll(string(data), `\\\\`, "/")
 	if err != nil || !strings.Contains(portable, "/current/code") || !strings.Contains(string(data), "Exec=\"") {
 		t.Fatal(string(data), err)
@@ -112,12 +109,6 @@ func TestDesktopRejectsMissingKnownProgramsFolder(t *testing.T) {
 	}
 }
 
-// Field report 2026-10-21: without StartupWMClass GNOME showed Zen under a
-// generic icon and every launcher click opened another window. The classes are
-// Ghostty's GTK application ID and the pinned Zen archive's RemotingName.
-// OpenWhispr showed the same generic icon (field report 2026-10-23): its main
-// process calls app.setDesktopName("open-whispr.desktop") and Electron derives
-// WM_CLASS from that name.
 func TestLinuxLaunchersDeclareTheirWindowClass(t *testing.T) {
 	root, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {

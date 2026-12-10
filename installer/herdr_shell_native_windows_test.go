@@ -55,8 +55,6 @@ func TestNativeArchiveHerdrOpensManagedPowerShellPane(t *testing.T) {
 	defer cancel()
 	session := "dotfiles-test-" + strings.ToLower(rand.Text())
 	environment := append(os.Environ(), "HOME="+home, "USERPROFILE="+home, "APPDATA="+folders.AppData, "LOCALAPPDATA="+folders.LocalAppData, "HERDR_CONFIG_PATH="+paths[0].Destination)
-	// The real published profile supplies process PATH. Do not put the private
-	// runtime into the registry: that would hide the original pane-launch bug.
 	profile := filepath.Join(folders.Documents, "PowerShell", "profile.ps1")
 	script := ". " + powershellLiteral(profile) + "; & " + powershellLiteral(herdr) + " --session " + powershellLiteral(session) + " server; exit $LASTEXITCODE"
 	server := exec.CommandContext(ctx, pwsh, "-NoLogo", "-NoProfile", "-Command", script)

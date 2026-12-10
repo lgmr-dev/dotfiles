@@ -1,21 +1,7 @@
--- Per-language smoke test, Tier 1 (fast; runs in `make test-nvim`).
---
--- Source of truth: tests/nvim/language_matrix.lua + tests/nvim/fixtures/.
--- For each fixture this asserts:
---   * Neovim detects the expected filetype,
---   * conform's formatters_by_ft matches the matrix,
---   * a parser that Neovim does not bundle is one the repo installs
---     (treesitter_parsers).
---
--- The Tier-2 production smoke (needs Mason servers + runtimes) is a separate
--- script gated on DOTFILES_LSP_SMOKE and only runs in the e2e jobs; it covers
--- LSP attach plus formatter/LSP compatibility against real tools.
 local repo_root = _G.TEST_REPO_ROOT
 local matrix = dofile(repo_root .. "/tests/nvim/language_matrix.lua")
 local fixtures = repo_root .. "/tests/nvim/fixtures/"
 
--- The parser list the production config installs (source of truth in
--- treesitter.lua).
 local function installed_parsers()
   local fh = assert(io.open(repo_root .. "/nvim/lua/plugins/treesitter.lua", "r"))
   local src = fh:read("*a")

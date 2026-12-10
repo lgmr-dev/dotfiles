@@ -142,6 +142,9 @@ themselves.
 | T3 Code on Linux | Its start script |
 | Zen on Linux | Its application policy |
 
+Copilot CLI ignores its own `autoUpdate` setting, so the managed shell sets
+`COPILOT_AUTO_UPDATE=false`.
+
 Claude Code, Copilot CLI and OpenCode can still update themselves when they
 start outside the managed shell, for example from an IDE. Copilot CLI then
 rewrites its managed copy, and **Check installation** reports the change. To put
@@ -195,7 +198,15 @@ own values in `~/.gitconfig`, or below the managed lines in `git/config` in
 `$XDG_CONFIG_HOME` (by default `~/.config`), take precedence.
 
 On macOS and Linux, the **Neovim** selection makes Neovim `EDITOR` and `VISUAL`.
-Edit root-owned files with `sudo -e <file>`, not `sudo nvim`.
+Edit root-owned files with `sudo -e <file>`, not `sudo nvim`. `sudo -e` ignores
+`PATH`, so setup sets `SUDO_EDITOR` to the full Neovim path. When that path has
+a space, a tab or a backslash, setup does not set it.
+
+On Linux, Obsidian starts with `--no-sandbox`. Ubuntu blocks the Chromium
+sandbox of an app that no AppArmor profile names.
+
+The Atuin configuration syncs only to `127.0.0.1` and turns off `atuin ai`.
+Your history does not go to the Atuin servers.
 
 ## Git privacy guard
 

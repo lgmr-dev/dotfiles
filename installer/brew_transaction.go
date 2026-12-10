@@ -11,12 +11,6 @@ type brewInstalledKeg struct {
 	Name, Version, Path string
 }
 
-// Homebrew's documented install badge is printed by FormulaInstaller#finish
-// after the build, while holding its package locks. Capture that child's
-// output with a per-operation badge; timestamps and global inventory deltas do
-// not identify the installing actor. A failed link still prints the badge: the
-// caller must verify the successful command result, native keg receipt,
-// required activation and pre-state before completing package installation.
 func brewInstallEvidence(output []byte, cellar, operation string) ([]brewInstalledKeg, error) {
 	absolute := path.IsAbs(cellar) || filepath.IsAbs(filepath.FromSlash(cellar))
 	if !operationID.MatchString(operation) || len(output) > 8<<20 || !absolute || path.Clean(cellar) != cellar || strings.ContainsAny(cellar, "\\\x00\r\n") {

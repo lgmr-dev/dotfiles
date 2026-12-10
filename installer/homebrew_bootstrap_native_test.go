@@ -11,11 +11,6 @@ import (
 	"time"
 )
 
-// This is separate from the ordinary native formula fixture: it requires an
-// disposable Apple Silicon machine with an actually absent Homebrew prefix.
-// The separate runner setup preserves its preinstalled prefix elsewhere before
-// this fixture starts. The production driver never does that. Homebrew, CLT and the
-// upstream paths.d entry remain as retained infrastructure on that runner.
 func TestNativeHomebrewBootstrapFreshLifecycle(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || os.Getenv("GITHUB_ACTIONS") != "true" ||
 		os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" || os.Getenv("DOTFILES_TEST_HOMEBREW_BOOTSTRAP") != "1" {

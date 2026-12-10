@@ -14,7 +14,6 @@ if command -v taplo >/dev/null 2>&1; then
     for f in "${files[@]}"; do
         taplo_output=""
         if [[ "$f" == "$REPO_ROOT/starship/starship.toml" ]]; then
-            # Use the pinned local schema, as tests/starship/toml_lint.sh does.
             lint=(taplo lint --schema "file://$REPO_ROOT/tests/starship/config-schema.json" "$f")
         else
             lint=(taplo lint "$f")

@@ -12,8 +12,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// A remount reproduces the device-number change seen after an actual guest
-// reboot. Run only on an opted-in disposable Mac; both images are test-owned.
 func TestNativeHomebrewIdentitySurvivesVolumeRemount(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" {
 		t.Skip("requires an explicitly opted-in disposable Mac")
@@ -67,7 +65,7 @@ func TestNativeHomebrewIdentitySurvivesVolumeRemount(t *testing.T) {
 	}
 	run("detach", retained.mount)
 	retained.attached = false
-	attach(other) // Occupy the former device slot before remounting the same volume.
+	attach(other)
 	attach(retained)
 	if err := unix.Stat(f.d.prefix, &after); err != nil {
 		t.Fatal(err)
@@ -84,7 +82,6 @@ func TestNativeHomebrewIdentitySurvivesVolumeRemount(t *testing.T) {
 	}
 	t.Logf("retained prefix survives device-number change %d:%d -> %d:%d without rewriting state", before.Dev, before.Ino, after.Dev, after.Ino)
 
-	// An outside volume at the same path is not the retained installation.
 	run("detach", retained.mount)
 	retained.attached = false
 	run("detach", other.mount)
@@ -92,9 +89,6 @@ func TestNativeHomebrewIdentitySurvivesVolumeRemount(t *testing.T) {
 	other.mount = retained.mount
 	attach(other)
 	f.installManager()
-	// Isolate the volume component: a private ownership fixture with the new
-	// inode must still refuse this different UUID. No real installer state is
-	// involved, and the production Observe path remains read-only.
 	record, err := f.d.record()
 	if err != nil {
 		t.Fatal(err)
@@ -141,7 +135,7 @@ func TestHomebrewLegacyDeviceIdentityCannotAcquireVolumeIdentity(t *testing.T) {
 	if err != nil || !strings.HasPrefix(record.Directory, "volume:") {
 		t.Fatal("new retained record lacks durable volume identity", record, err)
 	}
-	record.Directory = legacy // Actual former persisted shape, in a private fixture.
+	record.Directory = legacy
 	record.Schema = 1
 	if err := saveDocument(filepath.Join(f.d.Directory, "created.json"), record); err != nil {
 		t.Fatal(err)

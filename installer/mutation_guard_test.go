@@ -7,8 +7,6 @@ import (
 	"testing"
 )
 
-// The provider has its own process-lifetime lock because its child can outlive
-// the engine. A real lock is the boundary, including for journal-only abandon.
 type leasedFileDriver struct {
 	*fileDriver
 	leaseDirectory string

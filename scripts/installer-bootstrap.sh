@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Build and launch the installer from this trusted checkout. No system installs.
 set -euo pipefail
 
 fail() { printf 'Dotfiles bootstrap: %s\n' "$*" >&2; exit 1; }
@@ -46,7 +45,6 @@ sha256() {
     fail 'SHA-256 verification requires sha256sum or shasum'
   fi
 }
-# Hash each NUL-separated path from stdin in one process.
 sha256_files() {
   if command -v sha256sum >/dev/null 2>&1; then
     xargs -0 sha256sum
@@ -87,10 +85,6 @@ launch() {
   umask "$caller_umask"
   exec "$binary" "$@"
 }
-# A verified build is reused without extracting or running the toolchain only
-# when nothing it could have been built from changed: this script, the pin and
-# every file under installer/, a superset of the compiler-selected inputs. Any
-# change, link or special file there takes the full verified path below.
 checkout_fingerprint() {
   [[ -z $(find "$checkout/installer" ! -type f ! -type d -print) ]] || return 1
   {
@@ -126,19 +120,15 @@ if [[ ! -f $archive ]]; then
 fi
 [[ ! -L $archive && $(wc -c < "$archive" | tr -d ' ') == "$size" && $(sha256 < "$archive") == "$digest" ]] ||
   fail "cached Go archive is damaged; remove $archive and retry"
-# Re-extract the verified cached archive before executing compiler code. A
-# cached compiler's version string cannot prove its bytes are still authentic.
 toolchain="$stage/toolchain"
 mkdir "$toolchain"
 tar -xzf "$archive" -C "$toolchain"
 [[ -x $toolchain/go/bin/go ]] || fail 'verified archive has no Go executable'
 go="$toolchain/go/bin/go"
-# Ignore personal Go settings/workspaces and keep all compiler writes in this cache.
 compiler() (
   export GOENV=off GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOFLAGS='' GOEXPERIMENT='' GO111MODULE=on GOFIPS140=off
   export GOCACHEPROG=''
   export GOROOT="$toolchain/go" GOPATH="$cache/gopath" GOCACHE="$cache/go-build" GOMODCACHE="$cache/gopath/pkg/mod"
-  # Go's telemetry directory ignores GOENV. Isolate its config root as well.
   export HOME="$cache/compiler-home" XDG_CONFIG_HOME="$cache/compiler-config" GOTMPDIR="$stage"
   export GOOS="${platform%-*}" GOARCH="${platform#*-}" GOAMD64=v1 GOARM64=v8.0
   export GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org
@@ -147,7 +137,6 @@ compiler() (
 )
 [[ $(compiler version) == "go version $version ${platform%-*}/${platform#*-}" ]] || fail 'cached compiler version mismatch'
 cd "$checkout/installer"
-# Failures still reach stderr and stop the bootstrap; success needs no line.
 compiler mod verify >/dev/null
 source_identity() {
   compiler list -mod=readonly -deps -f '{{if .Module}}{{if .Module.Main}}{{range .GoFiles}}{{$.Dir}}/{{.}}{{println}}{{end}}{{range .SFiles}}{{$.Dir}}/{{.}}{{println}}{{end}}{{range .HFiles}}{{$.Dir}}/{{.}}{{println}}{{end}}{{range .SysoFiles}}{{$.Dir}}/{{.}}{{println}}{{end}}{{range .EmbedFiles}}{{$.Dir}}/{{.}}{{println}}{{end}}{{end}}{{end}}' ./cmd/dotfiles > "$stage/inputs"
@@ -172,7 +161,6 @@ if [[ ! -f $binary ]]; then
   mv "$stage/dotfiles" "$binary"
 fi
 verified_binary
-# Record the mapping only if nothing changed while this build was verified.
 if [[ -n $fingerprint && $(checkout_fingerprint) == "$fingerprint" ]]; then
   printf '%s\n' "$identity" > "$stage/record"
   mv "$stage/record" "$record"

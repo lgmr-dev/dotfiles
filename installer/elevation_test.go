@@ -7,8 +7,6 @@ import (
 	"testing"
 )
 
-// Only providers that authenticate in the foreground need sudo up front.
-// Machine scope alone, as for Homebrew formulae, never prompts.
 func TestNativeElevationFollowsForegroundProviders(t *testing.T) {
 	catalog := &Catalog{Schema: 1, Resources: []Resource{
 		{ID: "package", Name: "Package", Action: "native", Scope: "machine", Bindings: map[string]Binding{"linux": {Provider: "apt", Package: "package"}}},
@@ -36,7 +34,7 @@ func TestNativeElevationFollowsForegroundProviders(t *testing.T) {
 			t.Fatal("unexpected elevation", test.plan.Operations, calls, err)
 		}
 	}
-	d.APT.Authenticate = nil // Running as root, APT needs no sudo.
+	d.APT.Authenticate = nil
 	if _, err := d.Elevate(context.Background(), plan("package", "install")); err != nil || calls != 2 {
 		t.Fatal("root APT requested sudo", calls, err)
 	}

@@ -39,8 +39,6 @@ func (d archiveCrashDriver) stop(o Observation, err error) (Observation, error) 
 	if err := os.WriteFile(d.marker, []byte("published"), 0600); err != nil {
 		return o, err
 	}
-	// The parent kills this actual process before the controller can record
-	// completion. A bounded timer also prevents a stranded test child.
 	<-time.After(45 * time.Second)
 	return o, errors.New("crash fixture was not terminated by its parent")
 }

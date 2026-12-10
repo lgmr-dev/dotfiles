@@ -18,13 +18,6 @@ type homebrewBootstrapRecipe struct {
 	URL, SHA256 string
 }
 
-// HomebrewBootstrapDriver owns only an infrastructure prefix it reserved from
-// absence. Infrastructure is retained on removal and tool updates. Its packages
-// remain under the formula provider's ownership contract. Existing managers are reused.
-// Authenticate belongs to the foreground controller after explicit approval;
-// Run belongs to its noninteractive native worker. Constructors do neither.
-// This is bootstrap-only: selected tool updates belong to the formula provider,
-// never a global `brew update` that can migrate unrelated installed packages.
 type HomebrewBootstrapDriver struct {
 	Directory, WorkerDirectory string
 	Home                       string
@@ -196,8 +189,6 @@ func (d *HomebrewBootstrapDriver) Observe(ctx context.Context, r Resource, recei
 	if o.Present && !o.Healthy && o.Pending == "" {
 		o.ApplyBlocked = "the existing Homebrew installation needs native repair before it can be reused"
 	}
-	// Keep the same artifact identity as the existing-infrastructure adapter,
-	// so discovery after the bootstrap boundary cannot manufacture new ownership.
 	if o.Present {
 		o.Fingerprint, err = digest(location)
 	}
@@ -206,9 +197,6 @@ func (d *HomebrewBootstrapDriver) Observe(ctx context.Context, r Resource, recei
 
 func (d *HomebrewBootstrapDriver) inspect(ctx context.Context) (Observation, string, error) {
 	location := d.location()
-	// This infrastructure is installed once and then retained. Keeping this
-	// policy identity independent of installer releases lets ordinary tool
-	// updates reuse the manager without invoking Homebrew's global migrations.
 	desired, err := digest("homebrew-bootstrap-retained-v1")
 	if err != nil {
 		return Observation{}, "", err
@@ -361,9 +349,6 @@ func (d *HomebrewBootstrapDriver) change(ctx context.Context, r Resource, action
 		return Observation{}, err
 	}
 	if current.Healthy && resume {
-		// The original failed installer can leave a usable manager. Confirm it
-		// through a saved read-only worker command; never rerun its recursive
-		// bootstrap changes or a global package-manager update over new users.
 		kind = "verify"
 	}
 	if err := d.runStep(ctx, &intent, kind); err != nil {

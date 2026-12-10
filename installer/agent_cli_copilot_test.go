@@ -32,7 +32,6 @@ func TestCopilotCLIIsAPinnedStableSelectionOnEveryTarget(t *testing.T) {
 			}
 			want := []string{"tool.copilot", "tool.git", "integration.shells"}
 			if target.OS == "windows" {
-				// Copilot runs shell commands with PowerShell 6 or later on Windows.
 				want = append(want, "tool.powershell")
 			}
 			for _, id := range want {

@@ -393,8 +393,6 @@ func TestPortableGitCompletesUpstreamPostInstallAfterExtraction(t *testing.T) {
 	}
 }
 
-// Exercise Git's config boundary with a real executable. Only its explicitly
-// documented null spelling works consistently with Git for Windows' path checks.
 func TestPortableGitNullConfigIgnoresPersonalSettings(t *testing.T) {
 	git, err := exec.LookPath("git")
 	if err != nil {
@@ -427,8 +425,6 @@ func TestPortableGitRevisionUpgradesReadableLegacyGeneration(t *testing.T) {
 	if _, err := d.Apply(context.Background(), r, Operation{Action: "install", Observed: before}, receipt); err != nil {
 		t.Fatal(err)
 	}
-	// Model the actual old persisted shape: no portable_git_revision in either the
-	// published version or its matching intent. Payload ownership is unchanged.
 	version, err := d.version(r.ID, receipt.OperationID)
 	if err != nil {
 		t.Fatal(err)

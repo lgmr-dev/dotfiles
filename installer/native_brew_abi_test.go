@@ -18,7 +18,6 @@ func TestNativeBrewFailedDependentRepairMustFinishDuringRecovery(t *testing.T) {
 
 func testNativeBrewSharedLibrary(t *testing.T, failMaintenance, withCask bool) {
 	host := newNativeBrewFixture(t)
-	// A caller preference cannot disable the adapter's required native repair.
 	t.Setenv("HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK", "1")
 	library, outside, root := host.prefix+"-library", host.prefix+"-outside", host.prefix+"-root"
 	dependency := fmt.Sprintf("  depends_on %q\n", host.tap+"/"+library)
@@ -132,7 +131,6 @@ func testNativeBrewSharedLibrary(t *testing.T, failMaintenance, withCask bool) {
 	if value := commandValue(root, "1.0"); value != "1" {
 		t.Fatal("initial root did not link to its native dependency", value)
 	}
-	// A linked keg with an unexecutable command must be reported unhealthy.
 	info, err := os.Stat(probe)
 	if err != nil {
 		t.Fatal(err)
@@ -163,8 +161,6 @@ func testNativeBrewSharedLibrary(t *testing.T, failMaintenance, withCask bool) {
 			t.Fatal("fixture did not reach the native dependent rebuild failure", updateErr)
 		}
 		writeConsumer(outside, "1.0")
-		// Reproduce the old recovery boundary independently: the root upgrade
-		// now exits zero, but cannot repair its already upgraded dependency.
 		host.require("", "upgrade", "--formula", host.tap+"/"+root)
 		if output, err := exec.CommandContext(host.ctx, filepath.Join(host.cellar, outside, "1.0", "bin", outside)).CombinedOutput(); err == nil {
 			t.Fatal("root-only upgrade unexpectedly repaired this fixture", string(output))
@@ -203,8 +199,6 @@ func testNativeBrewSharedLibrary(t *testing.T, failMaintenance, withCask bool) {
 	if value := commandValue(root, "2.0"); value != "2" {
 		t.Fatal("updated root did not use the new library", value)
 	}
-	// Metadata alone is insufficient: actually execute the pre-existing binary.
-	// Keeping its old usable keg or rebuilding it for v2 are both valid outcomes.
 	if value := commandValue(outside, "1.0"); value != "1" && value != "2" {
 		t.Fatal("outside consumer returned an invalid result", value)
 	}

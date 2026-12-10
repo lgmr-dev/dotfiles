@@ -36,8 +36,6 @@ func TestNativeControllerObservationsCannotBypassWorker(t *testing.T) {
 	if _, err := c.Preview(context.Background(), request); err == nil || !strings.Contains(err.Error(), "mutation lock") {
 		t.Fatal("preview bypassed a live native worker", err)
 	}
-	// Provider exclusion must happen before loading or changing core intent,
-	// including abandonment. An invalid state makes the ordering observable.
 	if err := os.WriteFile(c.StatePath, []byte("invalid-state"), 0600); err != nil {
 		t.Fatal(err)
 	}

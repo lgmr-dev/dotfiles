@@ -11,8 +11,6 @@ import (
 	"time"
 )
 
-// LinuxAPTLocation is discovered only at the process boundary. Construction of
-// an application with supplied locations performs no process or package work.
 type LinuxAPTLocation struct {
 	APTGet, Dpkg, DpkgQuery, APTMark, Sudo string
 	root                                   bool
@@ -145,8 +143,6 @@ func configureLinuxAPT(location *LinuxAPTLocation, catalog *Catalog, session *na
 			if resource.Action != "apt-library" {
 				return nil, fmt.Errorf("%s lacks its APT command health check", resource.ID)
 			}
-			// Shared libraries have no executable entrypoint. Verify their
-			// package files; native application acceptance proves loader/ABI use.
 			library := binding.Package
 			if !strings.Contains(library, ":") {
 				library += ":" + arch

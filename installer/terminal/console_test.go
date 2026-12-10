@@ -64,9 +64,6 @@ func TestTerminalChild(t *testing.T) {
 	if closeErr != nil {
 		t.Fatal(closeErr)
 	}
-	// Exercise the next cooked-input consumer, too. Darwin sets the transient
-	// PENDIN bit when restoring ICANON; the next read processes that pending
-	// state. Comparing before this read mistakes kernel state for a lost mode.
 	fmt.Println("Ready for ordinary input")
 	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	if err != nil || strings.TrimRight(line, "\r\n") != "ordinary input" {
@@ -213,7 +210,6 @@ func TestNativeTerminalAllThenNoneIsExplicitEmptySelection(t *testing.T) {
 	s.waitFor(t, "restored=true")
 }
 
-// Esc and q leave only the current screen; Ctrl-C and Ctrl-D quit setup.
 func TestNativeTerminalBackAndQuitRestoreInput(t *testing.T) {
 	for _, test := range []struct{ input, back, cancelled string }{
 		{"q", "true", "false"}, {"\x1b", "true", "false"}, {"\x03", "false", "true"}, {"\x04", "false", "true"},

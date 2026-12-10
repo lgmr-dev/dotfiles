@@ -1,5 +1,3 @@
--- Native CI: every configured LSP gets a fresh process with a file on argv.
--- The parent runs with --clean so it cannot pre-load Mason or supply its PATH.
 local ok, err = pcall(function()
   local script = vim.fn.resolve(debug.getinfo(1, "S").source:sub(2))
   local repo = vim.fn.fnamemodify(script, ":h:h:h")

@@ -11,11 +11,6 @@ import (
 	"time"
 )
 
-// MacOSPrerequisiteDriver reuses Apple's selected developer tools and clipboard
-// commands. It never owns, updates, switches or removes Xcode, CLT or OS files.
-// Fresh Homebrew bootstrap may provision CLT; observations must then run again.
-// Missing CLT behind an existing manager requires its separate prerequisite
-// provisioning action, not rerunning Homebrew over an existing prefix.
 type MacOSPrerequisiteDriver struct {
 	Query             nativeCommandRunner
 	clipboardCommands []string
@@ -31,9 +26,6 @@ func configureMacOSPrerequisites(platform NativePlatform) (*MacOSPrerequisiteDri
 	return &MacOSPrerequisiteDriver{Query: macOSPrerequisiteQuery, clipboardCommands: []string{"/usr/bin/pbcopy", "/usr/bin/pbpaste"}}, nil
 }
 
-// These are inspection commands only. In particular, never invoke Apple's
-// /usr/bin compiler shims while no developer directory is selected: that can
-// display an installation dialog. xcrun resolves the selected real executable.
 func macOSPrerequisiteQuery(ctx context.Context, privileged bool, program string, input []byte, args ...string) ([]byte, error) {
 	if privileged || len(input) != 0 || !filepath.IsAbs(program) || filepath.Clean(program) != program {
 		return nil, errors.New("Apple prerequisite inspection cannot elevate, run shell input or use relative executables")
@@ -41,8 +33,6 @@ func macOSPrerequisiteQuery(ctx context.Context, privileged bool, program string
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, program, args...)
-	// Inspect the system-selected toolchain consistently. Caller SDK/toolchain
-	// overrides must not redirect xcrun away from xcode-select's directory.
 	for _, value := range os.Environ() {
 		key, _, _ := strings.Cut(value, "=")
 		if key != "DEVELOPER_DIR" && key != "SDKROOT" && key != "TOOLCHAINS" && key != "LC_ALL" {

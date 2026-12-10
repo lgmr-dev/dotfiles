@@ -16,9 +16,6 @@ func TestShellProfilesHaveOneOwnerAcrossAllSelections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// These constructors bind real filesystem paths. The hosted native matrix
-	// exercises all three OSes; a Windows volume is not a valid POSIX PATH entry.
-	// Include discovered libc/distribution facts required by archive selection.
 	platform := nativePlatform(t)
 	for _, target := range []Context{platform.Context} {
 		t.Run(target.OS, func(t *testing.T) {
@@ -89,8 +86,6 @@ func TestSharedShellEnvironmentIsQuietAndQuotesPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 	d := c.Driver.(*NativeDriver)
-	// Exercise the generated loader as an actual noninteractive login shell.
-	// The engine's ownership/publication behavior has separate lifecycle tests.
 	for _, entry := range d.Profiles.Targets["integration.shells"] {
 		writeConfigFixture(t, entry.Path, entry.Script+"\n")
 	}

@@ -20,9 +20,6 @@ func completedRetryOperation(state State, id string, receipt Receipt, observed O
 	return false
 }
 
-// ResourceResume binds an explicit recovery approval to the original operation
-// and the provider's current partial publication. It cannot authorize rebuilding
-// from new source bytes or acquiring an unrelated existing artifact.
 type ResourceResume struct {
 	Operation string `json:"operation"`
 	Token     string `json:"token"`

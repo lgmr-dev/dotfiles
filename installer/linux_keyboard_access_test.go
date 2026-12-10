@@ -11,8 +11,6 @@ import (
 	"testing"
 )
 
-// keyboardAccessFixture runs the fixed recipe against fake system programs with
-// GNU argument shapes, recording outcomes like the native worker.
 func keyboardAccessFixture(t *testing.T) (*KeyboardAccessDriver, string) {
 	t.Helper()
 	if runtime.GOOS == "windows" {
@@ -27,9 +25,7 @@ func keyboardAccessFixture(t *testing.T) (*KeyboardAccessDriver, string) {
 		t.Fatal(err)
 	}
 	for name, script := range map[string]string{
-		// install -m 0644 -o root -g root -T SOURCE DEST
 		"install": `shift 7; cp "$1" "$2" && chmod 0644 "$2"`,
-		// ln -T TARGET LINK fails rather than replace LINK.
 		"ln":      `if [ -e "$3" ] || [ -e "` + filepath.Join(root, "fail-link") + `" ]; then echo "ln: failed to create hard link" >&2; exit 1; fi; /bin/ln "$2" "$3"`,
 		"rm":      `/bin/rm -f -- "$3"`,
 		"mv":      `/bin/mv "$2" "$3"`,
@@ -98,7 +94,6 @@ func TestKeyboardAccessRuleLifecycle(t *testing.T) {
 		t.Fatal(o, err)
 	}
 
-	// A rule changed outside setup is preserved, never repaired or removed.
 	writeConfigFixture(t, d.Rules, string(data)+"# local\n")
 	if o, err := d.Observe(ctx, r, owned); err != nil || o.Healthy || !strings.Contains(o.HealthIssue, "changed after setup installed it") {
 		t.Fatal(o, err)
@@ -140,7 +135,6 @@ func TestKeyboardAccessNeverReplacesAnotherRule(t *testing.T) {
 	if data, err := os.ReadFile(d.Rules); err != nil || string(data) != "KERNEL==\"uinput\", MODE=\"0666\"\n" {
 		t.Fatal("another rule changed", string(data), err)
 	}
-	// The same bytes with another operation, or tampered dotfiles bytes, are not ours.
 	if _, ok := keyboardAccessOwner(append(keyboardAccessContent(strings.Repeat("d", 64)), '\n')); ok {
 		t.Fatal("accepted modified rule bytes")
 	}
@@ -150,8 +144,6 @@ func TestKeyboardAccessNeverReplacesAnotherRule(t *testing.T) {
 	}
 }
 
-// A failed hard link (an outside rule appeared after approval, here forced)
-// keeps the intent; recovery resumes only the saved operation.
 func TestKeyboardAccessResumesItsSavedOperation(t *testing.T) {
 	d, root := keyboardAccessFixture(t)
 	ctx := context.Background()
@@ -178,8 +170,6 @@ func TestKeyboardAccessResumesItsSavedOperation(t *testing.T) {
 	}
 }
 
-// The hosted lifecycle found the rule kept after deselection: machine scope
-// means a possibly shared resource. This grant serves only its capability.
 func TestKeyboardAccessLeavesWithItsTool(t *testing.T) {
 	c, err := DefaultCatalog()
 	if err != nil {

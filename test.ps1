@@ -91,10 +91,6 @@ Invoke-Step 'PSScriptAnalyzer' {
         'tests/nvim/run.ps1',
         'tests/powershell'
     )
-    # Reviewed baseline for broad analyzer coverage. Counts retain the rationale
-    # per rule group; the fingerprint below additionally binds the exact stable
-    # script/rule/message/extent identities, so one warning cannot silently
-    # replace another while preserving a filename/rule/count total.
     $analyzerWarningFingerprint = '55d9d54d663a97d7cff2a741cfc4aa67f9973868ff075a06a34c322985853b0a'
     $analyzerWarningBaseline = @{
         'Profile.Tests.ps1, PSAvoidUsingWriteHost' = @{ Count = 1; Reason = 'test fixture command output assertion' }

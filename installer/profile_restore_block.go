@@ -10,9 +10,6 @@ import (
 	"slices"
 )
 
-// An edited profile is still the user's active file. Undo only the managed
-// block, through the same durable publication steps as ordinary profile writes.
-// Unmodified or missing files can use the simpler physical inverse moves.
 func (d *ProfileDriver) restoreProfileEntry(ctx context.Context, j *profileJournal, e profilePublication) error {
 	for i := range j.Restoration {
 		if j.Restoration[i].Path == e.Path {
@@ -32,8 +29,6 @@ func (d *ProfileDriver) restoreProfileEntry(ctx context.Context, j *profileJourn
 		}
 	}
 	current := files[e.Path].Snapshot
-	// A staged payload still waiting to publish cannot have been edited at
-	// the target. Return the original and retain the independently created file.
 	if current.Kind != "file" || current == e.Before || current == e.After || !e.Published && files[paths[2]].Snapshot.Kind != "absent" {
 		return restorePublicationFiles(paths[0], paths[1], paths[2], paths[3], paths, e.Before, e.After, false)
 	}
@@ -54,9 +49,6 @@ func (d *ProfileDriver) restoreProfileEntry(ctx context.Context, j *profileJourn
 		var snapshot configSnapshot
 		original, snapshot, err = readProfile(paths[1])
 		if err != nil || snapshot != e.Before {
-			// The original can still be active or have already returned. A
-			// saved published payload distinguishes a physical return from a
-			// missing backup; disclose the active file in the latter case.
 			if files[paths[1]].Snapshot.Kind == "absent" {
 				if files[paths[2]].Snapshot != e.After {
 					j.Preserved = append(j.Preserved, e.Path)
@@ -78,8 +70,6 @@ func (d *ProfileDriver) restoreProfileEntry(ctx context.Context, j *profileJourn
 		return nil
 	}
 	if len(block) != 0 && !bytes.Equal(block, e.Block) && !bytes.Equal(block, beforeBlock) {
-		// A changed owned block is user data too. Preserve it and the saved
-		// original; the final observation explains the unresolved ownership.
 		j.Preserved = append(j.Preserved, e.Path)
 		return nil
 	}
@@ -88,10 +78,6 @@ func (d *ProfileDriver) restoreProfileEntry(ctx context.Context, j *profileJourn
 		if err != nil {
 			return err
 		}
-		// Reinsert a removed block at its former boundary only when the
-		// preceding personal bytes still identify that boundary. Otherwise
-		// preserve both files and report the unresolved block, without guessing
-		// an execution order for the user's shell commands.
 		if start < 0 || !bytes.HasPrefix(data, original[:start]) {
 			j.Preserved = append(j.Preserved, e.Path)
 			return nil
@@ -116,9 +102,6 @@ func (d *ProfileDriver) restoreProfileEntry(ctx context.Context, j *profileJourn
 	return d.publishProfile(ctx, j, &j.Restoration[len(j.Restoration)-1])
 }
 
-// Rebase an inverse only while its original remains active. After its move,
-// preserve a recreated target before publishing the saved inverse. A subsequent
-// edit of a published inverse is personal data, not permission to overwrite it.
 func (d *ProfileDriver) resumeProfileRestoration(ctx context.Context, j *profileJournal, index int) (bool, error) {
 	e := &j.Restoration[index]
 	if e.Published {

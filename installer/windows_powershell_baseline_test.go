@@ -5,8 +5,6 @@ import (
 	"strings"
 )
 
-// This classifies only the unmodified upstream baseline. Every corrected
-// process/bootstrap boundary remains mandatory in the native Windows fixture.
 func windowsPowerShellBaselineDiagnostic(output []byte, err error, want string) (string, error) {
 	if err == nil {
 		if strings.TrimSpace(string(output)) == want {

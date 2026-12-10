@@ -21,8 +21,6 @@ import (
 	"time"
 )
 
-// Two native contracts share one deliberately small fixture: an isolated local
-// tap, fixed source archive, explicit trust, and cleanup of its unique names.
 type nativeBrewFixture struct {
 	t                                                 *testing.T
 	ctx                                               context.Context
@@ -59,9 +57,6 @@ func newNativeBrewFixture(t *testing.T) *nativeBrewFixture {
 	}
 	f.env = append(f.env, brewProcessControls...)
 	f.env = append(f.env, "XDG_CONFIG_HOME="+filepath.Join(root, "brew-config"))
-	// Isolate fixture trust writes while retaining the runner's already approved
-	// outside taps. Otherwise listing an existing third-party cask fails before
-	// the fixture starts, even though the owner has already trusted that source.
 	trustCommand := exec.CommandContext(ctx, f.program, "trust", "--json=v1")
 	trustCommand.Env = append(os.Environ(), brewProcessControls...)
 	trustData, err := trustCommand.Output()
@@ -72,9 +67,6 @@ func newNativeBrewFixture(t *testing.T) *nativeBrewFixture {
 	if err := json.Unmarshal(trustData, &trusted); err != nil {
 		t.Fatal(err)
 	}
-	// Exported identities may be canonical local source paths, which the trust
-	// CLI does not accept as formula arguments. Copy the already-approved sets
-	// into the isolated native store, then require the native export to agree.
 	trustStore := map[string][]string{}
 	for _, kind := range []string{"taps", "formulae", "casks", "commands"} {
 		trustStore["trusted"+kind] = trusted[kind]
@@ -86,8 +78,6 @@ func newNativeBrewFixture(t *testing.T) *nativeBrewFixture {
 	if err := json.Unmarshal(f.require("", "trust", "--json=v1"), &isolatedTrust); err != nil || !reflect.DeepEqual(trusted, isolatedTrust) {
 		t.Fatal("isolated native trust differs from the runner's approved sources", err)
 	}
-	// Compare inventory stdout on both sides; native diagnostics are not
-	// installed package identities.
 	f.before, err = f.query(ctx, false, "brew", nil, "list", "--formula", "--versions")
 	if err != nil {
 		t.Fatal("read existing formula inventory", err)
@@ -120,8 +110,6 @@ func newNativeBrewFixture(t *testing.T) *nativeBrewFixture {
 			}
 		}
 		if len(f.names) != 0 {
-			// Formula-only --force removes all versions of these unique fixture
-			// names while retaining Homebrew's outside-dependency protection.
 			command := exec.CommandContext(cleanup, f.program, append([]string{"uninstall", "--formula", "--force"}, f.names...)...)
 			command.Env = f.env
 			if output, err := command.CombinedOutput(); err != nil {

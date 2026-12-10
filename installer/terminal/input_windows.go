@@ -22,8 +22,6 @@ type inputRecord struct {
 	ControlState uint32
 }
 
-// The whole screen session needs virtual terminal output for its alternate
-// screen; raw key input is limited to each reading screen.
 func prepareOutput(output *os.File) (func() error, error) {
 	out := windows.Handle(output.Fd())
 	var before uint32
@@ -42,8 +40,6 @@ func prepareInput(input *os.File) (func() error, error) {
 	if err := windows.GetConsoleMode(in, &before); err != nil {
 		return nil, err
 	}
-	// Read native key records, including under ConPTY, without a background
-	// stdin reader. Disable QuickEdit so a mouse selection cannot freeze setup.
 	mode := before &^ (windows.ENABLE_ECHO_INPUT | windows.ENABLE_LINE_INPUT | windows.ENABLE_PROCESSED_INPUT | windows.ENABLE_QUICK_EDIT_MODE | windows.ENABLE_VIRTUAL_TERMINAL_INPUT)
 	mode |= windows.ENABLE_EXTENDED_FLAGS | windows.ENABLE_WINDOW_INPUT
 	if err := windows.SetConsoleMode(in, mode); err != nil {
@@ -52,15 +48,11 @@ func prepareInput(input *os.File) (func() error, error) {
 	return func() error { return windows.SetConsoleMode(in, before) }, nil
 }
 
-// discardPending drops key records typed before the current screen appeared.
 func discardPending(_ context.Context, input *os.File) error {
 	delete(heldEscape, input.Fd())
 	return windows.FlushConsoleInputBuffer(windows.Handle(input.Fd()))
 }
 
-// ConPTY reads Escape followed quickly by Escape as one Alt+Escape event, the
-// VT convention for Alt. Our screens give Alt+Escape no meaning: it is two Back
-// presses, held as on POSIX, so a quick double Escape is never lost.
 var heldEscape = map[uintptr]bool{}
 
 func readKey(ctx context.Context, input *os.File) (key, error) {

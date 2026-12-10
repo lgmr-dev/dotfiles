@@ -17,9 +17,6 @@ const maxProfileBytes = 256 << 10
 
 type ProfileTarget struct{ Path, Script string }
 
-// ProfileDriver owns marked shell/policy blocks or explicit JSON properties,
-// never entire settings files. They share metadata-preserving publication.
-// Targets are explicit native paths. A profile redirect is not write authority.
 type ProfileDriver struct {
 	Directory         string
 	Targets           map[string][]ProfileTarget
@@ -32,8 +29,6 @@ type ProfileDriver struct {
 	Issues            map[string]string
 }
 
-// A damaged resource-specific path or saved baseline cannot authorize writes,
-// but it must not prevent independent resources from being inspected.
 func (d *ProfileDriver) recordIssue(id string, err error) {
 	if err == nil {
 		return
@@ -50,11 +45,9 @@ func (d *ProfileDriver) recordIssue(id string, err error) {
 }
 
 type profileBaselineEntry struct {
-	Path   string `json:"path"`
-	Block  []byte `json:"block,omitempty"`
-	Absent bool   `json:"absent"`
-	// Created lists an absent target's missing folders, nearest first, which
-	// its first publication creates. Older baselines omit it.
+	Path    string   `json:"path"`
+	Block   []byte   `json:"block,omitempty"`
+	Absent  bool     `json:"absent"`
 	Created []string `json:"created,omitempty"`
 }
 type profileBaseline struct {
@@ -74,9 +67,7 @@ type profilePublication struct {
 	Staged    bool           `json:"staged"`
 	Moved     bool           `json:"moved"`
 	Published bool           `json:"published"`
-	// Created is the baseline's folder list for a removal that restores an
-	// absent original; finalization removes those still empty.
-	Created []string `json:"created,omitempty"`
+	Created   []string       `json:"created,omitempty"`
 }
 type profileJournal struct {
 	Schema                                int `json:"schema"`
@@ -305,8 +296,6 @@ func (d *ProfileDriver) readJournal(id string, receipt Receipt) (j profileJourna
 	return j, nil
 }
 
-// Invalid intent cannot authorize recovery moves. Disclose trustworthy paths
-// from the receipt and current targets, never paths decoded from damaged JSON.
 func (d *ProfileDriver) journalError(id string, receipt Receipt, err error) error {
 	paths := []string{d.journalPath(receipt.OperationID)}
 	if validProfileRecovery(receipt.Recovery) {
@@ -322,8 +311,6 @@ func validProfileRecovery(path string) bool {
 	return canonicalRelative(filepath.ToSlash(path)) && filepath.Dir(filepath.Dir(path)) == "recovery"
 }
 
-// Historical cleanup uses only saved publication evidence. A removed catalog
-// entry or relocated source cannot invalidate an already completed operation.
 func decodeProfileJournal(data []byte, operation string) (profileJournal, error) {
 	var j profileJournal
 	if err := Decode(data, &j); err != nil {
@@ -394,8 +381,6 @@ func (d *ProfileDriver) Observe(ctx context.Context, r Resource, receipt Receipt
 	}
 	o, err := d.inspect(r.ID)
 	if err != nil {
-		// Report Git's discovery cause with a binding failure as well as an
-		// inspection failure; neither may hide the other.
 		if r.ID == gitSettingsResource && d.GitIssue != "" {
 			err = errors.Join(err, errors.New(d.GitIssue))
 		}
@@ -403,9 +388,6 @@ func (d *ProfileDriver) Observe(ctx context.Context, r Resource, receipt Receipt
 	}
 	o.Preserved = slices.Clone(receipt.After.Preserved)
 	if r.ID == gitSettingsResource && receipt.Ownership == "reused" {
-		// Released integrations acquire a fresh baseline on a later selection.
-		// Git's discovered path may have changed; old history remains
-		// preserved, without granting current ownership.
 		return o, nil
 	}
 	j, err := d.readJournal(r.ID, receipt)
@@ -434,8 +416,6 @@ func (d *ProfileDriver) Observe(ctx context.Context, r Resource, receipt Receipt
 				o.Pending = d.journalError(r.ID, receipt, err).Error()
 				return o, nil
 			}
-			// Previously owned integrations must retain their first baseline
-			// before offering replacement of edited blocks.
 			o.Adoptable = o.Present
 		}
 		matches := true

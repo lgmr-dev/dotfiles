@@ -9,8 +9,6 @@ import (
 	"strings"
 )
 
-// The manager supplies the runtime graph. Follow consumers of packages actually
-// touched by this operation; do not solve versions or broaden to unrelated tools.
 func (d *BrewDriver) maintenanceCandidates(intent brewIntent, before int) (map[string]string, error) {
 	root, err := brewShortName(intent.Package)
 	if err != nil {
@@ -96,9 +94,6 @@ func (d *BrewDriver) runSavedCommand(ctx context.Context, intent brewIntent, com
 		}
 	}
 	if command.Arguments[0] == "uninstall" {
-		// All-version removal retains Homebrew's dependency checks, but bypasses
-		// its pin check. Revalidate classifications and consumers immediately
-		// before every dispatch, including recovery of an unrecorded command.
 		installed, err := brewInventory(ctx, d.Query)
 		if err != nil {
 			return err
@@ -120,9 +115,6 @@ func (d *BrewDriver) runSavedCommand(ctx context.Context, intent brewIntent, com
 	return err
 }
 
-// Homebrew's automatic check can miss a consumer of a dependency upgraded under
-// a leaf root. Check native linkage explicitly and rebuild only failing affected
-// formulae. Recheck after each repair because it can maintain other dependencies.
 func (d *BrewDriver) maintainDependents(ctx context.Context, intent *brewIntent) error {
 	attempted := map[string]bool{}
 	for {
@@ -154,9 +146,6 @@ func (d *BrewDriver) maintainDependents(ctx context.Context, intent *brewIntent)
 				if baseline.Version != pkg.Version || brewClassificationOf(baseline) != brewClassificationOf(pkg) {
 					return fmt.Errorf("pre-existing Homebrew application %s changed during formula maintenance", name)
 				}
-				// Homebrew declares presence dependencies for casks, not an ABI
-				// or application execution contract. Verify those native edges;
-				// disclose the external application separately from root health.
 				for _, dependency := range sortedUnique(append(slices.Clone(baseline.Dependencies), pkg.Dependencies...)) {
 					if current, exists := installed[dependency]; !exists || !current.Healthy {
 						return fmt.Errorf("dependency %s of Homebrew application %s is missing or inactive; restore it and retry", dependency, name)

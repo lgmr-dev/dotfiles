@@ -18,8 +18,6 @@ type fontFace struct {
 	Bold, Italic                    bool
 }
 
-// Names are the SFNT name tables in checksum-pinned Hack.zip 3.5.1. No registry
-// search by a friendly-name prefix grants ownership of any font.
 func hackFontFaces() []fontFace {
 	result := []fontFace{}
 	for _, family := range []struct{ file, name, post string }{{"HackNerdFont", "Hack Nerd Font", "HackNF"}, {"HackNerdFontMono", "Hack Nerd Font Mono", "HackNFM"}, {"HackNerdFontPropo", "Hack Nerd Font Propo", "HackNFP"}} {
@@ -47,8 +45,6 @@ func runIntegrationQuery(ctx context.Context, command nativeCommand) ([]byte, er
 	}
 	cmd := exec.CommandContext(ctx, command.Program, command.Arguments...)
 	cmd.Stdin = strings.NewReader(string(command.Input))
-	// Only stdout carries the inspection protocol. Encoded PowerShell commands
-	// can emit successful module-loading progress as CLIXML on stderr.
 	var output, diagnostic nativeOutput
 	cmd.Stdout, cmd.Stderr = &output, &diagnostic
 	err := cmd.Run()

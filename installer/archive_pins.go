@@ -29,8 +29,6 @@ func DefaultArchivePins(target NativePlatform) (map[string]ArchivePin, error) {
 	if catalog.Schema != 1 {
 		return nil, errors.New("unsupported archive catalog schema")
 	}
-	// A prepared Python tool must be rebuilt when its reviewed interpreter pin
-	// or fixed console preparation changes, even if its source has not changed.
 	for platform, pin := range catalog.Resources["tool.latex2text"] {
 		python, ok := catalog.Resources["tool.python"][platform]
 		if !ok || pin.Latex2text == nil {

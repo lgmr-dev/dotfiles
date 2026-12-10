@@ -7,14 +7,9 @@ import (
 )
 
 func windowsVendorArguments(script string) []string {
-	// These fixed scripts use only modules shipped with this engine. A Go
-	// intermediary otherwise carries PS7 module paths into Windows PowerShell
-	// 5.1, where incompatible Utility modules break command autoloading.
 	return windowsVendorEncodedArguments("$env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules')\n" + script)
 }
 
-// The raw encoding is also used to validate exact completed pre-prelude journals.
-// Mutation callers must use windowsVendorArguments, which binds built-in modules.
 func windowsVendorEncodedArguments(script string) []string {
 	units := utf16.Encode([]rune(script))
 	bytes := make([]byte, len(units)*2)
@@ -24,10 +19,6 @@ func windowsVendorEncodedArguments(script string) []string {
 	return []string{"-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", base64.StdEncoding.EncodeToString(bytes)}
 }
 
-// Windows Authenticode verifies timestamped signatures at signing time. The
-// separate chain walk below checks Microsoft ownership; it must not reject an
-// otherwise valid timestamped signature solely because its signer expired.
-// Payload SHA-256 is checked again while a deny-write/delete handle is held.
 const windowsVendorTrustPrelude = `
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -69,7 +60,6 @@ function ConvertTo-RuntimeVersion([string]$Value) {
 }
 `
 
-// Separate native registry/filesystem collection from deterministic reconciliation.
 const windowsRuntimeRegistrationFunctions = `
 function Resolve-RuntimeRegistration($Records, $Files) {
 	$versions = @{}

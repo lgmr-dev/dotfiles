@@ -9,8 +9,6 @@ import (
 	"strings"
 )
 
-// Frozen uncached reference from cfb54576c627. Keep this separate from the
-// production reader: it is the byte/error oracle for inspection-only parse reuse.
 func referenceTerminalGet(data []byte, path string) ([]byte, bool, error) {
 	for _, part := range strings.Split(path, "/") {
 		properties, err := windowsTerminalProperties(data)
@@ -49,8 +47,6 @@ func referenceTerminalEntry(array []byte, collection windowsTerminalCollection) 
 		}
 		var key string
 		if json.Unmarshal(clean, &key) != nil {
-			// A key chord array could overlap our fixed keys and needs explicit
-			// user normalization before it can provide an unambiguous baseline.
 			if collection.Key == "keys" {
 				var keys []string
 				if json.Unmarshal(clean, &keys) != nil {
@@ -98,9 +94,6 @@ func referenceTerminalLegacyBindings(data []byte) error {
 	}
 	return nil
 }
-
-// These path helpers are private to the compiled Terminal recipe. Projection
-// validation rejects every path not declared by that recipe.
 
 func referenceTerminalExtract(data []byte) ([]byte, error) {
 	if len(data) == 0 {

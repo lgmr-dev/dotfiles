@@ -54,6 +54,9 @@ compute their checksums.
 - the Mason registry snapshot, with `scripts/update-mason-registry.py` (see
   [its README](../nvim/mason-registry/README.md))
 
+When the Starship pin changes, replace `tests/starship/config-schema.json` with
+`.github/config-schema.json` of the same Starship release.
+
 ## Recover a failed release
 
 - The release needs a successful first attempt of `installer-engine.yml` at
@@ -64,9 +67,11 @@ compute their checksums.
 - Never move or delete a release tag.
 - After the merge, the release uses Gitleaks to scan each commit since the
   previous release. No pull request check runs this scan. For a reviewed false
-  positive, add the finding to `.gitleaksignore` with the reason, in the form
-  that the header of that file gives. A re-run uses the `.gitleaksignore` of the
-  failed release commit, so that version cannot pass.
+  positive, add the exact finding (`commit:file:rule:line`) to
+  `.gitleaksignore`, never a pattern or a path. Give the reason in the commit
+  message. A quote of the flagged line in another file is a new finding. A
+  re-run uses the `.gitleaksignore` of the failed release commit, so that
+  version cannot pass.
 - When a version cannot pass, merge the fix with a newer version. The old
   version gets no release.
 - The workflow runs one release at a time, and GitHub keeps only the newest

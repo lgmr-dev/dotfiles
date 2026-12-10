@@ -1,21 +1,3 @@
--- Single source of truth for the per-language smoke test
--- (tests/nvim/spec/language_smoke_spec.lua). Each row pins, for ONE fixture:
---   fixture     path under tests/nvim/fixtures/
---   filetype    the filetype Neovim must detect when the fixture opens
---   parser      the treesitter parser for that filetype (false = none)
---   bundled     true when Neovim bundles a matched parser+query for it (c, lua,
---               markdown, query, vim) -- those must NOT be in treesitter_parsers
---               (installing nvim-treesitter's would override the built-in and
---               break the bundled query), so treesitter_spec.lua asserts they are absent
---   formatters  conform formatters_by_ft for that filetype ({} = none)
---   lsp         the LSP server expected for that filetype (false = none)
---   lsp_gated   true when the server only enables if its runtime is present
---               (e.g. powershell_es needs pwsh), so Tier 2 skips it otherwise
---
--- Keep this in sync with nvim/lua/plugins/{treesitter,conform,lsp-config}.lua.
--- The Tier 1 spec checks the parsers and formatters, and the Tier 2 smoke
--- (tests/nvim/lsp_smoke.lua) checks the LSP servers, so drift fails CI -- this is the single place
--- that would have caught the jsonc "skipping unsupported language" bug.
 return {
   {
     fixture = "sample.lua",

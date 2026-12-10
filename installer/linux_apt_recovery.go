@@ -8,14 +8,6 @@ import (
 	"strings"
 )
 
-// A failed APT history lists planned packages, not completed installations.
-// These provisional candidates therefore require an actual dpkg install action.
-// dpkg uses install for absent payloads, including config-files state with a
-// remembered old version; other prior states produce upgrade (dpkg unpack.c).
-// They authorize only a reviewed retry of the same saved operation.
-// Ownership additionally requires a successful final command, completed dpkg
-// configuration across those attempts and current installed-state verification.
-// approvedDowngrade, when supplied, is the exact saved fixed-Code history tuple.
 func linuxAPTAttemptEvidence(history, log []byte, operation string, approvedDowngrade ...string) (map[string]aptInstalledPackage, map[string]string, map[string]string, error) {
 	introduced := map[string]aptInstalledPackage{}
 	configured, changed := map[string]string{}, map[string]string{}
@@ -132,8 +124,6 @@ func (d *LinuxAPTDriver) attemptEvidence(intent linuxAPTIntent) (map[string]aptI
 		if saved.Kind != "install" {
 			continue
 		}
-		// A missing result means the command may still be running. Never derive
-		// retry permission solely from a log that has not finished being written.
 		reply, err := d.commandResult(saved.Command)
 		if errors.Is(err, os.ErrNotExist) {
 			continue

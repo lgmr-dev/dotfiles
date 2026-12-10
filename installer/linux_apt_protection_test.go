@@ -37,7 +37,6 @@ func TestLinuxAPTLegacySavedRemovalCannotBypassCurrentNativeProtection(t *testin
 	if _, err := f.driver.Apply(context.Background(), r, Operation{Action: "install"}, aptFixtureReceipt("initial")); err != nil {
 		t.Fatal(err)
 	}
-	// This saved inventory is the legacy shape: no native protection field.
 	before, err := json.Marshal(f.installed)
 	if err != nil || strings.Contains(string(before), "Protected") {
 		t.Fatal("fixture must exercise the legacy saved package shape", string(before), err)
@@ -58,7 +57,6 @@ func TestLinuxAPTLegacySavedRemovalCannotBypassCurrentNativeProtection(t *testin
 			for i, line := range lines {
 				if strings.HasPrefix(line, "shared:amd64\t") {
 					fields := strings.Split(line, "\t")
-					// Overwrite only current native observation, not saved intent.
 					if len(fields) == 11 {
 						fields[10] = "yes"
 					} else {

@@ -96,8 +96,6 @@ func (d *HomebrewBootstrapDriver) command(intent homebrewBootstrapIntent, index 
 }
 
 func (d *HomebrewBootstrapDriver) environment() []string {
-	// env -i removes BASH_ENV, Git environment hooks, askpass programs, mirrors
-	// and inherited credentials from bootstrap and every manager inspection.
 	values := []string{"-i", "HOME=" + d.Home, "PATH=/usr/bin:/bin:/usr/sbin:/sbin", "SHELL=/bin/zsh",
 		"NONINTERACTIVE=1", "SUDO_ASKPASS=/usr/bin/false", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_TERMINAL_PROMPT=0",
 		"HOMEBREW_BREW_GIT_REMOTE=https://github.com/Homebrew/brew", "HOMEBREW_CORE_GIT_REMOTE=https://github.com/Homebrew/homebrew-core"}
@@ -167,8 +165,6 @@ func (d *HomebrewBootstrapDriver) dispatch(ctx context.Context, intent homebrewB
 		if reply.Error != "" || reply.ExitCode == nil || *reply.ExitCode != 0 {
 			return errors.Join(runErr, homebrewBootstrapFailure(reply))
 		}
-		// Preserve a lost transport reply even if the worker persisted success.
-		// Recovery verifies that record and never repeats the successful command.
 		return runErr
 	}
 	return nil

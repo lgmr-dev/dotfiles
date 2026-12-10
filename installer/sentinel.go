@@ -19,36 +19,23 @@ import (
 	"time"
 )
 
-// Sentinel (https://github.com/lgmr-dev/sentinel) installs its own rules and
-// skills. Install and update take the latest Sentinel release: GitHub must
-// report it as published and immutable, and git gives the commit of its tag.
-// Setup fetches that commit with git and runs the installer of that commit.
-// The commit hash is the integrity check: git verifies each fetched object
-// against it, and setup compares each checkout file with it. Check, repair,
-// removal and resume use the commit in the record.
 const (
 	sentinelRepository = "https://github.com/lgmr-dev/sentinel.git"
 	sentinelReleases   = "https://api.github.com/repos/lgmr-dev/sentinel/releases/latest"
 	sentinelResource   = "integration.sentinel-installer"
 )
 
-// sentinelFloorTag and sentinelCommit are the oldest Sentinel release that setup
-// installs and the commit of its tag. The tests install this release.
 const (
 	sentinelFloorTag = "v0.4.0"
 	sentinelCommit   = "c7dde3742b8772997b6746f7190871b410ec84b1"
 )
 
-// sentinelFixedRelease makes the latest release the floor. Only the build tag
-// of the native tests sets it.
 var sentinelFixedRelease = false
 
 var sentinelTag = regexp.MustCompile(`^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
 
-// sentinelRelease is a release tag and the commit of that tag.
 type sentinelRelease struct{ Tag, Commit string }
 
-// sentinelOlder reports whether release tag a is older than b.
 func sentinelOlder(a, b string) bool {
 	x, y := sentinelTag.FindStringSubmatch(a), sentinelTag.FindStringSubmatch(b)
 	for i := 1; i < 4 && x != nil && y != nil; i++ {
@@ -61,24 +48,15 @@ func sentinelOlder(a, b string) bool {
 	return false
 }
 
-// sentinelHosts are the agents that the Sentinel installer supports.
 var sentinelHosts = []string{"codex", "claude", "copilot", "kiro", "opencode"}
 
-// sentinelCLIs are the catalog CLIs that make their agent a host.
 var sentinelCLIs = map[string]string{"codex": "tool.codex", "claude": "tool.claude", "copilot": "tool.copilot", "kiro": "tool.kiro", "opencode": "tool.opencode"}
 
-// SentinelLocations holds the agent folders that the process environment sets.
-// An empty field means the default folder under Home. KiroHome is the raw
-// KIRO_HOME value. Installed names the agents whose command or application
-// DiscoverSentinelAgents found.
 type SentinelLocations struct {
 	CodexHome, ConfigHome, ClaudeConfigDir, KiroHome, CopilotHome string
 	Installed                                                     []string
 }
 
-// kiroHome resolves Kiro's global directory as Kiro documents KIRO_HOME: an
-// absolute path other than a filesystem root, the home directory or one of its
-// ancestors. Kiro ignores any other value and uses ~/.kiro, and so does setup.
 func kiroHome(home, value string) string {
 	fallback := filepath.Join(home, ".kiro")
 	if value == "" || !filepath.IsAbs(value) || strings.ContainsAny(value, "\x00\r\n") {
@@ -94,8 +72,6 @@ func kiroHome(home, value string) string {
 	return value
 }
 
-// DiscoverSentinelAgents reports the agents whose command, or a Kiro macOS
-// application (the IDE or the own bundle of Kiro CLI), exists. It runs nothing.
 func DiscoverSentinelAgents(target Context, home string) []string {
 	found := []string{}
 	for _, agent := range []struct {
@@ -122,9 +98,6 @@ func DiscoverSentinelAgents(target Context, home string) []string {
 	return found
 }
 
-// sentinelHomes holds the five variables that move the agent folders of the
-// Sentinel installer. Setup passes them to the installer unchanged. An empty
-// value means that the variable is not set.
 type sentinelHomes struct {
 	CodexHome   string `json:"CODEX_HOME"`
 	ClaudeHome  string `json:"CLAUDE_CONFIG_DIR"`
@@ -133,10 +106,6 @@ type sentinelHomes struct {
 	KiroHome    string `json:"KIRO_HOME"`
 }
 
-// sentinelRecord is the durable intent and completion of the last Sentinel
-// operation. Apply and Remove write it before they change anything, and
-// Complete after the installer succeeds. Hosts and Homes are the hosts and
-// folders that setup installed for. Check, update and removal use them.
 type sentinelRecord struct {
 	Schema    int           `json:"schema"`
 	Operation string        `json:"operation"`
@@ -148,37 +117,20 @@ type sentinelRecord struct {
 	Complete  bool          `json:"complete"`
 }
 
-// SentinelDriver runs the installer of a Sentinel release. Sentinel decides
-// which files it changes: its managed block in each rules file, the skill
-// folders that hold its .sentinel-owned marker, and the Claude Code output
-// style output-styles/sentinel.md.
 type SentinelDriver struct {
-	Target    Context
-	Home      string
-	Locations SentinelLocations
-	// State is the installer state folder. The driver keeps its checkout and
-	// its record in State/sentinel.
-	State string
-	// Repository, Releases and Floor are the Sentinel source, the latest-release
-	// API and the oldest release that setup installs.
+	Target               Context
+	Home                 string
+	Locations            SentinelLocations
+	State                string
 	Repository, Releases string
 	Floor                sentinelRelease
-	// Latest returns the latest release. Nil asks Releases.
-	Latest func(context.Context) (sentinelRelease, error)
-	// Client sends the Releases requests. Nil uses a new http.Client.
-	Client *http.Client
-	// Token is the GITHUB_TOKEN value, or "". Setup sends it only to
-	// https://api.github.com, and never writes it.
-	Token string
-	// Git is the git executable. Shell is /bin/bash, or Windows PowerShell.
-	Git, Shell string
-	// Run changes the system under the controller mutation guard. Query only
-	// reads, and it returns a nativeCommandError with the exit code.
-	Run, Query func(context.Context, nativeCommand) ([]byte, error)
-	// Selected is the bound resource closure. ForSelection sets it.
-	Selected []string
+	Latest               func(context.Context) (sentinelRelease, error)
+	Client               *http.Client
+	Token                string
+	Git, Shell           string
+	Run, Query           func(context.Context, nativeCommand) ([]byte, error)
+	Selected             []string
 
-	// looked, latest and latestFailure keep the one lookup of a setup run.
 	looked        bool
 	latest        sentinelRelease
 	latestFailure error
@@ -188,7 +140,6 @@ func (d *SentinelDriver) directory() string { return filepath.Join(d.State, "sen
 func (d *SentinelDriver) checkout() string  { return filepath.Join(d.directory(), "checkout") }
 func (d *SentinelDriver) record() string    { return filepath.Join(d.directory(), "record.json") }
 
-// readRecord returns the saved record, or nil when there is none.
 func (d *SentinelDriver) readRecord() (*sentinelRecord, error) {
 	data, err := readDocument(d.record())
 	if errors.Is(err, os.ErrNotExist) {
@@ -213,9 +164,6 @@ func (d *SentinelDriver) readRecord() (*sentinelRecord, error) {
 	return &record, nil
 }
 
-// homes returns the recorded folders while a record exists, so that check,
-// update and removal reach the files that setup wrote. Otherwise it returns
-// the current folders.
 func (d *SentinelDriver) homes(record *sentinelRecord) sentinelHomes {
 	if record != nil {
 		return record.Homes
@@ -223,9 +171,6 @@ func (d *SentinelDriver) homes(record *sentinelRecord) sentinelHomes {
 	return sentinelHomes{d.Locations.CodexHome, d.Locations.ClaudeConfigDir, d.Locations.CopilotHome, d.Locations.ConfigHome, d.Locations.KiroHome}
 }
 
-// hosts returns the agents that Sentinel installs for now. An agent counts when
-// its command or application was found, when its configuration folder exists,
-// or when this selection installs its CLI.
 func (d *SentinelDriver) hosts(homes sentinelHomes) ([]string, error) {
 	folder := func(value string, parts ...string) string {
 		if value != "" {
@@ -257,7 +202,6 @@ func (d *SentinelDriver) hosts(homes sentinelHomes) ([]string, error) {
 	return found, nil
 }
 
-// sentinelUnion merges host lists in the order of sentinelHosts.
 func sentinelUnion(lists ...[]string) []string {
 	result := []string{}
 	for _, host := range sentinelHosts {
@@ -268,9 +212,6 @@ func sentinelUnion(lists ...[]string) []string {
 	return result
 }
 
-// git runs inside directory without system or global Git configuration. Proxy
-// variables such as HTTPS_PROXY stay in effect. A checkout keeps the bytes of
-// the commit: no line-ending conversion and no replacement objects.
 func (d *SentinelDriver) git(directory string, arguments ...string) nativeCommand {
 	values := []string{"-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "credential.helper=", "-c", "init.defaultBranch=main",
 		"-c", "advice.detachedHead=false", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", directory}
@@ -279,9 +220,6 @@ func (d *SentinelDriver) git(directory string, arguments ...string) nativeComman
 		"GIT_DIR=" + filepath.Join(directory, ".git"), "GIT_WORK_TREE=" + directory, "GIT_INDEX_FILE=" + filepath.Join(directory, ".git", "index")}}
 }
 
-// resolve returns the latest release, at most once for each driver, so that
-// approval and apply see the same release. It refuses a release that is older
-// than the floor.
 func (d *SentinelDriver) resolve(ctx context.Context) (sentinelRelease, error) {
 	if !d.looked {
 		d.looked = true
@@ -303,8 +241,6 @@ func (d *SentinelDriver) resolve(ctx context.Context) (sentinelRelease, error) {
 	return d.latest, d.latestFailure
 }
 
-// githubRelease asks GitHub for the latest release, which must be published,
-// immutable and named vX.Y.Z, and then for the commit of its tag.
 func (d *SentinelDriver) githubRelease(ctx context.Context) (sentinelRelease, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
@@ -363,8 +299,6 @@ func (a githubAuthorization) RoundTrip(request *http.Request) (*http.Response, e
 	return a.next.RoundTrip(request)
 }
 
-// installed returns the release in a record. A record from before setup kept
-// the tag names only the commit, and the floor commit is the floor release.
 func (d *SentinelDriver) installed(record *sentinelRecord) sentinelRelease {
 	if record.Tag == "" && record.Commit == d.Floor.Commit {
 		return d.Floor
@@ -372,9 +306,6 @@ func (d *SentinelDriver) installed(record *sentinelRecord) sentinelRelease {
 	return sentinelRelease{record.Tag, record.Commit}
 }
 
-// belowFloor reports a record from an install older than the floor. Its
-// installer does not know the current profiles, so setup neither checks nor
-// removes with it.
 func (d *SentinelDriver) belowFloor(record *sentinelRecord) bool {
 	installed := d.installed(record)
 	return installed.Tag == "" || sentinelOlder(installed.Tag, d.Floor.Tag)
@@ -387,10 +318,6 @@ func sentinelName(release sentinelRelease) string {
 	return "commit " + release.Commit
 }
 
-// target returns the release that install and update fetch, a note, and the
-// reason that blocks an install. Without a record, a failed lookup blocks the
-// install. With a record, a failed lookup, a downgrade or a tag that names
-// another commit keeps the installed release and gives a note.
 func (d *SentinelDriver) target(ctx context.Context, record *sentinelRecord) (sentinelRelease, string, string) {
 	latest, err := d.resolve(ctx)
 	if record == nil {
@@ -420,12 +347,6 @@ func (d *SentinelDriver) target(ctx context.Context, record *sentinelRecord) (se
 	return installed, "Setup could not check for a newer Sentinel release: " + err.Error() + ". It keeps " + sentinelName(installed) + ".", ""
 }
 
-// verify returns the commit of a checkout, or "" when there is none. The local
-// configuration and the index of a checkout can hide a change, so verify does
-// not trust them. Fsck proves each object against its hash. Each file is then
-// hashed as raw bytes, without clean filters, and compared with the tree of
-// the commit. Replacement objects are off. An extra file, a missing file or a
-// file with other content or another executable bit is an error.
 func (d *SentinelDriver) verify(ctx context.Context, run func(context.Context, nativeCommand) ([]byte, error), directory string) (string, error) {
 	info, err := os.Lstat(directory)
 	if errors.Is(err, os.ErrNotExist) {
@@ -519,9 +440,6 @@ func gitCommit(value string) bool {
 	return len(value) == 40 && strings.Trim(value, "0123456789abcdef") == ""
 }
 
-// prepare returns a checkout of commit. It keeps a verified checkout of that
-// commit. Otherwise it fetches only that commit into a new folder, verifies it
-// and replaces the old checkout. It refuses any other commit.
 func (d *SentinelDriver) prepare(ctx context.Context, want string) (_ string, err error) {
 	if commit, err := d.verify(ctx, d.Run, d.checkout()); err == nil && commit == want {
 		return d.checkout(), nil
@@ -563,8 +481,6 @@ func (d *SentinelDriver) prepare(ctx context.Context, want string) (_ string, er
 	return d.checkout(), nil
 }
 
-// installer is the command line of the Sentinel installer in a checkout. Mode
-// is "", "check" or "remove".
 func (d *SentinelDriver) installer(checkout string, hosts []string, homes sentinelHomes, mode string) (nativeCommand, error) {
 	environment := []string{"HOME=" + d.Home, "CODEX_HOME=" + homes.CodexHome, "CLAUDE_CONFIG_DIR=" + homes.ClaudeHome,
 		"COPILOT_HOME=" + homes.CopilotHome, "XDG_CONFIG_HOME=" + homes.ConfigHome, "KIRO_HOME=" + homes.KiroHome}
@@ -586,7 +502,6 @@ func (d *SentinelDriver) installer(checkout string, hosts []string, homes sentin
 	return nativeCommand{Program: d.Shell, Arguments: arguments, Environment: environment}, nil
 }
 
-// querySentinel runs a read-only command and keeps its exit code.
 func querySentinel(ctx context.Context, command nativeCommand) ([]byte, error) {
 	if err := command.validate(); err != nil {
 		return nil, err
@@ -610,13 +525,6 @@ func querySentinel(ctx context.Context, command nativeCommand) ([]byte, error) {
 	return output.data.Bytes(), &nativeCommandError{Message: fmt.Sprintf("%s failed: %v%s", filepath.Base(command.Program), errors.Join(err, ctx.Err()), nativeDiagnostic(output.data.Bytes())), ExitCode: &code}
 }
 
-// Observe reports the installation that the record describes. Present means
-// that a record exists, and CompletedOperation is its finished operation.
-// Desired is the commit that install and update fetch. A newer release, or a
-// failed lookup, is only a note. The check runs only from a checkout that
-// verify proves to be the recorded commit: exit 0 is healthy, exit 1 means
-// that installed files differ, and any other exit is an error. An interrupted
-// operation of this receipt offers a resume.
 func (d *SentinelDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {
 	if r.ID != sentinelResource {
 		return d.observeEarlier(r, receipt)
@@ -662,7 +570,6 @@ func (d *SentinelDriver) Observe(ctx context.Context, r Resource, receipt Receip
 			o.ResourceResume = &ResourceResume{Operation: record.Operation, Token: token}
 			return o, err
 		case record.Action != "remove" && receipt.Ownership != "created":
-			// An abandoned first install never finished: apply installs again.
 			return Observation{Provider: "sentinel", Identity: d.record(), Desired: o.Desired, Scope: "user", ApplyBlocked: o.ApplyBlocked, Notes: o.Notes}, nil
 		}
 		o.Present, o.HealthIssue = true, "an earlier Sentinel "+record.Action+" did not finish; apply runs the Sentinel installer again"
@@ -673,10 +580,6 @@ func (d *SentinelDriver) Observe(ctx context.Context, r Resource, receipt Receip
 		o.HealthIssue = "Sentinel " + sentinelName(d.installed(record)) + " is older than " + d.Floor.Tag + ", the oldest release that setup supports; repair installs " + o.Desired
 		return o, nil
 	}
-	// After a resume or a recovered completion, the controller saves this
-	// observation in the receipt. While the receipt does not prove the finished
-	// operation yet, the observation names the installed commit, so that a later
-	// update still sees a newer release.
 	if receipt.OperationID == record.Operation && receipt.Status != "ready" && receipt.After.CompletedOperation != record.Operation {
 		o.Desired = record.Commit
 	}
@@ -717,9 +620,6 @@ func (d *SentinelDriver) Observe(ctx context.Context, r Resource, receipt Receip
 	return o, fmt.Errorf("Sentinel check failed: %w", err)
 }
 
-// sentinelKiroHome refuses a KIRO_HOME that Kiro ignores. The Sentinel
-// installer gets KIRO_HOME unchanged and writes there, but Kiro then reads
-// ~/.kiro (see kiroHome).
 func sentinelKiroHome(home string, homes sentinelHomes, hosts []string) error {
 	if !slices.Contains(hosts, "kiro") || homes.KiroHome == "" || kiroHome(home, homes.KiroHome) == filepath.Clean(homes.KiroHome) {
 		return nil
@@ -739,7 +639,6 @@ func sentinelHomesText(homes sentinelHomes) string {
 	return strings.Join(values, ", ")
 }
 
-// sentinelFindings keeps the check lines that report a problem.
 func sentinelFindings(output []byte) string {
 	findings := []string{}
 	for _, line := range strings.Split(string(output), "\n") {
@@ -754,14 +653,6 @@ func sentinelFindings(output []byte) string {
 	return "Sentinel check: " + strings.Join(findings, "; ")
 }
 
-// Apply installs a release for the current hosts. Install and update fetch the
-// approved commit, op.Observed.Desired. Repair and resume fetch the recorded
-// commit, except that repair of an install older than the floor fetches the
-// approved commit. Apply saves its intent first, so an interruption at any
-// later step can resume. Then it fetches the commit, hands over the dotfiles
-// 1.0 files and runs the installer. A failed fetch deletes nothing. The result
-// names the installed commit as Desired, so that a later update sees a newer
-// release.
 func (d *SentinelDriver) Apply(ctx context.Context, r Resource, op Operation, receipt Receipt) (Observation, error) {
 	if r.ID != sentinelResource {
 		return Observation{}, fmt.Errorf("%s only hands over earlier files; it cannot be installed", r.Name)
@@ -831,10 +722,6 @@ func (d *SentinelDriver) Apply(ctx context.Context, r Resource, op Operation, re
 	return o, err
 }
 
-// Remove saves its intent, then runs the installer removal from a verified
-// checkout of the recorded commit, or of the floor without a record or for an
-// install older than the floor, for each recorded or current host. It uses the
-// recorded folders. Then it deletes the checkout and the record.
 func (d *SentinelDriver) Remove(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {
 	if r.ID != sentinelResource {
 		return Observation{}, fmt.Errorf("%s has nothing to remove", r.Name)
@@ -878,8 +765,6 @@ func (d *SentinelDriver) Remove(ctx context.Context, r Resource, receipt Receipt
 	return d.Observe(ctx, r, receipt)
 }
 
-// ResumeResource runs the saved operation again. The Sentinel installer is
-// idempotent, so a second run finishes a partial install or removal.
 func (d *SentinelDriver) ResumeResource(ctx context.Context, r Resource, op Operation, receipt Receipt) (Observation, error) {
 	record, err := d.readRecord()
 	if err != nil {
@@ -894,7 +779,6 @@ func (d *SentinelDriver) ResumeResource(ctx context.Context, r Resource, op Oper
 	return d.Apply(ctx, r, Operation{Action: record.Action}, receipt)
 }
 
-// sentinelGit is the git of the tool.git provider on each platform.
 func sentinelGit(platform NativePlatform, archives *ArchiveDriver) (string, error) {
 	switch platform.OS {
 	case "windows":

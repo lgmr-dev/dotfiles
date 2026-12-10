@@ -20,11 +20,6 @@ import (
 
 const nativeWireLimit = 2 << 20
 
-// A native worker holds the provider lock while its child runs, even after the
-// controller dies. It accepts commands only after reporting that it owns the
-// lock. A controller dying during startup therefore cannot leave queued work
-// which later races a new controller. This is a command lifetime guard, not a
-// package journal: provider adapters still prove the actual native transaction.
 type nativeCommand struct {
 	Operation   string   `json:"operation,omitempty"`
 	Program     string   `json:"program"`
@@ -33,8 +28,6 @@ type nativeCommand struct {
 	Input       []byte   `json:"input,omitempty"`
 }
 
-// Stream messages carry live display output before the command's single
-// final reply. They are never saved: Output remains the bounded evidence.
 type nativeReply struct {
 	Ready    bool   `json:"ready,omitempty"`
 	Stream   []byte `json:"stream,omitempty"`
@@ -43,8 +36,6 @@ type nativeReply struct {
 	ExitCode *int   `json:"exit_code,omitempty"`
 }
 
-// Exit codes are data: vendor installers use codes such as 3010 to request a
-// reboot. Adapters must not recover them by parsing platform-dependent prose.
 type nativeCommandError struct {
 	Message  string
 	ExitCode *int
@@ -64,7 +55,6 @@ func commandExitCode(err error) (int, bool) {
 	return 0, false
 }
 
-// The message already ends with the output's diagnostic tail.
 func (reply nativeReply) failure() error {
 	return &nativeCommandError{Message: fmt.Sprintf("native command failed: %s%s", reply.Error, nativeDiagnostic(reply.Output)), ExitCode: reply.ExitCode}
 }
@@ -97,11 +87,6 @@ func (command nativeCommand) validate() error {
 	return nil
 }
 
-// The worker forwards live output while its child runs. A controller that has
-// gone away must not stop the child or the worker before the durable result is
-// saved, so a failed display write disables streaming instead of failing the
-// child's pipe. The final reply to that controller then fails and ends the
-// worker after the command, which is how controller loss is reported.
 type nativeStream struct {
 	encoder *json.Encoder
 	failed  bool
@@ -116,8 +101,6 @@ func (stream *nativeStream) Write(data []byte) (int, error) {
 	return len(data), nil
 }
 
-// Drain excessive output instead of closing a pipe and accidentally terminating
-// a mutating command. Report the exceeded bound after the actual child exits.
 type nativeOutput struct {
 	data     bytes.Buffer
 	exceeded bool
@@ -134,19 +117,15 @@ func (output *nativeOutput) Write(data []byte) (int, error) {
 	return n, err
 }
 
-// RunNativeWorker is the private entrypoint of the same installed executable.
-// It never elevates itself; adapters supply their reviewed native command.
-// Do not bind this lifetime to the controller's cancellation context or kill it
-// on EOF: a privileged child may survive that kill and still mutate the host.
+func surviveClosedOutputPipe() {
+	signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE)
+}
+
 func RunNativeWorker(directory string, input io.Reader, output io.Writer) (result error) {
 	if !filepath.IsAbs(directory) || filepath.Clean(directory) != directory {
 		return errors.New("native worker requires an absolute state directory")
 	}
-	// Without a handler, Go terminates on a write to a closed stdout pipe.
-	// Streaming writes happen while a child runs, so the worker must survive
-	// them and keep its lock until that child exits. Handled signals return to
-	// their default disposition in executed children.
-	signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE)
+	surviveClosedOutputPipe()
 	release, err := Lock(directory)
 	if err != nil {
 		return err
@@ -177,11 +156,6 @@ func RunNativeWorker(directory string, input io.Reader, output io.Writer) (resul
 	return scanner.Err()
 }
 
-// Persist intent before starting a mutating command, and its result before
-// replying. Controller death cannot lose Homebrew's operation marker. An
-// unfinished intent is uncertain, never permission to run the command twice.
-// Only the digest of arguments/environment is retained, not their raw values.
-// A nil stream disables live output.
 func executeNativeCommand(directory string, request nativeCommand, stream io.Writer) (nativeReply, error) {
 	var reply nativeReply
 	var record nativeCommandRecord
@@ -224,12 +198,11 @@ func executeNativeCommand(directory string, request nativeCommand, stream io.Wri
 	command.Env = append(os.Environ(), request.Environment...)
 	command.Stdin = bytes.NewReader(request.Input)
 	var captured nativeOutput
-	// One writer value for both streams: os/exec then serializes its writes.
-	var combined io.Writer = &captured
+	var serializedOutput io.Writer = &captured
 	if stream != nil {
-		combined = io.MultiWriter(&captured, stream)
+		serializedOutput = io.MultiWriter(&captured, stream)
 	}
-	command.Stdout, command.Stderr = combined, combined
+	command.Stdout, command.Stderr = serializedOutput, serializedOutput
 	err := command.Run()
 	if command.ProcessState != nil {
 		code := command.ProcessState.ExitCode()
@@ -260,9 +233,6 @@ type nativeWorkerClient struct {
 	closed  bool
 }
 
-// The caller holds the engine lock throughout this session. No request is sent
-// before the ready response. Once a command starts, wait for its actual result
-// even if the caller cancels; killing its supervisor cannot prove quiescence.
 func startNativeWorker(ctx context.Context, executable string, arguments, environment []string, diagnostics io.Writer) (*nativeWorkerClient, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -337,7 +307,7 @@ func (client *nativeWorkerClient) run(ctx context.Context, request nativeCommand
 			return nil, errors.New("native worker mixed live output with its result")
 		}
 		if display != nil {
-			_, _ = display.Write(reply.Stream) // Display only; see Progress.
+			_, _ = display.Write(reply.Stream)
 		}
 	}
 	if reply.Error != "" {
@@ -349,8 +319,6 @@ func (client *nativeWorkerClient) run(ctx context.Context, request nativeCommand
 	return reply.Output, nil
 }
 
-// Provider output is already bounded in durable evidence. Show a short tail in
-// the actionable error too, without allowing native terminal control sequences.
 func nativeDiagnostic(output []byte) string {
 	prefix := "\n"
 	if len(output) > 8192 {

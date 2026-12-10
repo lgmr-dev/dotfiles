@@ -80,8 +80,6 @@ func TestNvimUnreadableEvidenceStaysLocalAndPreserved(t *testing.T) {
 			check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
 			wantStatus := "needs-action"
 			if strings.HasPrefix(scenario, "abandoned") {
-				// A failed first install never changed the recorded empty
-				// selection. Check preserves that selection and discloses history.
 				wantStatus = "ready"
 			}
 			if err != nil || check.Status != wantStatus {

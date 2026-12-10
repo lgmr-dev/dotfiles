@@ -236,8 +236,6 @@ func TestRemovingEitherAgentPreservesTheSelectedAgentAndGit(t *testing.T) {
 }
 
 func TestT3LinuxRequiresObservedGlibc(t *testing.T) {
-	// Distribution identity alone must not authorize a glibc-only payload when
-	// runtime discovery is absent or reports another libc.
 	for _, arch := range []string{"amd64", "arm64"} {
 		for _, libc := range []string{"", "musl", "glibc"} {
 			pins, err := DefaultArchivePins(NativePlatform{Context: Context{OS: "linux", Arch: arch}, Libc: libc})

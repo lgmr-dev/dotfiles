@@ -15,8 +15,6 @@ func TestAppleCLTPreservationHashesLargeRepresentativeFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The hosted Apple compiler exceeds the old 256 MiB fixture limit. A
-	// private sparse file reproduces the boundary without touching real tools.
 	if err := errors.Join(file.Truncate((256<<20)+1), file.Close()); err != nil {
 		t.Fatal(err)
 	}

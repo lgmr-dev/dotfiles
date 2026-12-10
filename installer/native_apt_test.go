@@ -15,9 +15,6 @@ import (
 	"time"
 )
 
-// This contract test intentionally mutates the disposable runner's package
-// database. It never runs as part of ordinary local make ci. Packages contain
-// only uniquely named fixture data and have no maintainer scripts or triggers.
 func TestNativeAPTTransactionAttributionAndRemovalBoundary(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" || runtime.GOOS != "linux" {
 		t.Skip("requires an explicitly opted-in disposable Linux package host")
@@ -92,8 +89,6 @@ func TestNativeAPTTransactionAttributionAndRemovalBoundary(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(repository, "Packages"), index.Bytes(), 0644); err != nil {
 		t.Fatal(err)
 	}
-	// This trusted file repository contains only fixture bytes created above.
-	// It is scoped to these invocations, never added to the host sources list.
 	sources := filepath.Join(root, "sources.list")
 	if err := os.WriteFile(sources, []byte("deb [trusted=yes] file:"+repository+" ./\n"), 0644); err != nil {
 		t.Fatal(err)
@@ -140,8 +135,6 @@ func TestNativeAPTTransactionAttributionAndRemovalBoundary(t *testing.T) {
 	if again := install("no-op-operation", names[0]); strings.Contains(again, "Install:") {
 		t.Fatal("already installed package has new installation authority", again)
 	}
-	// A consumer appearing after an earlier removal preview must be protected
-	// by the actual removal command, not just an earlier solver/dry-run result.
 	install("outside-operation", names[2])
 	nativeRun := func(ctx context.Context, privileged bool, program string, input []byte, args ...string) ([]byte, error) {
 		if privileged {

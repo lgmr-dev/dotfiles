@@ -1,5 +1,3 @@
-"""Run POSIX boundary fixtures in the host's actual Bash, including Git Bash."""
-
 import os
 from pathlib import Path
 import shutil
@@ -7,13 +5,11 @@ import shutil
 
 def bash():
     if os.name == "nt":
-        # Windows' system bash.exe is a WSL launcher, not the Git Bash runtime
-        # used by hosted shell steps. Never start a guest to run these fixtures.
         git = shutil.which("git")
         if git:
-            candidate = Path(git).resolve().parents[1] / "bin/bash.exe"
-            if candidate.is_file():
-                return str(candidate)
+            git_bash = Path(git).resolve().parents[1] / "bin/bash.exe"
+            if git_bash.is_file():
+                return str(git_bash)
         raise RuntimeError("POSIX boundary fixtures on Windows require Git Bash")
     found = shutil.which("bash")
     if not found:

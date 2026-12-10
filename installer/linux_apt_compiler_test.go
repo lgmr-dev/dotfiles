@@ -34,8 +34,6 @@ func TestLinuxAPTCompilerAndMakeLifecycleInEitherNativeInstallOrder(t *testing.T
 				}
 			}
 			dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
-			// Removing explicit Make releases its root, but native
-			// build-essential still needs the physical package.
 			dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"image-only"}, RemoveShared: []string{"tool.make"}})
 			ledger, err := f.driver.ledger()
 			if err != nil || ledger.Roots["tool.make"].Name != "" || ledger.Pool["make:amd64"].Name == "" {

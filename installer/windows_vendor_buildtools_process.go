@@ -1,8 +1,5 @@
 package installer
 
-// vswhere's documented -include packages supplies the instance's full package
-// inventory. An unsupported or damaged locator fails closed; no registry guess
-// can authorize changing a pre-existing Visual Studio installation.
 const windowsBuildToolsPackagePrelude = `
 function Get-BuildToolsPackageKey($Package) {
 	ConvertTo-Json -InputObject @([string]$Package.id,[string]$Package.version,[string]$Package.chip,[string]$Package.language,[string]$Package.branch,[string]$Package.type,[bool]$Package.extension) -Compress
@@ -177,8 +174,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Visual Studio SDK environment resolution faile
 $output -join [Environment]::NewLine
 `
 
-// Runs in the developer-command environment. It reads only this allowlist;
-// personal environment variables and unrelated PATH entries are never emitted.
 const windowsBuildToolsEnvironmentProbe = `
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)

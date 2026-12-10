@@ -9,8 +9,6 @@ import (
 	"strings"
 )
 
-// This temporary failure-only fixture diagnosis never runs Node/npm and never
-// changes an installed generation. Reconstruct only a proved payload mismatch.
 func nativeNodeArchiveDiagnostic(ctx context.Context, d *ArchiveDriver, reference string) (string, error) {
 	const id = "tool.node"
 	var output strings.Builder
@@ -46,8 +44,6 @@ func nativeNodeArchiveDiagnostic(ctx context.Context, d *ArchiveDriver, referenc
 	if pin.PythonStdlib != "" || len(pin.RustComponents) != 0 || pin.Latex2text != nil || pin.Yamllint != nil || pin.PortableGit || pin.GhosttyLibraries {
 		return output.String(), errors.New("Node diagnostic requires its plain pinned archive recipe")
 	}
-	// macOS temporary paths may use /var while symlink resolution uses
-	// /private/var. Compare archive links within the same physical parent.
 	parent, err := resolveConfigPath(filepath.Dir(reference))
 	if err != nil {
 		return output.String(), err
@@ -92,7 +88,6 @@ func nativeNodeEntryDiff(expected, actual []configEntry) string {
 		if count > 40 {
 			continue
 		}
-		// File Content is already a SHA-256; link targets and names are clipped.
 		clip := func(s string) string {
 			if len(s) > 256 {
 				return s[:256] + "[truncated]"

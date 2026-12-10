@@ -14,9 +14,6 @@ import (
 	"time"
 )
 
-// This real X client is fixture-only, enabled solely in a disposable Xvfb
-// session. Python's standard ctypes calls the existing libX11 runtime; neither
-// the installer nor its acceptance probe gains another runtime dependency.
 const desktopXClient = `import ctypes as c, os, sys
 x=c.CDLL('libX11.so.6')
 x.XOpenDisplay.restype=c.c_void_p
@@ -101,8 +98,6 @@ func TestNativeDesktopXWindowBoundary(t *testing.T) {
 	change("unmap")
 	check([]int{command.Process.Pid}, false)
 	change("map")
-	// Destroy the actual server window after the successful tree reply but before
-	// the actual xprop request: the native BadWindow must be proved absent.
 	destroyed := false
 	query := func(ctx context.Context, program string, args ...string) ([]byte, []byte, error) {
 		if program == "/usr/bin/xprop" && len(args) > 1 && args[1] == window && !destroyed {

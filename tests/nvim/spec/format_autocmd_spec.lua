@@ -1,5 +1,3 @@
--- Regression guard: there must be EXACTLY ONE format-on-save handler.
-
 local function read(path)
   local fh = assert(io.open(path, "r"))
   local s = fh:read("*a")

@@ -10,9 +10,6 @@ import (
 	"strings"
 )
 
-// PreviewGuard holds both the existing engine lock and provider observation
-// guards without creating files. A provider that already locks observation
-// supplies this hook to keep the whole preview coherent without double locking.
 type PreviewGuard interface {
 	AcquirePreview(context.Context) (func() error, error)
 }
@@ -31,8 +28,6 @@ func (c Controller) validate() error {
 	return c.Catalog.Validate()
 }
 
-// Preview preserves the requested operation mode: an update preview authorizes
-// that update, not a different apply request. It never initializes the ledger.
 func (c Controller) Preview(ctx context.Context, request Request) (plan Plan, resultErr error) {
 	if err := c.validate(); err != nil {
 		return plan, err
@@ -56,9 +51,6 @@ func (c Controller) Preview(ctx context.Context, request Request) (plan Plan, re
 	return PlanChanges(c.Catalog, c.Context, state, request, observed, c.Source)
 }
 
-// Dispatch is also the machine boundary: without expected_plan it only
-// previews; with it the engine independently verifies that exact approval.
-// No default selection or environment variable can turn a preview into apply.
 func (c Controller) Dispatch(ctx context.Context, request Request) (Result, error) {
 	if err := c.validate(); err != nil {
 		return Result{Status: "failed"}, err
@@ -78,12 +70,8 @@ func (c Controller) Dispatch(ctx context.Context, request Request) (Result, erro
 
 var ErrCancelled = errors.New("installer interaction cancelled")
 
-// ErrBack leaves the current screen for the main menu. It wraps ErrCancelled,
-// so flows without a menu treat going back as cancellation.
 var ErrBack = fmt.Errorf("%w: back to the main menu", ErrCancelled)
 
-// ReportedError marks a failure the interaction already showed with its
-// result, so an entrypoint can fail without printing it a second time.
 type ReportedError struct{ Err error }
 
 func (e *ReportedError) Error() string { return e.Err.Error() }
@@ -91,9 +79,6 @@ func (e *ReportedError) Unwrap() error { return e.Err }
 
 type Choice struct{ ID, Label, Detail, Category string }
 
-// ToolMenu is the tool selection screen. Initial holds the draft or recorded
-// selection, Installed the recorded one; Status may become ready while the
-// screen is open and is read only on the calling goroutine.
 type ToolMenu struct {
 	Title     string
 	Choices   []Choice
@@ -102,12 +87,6 @@ type ToolMenu struct {
 	Status    func() ToolStatus
 }
 
-// Interaction is an input/output boundary only. Every method must restore
-// terminal input before returning. Review shows a proposal and calls revise,
-// when it is not nil, after each change to the proposal's choices. BeginApply
-// releases the screen before approved changes run, particularly before
-// elevation or provider prompts, and returns the context that carries their
-// progress display.
 type Interaction interface {
 	Choose(context.Context, string, []Choice, []string, bool) ([]string, error)
 	ChooseTools(context.Context, ToolMenu) ([]string, error)
@@ -116,9 +95,6 @@ type Interaction interface {
 	Report(Result) error
 }
 
-// Run completes one explicitly selected lifecycle operation. Retrying exact
-// provider publication can require a second review of remaining work; it never
-// automatically accepts a new plan on behalf of the user.
 func (c Controller) Run(ctx context.Context, ui Interaction) (result Result, resultErr error) {
 	result.Status = "cancelled"
 	defer func() {
@@ -140,9 +116,6 @@ func (c Controller) Run(ctx context.Context, ui Interaction) (result Result, res
 	if err != nil {
 		return result, err
 	}
-	// Choose tools also repairs failed checks and removes unchecked tools;
-	// Update additionally applies this checkout's reviewed versions and the
-	// latest Sentinel release.
 	actions := []Choice{
 		{ID: "apply", Label: "Choose tools", Detail: "Install, remove or repair tools; required dependencies are included automatically."},
 		{ID: "update", Label: "Update tools", Detail: "Apply this checkout's reviewed versions and the latest Sentinel release, and repair failed checks; your selection stays the same."},
@@ -170,7 +143,7 @@ func (c Controller) Run(ctx context.Context, ui Interaction) (result Result, res
 			}
 		}
 	} else if state.Source != "" && state.Source != c.Source || slices.ContainsFunc(slices.Collect(maps.Values(state.Receipts)), func(r Receipt) bool { return r.Status == "needs-action" || r.Status == "failed" }) {
-		initial = []string{"update"} // The checkout changed or recorded work needs repair.
+		initial = []string{"update"}
 	}
 	actions = append(actions, Choice{ID: "exit", Label: "Exit"})
 	session := newMenuSession(c, state)
@@ -178,8 +151,6 @@ func (c Controller) Run(ctx context.Context, ui Interaction) (result Result, res
 	if state.Schema != 0 && state.Transaction == nil && len(state.Selected)+len(state.Keep) != 0 {
 		session.inspectInBackground(ctx, Request{Schema: 1, Mode: "apply", Selected: state.Selected})
 	}
-	// Going back from any later screen returns to this menu, keeping the tool
-	// choices made so far. A first run opens tool selection directly.
 	menu := state.Schema != 0
 	for {
 		mode := "apply"
@@ -201,7 +172,6 @@ func (c Controller) Run(ctx context.Context, ui Interaction) (result Result, res
 			return result, nil
 		}
 		result, resultErr = c.runMode(ctx, ui, session, mode)
-		// A completed check returns to the menu; it changed nothing.
 		if !errors.Is(resultErr, ErrBack) && (mode != "check" || resultErr != nil) {
 			return result, resultErr
 		}
@@ -273,7 +243,6 @@ func (c Controller) runMode(ctx context.Context, ui Interaction, session *menuSe
 			return result, err
 		}
 		current.ExpectedPlan = proposal.Plan.ID
-		// The apply takes the same non-blocking locks as an inspection.
 		session.close()
 		applying, err := ui.BeginApply(ctx)
 		if err != nil {
@@ -281,8 +250,6 @@ func (c Controller) runMode(ctx context.Context, ui Interaction, session *menuSe
 		}
 		result, err = c.Dispatch(applying, current)
 		if errors.Is(err, ErrPlanChanged) {
-			// Nothing was changed. Show the fresh plan instead of failing;
-			// approval still requires the user to accept it.
 			if err := session.refresh(); err != nil {
 				return result, err
 			}

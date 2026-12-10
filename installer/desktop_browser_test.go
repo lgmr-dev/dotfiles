@@ -58,9 +58,6 @@ func TestZenDesktopLauncherPassesURLsWithoutConvertingToFiles(t *testing.T) {
 	t.Fatal("desktop consumer did not execute the published browser command")
 }
 
-// Linux Obsidian's portable build starts without Chromium's sandbox, which
-// needs user namespaces that Ubuntu restricts, and still receives its
-// obsidian:// links, through a private path with desktop-entry specials.
 func TestObsidianDesktopLauncherDisablesChromiumSandboxAndForwardsLinks(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("native Linux desktop entry consumer")
@@ -74,8 +71,6 @@ func TestObsidianDesktopLauncherDisablesChromiumSandboxAndForwardsLinks(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	// GLib checks that the program exists using the Exec value before it expands
-	// %%, so GIO cannot start a program whose path contains a literal percent.
 	packages := filepath.Join(root, "quotes\" back\\ dollar$ tick` space")
 	d := DesktopDriver{Target: linux, Folders: ConfigFolders{Home: root}, Archives: &ArchiveDriver{Directory: packages, Pins: pins}}
 	p, err := d.recipe("desktop.obsidian")
@@ -86,8 +81,6 @@ func TestObsidianDesktopLauncherDisablesChromiumSandboxAndForwardsLinks(t *testi
 		!strings.Contains(p.Contents, "\nStartupWMClass=md.obsidian.Obsidian\n") || !strings.Contains(p.Contents, "\nMimeType=x-scheme-handler/obsidian;\n") {
 		t.Fatalf("unexpected Obsidian launcher %+v\n%s", p, p.Contents)
 	}
-	// Replace only the vendor executable with a harmless argument recorder and
-	// consume the actual generated Exec line through GIO.
 	if err := os.MkdirAll(filepath.Dir(p.Command), 0700); err != nil {
 		t.Fatal(err)
 	}

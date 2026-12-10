@@ -9,8 +9,6 @@ import (
 	"testing"
 )
 
-// Stop after real metadata-preserving publication, then recreate each durable
-// boundary. These are the same filesystem states reached by process interruption.
 func interruptedWindowsTerminal(t *testing.T, action, cut string) (Controller, *ProfileDriver, profileJournal, []byte) {
 	t.Helper()
 	c, d, path := windowsTerminalController(t)
@@ -86,8 +84,6 @@ func TestWindowsTerminalInterruptedPublicationCanResumeOrRestoreWithoutCurrentRe
 			t.Run(action+"/"+cut+"/"+direction, func(t *testing.T) {
 				c, d, j, original := interruptedWindowsTerminal(t, action, cut)
 				if direction == "restore" {
-					// Recovery is driven by the saved operation, even after a later
-					// installer no longer configures this integration.
 					d.Targets, d.JSONFields = nil, nil
 					c.Catalog = &Catalog{Schema: 1}
 					c.Driver = &NativeDriver{Catalog: c.Catalog, Profiles: d, StatePath: c.StatePath}

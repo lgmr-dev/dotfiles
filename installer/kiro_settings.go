@@ -9,11 +9,6 @@ import (
 
 const kiroSettingsResource = "integration.kiro"
 
-// Kiro CLI replaces itself in the background on macOS and Linux. Its only
-// documented switch there is app.disableAutoupdates in cli.json (the
-// KIRO_NO_AUTO_UPDATE variable is Windows-only), so the reviewed pin owns
-// exactly that field, as VS Code owns update.mode. Every other setting stays
-// personal. Kiro CLI is not offered on Windows.
 func configureKiroSettings(d *ProfileDriver, target Context, folders ConfigFolders, locations SentinelLocations) {
 	if target.OS == "windows" {
 		return
@@ -25,8 +20,6 @@ func configureKiroSettings(d *ProfileDriver, target Context, folders ConfigFolde
 	d.Targets[kiroSettingsResource] = []ProfileTarget{{Path: filepath.Join(kiroHome(folders.Home, locations.KiroHome), "settings", "cli.json"), Script: `{"app.disableAutoupdates":true}`}}
 }
 
-// Saved ownership keeps its approved settings file. A different KIRO_HOME
-// later is refused for this resource only, never retargeted or abandoned.
 func retainKiroSettingsTarget(d *ProfileDriver, state State) error {
 	receipt := state.Receipts[kiroSettingsResource]
 	if receipt.Recovery == "" || receipt.Ownership == "reused" || len(d.Targets[kiroSettingsResource]) != 1 {

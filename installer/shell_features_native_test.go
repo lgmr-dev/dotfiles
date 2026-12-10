@@ -18,9 +18,6 @@ func TestNativeArchiveSelectedShellFeaturesLifecycle(t *testing.T) {
 	t.Run("native-default-shell", selectedShellLifecycle)
 }
 
-// Cross-OS PowerShell syntax and process behavior use the generated active
-// shell fixtures in Profile.Tests.ps1. Native package lifecycles keep native OS
-// identity and providers; a Linux process cannot observe Windows VC++ runtime.
 func selectedShellLifecycle(t *testing.T) {
 	powershell := runtime.GOOS == "windows"
 
@@ -69,8 +66,6 @@ func selectedShellLifecycle(t *testing.T) {
 		defer cancel()
 		var cmd *exec.Cmd
 		if powershell {
-			// This subprocess tests real loaded functions with an explicit
-			// invocation fixture. Native terminal interaction is a separate gate.
 			profile := filepath.Join(folders.Documents, "PowerShell", "profile.ps1")
 			command, err := d.Archives.CommandPath("tool.starship", "starship")
 			if err != nil {
@@ -139,8 +134,6 @@ func selectedShellLifecycle(t *testing.T) {
 	}
 	removed := dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
 	if powershell {
-		// A shared runtime and its shell prerequisite remain until the user
-		// explicitly authorizes removal of that exact owned runtime.
 		for _, id := range []string{"tool.powershell", "integration.shells"} {
 			op := operation(t, removed.Plan, id)
 			if op.Action != "retain" || op.Ownership != "created" || !op.Observed.Present {

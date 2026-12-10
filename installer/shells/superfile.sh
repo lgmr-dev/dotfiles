@@ -1,6 +1,3 @@
-# ---- superfile: Shift+Q quits into the folder you browsed --------------------
-# superfile writes "cd '<folder>'" with POSIX quote escaping. Parse only that
-# form and change to the folder as a literal path; never source the file.
 spf() {
     local spf_last spf_folder spf_status
     spf_last=$(command spf path-list --lastdir-file) || return

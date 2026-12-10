@@ -9,9 +9,6 @@ import (
 	"strings"
 )
 
-// configureWindowsTerminal binds only the pinned unpackaged stable instance.
-// It is pure with respect to installed settings; the ordinary ProfileDriver
-// approval/adoption and durable publication lifecycle governs all writes.
 func configureWindowsTerminal(d *ProfileDriver, target Context, folders ConfigFolders, repository, pwsh string) error {
 	if target.OS != "windows" {
 		return nil
@@ -108,8 +105,6 @@ func replaceWindowsTerminal(data, replacement []byte, fields []string) ([]byte, 
 	if err != nil {
 		return nil, nil, err
 	}
-	// Saved journal/baseline projections are already validated; this branch
-	// supports the existing publisher's block-only integrity checks.
 	if len(data) > 0 {
 		properties, err := windowsTerminalProperties(data)
 		if err != nil {
@@ -217,8 +212,6 @@ func replaceWindowsTerminal(data, replacement []byte, fields []string) ([]byte, 
 			return nil, nil, errors.New("Windows Terminal defaultProfile must be a string")
 		}
 	}
-	// Personal nonempty preferences remain independent, including during update.
-	// Removal cannot leave our GUID as default after deleting that profile.
 	var prior string
 	if len(want.Default) > 0 {
 		value, err := windowsTerminalValue(want.Default)

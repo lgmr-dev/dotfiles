@@ -19,9 +19,6 @@ function M.prepare(opts)
   local safe_lsp = opts.lsp:gsub("[^%w_.-]", "-")
   local project_root = vim.fs.joinpath(opts.root, string.format("%03d-%s", opts.index, safe_lsp))
   checked_mkdir(project_root)
-  -- Every attach probe gets its own project boundary. An empty .git directory
-  -- is sufficient for Neovim's root-marker discovery and keeps language
-  -- servers from scanning the repository-wide fixture tree.
   checked_mkdir(vim.fs.joinpath(project_root, ".git"))
 
   local source = vim.fs.joinpath(opts.fixtures, opts.fixture)

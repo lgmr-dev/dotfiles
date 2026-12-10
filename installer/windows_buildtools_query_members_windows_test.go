@@ -15,8 +15,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Exercise successful short PID lists during real natural exits. The syscall
-// boundary stays native; no process creation is allowed after the baseline.
 func TestWindowsBuildToolsQueryCompletesNativeExitSnapshots(t *testing.T) {
 	program, err := os.Executable()
 	if err != nil {

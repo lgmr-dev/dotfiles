@@ -30,7 +30,6 @@ func configInspectionFixture(t *testing.T) (*Catalog, ConfigManifest, ConfigFold
 
 func TestConfigurationInspectionSeparatesSourceDriftFromOwnedTargetBytes(t *testing.T) {
 	c, m, folders, repository := configInspectionFixture(t)
-	// Windows copy policy is evaluated using actual files on every test host.
 	target := Context{OS: "windows", Arch: "amd64"}
 	states, absent, err := inspectConfiguration(c, m, target, folders, repository, "config.test")
 	if err != nil || absent.Present || absent.Healthy || absent.Adoptable {

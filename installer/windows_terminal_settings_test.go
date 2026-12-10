@@ -405,7 +405,6 @@ func TestWindowsTerminalLaterManagedDefaultSurvivesWhileProfileRemains(t *testin
 				if err != nil {
 					t.Fatal(err)
 				}
-				// icon is outside managed fields and therefore retains this entry.
 				entry, err = windowsTerminalSet(entry, "icon", []byte(`"personal.ico"`))
 				if err != nil {
 					t.Fatal(err)

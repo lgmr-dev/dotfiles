@@ -12,8 +12,6 @@ import (
 	"time"
 )
 
-// All downloads, venvs, commands and cleanup stay in the private test home.
-// This opt-in never invokes a native package manager or system/user pip.
 func TestNativeYamllintPreparationLifecycleAndStablePython(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_LANGUAGE_PREPARATION") != "1" {
 		t.Skip("set DOTFILES_TEST_LANGUAGE_PREPARATION=1 for private pinned Python tools")

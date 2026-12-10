@@ -31,7 +31,6 @@ func TestXZArchiveRetainsTarSafetyAndDecoderIntegrity(t *testing.T) {
 			t.Fatal("XZ bypassed checked tar extraction", name, err)
 		}
 		if name == "tool" {
-			// Keep the outer SHA valid while damaging the decoder's own trailer.
 			encoded[len(encoded)-3] ^= 0xff
 			pin, client, _ = archivePinFor(t, encoded, "tar.xz")
 			if err := downloadArchive(context.Background(), client, pin, filepath.Join(t.TempDir(), "payload")); err == nil {

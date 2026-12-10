@@ -4,7 +4,7 @@ describe("vim-options", function()
     assert.is_not_nil(lc.tab)
     assert.is_not_nil(lc.trail)
     assert.is_not_nil(lc.nbsp)
-    assert.is_nil(lc.space) -- regression guard
+    assert.is_nil(lc.space)
   end)
 
   it(":EditQuery is removed (it clashed with :E -> :Explore)", function()

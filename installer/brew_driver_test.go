@@ -92,8 +92,6 @@ func TestBrewFormulaSchema3CompletionRemainsReadable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Recreate the historical persisted shape, including its original command
-	// hash. Loading it must not silently add the new output control.
 	intent.Schema = 3
 	intent.Commands[0].Environment = slices.DeleteFunc(command.Environment, func(v string) bool { return v == "HOMEBREW_NO_EMOJI=" })
 	hash, err := digest(intent.Commands[0])

@@ -7,8 +7,6 @@ import (
 	"runtime"
 )
 
-// Failure cleanup is limited to the inode created by this copy. Never remove a
-// pre-existing or replaced target, even inside the adjacent private workspace.
 func removeFailedProfileCopy(path string, created os.FileInfo) error {
 	current, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {

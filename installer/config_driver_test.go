@@ -79,8 +79,6 @@ func TestNativeConfigurationInstallUpdateRemoveReinstall(t *testing.T) {
 	}
 }
 
-// A copied configuration's missing parent folders are restored to absent on
-// removal; a folder a person used afterwards stays with its contents.
 func TestNativeConfigurationRemovalRestoresCreatedFolders(t *testing.T) {
 	for _, personal := range []bool{false, true} {
 		c, d, destination := nativeConfigFixture(t, "copy")
@@ -247,10 +245,6 @@ func TestConfigExclusiveMoveNeverReplacesAnUnexpectedTarget(t *testing.T) {
 	}
 }
 
-// These are persisted crash shapes produced at native rename boundaries. Normal
-// publication creates the payload and original backup; the fixture rewinds only
-// publication position, using real native moves rather than mocking internals.
-// Controller retry/approval semantics are exercised in resource_resume_test.go.
 func configInterruptedFixture(t *testing.T, cut string) (*ConfigDriver, Resource, Receipt, configJournal) {
 	return configInterruptedFixtureMode(t, cut, "copy")
 }

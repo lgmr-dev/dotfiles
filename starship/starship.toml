@@ -1,13 +1,8 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Performance: command timeout, no leading blank line. Raised from starship's
-# 500ms default to 2000ms so git modules are not killed mid-run in large / Git
-# LFS repos -- starship killing git mid-filter-handshake surfaces to the terminal
-# as "writing filter-process initialization failed: ... pipe is being closed".
 command_timeout = 2000
 add_newline = false
 
-# Modules not listed in format do not render; explicit disables are unnecessary.
 format = """
 $username\
 $directory\
@@ -38,10 +33,6 @@ iris = '#c4a7e7'
 [directory]
 format = "[$path]($style) "
 style = "fg:pine"
-# Show the FULL current path. truncation_length = 0 disables the "keep only the
-# last N folders" limit; truncate_to_repo = false stops collapsing the path to
-# the git-repo root. Home still contracts to ~ (home_symbol). To shorten again,
-# raise truncation_length (e.g. 3) and/or set truncate_to_repo = true.
 truncation_length = 0
 truncate_to_repo = false
 truncation_symbol = "…/"
@@ -88,8 +79,6 @@ format = "[󰧱 $user]($style) "
 show_always = true
 style_root = "fg:iris"
 style_user = "fg:iris"
-
-# === Active language modules (only languages the user actually works in) ===
 
 [c]
 style = "fg:pine"

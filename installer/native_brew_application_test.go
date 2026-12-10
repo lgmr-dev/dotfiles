@@ -53,7 +53,6 @@ func TestNativeBrewAppSignaturePreservesFinderMetadataAndRejectsTampering(t *tes
 			}
 			switch kind {
 			case "finder-metadata":
-				// The actual notarized Zen DMG carries these Finder coordinates.
 				if out, err := exec.Command("/usr/bin/xattr", "-wx", "com.apple.FinderInfo", "000000000000000000000000ffffffff00000000000000000000000000000000", program).CombinedOutput(); err != nil {
 					t.Fatal(string(out), err)
 				}
@@ -80,8 +79,6 @@ func TestNativeBrewAppSignaturePreservesFinderMetadataAndRejectsTampering(t *tes
 			}
 			d := BrewDriver{Query: (HomebrewLocation{}).query}
 			s := brewCaskSpec{Requirement: `identifier "org.dotfiles.signature-fixture"`}
-			// The documented option must differ only for harmless sideband data:
-			// every tamper case remains rejected by both strict policies.
 			if out, err := exec.Command("/usr/bin/codesign", "--verify", "--deep", "--strict", "-R", "="+s.Requirement, app).CombinedOutput(); err == nil {
 				t.Fatal("all-strict unexpectedly accepted the adversarial fixture", string(out))
 			}
@@ -93,8 +90,6 @@ func TestNativeBrewAppSignaturePreservesFinderMetadataAndRejectsTampering(t *tes
 	}
 }
 
-// Uses a disposable, locally signed app and real Homebrew. No application is
-// launched, and no Gatekeeper/quarantine exception is used for the fixture.
 func TestNativeBrewCaskBadgeSignatureAndNoBinaries(t *testing.T) {
 	f := newNativeBrewFixture(t)
 	name := f.prefix + "-application"
@@ -150,8 +145,6 @@ end
 		t.Fatal(err)
 	}
 	locked := filepath.Join(f.root, "unwritable-appdir")
-	// Otherwise a lack of credentials could explain the refusal independently
-	// of the command's explicit HOMEBREW_NO_SUDO control.
 	if output, err := exec.CommandContext(f.ctx, "/usr/bin/sudo", "-n", "/usr/bin/true").CombinedOutput(); err != nil {
 		t.Fatal("native no-sudo fixture requires usable administrator credentials", string(output), err)
 	}
@@ -240,7 +233,6 @@ end
 		t.Fatal("native tab omitted app/wrapper removal recipe", string(receiptData), err)
 	}
 	t.Log("installed uninstall artifacts:", string(receiptData))
-	// Current upstream recipes do not replace the saved uninstall contract.
 	outside := filepath.Join(f.root, "outside-witness")
 	writeConfigFixture(t, outside, "preserve independently of changed recipe")
 	changedRecipe := strings.TrimSuffix(definition, "end\n") + fmt.Sprintf("\tuninstall delete: %q\nend\n", outside)

@@ -7,8 +7,6 @@ import (
 	"strings"
 )
 
-// NewNativeController is side-effect free. Folder discovery is separate so
-// native lifecycle tests can exercise the real application in a disposable home.
 func NewNativeController(repository, source, stateDirectory string, platform NativePlatform, folders ConfigFolders) (Controller, error) {
 	target := platform.Context
 	var controller Controller

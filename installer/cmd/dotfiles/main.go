@@ -146,7 +146,6 @@ func run(ctx context.Context) (resultErr error) {
 		if disclosure := earlierInstallationDisclosure(platform, folders); err == nil && disclosure != "" {
 			_, err = fmt.Fprintln(os.Stdout, disclosure)
 		}
-		// Setup has already shown this result; keep the failing exit status.
 		if err == nil && (result.Status == "failed" || result.Status == "needs-action") {
 			return errors.New("setup did not finish; the report above lists what needs your action")
 		}
@@ -164,21 +163,16 @@ func run(ctx context.Context) (resultErr error) {
 	return nil
 }
 
-// A Homebrew prefix still run from the Nix store is visible to its resources
-// as an issue, so setup never reuses it as native infrastructure.
 func discoverHomebrew(ctx context.Context, platform *engine.NativePlatform) {
 	location, err := engine.DiscoverHomebrew(ctx)
 	platform.Homebrew, platform.HomebrewIssue = location, ""
 	if err != nil {
-		// A broken optional provider must be visible to its resources,
-		// without preventing independent archive-only selections.
 		platform.HomebrewIssue = err.Error()
 	} else if location != nil {
 		platform.HomebrewIssue = engine.NixHomebrewIssue(*location)
 	}
 }
 
-// The prompt names the requester; sudo prints nothing while credentials are cached.
 const sudoPrompt = "Dotfiles needs administrator access for the approved changes. [sudo] password for %u: "
 
 func foregroundSudo(program, failure string) func(context.Context) error {
@@ -192,8 +186,6 @@ func foregroundSudo(program, failure string) func(context.Context) error {
 	}
 }
 
-// sudoSession asks once after an approved plan is reproduced and keeps the
-// credential fresh until that apply ends; see engine.KeepSudoAlive.
 func sudoSession(program string, authenticate func(context.Context) error) func(context.Context) (func() error, error) {
 	return func(ctx context.Context) (func() error, error) {
 		return engine.KeepSudoAlive(ctx, program, authenticate)

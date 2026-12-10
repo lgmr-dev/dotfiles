@@ -20,9 +20,6 @@ func readLinuxCodeDatabase(path string, size int) ([]byte, error) {
 	if err := unix.Fstat(fd, &stat); err != nil {
 		return nil, errors.Join(err, file.Close())
 	}
-	// Debconf can atomically replace the caller-created file while running as
-	// root. Mode 0644 remains private beneath the caller-owned 0700 directory,
-	// while letting that caller verify a root-rewritten file after completion.
 	if stat.Mode&unix.S_IFMT != unix.S_IFREG || stat.Mode&0777 != 0644 || stat.Uid != 0 && int(stat.Uid) != os.Geteuid() || stat.Size != int64(size) {
 		return nil, errors.Join(errors.New("Code database has changed owner, mode or size"), file.Close())
 	}

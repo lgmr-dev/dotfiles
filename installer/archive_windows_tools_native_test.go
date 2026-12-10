@@ -12,8 +12,6 @@ import (
 	"time"
 )
 
-// No administrator access, global Git configuration, registry integration or
-// installed package manager is used. Each archive is fresh inside the fixture.
 func TestNativeWindowsGitAndMakeLifecycle(t *testing.T) {
 	if runtime.GOOS != "windows" || runtime.GOARCH != "amd64" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted" || os.Getenv("DOTFILES_NATIVE_WINDOWS_GIT_MAKE") != "1" {
 		t.Skip("requires explicit opt-in on a disposable GitHub-hosted Windows amd64 runner")
@@ -42,7 +40,6 @@ func TestNativeWindowsGitAndMakeLifecycle(t *testing.T) {
 	pins := windowsArchiveRecipePins(t)
 	latest := pins["tool.git"]
 	baseline := latest
-	// Published GitHub release digest; the provider verifies downloaded bytes.
 	baseline.Version = "2.56.0.windows.1"
 	baseline.URL = "https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.1/PortableGit-2.56.0-64-bit.7z.exe"
 	baseline.SHA256 = "eceb5e061aa90df2f69ddd3e90f0030e1b8037a7829934bc40e4be1caa1accc1"
@@ -67,8 +64,6 @@ func TestNativeWindowsGitAndMakeLifecycle(t *testing.T) {
 	})
 	d.Run = func(ctx context.Context, command nativeCommand) ([]byte, error) {
 		if filepath.Base(command.Program) == "git-credential-manager.exe" && len(command.Arguments) == 1 && command.Arguments[0] == "--version" {
-			// The fixed --version probe never authenticates. Upstream GCM prints
-			// its exception stack only with tracing enabled; keep secret tracing off.
 			command.Environment = append(command.Environment, "GCM_TRACE=1", "GCM_TRACE_SECRETS=0")
 		}
 		output, err := session.run(ctx, command)
@@ -95,8 +90,6 @@ func TestNativeWindowsGitAndMakeLifecycle(t *testing.T) {
 	}
 	assertPrivateCredentialTemp := func(payload string) {
 		t.Helper()
-		// Keep the original physical ownership path. This is the exact directory
-		// that failed in .NET's FeatureRegistration before the version handler.
 		directory := filepath.Join(payload, ".prepare-temp", "system-commandline-sentinel-files")
 		if len([]rune(directory)) <= 248 {
 			t.Fatal("native GCM fixture no longer crosses the directory path boundary", len([]rune(directory)))
@@ -156,9 +149,6 @@ func TestNativeWindowsGitAndMakeLifecycle(t *testing.T) {
 	}
 	run(git, "", "add", "--", "file ü.txt")
 	run(git, "", "commit", "-m", "offline fixture")
-	// Git supports long file paths inside an ordinary worktree, not an
-	// arbitrarily long working directory (git-for-windows/git#3877). Keep the
-	// original ownership paths and use only the private system configuration.
 	longRelative := filepath.Join(strings.Repeat("nested-directory"+string(filepath.Separator), 18), "file ü.dat")
 	longFile := filepath.Join(work, longRelative)
 	if len([]rune(filepath.Dir(longFile))) <= 320 {
@@ -167,7 +157,6 @@ func TestNativeWindowsGitAndMakeLifecycle(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(longFile), 0700); err != nil {
 		t.Fatal(err)
 	}
-	// Binary bytes avoid a checkout's unrelated line-ending conversion.
 	longContents := "offline long-path bytes\x00\xff"
 	if err := os.WriteFile(longFile, []byte(longContents), 0600); err != nil {
 		t.Fatal(err)

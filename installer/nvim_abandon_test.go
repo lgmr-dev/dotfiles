@@ -135,7 +135,6 @@ func TestNvimAbandonRefusesUnfinishedPublication(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// The process can stop after switching current, before saving completion.
 		intent.Complete = false
 		if err := d.save(intent); err != nil {
 			t.Fatal(err)

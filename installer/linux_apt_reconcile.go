@@ -6,9 +6,6 @@ import (
 	"strings"
 )
 
-// Classification comes from the original native operation, including explicit
-// manual roots later retained in the pool. A user's auto-to-manual promotion
-// never turns an incidental dependency into an owned manual root.
 func (d *LinuxAPTDriver) matchesOwnership(owned linuxAPTOwnership, pkg nativePackage) bool {
 	if pkg.Name != owned.Name || pkg.Source != owned.Source || d.proveOwnership(owned) != nil {
 		return false
@@ -80,8 +77,6 @@ func (d *LinuxAPTDriver) removalCandidates(resource string, state linuxAPTLedger
 	if err != nil {
 		return nil, err
 	}
-	// A changed or external consumer must stay visible to approval. Demotion is
-	// permitted only when direct consumers are still proved provider-owned.
 	if _, present := installed[root.Name]; present && !slices.Contains(candidates, root.Name) {
 		for _, pkg := range installed {
 			if slices.Contains(pkg.Dependencies, root.Name) && !d.ownedConsumer(state, pkg) {

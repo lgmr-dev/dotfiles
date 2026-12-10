@@ -8,8 +8,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// openShellTestPTY mirrors the terminal package's test helper; an interactive
-// shell's terminal checks need a real pseudo-terminal.
 func openShellTestPTY() (*os.File, *os.File, error) {
 	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR|unix.O_NOCTTY, 0)
 	if err != nil {

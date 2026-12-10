@@ -26,7 +26,6 @@ func TestKiroCLIIsAPinnedMacAndLinuxSelection(t *testing.T) {
 			}
 			pin, pinned := pins["tool.kiro"]
 			if target.OS == "windows" {
-				// Kiro ships only a machine-wide, self-updating MSI for Windows.
 				if offered || pinned {
 					t.Fatal("Kiro CLI is offered on Windows", offered, pinned)
 				}
@@ -80,7 +79,6 @@ func TestKiroCLIIsAPinnedMacAndLinuxSelection(t *testing.T) {
 			}
 		})
 	}
-	// The glibc archive needs an observed glibc; absent or musl discovery is not one.
 	for _, libc := range []string{"", "musl"} {
 		pins, err := DefaultArchivePins(NativePlatform{Context: linux, Libc: libc})
 		if err != nil {
@@ -126,7 +124,6 @@ func TestKiroCLILinuxArchiveExposesOnlyItsNativeCommands(t *testing.T) {
 		}
 	}
 	for _, alias := range []string{"q", "qchat"} {
-		// These aliases run $HOME/.local/bin/kiro-cli, which this install never creates.
 		if _, err := os.Lstat(filepath.Join(payload, "bin", alias)); !os.IsNotExist(err) {
 			t.Fatal("a broken legacy alias would shadow other commands on PATH", alias, err)
 		}

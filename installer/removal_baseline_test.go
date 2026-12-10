@@ -36,8 +36,6 @@ func TestReleasedBaselineRequiresCompletedUnchangedRemoval(t *testing.T) {
 				receipt.Before.Unknown = true
 			}
 			state.Receipts["plugins"], observed["plugins"] = receipt, baseline
-			// Older schema-1 completed receipts may omit an operation ID. Their
-			// saved status and exact before/after artifacts remain required.
 			data, err := json.Marshal(state)
 			if err != nil || Decode(data, &state) != nil {
 				t.Fatal("cannot reload saved removal", err)
@@ -79,8 +77,6 @@ func TestJSONRemovalRecoveryReleasesRestoredSettingsPrerequisites(t *testing.T) 
 	writeConfigFixture(t, path, original)
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}, Adopt: []string{"profile.test"}})
 
-	// An actual application lock interrupts publication after the durable
-	// removal intent is saved, without replacing the provider or its methods.
 	if err := os.Mkdir(path+".lock", 0700); err != nil {
 		t.Fatal(err)
 	}
@@ -246,8 +242,6 @@ func TestReselectingRestoredSettingsKeepsRemovalCompletion(t *testing.T) {
 	}
 }
 
-// Model recovery evidence becoming unavailable during a later filesystem
-// operation. Observation and finalization still use the real profile provider.
 type missingBaselineJournalDriver struct {
 	*ProfileDriver
 	journal string

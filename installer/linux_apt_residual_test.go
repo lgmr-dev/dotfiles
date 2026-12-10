@@ -60,8 +60,6 @@ func TestLinuxAPTResidualConfigFilesRecovery(t *testing.T) {
 				if ledgerErr != nil || len(state.Roots) != 0 || len(state.Pool) != 0 {
 					t.Fatal("unfinished operation acquired ownership", state, ledgerErr)
 				}
-				// Resume the existing schema-1 intent with a fresh driver. A saved
-				// successful command must finalize without executing it again.
 				driver := *f.driver
 				f.driver = &driver
 				f.approve()

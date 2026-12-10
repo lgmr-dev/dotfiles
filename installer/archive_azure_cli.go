@@ -14,8 +14,6 @@ import (
 	"time"
 )
 
-// AzureCLIPin adds the Python interpreter that the compiled extensions of
-// the POSIX Azure CLI archives require.
 type AzureCLIPin struct {
 	Python ArchivePin `json:"python"`
 }

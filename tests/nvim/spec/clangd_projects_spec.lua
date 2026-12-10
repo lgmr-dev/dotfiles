@@ -82,8 +82,6 @@ describe("clangd project isolation", function()
     local exits = {}
     local stderr = ""
     local original_log_error = vim.lsp.log.error
-    -- Neovim forwards each owned server's stderr here. Retain a bounded tail
-    -- in this process while delegating logging unchanged; never read a shared log.
     vim.lsp.log.error = function(...)
       local source, command, stream, chunk = ...
       if source == "rpc" and command == captured.cmd[1] and stream == "stderr" and type(chunk) == "string" then

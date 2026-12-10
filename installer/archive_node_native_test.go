@@ -13,7 +13,6 @@ import (
 	"time"
 )
 
-// Foreign archives are decoded and hash-verified only; their programs never run.
 func TestNativeNodeGypAllPinnedSources(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_NODE_PIN_SOURCES") != "1" {
 		t.Skip("opt in to checksum-verified all-target source proof")
@@ -31,8 +30,6 @@ func TestNativeNodeGypAllPinnedSources(t *testing.T) {
 				t.Fatal(err)
 			}
 			payload := filepath.Join(root, "payload")
-			// Foreign executable mode semantics are not native runtime proof.
-			// Keep checksum/layout/replacement checks; require the source itself.
 			sourcePin := pin
 			sourcePin.Commands, sourcePin.BinDirs = nil, nil
 			sourcePin.RequiredFiles = []string{replacement.File}
@@ -57,9 +54,6 @@ func TestNativeNodeGypAllPinnedSources(t *testing.T) {
 	}
 }
 
-// This changes only disposable private archives/projects. POSIX Node archives
-// include headers for a real offline npm/node-gyp install. Windows ZIPs omit
-// headers, so that lane executes the same vendored gyp import entrypoint directly.
 func TestNativeNodeConsumerPreservesPayloadAndRemoval(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_LANGUAGE_PREPARATION") != "1" {
 		t.Skip("opt in to private pinned Node/Python consumer proof")

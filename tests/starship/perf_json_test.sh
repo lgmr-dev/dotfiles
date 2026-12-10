@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Exercise the real performance gate with process-boundary Hyperfine exports.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
@@ -13,8 +12,6 @@ import tempfile
 
 gate = Path(sys.argv[1]) / "tests/starship/perf_test.sh"
 
-# Export shapes verified with real Hyperfine 1.20.0 and 2.0.0. V2 separates
-# wall-clock and CPU metrics; the gate must keep measuring wall-clock seconds.
 def legacy(mean):
     return {"results": [{"mean": mean}]}
 
@@ -66,7 +63,6 @@ exit 2
     for binary in binaries.iterdir():
         binary.chmod(0o755)
     fixture = root / "export.json"
-    # Never let fixture Git commands inherit a caller's working tree/index.
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     env.update(PATH=str(binaries) + os.pathsep + env["PATH"], PERF_JSON_FIXTURE=str(fixture))
     for name, data, ci, passes, diagnostic in cases:

@@ -49,8 +49,6 @@ func TestDarwinFontQuerySeparatesScriptAndNames(t *testing.T) {
 	}
 }
 
-// This is a read-only CoreText consumer. It never registers fonts or writes
-// font/configuration files, and needs no hosted mutation opt-in.
 func TestDarwinFontQueryNativeDataBoundary(t *testing.T) {
 	if runtime.GOOS != "darwin" {
 		t.Skip("read-only native CoreText inspection requires macOS")

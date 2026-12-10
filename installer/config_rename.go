@@ -6,9 +6,6 @@ import (
 	"path/filepath"
 )
 
-// Configuration publication must never replace a target that appeared after
-// review. Both directories are pinned for the native no-replace rename; moving
-// the old target first preserves its native ACLs and link identity.
 func moveConfigExclusive(from, to string) (result error) {
 	left, err := openConfigParent(from)
 	if err != nil {

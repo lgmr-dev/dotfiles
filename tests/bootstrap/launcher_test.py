@@ -1,5 +1,3 @@
-"""Process-boundary launcher regressions; no downloads or user-home writes."""
-
 import hashlib
 import csv
 import os
@@ -74,8 +72,6 @@ class LauncherTest(unittest.TestCase):
         self.executable(self.root / "application", APP)
         with tarfile.open(self.root / "go.tar.gz", "w:gz") as archive:
             def executable_archive(entry):
-                # Windows chmod cannot express Unix execute bits. The fixture
-                # represents the Linux archive's real executable mode.
                 if entry.isdir() or entry.name == "go/bin/go":
                     entry.mode = 0o755
                 return entry
@@ -103,8 +99,6 @@ class LauncherTest(unittest.TestCase):
         path.chmod(0o755)
 
     def launch(self, *args, success=True, shell=None, entrypoint=None, **environment):
-        # Git/bin/bash.exe prepends its own tools. Install boundary doubles only
-        # after that wrapper initializes the real Bash environment.
         result = subprocess.run([*(shell or [bash()]), "-c", 'umask "${CALLER_UMASK:-0022}"; export PATH="$1:$PATH"; shift; exec bash "$@"',
                                  "bootstrap-fixture", shell_path(self.root / "bin"),
                                  shell_path(self.checkout / (f"{entrypoint}.sh" if entrypoint else "scripts/installer-bootstrap.sh")), *args],
@@ -157,7 +151,6 @@ class LauncherTest(unittest.TestCase):
             ': > "$FIXTURE/engine-file"\n'
             'mkdir "$FIXTURE/engine-directory"\n'
             'exit "${APPLICATION_EXIT:-0}"'))
-        # Check every compiler invocation, including cache validation on warm runs.
         self.executable(self.root / "go/bin/go", GO.replace(
             'set -euo pipefail', 'set -euo pipefail\n[[ $(umask) == 0077 ]]'))
         with tarfile.open(self.root / "go.tar.gz", "w:gz") as archive:
@@ -226,7 +219,6 @@ class LauncherTest(unittest.TestCase):
         before = self.events()
         archive = self.root / "cache/dotfiles/bootstrap/go1.27.4.linux-amd64.tar.gz"
         archive.write_bytes(b"damaged")
-        # Any checkout change needs the compiler, which needs the archive.
         self.write("installer/notes.md", "changed\n")
         self.launch(success=False)
         self.assertEqual(self.events(), before)
@@ -241,7 +233,6 @@ class LauncherTest(unittest.TestCase):
     def test_wrong_cached_compiler_version_rejected_even_on_binary_cache_hit(self):
         self.launch()
         (self.root / "application-result").unlink()
-        # A non-input change keeps the binary identity but requires the compiler.
         self.write("installer/irrelevant_test.go", "package main\n")
         self.launch(success=False, FAKE_VERSION="go1.27.2")
         self.assertFalse((self.root / "application-result").exists())

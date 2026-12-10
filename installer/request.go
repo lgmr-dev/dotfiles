@@ -2,8 +2,6 @@ package installer
 
 import "errors"
 
-// A machine request must distinguish an intentional empty selection from a
-// missing field. Retry and maintenance modes derive choices from durable intent.
 func (request *Request) UnmarshalJSON(data []byte) error {
 	type wireRequest Request
 	var decoded wireRequest

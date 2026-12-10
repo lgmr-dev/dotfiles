@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# PATH probes must keep using the zsh selected before restricting PATH.
 set -euo pipefail
 
 if ! command -v zsh >/dev/null 2>&1; then
@@ -21,7 +20,6 @@ exec "$DOTFILES_TEST_ZSH_REAL" "$@"
 EOF
 chmod +x "$tmp/alternate bin/zsh"
 
-# Delegate to the real runtime and run every original generated-profile assertion.
 if ! output=$(PATH="$tmp/alternate bin:$PATH" \
     DOTFILES_TEST_ZSH_REAL="$zsh_bin" DOTFILES_TEST_ZSH_LOG="$tmp/invocations" \
     bash "$REPO_ROOT/tests/shell/path_dedupe_test.sh" 2>&1); then

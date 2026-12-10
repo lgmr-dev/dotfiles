@@ -14,9 +14,6 @@ import (
 	"time"
 )
 
-// The installed command fetches the real Sentinel floor release and runs its
-// installer in a disposable home: install, check, an unchanged second run and
-// removal. It needs the network, so it runs only on request.
 func TestNativeSentinelInstalledLifecycle(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_SENTINEL") != "1" {
 		t.Skip("set DOTFILES_TEST_SENTINEL=1 to fetch and run the Sentinel floor release")
@@ -32,9 +29,6 @@ func TestNativeSentinelInstalledLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Their folders make Codex, Claude Code, Kiro and OpenCode hosts. Kiro
-	// uses a custom KIRO_HOME. PATH holds no agent command, so no other agent
-	// counts.
 	codexRules := filepath.Join(home, ".codex", "AGENTS.md")
 	writeConfigFixture(t, codexRules, "# My Codex rules\n")
 	writeConfigFixture(t, filepath.Join(home, ".claude", "settings.json"), "{}\n")
@@ -157,8 +151,6 @@ func TestNativeSentinelInstalledLifecycle(t *testing.T) {
 	t.Logf("Sentinel floor release %s: install for codex, claude, kiro at a custom KIRO_HOME and opencode, check, unchanged second run and removal passed", sentinelCommit)
 }
 
-// A rules file with a non-default mode keeps that mode through install and
-// removal, as other managed files do.
 func TestNativeSentinelKeepsRulesFileMode(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_SENTINEL") != "1" {
 		t.Skip("set DOTFILES_TEST_SENTINEL=1 to fetch and run the Sentinel floor release")
@@ -193,10 +185,6 @@ func TestNativeSentinelKeepsRulesFileMode(t *testing.T) {
 	}
 }
 
-// A real dotfiles v1.0.0 install, with an adopted earlier rules block, stops
-// the current setup with the floor release step, and the stop changes no state
-// and no skill folder. The floor release pins a Sentinel commit that only the
-// history before the rewrite holds, so the handoff itself cannot run here.
 func TestNativeSentinelStopsAV100InstallAtTheFloorReleaseStep(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_SENTINEL") != "1" {
 		t.Skip("set DOTFILES_TEST_SENTINEL=1 to fetch and run the Sentinel releases")

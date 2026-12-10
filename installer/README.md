@@ -29,3 +29,40 @@ DOTFILES_TEST_NATIVE_INVENTORY=1 go -C installer test -v -count=1 -run '^TestNat
 ```
 
 On Windows, run the archive group only on a disposable account.
+
+A test diagnostic must not print `tailscale status --json` or the full Windows
+Terminal settings file. Both can contain account or personal data.
+
+Hosted Ubuntu runners make `/usr/share` writable by all users and relax the
+AppArmor limit on user namespaces. `scripts/prepare-disposable-linux-host.sh`
+puts back the stock Ubuntu values before the desktop tests.
+
+In `installer-engine.yml`, the step "Time the first containers after the image
+pull" must run before the Build Tools lifecycle. The first container after a
+pull is slow, and it caused the Build Tools timeouts of 2026-10-23.
+
+## External limits
+
+Keep these limits of other tools when you change the file.
+
+| File | Limit |
+|---|---|
+| `apple_clt_command.go` | macOS Bash 3.2 ignores `set -e` for a failed `[[ ]]`. Each test in the recipe needs `\|\| exit`. |
+| `shell_profiles.go` | Bash 3.2 exits when `exec` fails in a startup file. The zsh handoff sets `execfail` for its `exec` only. |
+| `installer/shells/zsh-core.zsh` | fzf-tab loads after `compinit` and before zsh-autosuggestions, and it binds Tab last. |
+| `linux_keyboard_access.go` | The udev rule name must sort before `73-seat-late.rules`, where udev applies the seat access. |
+| `linux_code.go` | `DEBCONF_DB_OVERRIDE` cannot hold a space, and dpkg runs scripts in `/`. The debconf file is an absolute path in `/var/tmp`. |
+| `linux_code.go` | The answer `code/add-microsoft-repo=false` also stops the Code removal script from removing the Microsoft repository and key. |
+| `lock_windows.go` | State publication uses `os.Root.Rename`. `os.Rename` cannot replace a file that a preview holds open. |
+| `terminal/input_windows.go` | QuickEdit is off while setup reads keys. A mouse selection in QuickEdit stops the console. |
+| `windows_buildtools_query_windows.go` | Call `QueryInformationJobObject` through `LazyProc.Call`. The `x/sys` wrapper lets Go move the output buffer. |
+| `windows_buildtools_query_windows.go` | The Build Tools inspection limit is 2 minutes. A hosted inspection took 28.7 s, and a cold one took more than 30 s. |
+| `tmux/plugins.sh` | Never run `continuum.tmux` or `handle_tmux_automatic_start.sh`. They can remove LaunchAgent or systemd start settings. |
+| `tmux/tmux.conf` | Do not set `extended-keys-format`. tmux 3.4 on Ubuntu 24.04 rejects it, and tmux 3.5 uses CSI u already. |
+| `ghostty/config` | Keep `window-save-state = default`. On macOS, `always` restores the old size after `maximize`. |
+| `starship/starship.toml` | `command_timeout = 2000`. The 500 ms default stops Git LFS filters and prints "writing filter-process initialization failed". |
+| `superfile/theme/` | superfile writes its own themes into this folder. The managed theme needs a name that superfile does not use. |
+| `nvim/lua/plugins/lsp-config.lua` | Without `--logpath` and `--metapath`, LuaLS writes into its Mason folder, which must not change. |
+| `installer/shells/powershell-core.ps1` | PSReadLine rejects the full `-Colors` table for one unknown key. Set each version-specific key in its own call. |
+| `tests/nvim/run.ps1` | On Windows, the Plenary directory harness gives false failures with `$PSNativeCommandUseErrorActionPreference`. Run each spec alone. |
+| `tests/bootstrap/posix_fixture.py` | On Windows, the system `bash.exe` starts WSL. The fixtures use Git Bash. |

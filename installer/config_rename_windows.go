@@ -27,9 +27,6 @@ func renameConfigNoReplace(from *os.File, old string, to *os.File, next string) 
 	if err != nil {
 		return err
 	}
-	// FILE_RENAME_INFORMATION, ReplaceIfExists=false. The destination is a
-	// single name relative to the pinned directory, never an absolute string.
-	// https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_file_rename_information
 	type renameInformation struct {
 		Replace uint32
 		Root    windows.Handle

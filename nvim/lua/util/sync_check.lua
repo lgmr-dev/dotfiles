@@ -1,7 +1,5 @@
 local M = {}
 
--- Invoked only under --clean: no init, Lazy setup, Mason refresh, parser
--- installation or cleanup is allowed in an installer observation.
 function M.check()
   local runtime = assert(vim.env.DOTFILES_NVIM_RUNTIME, "missing managed runtime")
   local config = assert(vim.env.DOTFILES_NVIM_CONFIG, "missing configuration root")

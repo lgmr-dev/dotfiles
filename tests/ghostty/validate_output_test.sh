@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# A native validator must not erase earlier output from a redirected CI log.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 if ! command -v ghostty >/dev/null 2>&1; then

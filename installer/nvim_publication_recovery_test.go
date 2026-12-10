@@ -28,8 +28,6 @@ func TestNvimPublicationMustRecoverBeforeAbandon(t *testing.T) {
 					writeConfigFixture(t, filepath.Join(d.Repository, "nvim", "init.lua"), "-- changed source\n")
 					c.Source, request.Mode = "changed-source", action
 				} else if action == "update" {
-					// Historical receipts without Desired still authorize an
-					// explicit update of their unchanged, owned runtime.
 					state, err := LoadState(c.StatePath, c.Home)
 					if err != nil {
 						t.Fatal(err)

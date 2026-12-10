@@ -14,8 +14,6 @@ import (
 	"time"
 )
 
-// Direct PS7 -> powershell.exe rewrites module paths. An intermediate Go process
-// inherits PS7 paths, so this regression must include that actual boundary.
 func TestWindowsPowerShellInheritedModulePath(t *testing.T) {
 	if os.Getenv("DOTFILES_MODULE_BOUNDARY_CHILD") != "1" {
 		pwsh, err := exec.LookPath("pwsh")
@@ -83,7 +81,6 @@ func TestWindowsPowerShellInheritedModulePath(t *testing.T) {
 		}
 		t.Log(query.name, "native Utility hash passed")
 	}
-	// Invoke the actual bootstrap binding without running its cache or installer.
 	launcher, err := filepath.Abs(filepath.Join("..", "scripts", "installer-bootstrap.ps1"))
 	if err != nil {
 		t.Fatal(err)

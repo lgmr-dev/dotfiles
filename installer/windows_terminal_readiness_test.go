@@ -10,8 +10,6 @@ import (
 	"time"
 )
 
-// A configured shell may start before its Terminal window becomes visible.
-// query is the native process boundary; zero is pending, never successful proof.
 func waitForWindowsTerminalWindow(ctx context.Context, done <-chan error, query func(context.Context) ([]byte, error)) (int64, bool, error) {
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()

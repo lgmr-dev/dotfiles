@@ -1,12 +1,5 @@
-# Auto detect text files and perform LF normalization
 * text=auto
 
-# Force LF on every text file regardless of platform / core.autocrlf, so a
-# Windows checkout never CRLF-corrupts shell scripts (which would break WSL /
-# Git-Bash with `bad interpreter: /usr/bin/env bash^M`). This matches
-# .editorconfig (end_of_line = lf) — including .ps1, which PowerShell / pwsh
-# run fine with LF. Do NOT add eol=crlf overrides; they conflict with
-# .editorconfig and the editorconfig-checker CI step.
 *.sh    text eol=lf
 *.bash  text eol=lf
 *.zsh   text eol=lf
@@ -20,9 +13,7 @@ zshrc   text eol=lf
 git/hooks/*     text eol=lf
 scripts/hooks/* text eol=lf
 
-# gofmt and embedded manifest bytes must be identical on Windows checkouts.
 installer/** text=auto eol=lf
 .github/workflows/*.yml text eol=lf
 
-# Mason's reviewed upstream JSON hash is a physical-byte identity.
 nvim/mason-registry/** text eol=lf

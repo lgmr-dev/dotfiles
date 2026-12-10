@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Integrate the pinned plugin payloads without another package manager or
-# continuum's unrelated LaunchAgent/systemd service-management hooks.
 set -euo pipefail
 
 if [[ $# -ne 4 ]]; then
@@ -12,8 +10,6 @@ fi
 "$2/yank.tmux"
 "$3/resurrect.tmux"
 
-# Upstream's default bindings put an unquoted path into run-shell. Keep the
-# configured keys, but also support private install locations containing spaces.
 quote_shell() {
     local quoted=${1//\'/\'\"\'\"\'}
     printf "'%s'" "$quoted"
@@ -27,9 +23,6 @@ for action in save restore; do
     done
 done
 
-# These are the same pinned save/restore helpers used by continuum's entrypoint.
-# The loader owns only their activation. In particular it never invokes
-# handle_tmux_automatic_start.sh, which can remove unrelated startup settings.
 CURRENT_DIR="$4"
 # shellcheck disable=SC1091 # Verified archive paths are supplied by the Go recipe.
 source "$CURRENT_DIR/scripts/helpers.sh"

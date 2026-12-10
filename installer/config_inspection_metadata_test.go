@@ -8,9 +8,6 @@ import (
 	"time"
 )
 
-// Reproduce the undefined size values captured from Windows' filesystem
-// boundary, while retaining the real directory's mode and modification time.
-// No identity verdict or internal inspector function is mocked.
 type directorySizeObservation struct {
 	os.FileInfo
 	size int64
@@ -63,7 +60,6 @@ func TestConfigInspectionStillRejectsDefinedMetadataChanges(t *testing.T) {
 				})
 			case "directory-time":
 				writeConfigFixture(t, filepath.Join(path, "new-child"), "new content")
-				// Set a deterministic distinct timestamp even on coarse filesystems.
 				changed := before.ModTime().Add(2 * time.Second)
 				if err := os.Chtimes(path, changed, changed); err != nil {
 					t.Fatal(err)

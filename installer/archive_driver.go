@@ -10,8 +10,6 @@ import (
 	"slices"
 )
 
-// ArchiveDriver owns a private versioned payload, not a system package or an
-// executable found on PATH. Integration resources consume its stable pin paths.
 type ArchiveDriver struct {
 	Directory           string
 	Pins                map[string]ArchivePin
@@ -313,8 +311,6 @@ func (d *ArchiveDriver) Apply(ctx context.Context, r Resource, op Operation, rec
 	} else if before.Adoptable {
 		return Observation{}, errors.New("damaged package requires explicit replacement approval")
 	}
-	// A missing pointer can reuse the exact unchanged generation. Every real
-	// package replacement gets the operation's fresh immutable directory.
 	if op.Action == "repair" && current.Version != "" && receipt.Ownership == "created" && sameArtifact(before, receipt.After) {
 		version, err := d.version(r.ID, current.Version)
 		if err != nil {
@@ -361,8 +357,6 @@ func (d *ArchiveDriver) publish(ctx context.Context, intent archiveIntent) (Obse
 			if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
 				return current, errors.New("interrupted package stage is not a directory")
 			}
-			// Preserve incomplete bytes before retrying. They may include user edits;
-			// a missing manifest does not grant recursive deletion authority.
 			backup := directory + ".interrupted-" + rand.Text()
 			intent.Preserved = sortedUnique(append(intent.Preserved, backup))
 			if err := saveDocument(d.intentPath(intent.Resource, intent.Operation), intent); err != nil {
@@ -473,8 +467,6 @@ func (d *ArchiveDriver) remove(ctx context.Context, intent archiveIntent) (Obser
 	return after, err
 }
 
-// Cleanup runs after consumers have switched or been removed. It only visits
-// versions with complete, verified publication provenance; foreign data survives.
 func (d *ArchiveDriver) FinishTransaction(ctx context.Context, plan Plan, receipts map[string]Receipt) (map[string][]string, error) {
 	preserved := map[string][]string{}
 	for id := range d.Pins {
@@ -541,8 +533,6 @@ func (d *ArchiveDriver) FinishTransaction(ctx context.Context, plan Plan, receip
 	return preserved, nil
 }
 
-// PayloadPath resolves the installed immutable generation. Integrations use
-// CommandPath/BinaryDirectories instead, which are stable before installation.
 func (d *ArchiveDriver) PayloadPath(id string) (string, error) {
 	if _, err := d.validate(id); err != nil {
 		return "", err

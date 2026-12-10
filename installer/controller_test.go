@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// Only human input/output is scripted. Observation, approval, journaling and
-// mutation use the real controller, engine and filesystem provider boundary.
 type scriptedInteraction struct {
 	t              *testing.T
 	answers        [][]string
@@ -26,10 +24,9 @@ type scriptedInteraction struct {
 	details        []string
 	reports        []Result
 	beforeApproval func()
-	reviewBack     int // Reviews answered with Back before accepting.
+	reviewBack     int
 }
 
-// goBack answers a menu like the Esc key.
 var goBack = []string{"<back>"}
 
 func (u *scriptedInteraction) Choose(_ context.Context, title string, choices []Choice, initial []string, _ bool) ([]string, error) {
@@ -61,8 +58,6 @@ func (u *scriptedInteraction) ChooseTools(ctx context.Context, menu ToolMenu) ([
 	return u.Choose(ctx, menu.Title, menu.Choices, menu.Initial, true)
 }
 
-// Review answers each optional group in the order the controller once asked
-// them as separate menus, revising the proposal after every answer.
 func (u *scriptedInteraction) Review(ctx context.Context, _ *Catalog, proposal Proposal, revise Revise) (bool, error) {
 	for _, group := range []string{ReviewKeep, ReviewAdopt, ReviewShared} {
 		options, initial := []Choice{}, []string{}
@@ -173,8 +168,6 @@ func TestControllerCancelBeforeApplyDoesNotCreateState(t *testing.T) {
 	}
 }
 
-// A changed system never applies the stale approval. Setup shows the fresh
-// plan with a notice, and only its separate acceptance applies.
 func TestControllerMenuExcludesDependenciesAndRejectsStaleApproval(t *testing.T) {
 	c, d := controllerFixture(t)
 	u := &scriptedInteraction{t: t, answers: [][]string{{"agent"}}, accept: true}
@@ -246,7 +239,6 @@ func TestControllerRepairPreservesChoicesAndRecoveryRequiresExplicitAction(t *te
 	c, d := controllerFixture(t)
 	runController(t, c, []string{"apply"}, []string{"editor"})
 	d.unhealthy = "node"
-	// Update repairs failed checks; it is the menu's maintenance action.
 	runController(t, c, []string{"update"})
 	state, err := LoadState(d.statePath, d.home)
 	if err != nil || !slices.Equal(state.Selected, []string{"editor"}) || d.unhealthy != "" {
@@ -275,7 +267,6 @@ func TestMainMenuStartsOnTheLikelyAction(t *testing.T) {
 	if _, err := c.Run(context.Background(), u); err != nil || !slices.Equal(u.initials[0], []string{"apply"}) {
 		t.Fatal("unchanged checkout should start on Choose tools", u.initials, err)
 	}
-	// A rebuilt installer means the checkout changed: Update is likely next.
 	c.Source = "newer source"
 	u = &scriptedInteraction{t: t, answers: [][]string{{"exit"}}}
 	if _, err := c.Run(context.Background(), u); err != nil || !slices.Equal(u.initials[0], []string{"update"}) {

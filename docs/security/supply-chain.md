@@ -28,6 +28,9 @@ installs.
 The Windows builds of Gersemi and clang-format are unsigned. Only their SHA-256
 pins prove them.
 
+Go telemetry ignores `GOENV=off`. The Go bootstrap gives the compiler a private
+`HOME` and `XDG_CONFIG_HOME`.
+
 ## Sentinel release
 
 Setup installs the latest Sentinel release that the GitHub API reports, so the
@@ -51,9 +54,22 @@ Setup never writes the token.
 
 The daily [pin workflow](../../.github/workflows/agent-cli-pins.yml) runs
 [`scripts/update-agent-cli-pins.py`](../../scripts/update-agent-cli-pins.py).
-The script docstring lists the vendor check of each agent CLI. The workflow
-never merges. It pushes as a GitHub App, so that its push starts the required
-checks.
+The workflow never merges. It pushes as a GitHub App, so that its push starts
+the required checks. The script changes only the version, the URL and the
+SHA-256, and never a major version. Any other layout change stops that tool
+for manual review. The vendor checks:
+
+| Tool | Check |
+|---|---|
+| Claude Code | The release manifest has a valid signature from the fixed Anthropic release key. Each npm package matches its SHA-512 integrity, and its binary matches the signed checksum. |
+| Codex | Each npm package matches its SHA-512 integrity and contains the pinned commands and files. |
+| Copilot CLI | Each asset matches its GitHub release digest and `SHA256SUMS.txt`, and contains one executable. The release is at least three days old. |
+| Kiro CLI | Each file matches the size and SHA-256 in the current Kiro manifest. The pin records the fixed-version URL. |
+| Muse Code | Each file matches the size and SHA-256 in the manifest that the `muse-stable` channel names. |
+| GitHub recipes | Each asset matches its published SHA-256 and the installed layout. The release is at least three days old. |
+
+[`scripts/archive-pin-updates.json`](../../scripts/archive-pin-updates.json)
+lists the GitHub recipes and the manual exceptions.
 
 Renovate has no source for Build Tools, the VC++ runtime and the Neovim plugin
 lock.
@@ -79,8 +95,8 @@ PR Closed (Blocked) that no bot PR covers: it opens its own PR for it.
 
 Each PR of the agent verifies each new pin in one of these ways:
 
-- For an agent CLI, the vendor check in the docstring of
-  `scripts/update-agent-cli-pins.py` passes.
+- For an agent CLI, its vendor check in
+  [Archive pin proposals](#archive-pin-proposals) passes.
 - The SHA-256 equals the digest that the publisher gives.
 - For a pin that names a commit, the commit is the reference.
 - For the Ghostty DMG, the Sparkle signature proves the bytes, as described

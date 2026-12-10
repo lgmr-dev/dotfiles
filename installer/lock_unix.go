@@ -18,8 +18,6 @@ func Lock(directory string) (func() error, error) {
 	return lockFile(directory, true)
 }
 
-// Previews use the existing engine lock without creating state directories or
-// lock files. Holding it prevents them from interrupting a worker handoff.
 func lockFile(directory string, create bool) (func() error, error) {
 	flags := unix.O_RDWR | unix.O_NOFOLLOW | unix.O_CLOEXEC | unix.O_NONBLOCK
 	if create {

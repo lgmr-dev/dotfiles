@@ -7,9 +7,6 @@ import (
 	"testing"
 )
 
-// Read-only native proof: these checks execute only version/discovery commands
-// and inspect OS binaries. They never install developer tools, compile output or
-// read/change clipboard contents. Fresh CLT provisioning has a separate fixture.
 func TestNativeMacOSPrerequisitesReadOnly(t *testing.T) {
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || os.Getenv("DOTFILES_TEST_NATIVE_INVENTORY") != "1" && os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" {
 		t.Skip("requires explicit Apple Silicon native inventory inspection")

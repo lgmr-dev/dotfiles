@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Active POSIX profiles initialize the selected private Starship directly.
-# The retired mtime-based precompile cache is not part of this contract.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 # shellcheck source=tests/shell/active_fixture.sh

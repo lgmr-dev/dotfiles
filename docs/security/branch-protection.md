@@ -2,6 +2,8 @@
 
 The files in [`.github/rulesets/`](../../.github/rulesets/) hold the desired
 protection of `main`. A checked-in file does not prove the live settings.
+The [Probot Settings app](https://probot.github.io/apps/settings/) applies
+`.github/settings.yml`, which holds no branch protection.
 
 ## Rulesets
 

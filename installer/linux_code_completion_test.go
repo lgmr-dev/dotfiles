@@ -98,8 +98,6 @@ func TestLinuxCodeCompletedPackagePreservesChangedCleanupInputs(t *testing.T) {
 			}
 			expected := "preserve these personal bytes"
 			if change == "payload" {
-				// Even restoring the original input bytes does not revoke the
-				// already recorded preservation decision or authorize deletion.
 				if err := os.WriteFile(personal, original, 0600); err != nil {
 					t.Fatal(err)
 				}
@@ -125,7 +123,7 @@ func TestLinuxCodeLegacyReceiptWithoutDesiredReconcilesOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	receipt := state.Receipts["tool.vscode"]
-	receipt.After.Desired = "" // Existing schema-1 receipts omit this field.
+	receipt.After.Desired = ""
 	state.Receipts["tool.vscode"] = receipt
 	if err := SaveState(c.StatePath, state); err != nil {
 		t.Fatal(err)
@@ -208,8 +206,6 @@ func TestLinuxCodeCompletedIntentBeforeCleanupRemainsReadable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Model process death after the already-proved ownership/completion writes,
-	// before optional input cleanup. This is the existing intent shape.
 	ledger, err := f.driver.ledger()
 	if err != nil {
 		t.Fatal(err)

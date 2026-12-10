@@ -9,9 +9,6 @@ import (
 	"path/filepath"
 )
 
-// FontDriver adds native font activation to the existing configuration lifecycle.
-// It owns only twelve fixed faces and their exact per-user registrations. The
-// private font archive remains a separate prerequisite owned by ArchiveDriver.
 type FontDriver struct {
 	Target                           Context
 	Folders                          ConfigFolders
@@ -172,8 +169,6 @@ func (d *FontDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (
 		o.CompletedOperation = ""
 	}
 	if receipt.Status == "in-progress" && jerr == nil && !j.Restoring && !j.Cancelled || receipt.Status == "in-progress" && receipt.Ownership == "created" && jerr != nil {
-		// File publication and native activation are separately observable. Its
-		// durable file intent remains the only ownership/recovery authority.
 		if !o.Healthy || j.Action == "remove" && !j.Complete {
 			token, e := digest(struct {
 				Files  Observation
@@ -336,9 +331,6 @@ func (d *FontDriver) activate(ctx context.Context, c *ConfigDriver, r Resource, 
 		}
 		return d.refreshLinux(ctx, paths, receipt, "installed")
 	case "darwin":
-		// Registration is scoped to these owned file URLs. CoreText also discovers
-		// ~/Library/Fonts; a duplicate registration is accepted only if the native
-		// postcondition later selects the exact published bytes.
 		data, _ := json.Marshal(paths)
 		verb := "Register"
 		if !install {
@@ -380,7 +372,6 @@ func (d *FontDriver) refreshLinux(ctx context.Context, paths []string, receipt R
 		return errors.New("fontconfig fc-cache and native session are required")
 	}
 	op, _ := digest(struct{ Operation, Phase string }{receipt.OperationID, "font-cache-" + phase})
-	// Refresh the conventional parent after both publication and removal.
 	dir := filepath.Dir(filepath.Dir(paths[0]))
 	output, err := d.Run(ctx, nativeCommand{Operation: op, Program: d.FontCache, Arguments: []string{"-f", dir}})
 	if err != nil {
@@ -435,8 +426,6 @@ func (d *FontDriver) RestoreResource(ctx context.Context, id string, approved Ob
 	for _, entry := range j.Entries {
 		paths = append(paths, entry.State.Target.Destination)
 	}
-	// Windows unregistration only removes values proved absent in the original
-	// baseline and still referring to exact owned paths. A foreign value blocks.
 	if d.Target.OS != "linux" {
 		if err = d.activate(ctx, c, Resource{ID: id}, paths, receipt, false); err != nil {
 			return err
@@ -461,8 +450,6 @@ func (d *FontDriver) FinishTransaction(ctx context.Context, plan Plan, receipts 
 	return (&ConfigDriver{Directory: d.Directory}).FinishTransaction(ctx, plan, receipts)
 }
 
-// Recheck native file ownership after hashing and before native activation. The
-// native Windows boundary repeats the content hash check while changing keys.
 func (d *FontDriver) verifyFontFiles(c *ConfigDriver, r Resource, paths []string, receipt Receipt, install bool) error {
 	j, err := c.readRecoveryJournal(r.ID, receipt)
 	if errors.Is(err, ErrNoResourceRestore) && !install && c.Catalog != nil {

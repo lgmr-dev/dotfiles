@@ -15,10 +15,6 @@ const windowsTerminalResource = "integration.windows-terminal"
 const windowsTerminalField = "windows-terminal-scoped-v1"
 const windowsTerminalProfileGUID = "{8a0e8c9b-2b4c-5842-ac1b-29cd17efc89b}"
 
-// Values are the fixed recipe's owned leaves. Containers and Default retain
-// restoration facts, not ownership of personal descendants or startup choices.
-// Raw leaf bytes retain comments for exact baseline restoration. Inventory binds
-// the entire projection; the owned fingerprint canonicalizes only Values.
 type windowsTerminalProjection struct {
 	Schema     int               `json:"dotfiles_windows_terminal"`
 	Values     map[string][]byte `json:"values,omitempty"`
@@ -142,9 +138,6 @@ func windowsTerminalOwned(data []byte) (map[string]windowsTerminalCanonicalValue
 			return nil, err
 		}
 		value := windowsTerminalCanonicalValue{JSON: clean}
-		// Terminal 1.25 constructs CloseTabArgs for the string form and writes
-		// {"action":"closeTab"}. Keep the existing string fingerprint and raw
-		// restoration bytes; additional arguments still change ownership.
 		if field == "close-tab/command" && bytes.Equal(clean, []byte(`{"action":"closeTab"}`)) {
 			value.JSON = json.RawMessage(`"closeTab"`)
 		}

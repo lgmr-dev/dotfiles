@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# ShellCheck cannot see that the evaled ruleset_id_by_name calls these gh stubs.
 # shellcheck disable=SC2034,SC2317,SC2329
 set -euo pipefail
 

@@ -11,10 +11,6 @@ import (
 	"time"
 )
 
-// The compiled public command must discover and use APT itself. This fixture
-// runs only in explicitly fresh disposable Ubuntu/Debian fixtures. Git, tmux
-// and zsh must really be absent. Do not remove runner packages to manufacture
-// absence: installed consumers such as ubuntu-server legitimately retain tmux.
 func TestNativeLinuxAPTInstalledApplicationLifecycle(t *testing.T) {
 	if runtime.GOOS != "linux" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" || os.Getenv("DOTFILES_TEST_LINUX_FRESH") != "1" {
 		t.Skip("requires an explicitly enabled fresh disposable GitHub Linux package host")
@@ -107,7 +103,6 @@ func TestNativeLinuxAPTInstalledApplicationLifecycle(t *testing.T) {
 		t.Fatal("shell did not expose managed commands", output)
 	}
 	apply(Request{Schema: 1, Mode: "update"})
-	// Damage a file of the genuinely owned native package, then require repair.
 	native("/usr/bin/rm", "--", "/usr/bin/tmux")
 	apply(Request{Schema: 1, Mode: "repair"})
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"tmux"}, RemoveShared: []string{"tool.git", "tool.zsh"}})

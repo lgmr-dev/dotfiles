@@ -53,8 +53,6 @@ func TestGeneratedShellKeepsPrivatePythonEnvironmentsOffCommandPath(t *testing.T
 			writeCommand(filepath.Join(directory, command+suffix))
 		}
 	}
-	// Publish the actual generated profile through its normal owner. Command
-	// files are filesystem-boundary fixtures; lookup runs in the real shell.
 	c.Catalog = &Catalog{Schema: 1, Resources: []Resource{
 		{ID: "fixture", Name: "Fixture", Capability: true, Requires: []string{"integration.shells"}},
 		{ID: "integration.shells", Name: "Shell", Action: "profile", Scope: "user"},

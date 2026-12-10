@@ -83,8 +83,6 @@ func TestVSCodeManagedUpdatesPreservePersonalSetting(t *testing.T) {
 			if err := os.Chmod(path, 0640); err != nil {
 				t.Fatal(err)
 			}
-			// Windows exposes its native writable/read-only mode, not POSIX 0640.
-			// Preserve the actual original contents and native mode on every OS.
 			baseline, err := snapshotConfig(path)
 			if err != nil {
 				t.Fatal(err)

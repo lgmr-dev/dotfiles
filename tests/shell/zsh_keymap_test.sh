@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Regression guard for the Meta-prefix bug. `bindkey '\e' kill-whole-line`
-# would shadow every Alt-X binding (the terminal sends Alt-X as ESC+X).
 set -euo pipefail
 
 if ! command -v zsh >/dev/null 2>&1; then

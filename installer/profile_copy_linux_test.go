@@ -21,9 +21,6 @@ func TestLinuxProfileCopyPreservesACLAndExtendedAttributes(t *testing.T) {
 			if err := os.Mkdir(parent, 0700); err != nil {
 				t.Fatal(err)
 			}
-			// Linux UAPI: posix_acl_xattr.h version 2, little-endian header
-			// and (tag,permissions,id) entries; posix_acl.h defines the tags.
-			// https://github.com/torvalds/linux/blob/master/include/uapi/linux/posix_acl_xattr.h
 			acl := new(bytes.Buffer)
 			if err := binary.Write(acl, binary.LittleEndian, uint32(2)); err != nil {
 				t.Fatal(err)

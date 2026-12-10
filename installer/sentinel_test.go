@@ -19,19 +19,14 @@ import (
 	"testing"
 )
 
-// sentinelProcesses fakes git and the Sentinel installer at the process
-// boundary. Fake git checks out sentinelFakeFiles and reports head as the
-// commit of a new checkout.
 type sentinelProcesses struct {
 	t        *testing.T
 	head     string
 	check    int
 	commands []nativeCommand
-	// install runs when the installer writes. A non-nil error stops it.
-	install func(nativeCommand) error
-	// latest and failure are what the release lookup gives.
-	latest  sentinelRelease
-	failure error
+	install  func(nativeCommand) error
+	latest   sentinelRelease
+	failure  error
 }
 
 const fakeSentinelGit, fakeSentinelShell = "/fake/git", "/fake/shell"
@@ -117,8 +112,6 @@ func sentinelFixture(t *testing.T, target Context) (*SentinelDriver, *sentinelPr
 
 var sentinelFloor = sentinelRelease{sentinelFloorTag, sentinelCommit}
 
-// sentinelNextRun is the driver of a later setup run on the same machine. It
-// looks up the latest release again.
 func sentinelNextRun(d *SentinelDriver) *SentinelDriver {
 	return &SentinelDriver{Target: d.Target, Home: d.Home, Locations: d.Locations, State: d.State, Repository: d.Repository, Releases: d.Releases, Floor: d.Floor,
 		Latest: d.Latest, Git: d.Git, Shell: d.Shell, Run: d.Run, Query: d.Query, Selected: d.Selected}
@@ -156,8 +149,6 @@ func sentinelAction(t *testing.T, c Controller, request Request) string {
 
 var sentinelOperation = strings.Repeat("a", 64)
 
-// sentinelApply observes and then installs the observed release, as an
-// approved plan does.
 func sentinelApply(t *testing.T, d *SentinelDriver) (Observation, error) {
 	t.Helper()
 	r := Resource{ID: sentinelResource, Name: "Sentinel installer"}
@@ -228,7 +219,6 @@ func TestSentinelInstallerCommandFollowsPlatformAndHosts(t *testing.T) {
 			if install.Program != fakeSentinelShell || !slices.Equal(install.Arguments, want) {
 				t.Fatal("unexpected installer command", install)
 			}
-			// The installer gets each folder variable unchanged.
 			for name, value := range map[string]string{"HOME": d.Home, "CODEX_HOME": d.Locations.CodexHome, "XDG_CONFIG_HOME": config, "COPILOT_HOME": "", "CLAUDE_CONFIG_DIR": "", "KIRO_HOME": kiro} {
 				if got := sentinelEnvironment(t, install, name); got != value {
 					t.Fatal("the installer does not get the folder variable unchanged", name, got)
@@ -251,8 +241,6 @@ func TestSentinelCountsTheOpenCodeThatTheSelectionInstalls(t *testing.T) {
 	}
 }
 
-// The installer writes to KIRO_HOME as it is. Kiro ignores a relative value,
-// a filesystem root and the home folder path, so setup refuses those values.
 func TestSentinelRefusesAKiroHomeThatKiroIgnores(t *testing.T) {
 	for _, value := range []string{"relative kiro", string(filepath.Separator)} {
 		d, processes := sentinelFixture(t, Context{OS: "linux", Arch: "amd64"})
@@ -339,9 +327,6 @@ func TestSentinelChecksOnlyAVerifiedCheckoutOfThePin(t *testing.T) {
 	}
 }
 
-// sentinelGitFixture makes a real repository with one commit of files. It
-// returns the repository, the commit and a git helper without caller GIT_*
-// variables.
 func sentinelGitFixture(t *testing.T, files map[string]string) (string, string, func(...string) string) {
 	t.Helper()
 	program, err := exec.LookPath("git")
@@ -377,8 +362,6 @@ func sentinelVerifier(t *testing.T) *SentinelDriver {
 	return &SentinelDriver{Target: Context{OS: runtime.GOOS, Arch: runtime.GOARCH}, Git: program}
 }
 
-// Index flags can hide a change from git status. The verification compares the
-// files with the commit tree, so it finds the change. This uses the real git.
 func TestSentinelVerificationIgnoresGitIndexFlags(t *testing.T) {
 	d := sentinelVerifier(t)
 	repository, commit, git := sentinelGitFixture(t, map[string]string{"assumed.md": "# pinned\n", "skipped.md": "# pinned\n"})
@@ -403,10 +386,6 @@ func TestSentinelVerificationIgnoresGitIndexFlags(t *testing.T) {
 	}
 }
 
-// The local configuration of a checkout can add a clean filter that gives an
-// edited file the pinned hash. It can also replace the pinned commit with
-// another object. The verification hashes raw bytes and ignores replacement
-// objects, so it finds both changes. This uses the real git.
 func TestSentinelVerificationIgnoresLocalFiltersAndReplacements(t *testing.T) {
 	d := sentinelVerifier(t)
 	pinned := "#!/bin/sh\necho pinned\n"
@@ -448,7 +427,6 @@ func TestSentinelRemovesWithTheFoldersOfTheInstall(t *testing.T) {
 	if _, err := sentinelApply(t, d); err != nil {
 		t.Fatal(err)
 	}
-	// The user moves Claude Code and removes Codex before the removal.
 	d.Locations.ClaudeConfigDir = filepath.Join(d.Home, "claude later")
 	if err := os.RemoveAll(codex); err != nil {
 		t.Fatal(err)
@@ -471,9 +449,6 @@ func TestSentinelRemovesWithTheFoldersOfTheInstall(t *testing.T) {
 	}
 }
 
-// An interruption after the checkout and before completion leaves the saved
-// intent. Resume runs the installer again and proves the completion, so the
-// installation becomes owned and removable.
 func TestSentinelResumesAnInterruptedInstall(t *testing.T) {
 	d, processes := sentinelFixture(t, Context{OS: "linux", Arch: "amd64"})
 	writeConfigFixture(t, filepath.Join(d.Home, ".codex", "config.toml"), "")
@@ -494,8 +469,6 @@ func TestSentinelResumesAnInterruptedInstall(t *testing.T) {
 		t.Fatal("the interrupted install reported success", result)
 	}
 	processes.install = nil
-	// A newer release appears before the resume. Resume finishes the recorded
-	// release, so it fetches no other commit.
 	processes.latest = sentinelRelease{"v0.5.0", strings.Repeat("4", 40)}
 	d = sentinelNextRun(d)
 	c.Driver = d
@@ -532,8 +505,6 @@ func TestSentinelResumesAnInterruptedInstall(t *testing.T) {
 	}
 }
 
-// Apply installs the latest release once. A newer release is only a note in
-// Apply and Check. Update installs it, and then has nothing to do.
 func TestSentinelUpdateInstallsTheLatestRelease(t *testing.T) {
 	d, processes := sentinelFixture(t, Context{OS: "linux", Arch: "amd64"})
 	writeConfigFixture(t, filepath.Join(d.Home, ".codex", "config.toml"), "")
@@ -561,8 +532,6 @@ func TestSentinelUpdateInstallsTheLatestRelease(t *testing.T) {
 	}
 }
 
-// A failed lookup keeps a healthy installation and blocks only a first install.
-// A downgrade and a tag that names another commit keep the installed release.
 func TestSentinelKeepsTheInstalledReleaseWithoutAValidNewerOne(t *testing.T) {
 	d, processes := sentinelFixture(t, Context{OS: "linux", Arch: "amd64"})
 	writeConfigFixture(t, filepath.Join(d.Home, ".codex", "config.toml"), "")
@@ -595,8 +564,6 @@ func TestSentinelKeepsTheInstalledReleaseWithoutAValidNewerOne(t *testing.T) {
 	}
 }
 
-// Setup takes the latest release from GitHub only when it is published,
-// immutable and named vX.Y.Z, and it takes the commit of its tag.
 func TestSentinelAsksGitHubForAnImmutableRelease(t *testing.T) {
 	release := `{"tag_name":"v0.5.0","draft":false,"prerelease":false,"immutable":true}`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -670,8 +637,6 @@ func TestSentinelSendsTheGitHubTokenOnlyToTheGitHubAPI(t *testing.T) {
 	}
 }
 
-// Update repairs a changed installation from the installed release first. The
-// next update still installs the newer release.
 func TestSentinelUpdateAfterARepairInstallsTheNewerRelease(t *testing.T) {
 	d, processes := sentinelFixture(t, Context{OS: "linux", Arch: "amd64"})
 	writeConfigFixture(t, filepath.Join(d.Home, ".codex", "config.toml"), "")
@@ -697,9 +662,6 @@ func TestSentinelUpdateAfterARepairInstallsTheNewerRelease(t *testing.T) {
 	}
 }
 
-// A recovered completion saves the observation that the planner made for the
-// unfinished receipt. That observation names the installed commit, so that the
-// next update still installs a newer release.
 func TestSentinelRecoveryKeepsTheInstalledCommitForTheNextUpdate(t *testing.T) {
 	d, processes := sentinelFixture(t, Context{OS: "linux", Arch: "amd64"})
 	writeConfigFixture(t, filepath.Join(d.Home, ".codex", "config.toml"), "")
@@ -714,8 +676,6 @@ func TestSentinelRecoveryKeepsTheInstalledCommitForTheNextUpdate(t *testing.T) {
 		if err != nil || o.Desired != want {
 			t.Fatal("the observation for the receipt names the wrong commit", status, o, err)
 		}
-		// A receipt whose After already proves the operation keeps the latest
-		// release as Desired, so that a normal update installs it.
 		o, err = d.Observe(context.Background(), r, Receipt{OperationID: sentinelOperation, Status: status, After: Observation{CompletedOperation: sentinelOperation}})
 		want = strings.Repeat("4", 40)
 		if err != nil || !o.Healthy || o.CompletedOperation != sentinelOperation || o.Desired != want {
@@ -724,9 +684,6 @@ func TestSentinelRecoveryKeepsTheInstalledCommitForTheNextUpdate(t *testing.T) {
 	}
 }
 
-// An update that waits for a missing host leaves a needs-action receipt that
-// proves the finished install. After an abandon, or in the retry of that
-// update, a newer release installs at once.
 func TestSentinelUpdateAfterAWaitingUpdateInstallsTheNewerRelease(t *testing.T) {
 	for _, recovery := range []string{"abandon", "retry"} {
 		t.Run(recovery, func(t *testing.T) {
@@ -768,9 +725,6 @@ func TestSentinelUpdateAfterAWaitingUpdateInstallsTheNewerRelease(t *testing.T) 
 	}
 }
 
-// sentinelOlderInstall turns the install into one of a commit older than the
-// floor, as setup recorded it before setup kept the release tag. The old
-// installer does not know the current profiles, so its check exits 2.
 func sentinelOlderInstall(t *testing.T, d *SentinelDriver, processes *sentinelProcesses) {
 	t.Helper()
 	old := strings.Repeat("1", 40)
@@ -786,9 +740,6 @@ func sentinelOlderInstall(t *testing.T, d *SentinelDriver, processes *sentinelPr
 	processes.install = func(nativeCommand) error { processes.check = 0; return nil }
 }
 
-// An install older than the floor is a health issue. Setup does not run its
-// check. Repair installs the latest release, or the floor when the lookup
-// fails, and removal runs the floor installer.
 func TestSentinelRepairsAndRemovesAnInstallOlderThanTheFloor(t *testing.T) {
 	newer := sentinelRelease{"v0.5.0", strings.Repeat("4", 40)}
 	for name, test := range map[string]struct {

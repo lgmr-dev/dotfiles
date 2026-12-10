@@ -11,11 +11,6 @@ import (
 	"strings"
 )
 
-// LinuxAPTDriver attributes only packages proved by saved native commands.
-// The controller must hold its mutation session and call approveInventory before
-// mutation; previews remain read-only. Source/manual/hold changes never enlarge
-// removal authority. Source means dpkg's source package, not repository origin:
-// dpkg does not persist the repository that supplied an installed package.
 type LinuxAPTDriver struct {
 	Directory, WorkerDirectory string
 	Location                   LinuxAPTLocation
@@ -28,10 +23,8 @@ type LinuxAPTDriver struct {
 	Keep                       []string
 	Query                      nativeCommandRunner
 	Run                        func(context.Context, nativeCommand) ([]byte, error)
-	// Authenticate belongs to the foreground application. The durable worker
-	// always uses sudo -n and never reads a password. Machine requests omit it.
-	Authenticate func(context.Context) error
-	approval     *linuxAPTApproval
+	Authenticate               func(context.Context) error
+	approval                   *linuxAPTApproval
 }
 
 type linuxAPTOwnership struct {
@@ -52,23 +45,21 @@ type linuxAPTCommand struct {
 }
 
 type linuxAPTIntent struct {
-	Schema    int                      `json:"schema"`
-	Resource  string                   `json:"resource"`
-	Operation string                   `json:"operation"`
-	Package   string                   `json:"package"`
-	Action    string                   `json:"action"`
-	Before    map[string]nativePackage `json:"before"`
-	Commands  []linuxAPTCommand        `json:"commands"`
-	Remove    []string                 `json:"remove,omitempty"`
-	Preserved []string                 `json:"preserved,omitempty"`
-	// Claim references the original native introduction when a selected package
-	// was already installed incidentally by an earlier approved operation.
-	Claim             string             `json:"claim,omitempty"`
-	Deferred          *linuxAPTOwnership `json:"deferred,omitempty"`
-	PreserveAutomatic bool               `json:"preserve_automatic,omitempty"`
-	Complete          bool               `json:"complete,omitempty"`
-	Code              *linuxCodeInput    `json:"code,omitempty"`
-	Deb               *LinuxPackagePin   `json:"deb,omitempty"`
+	Schema            int                      `json:"schema"`
+	Resource          string                   `json:"resource"`
+	Operation         string                   `json:"operation"`
+	Package           string                   `json:"package"`
+	Action            string                   `json:"action"`
+	Before            map[string]nativePackage `json:"before"`
+	Commands          []linuxAPTCommand        `json:"commands"`
+	Remove            []string                 `json:"remove,omitempty"`
+	Preserved         []string                 `json:"preserved,omitempty"`
+	Claim             string                   `json:"claim,omitempty"`
+	Deferred          *linuxAPTOwnership       `json:"deferred,omitempty"`
+	PreserveAutomatic bool                     `json:"preserve_automatic,omitempty"`
+	Complete          bool                     `json:"complete,omitempty"`
+	Code              *linuxCodeInput          `json:"code,omitempty"`
+	Deb               *LinuxPackagePin         `json:"deb,omitempty"`
 }
 
 type linuxAPTApproval struct{ expected string }
@@ -274,8 +265,6 @@ func (d *LinuxAPTDriver) Observe(ctx context.Context, r Resource, receipt Receip
 	identity := linuxAPTIdentity(name, d.Architecture, installed)
 	pkg, present := installed[identity]
 	o := Observation{Provider: "apt", Identity: "apt:" + name, Scope: "machine", Present: present, Healthy: present && pkg.Healthy}
-	// Retained input paths are disclosures only; native package disclosures
-	// below are independently refreshed against the current inventory.
 	for _, path := range receipt.After.Preserved {
 		if filepath.IsAbs(path) {
 			o.Preserved = append(o.Preserved, path)
@@ -310,8 +299,6 @@ func (d *LinuxAPTDriver) Observe(ctx context.Context, r Resource, receipt Receip
 		}
 	}
 	for consumer, p := range installed {
-		// Before installation, declarations can be bare or explicitly name
-		// this native architecture. A foreign qualifier cannot consume it.
 		consumes := slices.Contains(p.Dependencies, consumerIdentity) || !present && slices.Contains(p.Dependencies, name)
 		if consumer != identity && consumes && !d.ownedConsumer(state, p) {
 			o.Consumers = append(o.Consumers, consumer)
@@ -382,9 +369,6 @@ func (d *LinuxAPTDriver) Observe(ctx context.Context, r Resource, receipt Receip
 			}
 		}
 		if intent.Code != nil {
-			// Completion is durable before cleanup. A crash, changed input or
-			// inspection error preserves the exact path without blocking the
-			// already verified package or granting deletion authority.
 			for _, path := range []string{filepath.Dir(d.codePayload(intent.Code.Pin)), intent.Code.Directory} {
 				if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
 					o.Preserved = append(o.Preserved, path)
@@ -513,8 +497,6 @@ func (d *LinuxAPTDriver) change(ctx context.Context, r Resource, action string, 
 			return Observation{}, err
 		}
 		if identity != "" && !slices.Contains(candidates, owned.Name) {
-			// The root's ownership is released, but its proved native package is
-			// retained in the pool until the final native consumer is removed.
 			intent.Deferred = &owned
 			intent.Preserved = sortedUnique(append(intent.Preserved, owned.Name))
 		}
@@ -600,15 +582,12 @@ func (d *LinuxAPTDriver) check(ctx context.Context, r Resource, version string) 
 	if err != nil {
 		return fmt.Errorf("APT %s failed its command check: %w%s", r.Name, err, nativeDiagnostic(output))
 	}
-	// dpkg --verify reports changed files on stdout while returning zero.
 	_, vendorPackage := d.Debs[r.ID]
 	changedFiles := false
 	unreadable := []string{}
 	for _, line := range strings.Split(strings.TrimSpace(string(output)), "\n") {
 		switch {
 		case line == "":
-		// dpkg marks administrator-owned configuration with `c`. Normal
-		// package removal/reinstallation preserves these personal changes.
 		case vendorPackage && len(line) > 12 && line[9:12] == " c " && line[12] == '/':
 		case r.ID == "tool.vscode" && strings.HasPrefix(line, "?????????   /"):
 			unreadable = append(unreadable, line[12:])
@@ -723,8 +702,6 @@ func (d *LinuxAPTDriver) finish(ctx context.Context, r Resource, receipt Receipt
 			state.Roots[r.ID] = owned
 			delete(state.Pool, identity)
 		} else if introduced[identity] {
-			// A missing formerly owned root can be installed again. Bind that
-			// actual reintroduction, not its obsolete native classification.
 			state.Roots[r.ID] = linuxAPTOwnership{identity, pkg.Source, intent.Operation}
 			delete(state.Pool, identity)
 		} else if _, owned := state.Roots[r.ID]; !owned {
@@ -741,8 +718,6 @@ func (d *LinuxAPTDriver) finish(ctx context.Context, r Resource, receipt Receipt
 			state.Pool[name] = linuxAPTOwnership{name, pkg.Source, intent.Operation}
 		}
 	}
-	// Disclosure precedes relinquishing the shared pool; an interrupted write is
-	// replayable, and old receipts filter disclosures against current inventory.
 	if err := saveDocument(d.intentPath(intent.Operation), intent); err != nil {
 		return Observation{}, err
 	}
@@ -753,9 +728,6 @@ func (d *LinuxAPTDriver) finish(ctx context.Context, r Resource, receipt Receipt
 	if err := saveDocument(d.intentPath(intent.Operation), intent); err != nil {
 		return Observation{}, err
 	}
-	// Optional input cleanup cannot revoke proved native completion. Preserve
-	// changed/uninspectable paths, including across later package operations.
-	// A path already disclosed as preserved never regains cleanup authority.
 	preserved := slices.Clone(receipt.After.Preserved)
 	if intent.Deb != nil {
 		payload := filepath.Dir(d.packagePayload(*intent.Deb))
@@ -794,7 +766,7 @@ func (d *LinuxAPTDriver) mutationError(command linuxAPTCommand, err error) error
 	diagnostic := nativeDiagnostic(reply.Output)
 	var native *nativeCommandError
 	if errors.As(err, &native) {
-		diagnostic = "" // The worker's error already shows this output.
+		diagnostic = ""
 	}
 	if strings.Contains(string(reply.Output), "sudo:") {
 		return fmt.Errorf("APT needs administrator authorization in the foreground; authorize sudo and retry the saved operation: %w%s", err, diagnostic)

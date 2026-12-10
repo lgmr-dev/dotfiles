@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# AeroSpace config guards (CLAUDE.md reserved-chord rule).
-#   - No binding may use a bare alt-h/j/k/l chord: that would globally shadow
-#     Neovim's <A-h/j/k/l> window navigation inside any terminal. And no alt-c:
-#     that is fzf-tab's / PSFzf's cd chord. Focus/move live on ctrl-alt(-shift).
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
@@ -13,8 +9,6 @@ if [[ ! -f "$f" ]]; then
 fi
 
 fail=0
-# Bare alt-h/j/k/l/c binding == a key line that starts with `alt-<h|j|k|l|c> =`
-# (ctrl-alt-*, cmd-alt-*, alt-shift-*, alt-<digit> all correctly do NOT match).
 if grep -nE "^[[:space:]]*alt-[hjklc][[:space:]]*=" "$f" >/dev/null 2>&1; then
     echo "FAIL: $f binds a reserved bare alt-h/j/k/l or alt-c chord:"
     grep -nE "^[[:space:]]*alt-[hjklc][[:space:]]*=" "$f" | sed 's/^/  /'

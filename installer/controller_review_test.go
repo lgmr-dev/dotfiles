@@ -50,7 +50,7 @@ func TestSharedRemovalDoesNotOfferPrerequisiteOfRetainedApplication(t *testing.T
 		t.Fatal(err)
 	}
 	r := state.Receipts["plugins"]
-	r.Ownership = "reused" // A pre-existing application must survive deselection.
+	r.Ownership = "reused"
 	r.Before = r.After
 	state.Receipts["plugins"] = r
 	if err := SaveState(d.statePath, state); err != nil {

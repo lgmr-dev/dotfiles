@@ -1,5 +1,3 @@
-"""Public wrappers launch only their checkout bootstrap and preserve its status."""
-
 import json
 import os
 from pathlib import Path
@@ -22,8 +20,6 @@ class PublicEntrypointTest(unittest.TestCase):
                 (root / "scripts").mkdir(parents=True)
                 shutil.copy2(ROOT / f"{entrypoint}.sh", root)
                 bootstrap = root / "scripts/installer-bootstrap.sh"
-                # Git Bash may name the native temp directory /tmp. Report
-                # its native identity instead of requiring one POSIX alias.
                 pwd = "$(pwd -W)" if os.name == "nt" else "$PWD"
                 bootstrap.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$DOTFILES_ENTRYPOINT" "' + pwd + '" "$#" "${1-}"\nexit 17\n', encoding="utf-8", newline="\n")
                 result = subprocess.run([bash(), shell_path(root / f"{entrypoint}.sh"), *arguments], cwd=temporary,

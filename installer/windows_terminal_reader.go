@@ -1,8 +1,5 @@
 package installer
 
-// A reader exists for one extraction of unchanged input only. The key names the
-// exact slice window without copying or hashing its bytes; no unsafe arithmetic
-// is needed. Writers use the uncached helpers, so edits cannot reuse stale parses.
 type windowsTerminalReadKey struct {
 	start  *byte
 	length int

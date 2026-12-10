@@ -6,13 +6,10 @@ import (
 	"path/filepath"
 )
 
-// PythonPinID is filled from the selected Python archive at construction. A
-// Python update therefore changes this recipe's desired identity as well.
 type Latex2textPin struct {
-	Backend     ArchivePin `json:"backend"`
-	PythonPinID string     `json:"python_pin_id"`
-	// Zero is readable historical provenance, never a new preparation.
-	ConsoleRevision int `json:"console_revision,omitempty"`
+	Backend         ArchivePin `json:"backend"`
+	PythonPinID     string     `json:"python_pin_id"`
+	ConsoleRevision int        `json:"console_revision,omitempty"`
 }
 
 func validateLatex2textPin(pin ArchivePin) error {
@@ -51,9 +48,6 @@ func (d *ArchiveDriver) prepareLatex2text(ctx context.Context, intent archiveInt
 	return d.preparePrivatePython(ctx, intent, payload, "latex2text", requirements, probe, pin.Version)
 }
 
-// Reuse the pinned pip launcher writer on each platform, including its native
-// Windows .exe. Configure the command's streams before upstream argument parsing
-// and conversion; GUI/piped Neovim use must not depend on the parent code page.
 const latex2textConsole = `import os, sys
 from pip._vendor.distlib.scripts import ScriptMaker
 maker = ScriptMaker(None, os.path.dirname(sys.executable))

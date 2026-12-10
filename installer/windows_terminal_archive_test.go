@@ -31,8 +31,6 @@ func TestWindowsTerminalPinUsesTheUnpackagedStableLayout(t *testing.T) {
 	}
 }
 
-// This opt-in downloads/extracts official bytes in a temporary directory. It
-// never runs a Windows executable, registers a package or changes any profile.
 func TestWindowsTerminalOfficialPayload(t *testing.T) {
 	if os.Getenv("DOTFILES_TEST_WINDOWS_TERMINAL_ARCHIVE") != "1" {
 		t.Skip("set DOTFILES_TEST_WINDOWS_TERMINAL_ARCHIVE=1 for the official pinned payload")
@@ -63,7 +61,6 @@ func TestWindowsTerminalOfficialPayload(t *testing.T) {
 	if _, err := os.Lstat(filepath.Join(destination, ".portable")); !os.IsNotExist(err) {
 		t.Fatal("payload unexpectedly redirects mutable settings into its generation", err)
 	}
-	// References must resolve to actions shipped by these exact pinned bytes.
 	defaults, err := os.ReadFile(filepath.Join(destination, "defaults.json"))
 	if err != nil {
 		t.Fatal(err)

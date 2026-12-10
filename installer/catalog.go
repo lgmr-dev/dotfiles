@@ -12,7 +12,6 @@ import (
 	"unicode"
 )
 
-// Context describes the target, not the machine on which a plan was generated.
 type Context struct {
 	OS   string `json:"os"`
 	Arch string `json:"arch"`
@@ -49,14 +48,9 @@ type Resource struct {
 	Retain                bool                `json:"retain,omitempty"`
 	Shared                bool                `json:"shared,omitempty"`
 	Bindings              map[string]Binding  `json:"bindings,omitempty"`
-	// ReplanAfter marks retained bootstrap infrastructure. Its verified creation
-	// can change which provider inventory is observable; later mutations require
-	// a new preview instead of inheriting approval of an unseen inventory.
-	ReplanAfter bool `json:"replan_after,omitempty"`
+	ReplanAfter           bool                `json:"replan_after,omitempty"`
 }
 
-// Bindings identify the canonical package plane, separately from prerequisites.
-// An infrastructure dependency alone must never imply package ownership.
 type Binding struct {
 	Provider string `json:"provider"`
 	Package  string `json:"package"`
@@ -169,8 +163,6 @@ func (c *Catalog) Validate() error {
 	return nil
 }
 
-// The small fixed catalog is immutable during use. Linear lookup avoids a
-// mutable validation cache shared by otherwise read-only previews.
 func (c *Catalog) Resource(id string) (Resource, bool) {
 	for _, r := range c.Resources {
 		if r.ID == id {
@@ -190,8 +182,6 @@ func (c *Catalog) Capabilities(ctx Context) []Resource {
 	return result
 }
 
-// Closure returns prerequisites before consumers and rejects an invalid graph.
-// It deliberately does not use persisted reference counts.
 func (c *Catalog) Closure(roots []string, ctx Context) ([]string, error) {
 	result, marks := []string{}, map[string]int{}
 	var visit func(string) error

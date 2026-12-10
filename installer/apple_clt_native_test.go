@@ -11,9 +11,6 @@ import (
 	"time"
 )
 
-// Fixture preparation belongs to an explicitly disposable runner image/job.
-// This test never deletes Xcode/CLT or hides toolchains to manufacture absence.
-// Existing Homebrew must remain installed. CLT remains retained afterwards.
 func TestNativeAppleCLTMissingPayloadWithExistingHomebrew(t *testing.T) {
 	baseline := appleCLTNativeGuard(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
@@ -73,8 +70,6 @@ func TestNativeAppleCLTMissingPayloadWithExistingHomebrew(t *testing.T) {
 	if err != nil || string(metadataAfter) != string(metadataBefore) {
 		t.Fatal("CLT provisioning changed Homebrew ownership/permissions", err)
 	}
-	// Verify the new compiler links an actual SDK-using C program. The build
-	// and executable are confined to this disposable test directory.
 	source, binary := filepath.Join(home, "hello.c"), filepath.Join(home, "hello")
 	if err := os.WriteFile(source, []byte("#include <stdio.h>\nint main(void) { puts(\"clt-native-ok\"); return 0; }\n"), 0600); err != nil {
 		t.Fatal(err)

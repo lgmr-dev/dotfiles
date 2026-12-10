@@ -18,10 +18,6 @@ import (
 	"time"
 )
 
-// Writes the generated POSIX profiles into a fresh home. With the handoff
-// selected, the observed zsh is replaced by a fixture executable in that home
-// (its path contains a space, proving the quoting), so the bash side is proved
-// without depending on the system zsh.
 func handoffShellHome(t *testing.T, selected []string, fixture string) (home, zsh string) {
 	t.Helper()
 	home, err := resolveConfigPath(t.TempDir())
@@ -78,15 +74,12 @@ func handoffShellHome(t *testing.T, selected []string, fixture string) (home, zs
 
 type handoffBash struct {
 	args  []string
-	shell string // empty leaves SHELL unset
+	shell string
 	env   []string
 	tty   bool
 	input string
 }
 
-// Runs an actual bash with the generated profiles: on a pseudo-terminal that is
-// its controlling terminal, or with piped input. The typed input ends a bash that
-// was not handed over; a handed-over process ignores it.
 func runHandoffBash(t *testing.T, home string, run handoffBash) {
 	t.Helper()
 	bash, err := exec.LookPath("bash")
@@ -163,10 +156,6 @@ func readHandoffRecord(t *testing.T, path string) string {
 	return string(data)
 }
 
-// Owner report 2026-10-23: a company directory account keeps bash as its login
-// shell, which chsh cannot change, so Ghostty and Herdr (which starts $SHELL)
-// opened bash. The selected handoff makes interactive terminal bash become zsh
-// with SHELL set; every other bash stays bash.
 func TestZshHandoffFromInteractiveTerminalBash(t *testing.T) {
 	selected := []string{"config.zsh", "integration.zsh-handoff"}
 	const recorder = `#!/bin/sh
@@ -177,7 +166,7 @@ printf '%s\n' "args=$*" "shell=$SHELL" "marker=${DOTFILES_ZSH_HANDOFF-}" > "$HOM
 		name     string
 		selected []string
 		run      handoffBash
-		args     string // the expected zsh arguments; "-" means no handoff
+		args     string
 	}{
 		{"terminal bash hands over", selected, handoffBash{args: []string{"-i"}, shell: "/bin/bash", tty: true, input: exit}, ""},
 		{"login bash keeps login semantics", selected, handoffBash{args: []string{"-l", "-i"}, shell: "/bin/bash", tty: true, input: exit}, "-l"},
@@ -201,22 +190,16 @@ printf '%s\n' "args=$*" "shell=$SHELL" "marker=${DOTFILES_ZSH_HANDOFF-}" > "$HOM
 	}
 }
 
-// A zsh that cannot be executed must not strand the terminal: interactive bash
-// keeps running with its original SHELL and no handoff marker.
 func TestZshHandoffFailureKeepsBash(t *testing.T) {
 	home, _ := handoffShellHome(t, []string{"config.zsh", "integration.zsh-handoff"}, "\x7fELF\x02\x01\x01\x00not an executable\x00")
 	after := filepath.Join(home, "after")
 	runHandoffBash(t, home, handoffBash{args: []string{"-i"}, shell: "/bin/bash", tty: true,
 		input: "printf '%s|%s|' \"${SHELL-unset}\" \"${DOTFILES_ZSH_HANDOFF-unset}\" > " + shellLiteral(after) + "; shopt -q execfail && echo on >> " + shellLiteral(after) + " || echo off >> " + shellLiteral(after) + "; exit\n"})
-	// The caller's execfail setting (off by default) is restored as well.
 	if got := readHandoffRecord(t, after); got != "/bin/bash|unset|off\n" {
 		t.Fatalf("failed handoff left SHELL, marker and execfail %q", got)
 	}
 }
 
-// Ghostty injects its integration only into the shell it starts. The zsh that
-// received the handoff loads Ghostty's documented zsh integration once; nested
-// shells keep the marker and do not.
 func TestZshHandoffLoadsGhosttyIntegrationOnce(t *testing.T) {
 	zsh, err := exec.LookPath("zsh")
 	if err != nil {

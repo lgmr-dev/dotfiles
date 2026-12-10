@@ -25,8 +25,6 @@ func TestNvimSyncSuppressesPythonBytecodeForEveryPhase(t *testing.T) {
 	}
 }
 
-// Run the real Python entrypoint shipped within the pinned npm/node-gyp payload.
-// Its imports are the exact consumer that changed Node's immutable publication.
 func nativeNvimGypPreservesNode(t *testing.T, d *NvimSyncDriver, intent nvimSyncIntent, nodePayload, python string) {
 	t.Helper()
 	moduleRoot := filepath.Join(nodePayload, "lib", "node_modules")

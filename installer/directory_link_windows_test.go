@@ -26,8 +26,6 @@ func TestWindowsDirectoryJunctionSupportsLongPaths(t *testing.T) {
 	if err != nil || actual != target {
 		t.Fatal("native long-path junction resolution", actual, target, err)
 	}
-	// Managed executables are children of current, not the junction itself.
-	// filepath.EvalSymlinks rejects that intermediate mount-point component.
 	file := filepath.Join(target, "pwsh.exe")
 	writeConfigFixture(t, file, "private path-resolution fixture")
 	actual, err = resolveConfigPath(filepath.Join(link, "pwsh.exe"))

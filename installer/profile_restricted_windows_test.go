@@ -46,9 +46,6 @@ func runRestrictedProfileProcess(t *testing.T, fixture, test string, env ...stri
 		t.Fatal(err)
 	}
 	var original windows.Token
-	// CreateRestrictedToken preserves the handle's access rights. Go starts the
-	// child through CreateProcessAsUserW, which also requires ASSIGN_PRIMARY.
-	// https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessasuserw
 	if err := windows.OpenProcessToken(windows.CurrentProcess(), windows.TOKEN_DUPLICATE|windows.TOKEN_QUERY|windows.TOKEN_ASSIGN_PRIMARY, &original); err != nil {
 		t.Fatal(err)
 	}
@@ -59,8 +56,6 @@ func runRestrictedProfileProcess(t *testing.T, fixture, test string, env ...stri
 	}()
 	disabled := windows.SIDAndAttributes{Sid: admin}
 	var restricted windows.Token
-	// DISABLE_MAX_PRIVILEGE | LUA_TOKEN, plus an explicit deny-only admin SID.
-	// https://learn.microsoft.com/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken
 	create := windows.NewLazySystemDLL("advapi32.dll").NewProc("CreateRestrictedToken")
 	ok, _, callErr := create.Call(uintptr(original), 5, 1, uintptr(unsafe.Pointer(&disabled)), 0, 0, 0, 0, uintptr(unsafe.Pointer(&restricted)))
 	if ok == 0 {
@@ -75,8 +70,6 @@ func runRestrictedProfileProcess(t *testing.T, fixture, test string, env ...stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Go's build directory may grant execution only through Administrators.
-	// Give this disposable fixture an explicit user ACL before denying that SID.
 	grantProfileFixtureUser(t, fixture)
 	data, err := os.ReadFile(binary)
 	if err != nil {
@@ -86,9 +79,6 @@ func runRestrictedProfileProcess(t *testing.T, fixture, test string, env ...stri
 	if err := os.WriteFile(binary, data, 0700); err != nil {
 		t.Fatal(err)
 	}
-	// A test binary run directly has no default timeout: bound it so a hang
-	// prints every goroutine. Its output goes to a file, not a pipe, because a
-	// descendant that outlives the child would keep a pipe open forever.
 	child := exec.Command(binary, "-test.run=^"+test+"$", "-test.v", "-test.timeout=12m")
 	child.Dir = fixture
 	child.Env = append(os.Environ(), "TEMP="+fixture, "TMP="+fixture)

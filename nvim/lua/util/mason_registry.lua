@@ -63,8 +63,6 @@ function M.prepare()
   if runtime.read_only() then
     M.verify(root)
   else
-    -- Reuse Mason's supported GitHub registry format. Its fixed-version source
-    -- refresh is a no-op; installation never needs a live registry lookup.
     local directory = registry_directory(root)
     vim.fn.mkdir(directory, "p")
     write(vim.fs.joinpath(directory, "registry.json"), data)
@@ -92,8 +90,6 @@ function M.sources(names, config)
   for _, name in ipairs(names) do
     local package = assert(packages[name], "selected Mason package missing from snapshot: " .. name)
     local parsed = purl.parse(package.source.id):get_or_throw()
-    -- These reviewed tools use numeric releases (optionally prefixed with v),
-    -- never branches, ranges, latest, nightly or other moving aliases.
     assert(
       type(parsed.version) == "string"
         and (parsed.version:match("^v?%d+%.%d+%.%d+$") or parsed.version:match("^%d%d%d%d%-%d%d%-%d%d$")),

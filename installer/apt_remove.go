@@ -26,9 +26,6 @@ func aptStatuses(ctx context.Context, run nativeCommandRunner, packages []string
 		wanted[name] = true
 	}
 	format := "${Package}:${Architecture}\t${Version}\t${db:Status-Want}\t${db:Status-Status}\t${db:Status-Eflag}\n"
-	// Querying missing names exits nonzero and mixes errors into the output.
-	// Read the bounded database once, then select only the exact requested names;
-	// absence must remain observable after partial successful removal.
 	output, err := run(ctx, false, "dpkg-query", nil, "-W", "-f="+format)
 	if err != nil {
 		return nil, fmt.Errorf("query exact native package state: %w\n%s", err, output)
@@ -53,10 +50,6 @@ func aptStatuses(ctx context.Context, run nativeCommandRunner, packages []string
 	return result, nil
 }
 
-// dpkg refuses dependency-breaking removal, but still changes the requested
-// package's selection from install to deinstall. Restore only refused, still-
-// installed, unchanged candidates so a later dselect operation cannot mistake
-// this failed removal for a standing removal request. Never purge or autoremove.
 func removeAPTPackages(ctx context.Context, run nativeCommandRunner, packages []string) ([]byte, error) {
 	if len(packages) == 0 {
 		return nil, nil
@@ -79,8 +72,6 @@ func removeAPTPackages(ctx context.Context, run nativeCommandRunner, packages []
 	if removalErr == nil {
 		return output, nil
 	}
-	// Finishing this bounded restoration is cleanup of the already attempted
-	// operation, including when its cancellation caused the failure.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
 	defer cancel()
 	after, err := aptStatuses(ctx, run, packages)

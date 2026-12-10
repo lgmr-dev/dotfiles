@@ -16,9 +16,6 @@ var shellSources embed.FS
 // https://github.com/rose-pine/fzf/blob/9af300f871df52331c362ca58c73535f69b6fb03/dist/rose-pine.sh (MIT)
 const fzfRosePine = "--color=fg:#908caa,bg:#191724,hl:#ebbcba --color=fg+:#e0def4,bg+:#26233a,hl+:#ebbcba --color=border:#403d52,header:#31748f,gutter:#191724 --color=spinner:#f6c177,info:#9ccfd8 --color=pointer:#c4a7e7,marker:#eb6f92,prompt:#908caa"
 
-// Shell ownership is fixed: one resource attaches the loader to personal
-// profiles. The graph selects fragments in the combined private initialization,
-// never through the continued existence of edited files or installed commands.
 func configureShellProfiles(d *ProfileDriver, target Context, folders ConfigFolders, archives *ArchiveDriver, starshipConfig string, selected []string, nativeDirectories ...string) error {
 	root := filepath.Join(d.Directory, "shells")
 	features := map[string]string{}
@@ -112,9 +109,6 @@ func configureShellProfiles(d *ProfileDriver, target Context, folders ConfigFold
 		if !filepath.IsAbs(zshRoot) {
 			return errors.New("ZDOTDIR must be absolute")
 		}
-		// Login shells can reorder an inherited PATH (notably macOS path_helper).
-		// Restore managed priority while preserving other entries, including empty
-		// components, without accumulating duplicates across nested shells.
 		environment := `_dotfiles_prepend_path() {
 	_dotfiles_rest=${PATH-}
 	PATH=$1
@@ -142,8 +136,6 @@ fi
 		if selectedFeature("tool.claude") {
 			environment += "export DISABLE_UPDATES=1\n"
 		}
-		// Copilot ignores its autoUpdate setting; only this variable stops it
-		// replacing or re-executing over the pinned binary.
 		if selectedFeature("tool.copilot") {
 			environment += "export COPILOT_AUTO_UPDATE=false\n"
 		}
@@ -157,22 +149,18 @@ fi
 			}
 			environment += "export GH_PATH=" + shellLiteral(gh) + "\n"
 		}
-		// sudoedit ignores PATH (sudo's secure_path, sudo-rs), so SUDO_EDITOR
-		// names the managed nvim through its stable current link. sudo splits it
-		// on whitespace and sudo-rs accepts no escape: such a path is left out.
 		if selectedFeature("config.nvim") {
 			environment += "export EDITOR=nvim VISUAL=nvim\n"
 			nvim, err := archives.CommandPath("tool.nvim", "nvim")
 			if err != nil {
 				return err
 			}
-			if !strings.ContainsAny(nvim, " \t\\") {
+			sudoCannotQuoteEditor := strings.ContainsAny(nvim, " \t\\")
+			if !sudoCannotQuoteEditor {
 				environment += "export SUDO_EDITOR=" + shellLiteral(nvim) + "\n"
 			}
 		}
 		init := "case $- in *i*) ;; *) return 0 ;; esac\n[ \"${__DOTFILES_SHELL_READY-}\" != 1 ] || return 0\n"
-		// Hand off before any other initialization, so bash does no work that
-		// zsh repeats. The zsh is the one setup observes on each OS.
 		zsh := "/usr/bin/zsh"
 		if target.OS == "darwin" {
 			zsh = "/bin/zsh"
@@ -190,7 +178,6 @@ fi
 		if selectedFeature("config.zsh") {
 			init += "if [ -n \"${ZSH_VERSION-}\" ]; then\n" + placeholder("config.zsh") + "\nfi\n"
 		}
-		// Atuin follows fzf so that it takes Ctrl-R from the fzf history picker.
 		for _, id := range []string{"integration.starship", "integration.fzf", "integration.lsd", "integration.zoxide", "integration.atuin", "integration.superfile"} {
 			if selectedFeature(id) {
 				init += placeholder(id) + "\n"
@@ -247,15 +234,10 @@ fi
 			if err != nil {
 				return err
 			}
-			// A value that the user set before stays after the colors, so it wins.
-			// The check keeps nested shells from adding the colors again.
 			colors := "case \" ${FZF_DEFAULT_OPTS-} \" in\n    *\" " + fzfRosePine + " \"*) ;;\n    *) export FZF_DEFAULT_OPTS=\"" + fzfRosePine + "${FZF_DEFAULT_OPTS:+ $FZF_DEFAULT_OPTS}\" ;;\nesac\n"
 			add("integration.fzf", colors+"if [ -n \"${ZSH_VERSION-}\" ]; then\n    source <("+shellLiteral(fzf)+" --zsh)\n    if whence -w fzf-tab-complete >/dev/null 2>&1; then\n        bindkey '^I' fzf-tab-complete\n        bindkey -M vicmd '^I' fzf-tab-complete\n    fi\nelif [ -n \"${BASH_VERSION-}\" ]; then\n    source <("+shellLiteral(fzf)+" --bash)\nfi")
 		}
 	}
-	// Atuin leaves Up and Down to the prefix history search and does not bind
-	// "?". Its zsh init binds Ctrl-R in vi insert mode only, so vi normal mode
-	// gets the same search here.
 	for _, id := range []string{"starship", "zoxide", "atuin"} {
 		pin, ok := archives.Pins["tool."+id]
 		if !ok {
@@ -320,13 +302,6 @@ fi
 	return nil
 }
 
-// A directory account's login shell can be bash with no way to change it
-// (owner report 2026-10-23). Interactive terminal bash hands over to zsh with
-// SHELL set, so Herdr, tmux and Neovim terminals, which start $SHELL, get zsh
-// too. Scripts, bash -c, an explicit bash inside zsh (the exported marker) and an
-// account whose shell is already zsh stay as they are. A failed exec leaves the
-// interactive bash running with its original SHELL: bash 3.2 exits on a failed
-// exec while reading startup files, so execfail is set for the exec only.
 func zshHandoff(zsh string) string {
 	z := shellLiteral(zsh)
 	return `if [ -n "${BASH_VERSION-}" ] && [ -z "${DOTFILES_ZSH_HANDOFF-}" ] && [ -z "${BASH_EXECUTION_STRING-}" ] && [ -t 0 ] && [ -t 1 ] && [ -x ` + z + ` ]; then
@@ -347,10 +322,6 @@ fi
 `
 }
 
-// Ghostty injects its integration only into the shell it starts, here bash.
-// Its zsh script documents sourcing after `exec zsh` and guards against a second
-// load. Only the zsh that received the handoff loads it, as on a zsh login shell;
-// the marker then stays set so a later bash is not handed over again.
 const zshHandoffGhostty = `if [ -n "${ZSH_VERSION-}" ] && [ "${DOTFILES_ZSH_HANDOFF-}" = 1 ]; then
 	export DOTFILES_ZSH_HANDOFF=2
 	if [ -n "${GHOSTTY_RESOURCES_DIR-}" ] && [ -r "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration" ]; then
@@ -371,9 +342,6 @@ func bashLoginPath(home string) (string, error) {
 	return filepath.Join(home, ".bash_profile"), nil
 }
 
-// Bash chooses the first existing login profile, but a newly created personal
-// profile cannot relocate our already-owned block. The schema-1 baseline holds
-// the chosen path; its complete receipt identity still authorizes every target.
 func retainBashLoginTarget(d *ProfileDriver, home string, receipt Receipt) error {
 	if receipt.Ownership == "" || receipt.Ownership == "reused" {
 		return nil
@@ -384,8 +352,6 @@ func retainBashLoginTarget(d *ProfileDriver, home string, receipt Receipt) error
 	}
 	data, err := readDocument(d.baselinePath(receipt.Recovery))
 	if errors.Is(err, os.ErrNotExist) && receipt.Ownership == "uncertain" {
-		// A crash can precede the first baseline write. Existing recovery may
-		// proceed only when the original approved targets and blocks still match.
 		observed, inspectErr := d.inspect(id)
 		if inspectErr == nil && sameArtifact(receipt.Before, observed) {
 			return nil

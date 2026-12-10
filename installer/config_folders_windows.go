@@ -9,8 +9,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// DONT_VERIFY reads registered paths without creating a missing known folder.
-// Each folder is queried independently; redirected folders can span volumes.
 func DiscoverConfigFolders() (ConfigFolders, error) {
 	var result ConfigFolders
 	for _, item := range []struct {
@@ -49,7 +47,6 @@ func DiscoverConfigFolders() (ConfigFolders, error) {
 			gitHome = os.Getenv("USERPROFILE")
 		}
 	}
-	// Report every Git discovery cause; a later one must not hide an earlier one.
 	issues := []string{}
 	gitConfig := os.Getenv("XDG_CONFIG_HOME")
 	if gitConfig == "" {

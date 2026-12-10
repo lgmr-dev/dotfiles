@@ -21,8 +21,6 @@ func (d *NvimSyncDriver) manifestPath(operation string, index int) string {
 	return filepath.Join(d.Directory, "manifests", operation, fmt.Sprintf("%03d.json", index))
 }
 
-// Native plugin, grammar and language-tool trees exceed a single document.
-// Fixed chunks preserve the shared document limit and existing cleanup format.
 func (d *NvimSyncDriver) writeManifest(operation string, entries []configEntry) ([]string, error) {
 	if err := validateCleanupEntries(entries, maxNvimEntries); err != nil {
 		return nil, err
@@ -69,7 +67,6 @@ func (d *NvimSyncDriver) readManifest(intent nvimSyncIntent) ([]configEntry, err
 		}
 		data, err := readDocument(d.manifestPath(intent.Operation, index))
 		if err != nil {
-			// A missing chunk is corrupt ownership, not a missing operation.
 			return nil, fmt.Errorf("cannot read Neovim manifest chunk %d: %v", index, err)
 		}
 		var chunk nvimSyncManifestChunk

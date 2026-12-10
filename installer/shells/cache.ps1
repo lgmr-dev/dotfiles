@@ -1,5 +1,3 @@
-# Generate local initialization from the selected, pinned executable. Keep one
-# cache per recipe; publish complete files so concurrent shells cannot read half.
 function Get-DotfilesInitScript {
     param([string]$Command, [string[]]$Arguments, [string]$CachePath)
     function Test-InitContent([string]$Content) {

@@ -6,8 +6,6 @@ import (
 	"strings"
 )
 
-// Load verified plugin files directly. The installer already owns their updates;
-// a second plugin manager would add independent installation/removal authority.
 func configureTmuxProfiles(d *ProfileDriver, target Context, folders ConfigFolders, repository string, archives *ArchiveDriver) error {
 	if target.OS == "windows" {
 		return nil
@@ -24,8 +22,6 @@ func configureTmuxProfiles(d *ProfileDriver, target Context, folders ConfigFolde
 		arguments = append(arguments, shellLiteral(filepath.Dir(entry)))
 	}
 	command := strings.Join(arguments, " ")
-	// tmux parses a configuration string, then expands formats, then passes the
-	// command to the shell. Quote independently at each boundary.
 	quoted := strings.NewReplacer("\\", "\\\\", "\"", "\\\"", "$", "\\$", "#", "##").Replace(command)
 	d.Targets["tmux.plugins"] = []ProfileTarget{{filepath.Join(folders.Home, ".tmux.plugins.conf"), "run-shell \"" + quoted + "\""}}
 	return nil

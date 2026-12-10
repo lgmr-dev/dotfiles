@@ -17,9 +17,6 @@ import (
 	"time"
 )
 
-// Every installer mutation below goes through the compiled public machine protocol. This
-// fixture must run in its own disposable job: Windows uses real known folders,
-// macOS registers user fonts, and Linux can provision native APT prerequisites.
 func TestNativeDesktopInstalledApplicationLifecycle(t *testing.T) {
 	if os.Getenv("DOTFILES_NATIVE_DESKTOP") != "1" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted" {
 		t.Skip("requires explicit disposable GitHub-hosted desktop acceptance")
@@ -52,8 +49,6 @@ func TestNativeDesktopInstalledApplicationLifecycle(t *testing.T) {
 	if _, err := os.Lstat(stateDir); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("public desktop acceptance requires fresh installer state", stateDir, err)
 	}
-	// Use native application-folder identities on macOS and Windows. Foundation
-	// ignores HOME redirects, and GUI apps do not read installer shell profiles.
 	environment := []string{"HOME=" + folders.Home, "USERPROFILE=" + folders.Home, "XDG_CONFIG_HOME=" + folders.Config, "XDG_DATA_HOME=" + folders.Data, "XDG_STATE_HOME=" + filepath.Dir(stateDir), "XDG_CACHE_HOME=" + filepath.Join(home, "cache"), "ZDOTDIR=" + folders.Home, "BASH_ENV=", "ENV=", "NODE_OPTIONS=", "ELECTRON_RUN_AS_NODE=", "VSCODE_PORTABLE=", "GHOSTTY_RESOURCES_DIR=", "LD_LIBRARY_PATH="}
 	if runtime.GOOS == "windows" {
 		environment = append(environment, "APPDATA="+folders.AppData, "LOCALAPPDATA="+folders.LocalAppData)
@@ -62,8 +57,6 @@ func TestNativeDesktopInstalledApplicationLifecycle(t *testing.T) {
 		if _, err := os.Lstat("/usr/share/code"); !errors.Is(err, os.ErrNotExist) {
 			t.Fatal("native desktop fixture requires absent system Code", err)
 		}
-		// Applications must start under Ubuntu's stock user-namespace policy,
-		// which the hosted image relaxes (scripts/prepare-disposable-linux-host.sh userns).
 		if data, err := os.ReadFile("/proc/sys/kernel/apparmor_restrict_unprivileged_userns"); err != nil || strings.TrimSpace(string(data)) != "1" {
 			t.Fatalf("native desktop fixture requires Ubuntu's stock user-namespace restriction: %q %v", data, err)
 		}
@@ -170,7 +163,6 @@ func TestNativeDesktopInstalledApplicationLifecycle(t *testing.T) {
 			}
 		}
 	}
-	// A sibling personal file must survive setup, app use, update and removal.
 	personal := filepath.Join(folders.Config, "dotfiles-native-personal.txt")
 	if _, err := os.Lstat(personal); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("personal fixture collision", err)
@@ -230,8 +222,6 @@ func TestNativeDesktopInstalledApplicationLifecycle(t *testing.T) {
 		slices.Sort(ids)
 		return ids
 	}
-	// Singleton first, then the complete desktop group: dependency omissions must
-	// not be hidden by another selected checkbox or a preprovisioned application.
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"vscode"}})
 	if !t.Run("vscode-singleton", func(t *testing.T) {
 		desktopConsumePublished(t, published, archives, "vscode", home, environment)
@@ -308,8 +298,6 @@ func desktopMachineFixture(t *testing.T, repository, home string, environment []
 	}
 }
 
-// Linux Code and macOS Zen publish their canonical native applications.
-// Other supported applications use installer-owned private publication.
 func desktopNativeRecipe(d *DesktopDriver, id string) (desktopRecipe, error) {
 	if d.Target.OS == "linux" && id == "desktop.vscode" {
 		return desktopRecipe{Package: "tool.vscode", Folder: "/usr/share/applications", Destination: "com.microsoft.VSCode.desktop", Command: "/usr/share/code/code"}, nil
@@ -342,9 +330,6 @@ func desktopConsumePublished(t *testing.T, d *DesktopDriver, a *ArchiveDriver, i
 	if _, err := os.Stat(launcher); err != nil {
 		t.Fatal("published desktop launcher missing", launcher, err)
 	}
-	// Compiling the launcher and Zen's Gatekeeper preflight have their own bound:
-	// on 2026-10-28 degraded hosted macOS runners spent 64 s on them, which left
-	// a shared 90-second context too little time for the launch itself.
 	prepare, stopPrepare := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer stopPrepare()
 	packageRoot := filepath.Join(a.Directory, "tool."+id)
@@ -392,8 +377,6 @@ func desktopConsumePublished(t *testing.T, d *DesktopDriver, a *ArchiveDriver, i
 		args = append([]string{d.PowerShell}, windowsVendorArguments(script)...)
 	}
 	stopPrepare()
-	// The launch context outlasts the macOS launcher's 120-second wait, so a
-	// stalled launch reports the launcher's own diagnostic.
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	before, err := desktopOwnedProcesses(ctx, d.PowerShell, packageRoot)
@@ -409,8 +392,6 @@ func desktopConsumePublished(t *testing.T, d *DesktopDriver, a *ArchiveDriver, i
 	}
 	logPath := filepath.Join(t.TempDir(), "launcher.log")
 	launchErr := runDesktopLauncher(ctx, command, logPath)
-	// The owned-process deferred cleanup above runs before testing cleanups,
-	// so this final read also captures output from the actual GUI child.
 	t.Cleanup(func() {
 		output, err := readDesktopLauncherOutput(logPath)
 		if err != nil {
@@ -458,9 +439,6 @@ func desktopConsumePublished(t *testing.T, d *DesktopDriver, a *ArchiveDriver, i
 	if len(owned) == 0 || !window && id != "aerospace" {
 		t.Fatalf("published %s application did not map a native window; owned pids=%v", id, owned)
 	}
-	// GNOME groups a window under the launcher whose StartupWMClass equals the
-	// window's WM_CLASS class; otherwise it shows a generic icon and a launcher
-	// click starts another window (field report 2026-10-21).
 	if runtime.GOOS == "linux" && p.Folder != "/usr/share/applications" {
 		data, err := os.ReadFile(launcher)
 		if err != nil {
@@ -493,11 +471,6 @@ func desktopConsumePublished(t *testing.T, d *DesktopDriver, a *ArchiveDriver, i
 		if runtime.GOOS != "linux" {
 			break
 		}
-		// The published launcher starts the portable build without Chromium's
-		// sandbox; under the stock user-namespace restriction it could not start
-		// sandboxed (Flatpak report 2026-10-22).
-		// Chromium rewrites its process title on Linux, so /proc/<pid>/cmdline
-		// can hold the whole command line as one space-separated string.
 		unsandboxed := false
 		for _, pid := range owned {
 			data, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
@@ -568,9 +541,6 @@ func desktopConsumePublished(t *testing.T, d *DesktopDriver, a *ArchiveDriver, i
 		call.Env = desktopFixtureEnvironment(append(os.Environ(), environment...))
 		output, err := call.CombinedOutput()
 		if err != nil {
-			// Pinned v0.21.1-Beta initAppBundle.swift waits for Accessibility
-			// approval before loading configuration or starting its server.
-			// A generic command error is not evidence of that boundary.
 			if !strings.Contains(string(output), "Can't connect to AeroSpace server. Is AeroSpace.app running?") {
 				t.Fatalf("AeroSpace configuration query failed: %v\n%s", err, output)
 			}
@@ -596,8 +566,6 @@ func desktopVSCodeWitness(t *testing.T, folders ConfigFolders) desktopCodeWitnes
 	if _, err := os.Lstat(dir); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("fixture extension collision", err)
 	}
-	// Singleton and complete-group launches share the same home. Evidence must be
-	// fresh for this invocation, even when a prior launch left its file behind.
 	witness := newDesktopCodeWitness(t)
 	writeConfigFixture(t, filepath.Join(dir, "package.json"), `{"name":"native-settings","publisher":"dotfiles-fixture","version":"1.0.0","engines":{"vscode":"^1.90.0"},"activationEvents":["onStartupFinished"],"main":"./extension.js"}`)
 	writeConfigFixture(t, filepath.Join(dir, "extension.js"), witness.extension())
@@ -618,7 +586,6 @@ func desktopOwnedProcesses(ctx context.Context, powerShell, root string) ([]int,
 		if err != nil {
 			return nil, fmt.Errorf("inspect owned GUI processes: %w: %s", err, output)
 		}
-		// PowerShell pipeline serialization unwraps a single element unless -InputObject is used.
 		text := strings.TrimSpace(string(output))
 		if text == "" {
 			return ids, nil

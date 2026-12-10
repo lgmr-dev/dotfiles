@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Exercise the production security command; GitHub is the only mocked boundary.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 python3 - "$REPO_ROOT" <<'PY'

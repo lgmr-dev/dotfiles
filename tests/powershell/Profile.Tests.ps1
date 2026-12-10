@@ -35,8 +35,6 @@ Describe "PowerShell profile" {
     It "matches the exact reviewed generated-profile analyzer findings" {
         $diags = Invoke-ScriptAnalyzer -Path $script:Profile -Severity Warning,Error
         if ($diags) { $diags | Format-Table | Out-String | Write-Host }
-        # This process-wide sentinel prevents duplicate initialization across
-        # dot-sourced host profiles. It is the only permitted warning identity.
         $diags.Count | Should -Be 2
         foreach ($finding in $diags) {
             $finding.RuleName | Should -BeExactly 'PSAvoidGlobalVars'
@@ -248,7 +246,6 @@ exit 0
         $src = Get-Content -Raw -LiteralPath $script:Profile
         $src | Should -Match 'Set-PSReadLineOption -EditMode Vi'
         $src | Should -Not -Match 'Set-PSReadLineOption -EditMode Windows'
-        # Anchor on the real cmdlet calls, not the surrounding comment prose.
         $editModeIdx = $src.IndexOf('Set-PSReadLineOption -EditMode Vi')
         $firstHandlerIdx = $src.IndexOf('Set-PSReadLineKeyHandler -Key Tab')
         $editModeIdx | Should -BeGreaterOrEqual 0
@@ -268,7 +265,6 @@ exit 0
         $src | Should -Match "Parameters\.ContainsKey\('ViMode'\)"
         $src | Should -Match "Parameters\.ContainsKey\('ViModeIndicator'\)"
         $src | Should -Match 'Set-PSReadLineOption -ViModeIndicator Cursor'
-        # The -ViMode gate keeps an unscoped Tab binding for older PSReadLine.
         $src | Should -Match 'Set-PSReadLineKeyHandler -Key Tab\s+-Function MenuComplete\s+-ErrorAction'
     }
 

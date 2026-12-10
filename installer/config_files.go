@@ -25,8 +25,6 @@ type configEntry struct {
 	Mode                uint32
 }
 
-// Windows ReadDir can report ErrNotExist for an existing regular file. Check
-// the entry itself before callers interpret that error as absent owned state.
 func readPlainDirectory(path string) ([]os.DirEntry, error) {
 	info, err := os.Lstat(path)
 	if err != nil {
@@ -38,9 +36,6 @@ func readPlainDirectory(path string) ([]os.DirEntry, error) {
 	return os.ReadDir(path)
 }
 
-// Snapshot links themselves, never their referents. Configuration backups must
-// preserve a user's link without reading or taking ownership of its destination.
-// Directories and regular files are bounded and checked for concurrent changes.
 func snapshotConfig(path string) (configSnapshot, error) {
 	return snapshotTree(path, maxConfigBytes, maxConfigEntries)
 }
@@ -87,8 +82,6 @@ func inspectTree(path string, byteLimit int64, entryLimit int) ([]configEntry, e
 			if before.Mode()&os.ModeIrregular != 0 {
 				entry.Kind = "junction"
 			}
-			// Native link creation permissions vary with OS/umask. The managed
-			// link contract is its target; retain modes for files/directories.
 			entry.Mode = 0
 			entry.Content, err = os.Readlink(name)
 			if err != nil {
@@ -156,15 +149,10 @@ func inspectTree(path string, byteLimit int64, entryLimit int) ([]configEntry, e
 }
 
 func inspectionMetadataChanged(before, after os.FileInfo) bool {
-	// WIN32_FILE_ATTRIBUTE_DATA defines no directory size. Comparing it cannot
-	// prove a change; retain identity, mode, time and every child's own checks.
-	// https://learn.microsoft.com/windows/win32/api/fileapi/ns-fileapi-win32_file_attribute_data
 	sizeDefined := runtime.GOOS != "windows" || !before.IsDir()
 	return before.Mode() != after.Mode() || sizeDefined && before.Size() != after.Size() || !before.ModTime().Equal(after.ModTime())
 }
 
-// Describe only the failed entry's bounded relative name and already-observed
-// metadata. Preserve the original refusal and stat error without another query.
 func configInspectionFailure(relative, kind string, before, after os.FileInfo, same bool, statErr error) error {
 	if len(relative) > 512 {
 		relative = relative[:512] + "[truncated]"
@@ -178,9 +166,6 @@ func configInspectionFailure(relative, kind string, before, after os.FileInfo, s
 	return errors.Join(fmt.Errorf("configuration changed during inspection; review a fresh plan: entry=%q kind=%s same_file=%v before={%s} after={%s}", relative, kind, same, metadata(before), metadata(after)), statErr)
 }
 
-// Copy an audited payload to an exclusive staging location. Publication and
-// baseline movement are separate journaled operations in the config provider.
-// Source links/special files are rejected rather than followed into user data.
 func copyConfigPayload(source, destination string) error {
 	before, err := snapshotConfig(source)
 	if err != nil {

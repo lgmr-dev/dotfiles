@@ -20,11 +20,6 @@ local function assert_same_list(actual, expected)
 end
 
 describe("treesitter main migration", function()
-  -- nvim-treesitter installs ONLY the languages Neovim does NOT bundle. The
-  -- bundled set (c, lua, markdown, markdown_inline, query, vim, vimdoc) is
-  -- deliberately excluded so Neovim's matched built-in parser+query is used --
-  -- installing nvim-treesitter's would override the built-in and break the
-  -- bundled query (e.g. lua highlights `operator:` -> "Invalid field name").
   local required = {
     "cpp",
     "cmake",
@@ -125,13 +120,9 @@ describe("treesitter main migration", function()
     for _, p in ipairs(extract_string_list("treesitter_parsers")) do
       installed[p] = true
     end
-    -- Languages Neovim 0.12 bundles a matched parser+query for. Installing
-    -- nvim-treesitter's parser overrides the built-in and breaks the bundled
-    -- query (e.g. lua highlights `operator:` -> E5113 "Invalid field name").
     for _, bundled in ipairs({ "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }) do
       assert.is_nil(installed[bundled], bundled .. " is Neovim-bundled; it must NOT be in treesitter_parsers")
     end
-    -- c and vim are bundled but Neovim does not auto-start them, so we do.
     assert.is_truthy(
       src:match('nvim_bundled_started_here%s*=%s*%{ "c", "vim" %}'),
       "c and vim must be started via Neovim's matched built-in parser"
@@ -139,10 +130,6 @@ describe("treesitter main migration", function()
   end)
 
   it("purges stale nvim-treesitter parser overrides for the bundled languages", function()
-    -- Excluding the bundled langs stops future installs, but a parser/<lang>.so
-    -- already on the runtimepath (older config, or a restored CI cache) still
-    -- overrides the built-in and re-creates the E5113 mismatch. The config must
-    -- actively delete those on load.
     assert.is_truthy(
       src:match('nvim_bundled_parsers%s*=%s*%{ "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" %}'),
       "must enumerate the bundled parser (.so) set to purge"
@@ -161,9 +148,6 @@ describe("treesitter main migration", function()
         and src:match('checked_delete_managed%(path, "rf"%)'),
       "must recursively delete managed stale bundled query directories as well as parser files"
     )
-    -- CRITICAL safety: deletes MUST be scoped to stdpath('data'). Neovim ships
-    -- its own bundled parsers as .so files under the install prefix, on the
-    -- runtimepath -- an unscoped purge would wipe Neovim's built-in parsers.
     assert.is_truthy(
       src:match("vim%.startswith") and src:match('vim%.fn%.stdpath%("data"%)'),
       "purge must be scoped to stdpath('data') so Neovim's built-in parsers/queries are never deleted"
@@ -490,8 +474,6 @@ describe("treesitter main migration", function()
   end)
 
   it("guards parser compilation on the tree-sitter CLI being on PATH", function()
-    -- main shells out to `tree-sitter` per parser; without this guard a missing
-    -- CLI dumps one ENOENT error per parser instead of one actionable message.
     assert.is_truthy(
       src:match('vim%.fn%.executable%("tree%-sitter"%)'),
       "must check for the tree-sitter CLI before compiling parsers"
@@ -538,8 +520,6 @@ describe("treesitter main migration", function()
       "sshconfig files should use the ssh_config parser"
     )
     assert.is_truthy(src:match('tsx%s*=%s*%{ "typescriptreact" %}'), "tsx files should use the tsx parser")
-    -- No vimdoc={help} alias: vimdoc is Neovim-bundled and Neovim already maps
-    -- help -> vimdoc and auto-starts it, so the repo must NOT register it.
     assert.is_nil(src:match('vimdoc%s*=%s*%{ "help" %}'), "vimdoc is nvim-bundled; do not alias help to it")
     assert.is_truthy(
       src:match("vim%.treesitter%.language%.register%(parser, filetypes%)"),

@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Regression guard for PR-2: command-line vi mode in zshrc.
-#
-# The static half proves the source enables vi mode before the completion and
-# key bindings, binds Down and Ctrl-R on both vi keymaps, keeps the KEYTIMEOUT
-# override and registers the cursor hooks. The functional half sources the real
-# zshrc under `zsh -i` in three legs (no fzf, fzf with fzf-tab, and Atuin) and
-# inspects the LIVE keymaps, Up included, so a future edit that silently reverts
-# to emacs mode, or drops a keymap, fails here.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -16,11 +8,6 @@ zshrc="$ACTIVE_ZSH"
 
 fail() { echo "FAIL: $1"; exit 1; }
 
-# ---- Static structure --------------------------------------------------------
-
-# 1. `bindkey -v` must run BEFORE the completion/keybinding region, so later
-#    unqualified `bindkey ...` calls (Tab reclaim, Up) land on the active vi
-#    insert keymap. Prove it precedes compinit, the Tab bindings and the Up binding.
 awk '
     /^[[:space:]]*bindkey -v[[:space:]]*$/ { viv = NR }
     /autoload -Uz compinit/                { if (!compinit) compinit = NR }
@@ -35,25 +22,19 @@ awk '
 ' "$zshrc" \
     || fail "zshrc: 'bindkey -v' must precede compinit and the Tab and Up bindings"
 
-# 2. Down prefix history search bound in BOTH viins and vicmd.
 for km in viins vicmd; do
     grep -Fq "bindkey -M $km '^[[B' down-line-or-beginning-search" "$zshrc" \
         || fail "zshrc must bind Down (history search) in $km"
 done
 
-# 3. KEYTIMEOUT set explicitly, with a documented local override path.
 grep -Eq 'KEYTIMEOUT="\$\{DOTFILES_KEYTIMEOUT:-[0-9]+\}"' "$zshrc" \
     || fail "zshrc must set KEYTIMEOUT explicitly with a DOTFILES_KEYTIMEOUT override"
 
-# 4. Ctrl-R history fallback bound in viins+vicmd (fzf overrides when present).
 for km in viins vicmd; do
     grep -Fq "bindkey -M $km '^R' history-incremental-search-backward" "$zshrc" \
         || fail "zshrc must bind a Ctrl-R history fallback in $km"
 done
 
-# 5. Cursor-shape handling registered via add-zle-hook-widget on keymap-select
-#    AND line-init (composes with zsh-autosuggestions / starship instead of
-#    clobbering their hooks).
 grep -Eq 'add-zle-hook-widget[[:space:]]+keymap-select[[:space:]]+_dotfiles_vi_cursor_shape' "$zshrc" \
     || fail "zshrc must register the vi cursor via add-zle-hook-widget keymap-select"
 grep -Eq 'add-zle-hook-widget[[:space:]]+line-init[[:space:]]+_dotfiles_vi_cursor_shape' "$zshrc" \
@@ -75,14 +56,6 @@ awk '
 
 echo "static: OK"
 
-# ---- Functional (live keymap inspection) -------------------------------------
-# Requires zsh. Sources the real zshrc under `zsh -i` and reads the LIVE keymaps.
-# Run three deterministic legs:
-#   1. no fzf on PATH -> native menu-select fallback owns Tab.
-#   2. fake fzf + repo-managed fzf-tab widget -> fzf may bind Tab first, then
-#      zshrc must reclaim Tab for fzf-tab in both vi keymaps.
-#   3. the same with Atuin -> Atuin owns Ctrl-R in both vi keymaps, and Up/Down
-#      and "?" keep their shell bindings.
 if ! command -v zsh >/dev/null 2>&1; then
     echo "skipped: zsh not installed (static assertions passed)"
     exit 0
@@ -94,8 +67,7 @@ trap 'active_shell_cleanup; rm -rf "$TMP_ROOT"' EXIT
 
 run_probe() {
     local home="$1" path_value="$2" profile="$3"
-    # shellcheck disable=SC2016 # the single-quoted body is zsh code; $ must NOT
-    # expand in bash. Only "$zshrc" (double-quoted) is interpolated by bash.
+    # shellcheck disable=SC2016 # the single-quoted body is zsh code
     HOME="$home" HOMEBREW_PREFIX="$home/no-brew" __HM_SESS_VARS_SOURCED=1 \
         DOTFILES_TEST_PATH="$path_value" DOTFILES_ACTIVE_PROFILE="$profile" "$zsh_bin" -d -f -i -c '
         export PATH="$DOTFILES_TEST_PATH"
@@ -123,18 +95,18 @@ run_probe() {
     ' 2>/dev/null
 }
 
-value_of() { # value_of <probe> <label>
+value_of() {
     printf '%s\n' "$1" | grep -F "$2=" | head -1 | sed "s/^$2=//"
 }
 
-check_contains() { # check_contains <leg> <probe> <label> <expected-substring>
+check_contains() {
     local leg="$1" probe="$2" label="$3" expected="$4" got
     got="$(value_of "$probe" "$label")"
     [[ -n "$got" ]] || fail "functional/$leg: no '$label=' in probe output"
     [[ "$got" == *"$expected"* ]] || fail "functional/$leg: $label expected '*$expected*', got '$got'"
 }
 
-check_equals() { # check_equals <leg> <probe> <label> <expected>
+check_equals() {
     local leg="$1" probe="$2" label="$3" expected="$4" got
     got="$(value_of "$probe" "$label")"
     [[ -n "$got" ]] || fail "functional/$leg: no '$label=' in probe output"
@@ -148,9 +120,6 @@ common_checks() {
     check_equals "$leg" "$probe" "VIINS_UP" "up-line-or-beginning-search"
     check_equals "$leg" "$probe" "VICMD_UP" "up-line-or-beginning-search"
     check_contains "$leg" "$probe" "CURSOR_WIDGET" "_dotfiles_vi_cursor_shape"
-    # The keys Ghostty and the Mac keyboard shortcuts send for Cmd/Option+Left,
-    # Right, Backspace and Delete, then Delete, Home and End, edit the line in
-    # both vi keymaps. They must not type a control character or leave insert mode.
     local mac="beginning-of-line end-of-line backward-kill-line backward-word emacs-forward-word backward-word emacs-forward-word backward-kill-word kill-word delete-char beginning-of-line beginning-of-line end-of-line end-of-line "
     check_equals "$leg" "$probe" "VIINS_MAC" "$mac"
     check_equals "$leg" "$probe" "VICMD_MAC" "$mac"

@@ -675,7 +675,6 @@ func TestGitHistoricalLocksDoNotBlockAfterParentRedirect(t *testing.T) {
 		t.Skip("POSIX redirected parent fixture")
 	}
 	c, _, target := gitSettingsFixture(t)
-	// A personal Git folder pre-exists, so removal keeps it for the redirect.
 	parent := filepath.Dir(target)
 	if err := os.MkdirAll(parent, 0700); err != nil {
 		t.Fatal(err)

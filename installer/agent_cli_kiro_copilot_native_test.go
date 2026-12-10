@@ -12,10 +12,6 @@ import (
 	"time"
 )
 
-// exerciseInstalledKiroCLI runs the pinned Kiro CLI commands without
-// credentials and proves that its one owned setting turns self-update off
-// beside personal settings. The caller's later Check, Update and removal cover
-// the payload and witnesses.
 func exerciseInstalledKiroCLI(t *testing.T, d *NativeDriver, home string, witnesses map[string]string, apply func(Request) Result, base []string) string {
 	t.Helper()
 	kiro := filepath.Join(home, ".kiro")
@@ -62,9 +58,6 @@ func exerciseInstalledKiroCLI(t *testing.T, d *NativeDriver, home string, witnes
 	return commands["kiro-cli"]
 }
 
-// exerciseInstalledVersionedCLI runs a pinned agent CLI without credentials,
-// with the managed shell environment, and returns its entrypoint. The
-// caller's Check proves the payload unchanged after use.
 func exerciseInstalledVersionedCLI(t *testing.T, d *NativeDriver, home, resource, name, product string) string {
 	t.Helper()
 	pin, ok := d.Archives.Pins[resource]

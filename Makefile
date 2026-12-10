@@ -1,7 +1,3 @@
-# Dotfiles test/lint entry point. Runs everything that can run on the
-# current OS; sub-targets skip themselves with a clear message when the
-# tool they depend on isn't installed.
-
 .PHONY: hooks ci test-installer test-bootstrap test-required test test-nvim test-shell test-starship test-tmux test-ghostty test-aerospace test-xcompose test-static validate-renovate lint release-check setup help
 
 help:

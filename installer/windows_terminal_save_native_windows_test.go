@@ -9,9 +9,6 @@ import (
 	"time"
 )
 
-// Pinned v1.25.2733.0: TabRowControl.xaml names NewTabButton; MainPage.xaml
-// names SaveButton and its MainPage.cpp handler calls WriteSettingsToDisk.
-// Exercise that handler through the owned process's UI, never by emulating JSON.
 func windowsTerminalNativeSave(t *testing.T, process int, window int64, settings string) {
 	t.Helper()
 	program, err := exec.LookPath("powershell.exe")
@@ -45,8 +42,6 @@ $newTab=Find-Control $root (By-Id 'NewTabButton') 'NewTabButton'
 $expand=$null
 if (-not $newTab.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$expand)) { throw 'NewTabButton lacks ExpandCollapsePattern' }
 $expand.Expand()
-# The pinned Settings flyout item has its localized name, not an AutomationId.
-# Hosted acceptance uses English Windows; constrain popup lookup to this PID.
 $conditions=[Windows.Automation.Condition[]]@(
 	(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ProcessIdProperty,$ownedPID)),
 	(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::MenuItem)),
@@ -65,7 +60,6 @@ do {
 	Start-Sleep -Milliseconds 100
 } while ([DateTime]::UtcNow -lt $deadline)
 if ($afterWrite -eq $beforeWrite) { throw 'Native Settings Save did not observably write settings.json' }
-# Leave the witness shell as the only tab so its normal exit closes this window.
 $tabCondition=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::TabItem)
 $tabs=$root.FindAll([Windows.Automation.TreeScope]::Descendants,$tabCondition)
 $selected=@($tabs | Where-Object { $selection=$null; $_.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$selection) -and $selection.Current.IsSelected })

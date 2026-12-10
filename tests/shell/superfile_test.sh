@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# The managed spf function: Shift+Q in superfile changes the shell to the last
-# folder. superfile saves that folder as shell code, so the function must read
-# it as a literal path and never run it. Checked in zsh and in bash.
 # shellcheck disable=SC2016
 set -euo pipefail
 
@@ -18,8 +15,6 @@ TMP_ROOT="$(mktemp -d)"
 trap 'active_shell_cleanup; rm -rf "$TMP_ROOT"' EXIT
 TMP_ROOT="$(cd "$TMP_ROOT" && pwd -P)"
 
-# A stand-in for spf: it reports its last-folder file like the real
-# `spf path-list --lastdir-file`, and "quits" by writing SPF_TEST_CONTENT there.
 mkdir -p "$TMP_ROOT/bin" "$TMP_ROOT/start"
 cat > "$TMP_ROOT/bin/spf" <<'SH'
 #!/bin/sh
@@ -34,12 +29,10 @@ chmod +x "$TMP_ROOT/bin/spf"
 
 target="$TMP_ROOT/it's a \$(touch $TMP_ROOT/pwned) folder"
 mkdir -p "$target"
-# Variables keep the replacement literal. Bash 3.2 (macOS) does not remove the
-# quotes in a replacement inside double quotes, and later versions do.
 quote="'" escaped_quote="'\\''"
 escaped="cd '${target//$quote/$escaped_quote}'"
 
-run() { # run <shell> <content> <status>
+run() {
     local shell="$1" content="$2" status="$3"
     rm -f "$TMP_ROOT/lastdir"
     local probe='source "$1" >/dev/null 2>&1 || exit 90

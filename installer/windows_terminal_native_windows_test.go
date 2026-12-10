@@ -21,9 +21,6 @@ func (windowsTerminalOffline) RoundTrip(*http.Request) (*http.Response, error) {
 	return nil, errors.New("Windows Terminal checks/removal must work offline")
 }
 
-// Terminal obtains LocalAppData through SHGetKnownFolderPath, not its process
-// environment. Use a genuinely disposable hosted user and refuse an existing
-// unpackaged settings directory; never borrow a developer's personal profile.
 func TestNativeWindowsTerminalConsumesScopedSettingsAndExits(t *testing.T) {
 	if os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("DOTFILES_TEST_WINDOWS_TERMINAL") != "1" {
 		t.Skip("requires disposable GitHub Windows runner and DOTFILES_TEST_WINDOWS_TERMINAL=1")
@@ -183,8 +180,6 @@ exit 0
 			select {
 			case <-done:
 			case <-time.After(5 * time.Second):
-				// The handle belongs to the exact process started above. Never
-				// terminate a process by image name or any pre-existing instance.
 				if err := command.Process.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
 					t.Error(err)
 				}

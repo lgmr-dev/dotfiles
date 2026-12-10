@@ -101,12 +101,10 @@ func (f *linuxAPTFixture) run(_ context.Context, command nativeCommand) ([]byte,
 	if f.fail {
 		code, output = 1, []byte("sudo: a password is required")
 	} else if command.Arguments[len(command.Arguments)-1] == "update" {
-		// Repository metadata refresh has no native package mutation.
 		if f.failedRefresh {
 			code, output = 100, []byte(linuxAPTFixtureRefreshFailure)
 		}
 	} else if slices.Contains(command.Arguments, "-W") {
-		// Read-only verification completes an already absent removal root.
 	} else if slices.Contains(command.Arguments, "--remove") {
 		index := slices.Index(command.Arguments, "--remove")
 		for _, name := range command.Arguments[index+1:] {
@@ -404,8 +402,6 @@ func TestLinuxAPTRefreshIsPlainAndSavedStrictRefreshStaysValid(t *testing.T) {
 			if len(f.commands) != 1 || !slices.Equal(f.commands[0][prefix:], []string{"update"}) {
 				t.Fatal("new refresh is not plain apt-get update", f.commands)
 			}
-			// Rewrite the saved refresh as an earlier version would have saved it,
-			// with its reply lost, as when the laptop's first run stopped.
 			intent, err := f.driver.intent(receipt.OperationID)
 			if err != nil {
 				t.Fatal(err)

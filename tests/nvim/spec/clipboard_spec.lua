@@ -31,7 +31,7 @@ describe("clipboard provider warning", function()
     { "warns for tmux merely installed outside a session", {}, { "tmux" }, true },
   }) do
     it(case[1], function()
-      vim.g.clipboard = false -- Explicit builtin discovery, not a custom provider.
+      vim.g.clipboard = false
       for _, key in ipairs({ "DISPLAY", "WAYLAND_DISPLAY", "TMUX" }) do
         vim.env[key] = case[2][key]
       end

@@ -14,9 +14,6 @@ import (
 	"strings"
 )
 
-// The bootstrapper is pinned; Microsoft's signed installer resolves its own
-// servicing packages, as the released installer recipe permits. The resulting
-// registered instance and complete package inventory are recorded separately.
 type WindowsBuildToolsPin struct {
 	Version, URL, SHA256 string
 	Size                 int64
@@ -43,8 +40,6 @@ type WindowsBuildToolsDriver struct {
 	Client                                                   *http.Client
 }
 
-// The locator returns an array, not a set. Count keeps every occurrence while
-// the seven exported fields distinguish all of vswhere's package properties.
 type windowsBuildToolsPackage struct {
 	ID        string `json:"id"`
 	Version   string `json:"version"`
@@ -220,7 +215,6 @@ func (d *WindowsBuildToolsDriver) readIntent(operation string) (windowsBuildTool
 	}
 	for index, command := range intent.Commands {
 		want, err := d.command(intent, index)
-		// Historical completed commands are evidence only; pending dispatch stays exact.
 		if intent.Complete && slices.Equal(command.Arguments, windowsVendorEncodedArguments(windowsBuildToolsInstallScript)) {
 			want.Arguments = command.Arguments
 		}
@@ -454,9 +448,6 @@ func (d *WindowsBuildToolsDriver) command(intent windowsBuildToolsIntent, attemp
 	return command, command.validate()
 }
 
-// CompilerEnvironment resolves SDK variables after the selected toolchain is
-// installed. Only vendor-directory PATH entries and explicit SDK variables are
-// returned; callers prepend PATH to their existing approved command environment.
 func (d *WindowsBuildToolsDriver) CompilerEnvironment(ctx context.Context) (map[string]string, error) {
 	if err := d.validate(Resource{ID: "tool.compiler"}); err != nil {
 		return nil, err

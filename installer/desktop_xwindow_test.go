@@ -12,9 +12,6 @@ import (
 	"strings"
 )
 
-// X's tree enumeration is not a snapshot: a child can disappear before its
-// geometry/property request. Keep diagnostics separate from window names and
-// accept absence only after typed error/resource checks and fresh native proof.
 type desktopXQuery func(context.Context, string, ...string) ([]byte, []byte, error)
 
 func desktopXCommand(ctx context.Context, program string, args ...string) ([]byte, []byte, error) {
@@ -70,11 +67,9 @@ func desktopLinuxOwnedWindow(ctx context.Context, ids []int, query desktopXQuery
 }
 
 var (
-	desktopXRoot     = regexp.MustCompile(`^\s*xwininfo: Window id: (0x[0-9a-f]+) `)
-	desktopXViewable = regexp.MustCompile(`(?m)^  Map State: IsViewable$`)
-	// xwininfo/dsimple.c Print_X_Error emits these native numeric fields.
-	desktopXError = regexp.MustCompile(`^X Error: (3|9): [^\n]+\n  Request Major code: ([0-9]+)(?: \([^\n]+\))?\n  ResourceID in failed request: (0x[0-9a-f]+)\n  Serial number of failed request: [0-9]+\n`)
-	// xprop uses Xlib's default error handler instead of xwininfo's XCB printer.
+	desktopXRoot          = regexp.MustCompile(`^\s*xwininfo: Window id: (0x[0-9a-f]+) `)
+	desktopXViewable      = regexp.MustCompile(`(?m)^  Map State: IsViewable$`)
+	desktopXError         = regexp.MustCompile(`^X Error: (3|9): [^\n]+\n  Request Major code: ([0-9]+)(?: \([^\n]+\))?\n  ResourceID in failed request: (0x[0-9a-f]+)\n  Serial number of failed request: [0-9]+\n`)
 	desktopXPropertyError = regexp.MustCompile(`^X Error of failed request:  BadWindow \(invalid Window parameter\)\n  Major opcode of failed request:  20 \(X_GetProperty\)\n  Resource id in failed request:  (0x[0-9a-f]+)\n  Serial number of failed request:  [0-9]+\n  Current serial number in output stream:  [0-9]+\n$`)
 )
 
@@ -126,9 +121,6 @@ func desktopXFailure(ctx context.Context, query desktopXQuery, kind, window stri
 	if err != nil || len(stderr) != 0 || match == nil || string(match[1]) == id {
 		return errors.Join(failure, fmt.Errorf("verify live X root: %v: %s", err, stderr))
 	}
-	// Require Window-specific BadWindow from GetProperty, not drawable absence.
-	// A successful lookup, unrecognized diagnostic, changed resource, or display
-	// failure cannot prove disappearance. Do not reuse the failed tree's stdout.
 	_, stderr, err = query(ctx, "/usr/bin/xprop", "-id", id, "_NET_WM_PID")
 	if ctx.Err() != nil || !errors.As(err, &exited) || exited.ExitCode() != 1 || desktopXVanishedID("property", id, stderr) != id {
 		return errors.Join(failure, fmt.Errorf("verify vanished X child %s: %v: %s", id, err, stderr))

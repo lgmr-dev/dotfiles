@@ -79,7 +79,6 @@ return {
       local dap, dapui = require("dap"), require("dapui")
       dapui.setup()
 
-      -- Modern dap listener pattern: attach/launch lifecycle keys.
       dap.listeners.before.attach.dapui_config = function()
         dapui.open()
       end

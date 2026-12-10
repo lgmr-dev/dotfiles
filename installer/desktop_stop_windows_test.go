@@ -16,9 +16,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// A CIM PID is only a candidate. Hold its process object and validate that
-// object's executable before signalling it, so PID reuse cannot acquire an
-// outside process between inventory and cleanup.
 func desktopStopProcess(ctx context.Context, root string, id int) (result error) {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -32,8 +29,6 @@ func desktopStopProcess(ctx context.Context, root string, id int) (result error)
 	}
 	handle, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION|windows.PROCESS_TERMINATE|windows.SYNCHRONIZE, false, uint32(id))
 	if errors.Is(err, windows.ERROR_INVALID_PARAMETER) {
-		// The enumerated process exited before a handle could be acquired.
-		// The existing outer inventory must still prove the root is empty.
 		return nil
 	}
 	if err != nil {
@@ -44,9 +39,6 @@ func desktopStopProcess(ctx context.Context, root string, id int) (result error)
 	size := uint32(len(image))
 	if err := windows.QueryFullProcessImageName(handle, 0, &image[0], &size); err != nil {
 		cause := fmt.Errorf("inspect desktop process %d image: %w", id, err)
-		// Image inspection can fail during or after process rundown. Its
-		// error code does not prove liveness. Wait only; never signal a
-		// process with unproved ownership.
 		return desktopWaitWindowsProcess(ctx, handle, cause)
 	}
 	path, err := resolveConfigPath(windows.UTF16ToString(image[:size]))
@@ -76,9 +68,6 @@ func desktopTerminateWindowsProcess(ctx context.Context, handle windows.Handle) 
 	return desktopWaitWindowsProcess(ctx, handle, terminateErr)
 }
 
-// Termination can report ACCESS_DENIED and image inspection can fail while the
-// exact object finishes rundown. Use only the existing shared deadline; a
-// still-live/inaccessible object retains its original error and cannot pass.
 func desktopWaitWindowsProcess(ctx context.Context, handle windows.Handle, cause error) error {
 	if err := ctx.Err(); err != nil {
 		return errors.Join(cause, err)
@@ -201,7 +190,6 @@ func TestDesktopWindowsStopRequiresExactCompletionAndPrivateImage(t *testing.T) 
 				if status, err := windows.WaitForSingleObject(handle, 5000); err != nil || status != windows.WAIT_OBJECT_0 {
 					t.Fatal("fixture did not establish an exited held process", status, err)
 				}
-				// Reproduce the former fixture's actual os.Process.Kill boundary.
 				old, err := os.FindProcess(pid)
 				if err != nil {
 					t.Fatal(err)

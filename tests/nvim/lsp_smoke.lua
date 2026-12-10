@@ -1,37 +1,3 @@
--- Language smoke, Tier 2: parser support + Tree-sitter captures + LSP attach, against the PRODUCTION
--- nvim config. It is NOT a plenary spec -- it needs the real init (pinned
--- nvim-treesitter `main` + Mason-installed LSP servers), which the fast
--- `make test-nvim` suite does not have. The e2e jobs run it after Mason sync:
---
---   DOTFILES_LSP_SMOKE=strict nvim --headless -u nvim/init.lua \
---     -c "luafile tests/nvim/lsp_smoke.lua" +qa
---
--- Exits nonzero (cquit) on any failure so the CI step fails.
---
--- Gates (all fail the run under strict):
---   (0) no `parser/<bundled>.so` or managed `queries/<bundled>/` override
---       remains on the runtimepath/install output (the config purges them; a
---       leftover re-creates the E5113 mismatch),
---   (1) every installed parser is one nvim-treesitter `main` supports,
---   (2) every non-gated LSP attaches, and every gated LSP attaches ON its target
---       OS (powershell_es -> Windows); a gated server is skipped only OFF target,
---       and a MISSING runtime on the target OS is a failure, not a skip,
---   (3) formatter/LSP compatibility: realistic formatter-owned buffers are
---       formatted through conform.nvim's production route, must use the expected
---       external formatter(s), and must produce no LSP warnings/errors afterward,
---   (4) every matrix fixture opens under the production config with the expected
---       filetype, and every parser-backed row reports real Tree-sitter captures
---       so non-LSP parser/query runtime errors cannot hide,
---   (5) the auto-started bundled filetypes (lua/markdown/help/query) keep the
---       nvim-treesitter indentexpr the FileType autocmd promises.
---   (6) daily language buffers keep Vim regex syntax groups in addition to
---       Tree-sitter captures where parsers exist.
---
--- DOTFILES_LSP_SMOKE:
---   unset  -> no-op (an accidental run in the fast suite is harmless)
---   strict -> all gates above fail the run
---   other  -> same behaviour (a gated row off its target OS still skips cleanly)
-
 local mode = vim.env.DOTFILES_LSP_SMOKE
 if not mode or mode == "" then
   io.stdout:write("lsp smoke: skipped (DOTFILES_LSP_SMOKE unset)\n")
@@ -91,23 +57,13 @@ local function stop_all_lsp_clients()
   return false, table.concat(lingering, ", ")
 end
 
--- All matrix-dependent work is pcall-wrapped: an uncaught error (a bad dofile, a
--- throw mid-loop) must STILL reach the cquit/qa below -- otherwise headless nvim
--- prints the error and never exits, blocking the e2e pipe until the job timeout.
 local ok, err = pcall(function()
   local script = vim.fn.resolve(debug.getinfo(1, "S").source:sub(2))
-  local repo_root = vim.fn.fnamemodify(script, ":h:h:h") -- tests/nvim/lsp_smoke.lua -> repo root
+  local repo_root = vim.fn.fnamemodify(script, ":h:h:h")
   local matrix = dofile(repo_root .. "/tests/nvim/language_matrix.lua")
   local lsp_smoke_projects = dofile(repo_root .. "/tests/nvim/lsp_smoke_projects.lua")
   local fixtures = repo_root .. "/tests/nvim/fixtures/"
 
-  -- The bundled-parser purge runs in nvim-treesitter's `config` (on plugin load,
-  -- event = BufReadPre/BufNewFile). This headless probe opens no file before
-  -- gate 0, so force-load the plugin now so its purge actually runs first --
-  -- otherwise a cache-restored stale `parser/<bundled>.so` (the Windows e2e
-  -- caches nvim-data/site) is still present when gate 0 checks, and the gate
-  -- fails for a state real sessions never see (a real session opens a file,
-  -- which loads the plugin and purges before any treesitter use).
   local old_sync_install = vim.env.DOTFILES_TREESITTER_SYNC_INSTALL
   vim.env.DOTFILES_TREESITTER_SYNC_INSTALL = "1"
   local treesitter_load_ok, treesitter_load_err = pcall(function()
@@ -125,15 +81,6 @@ local ok, err = pcall(function()
     )
   end
 
-  -- (0) Bundled-parser override preflight. The production config purges any
-  -- nvim-treesitter parser/query output for a Neovim-bundled language on load;
-  -- after that, no nvim-treesitter-managed `parser/<bundled>.so` or
-  -- `queries/<bundled>/` may remain. A leftover (e.g. restored from a CI cache,
-  -- or installed by an older config) overrides Neovim's matched built-in
-  -- parser/query pair and re-creates the E5113 mismatch this whole change exists
-  -- to prevent. Scope parser .so checks to stdpath('data'): Neovim's OWN bundled
-  -- parser .so files live under the install prefix and are legitimately on the
-  -- runtimepath -- they must NOT trip this gate.
   local managed = vim.fs.normalize(vim.fn.stdpath("data")) .. "/"
   local bundled_parsers = { "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }
   for _, lang in ipairs(bundled_parsers) do
@@ -172,9 +119,6 @@ local ok, err = pcall(function()
     end
   end
 
-  -- (1) Parser support: every parser the repo installs must be one
-  -- nvim-treesitter `main` supports -- the jsonc "skipping unsupported language"
-  -- catcher, validated against the pinned plugin (get_available()/get_available(4)).
   local nts_ok, nts = pcall(require, "nvim-treesitter")
   if not nts_ok then
     fail("require('nvim-treesitter') failed: " .. tostring(nts))
@@ -279,11 +223,6 @@ local ok, err = pcall(function()
         end
       end
 
-      -- nvim-treesitter's install task writes compiled parsers to
-      -- stdpath('data')/site/parser. Lazy's plugin checkout also lives under
-      -- stdpath('data') and may legitimately ship runtime parser files of its
-      -- own; those are plugin assets, not install-output drift. Audit only the
-      -- managed install output here.
       local managed_parser_dir = vim.fs.normalize(vim.fn.stdpath("data") .. "/site/parser") .. "/"
       local unexpected = {}
       for _, so in ipairs(vim.api.nvim_get_runtime_file("parser/*.so", true)) do
@@ -352,13 +291,6 @@ local ok, err = pcall(function()
   end
 
   local function has_treesitter_capture(buf, parser, parser_obj, parsed_trees)
-    -- Headless nvim does not always materialize highlighter captures until a
-    -- redraw. `vim.treesitter.get_parser()` can already succeed at that point,
-    -- which proves parsing but not visible highlighting. Force the same redraw
-    -- boundary a real UI crosses before asking `inspect_pos()` for highlight
-    -- captures. If a headless host still does not materialize `inspect_pos()`
-    -- captures after parse, fall back to directly iterating the same parser's
-    -- `highlights` query so the strict smoke still proves parser+query captures.
     pcall(vim.cmd, "redraw")
 
     local line_count = math.min(vim.api.nvim_buf_line_count(buf), 120)
@@ -544,8 +476,6 @@ local ok, err = pcall(function()
       elseif format_ok == false then
         fail(sample.source .. ": conform format failed: " .. tostring(format_err))
       else
-        -- This gate already invoked conform explicitly. Persist the temp buffer
-        -- without letting the normal BufWritePre hook run a second pass.
         vim.b[buf].skip_format_on_save = true
         local save_ok, save_err = pcall(vim.cmd.write)
         if not save_ok then
@@ -569,17 +499,6 @@ local ok, err = pcall(function()
     end
   end
 
-  -- (2) LSP attach and formatter compatibility. Each formatter sample uses the
-  -- same isolated project and client lifecycle as its attachment proof. Starting
-  -- a second client for the same server added no coverage and made headless
-  -- neocmakelsp restarts timing-dependent on hosted macOS runners.
-  -- Non-gated servers must attach on every OS. powershell_es is
-  -- a Windows target (lsp-config enables it only with pwsh + the PSES bundle):
-  -- enforce it only on Windows, and skip cleanly elsewhere -- a legitimately
-  -- absent runtime is never a failure, even under strict. This is what keeps the
-  -- Unix e2e jobs from failing on a server designed not to run there.
-  --
-  -- Check Mason after the first real file triggers production lazy loading.
   local mason_checked = false
   local attach_root = repo_root .. "/tests/.cache/lsp-smoke-attach"
   if vim.fn.isdirectory(attach_root) == 1 and vim.fn.delete(attach_root, "rf") ~= 0 then
@@ -593,12 +512,6 @@ local ok, err = pcall(function()
     if row.lsp then
       local skip, gated_fail
       if row.lsp_gated then
-        -- A gated server is skip-not-fail only OFF its target OS. ON the target
-        -- (powershell_es -> Windows), the runtime MUST be present: the Neovim
-        -- selection installs pwsh and Mason installs the PSES bundle, so a missing
-        -- one is a real setup regression, not a legitimate absence. Failing here
-        -- is what makes the Windows STRICT path actually strict (otherwise it
-        -- could pass for the wrong reason -- a silently-skipped target server).
         local pses = require("util.managed_runtime").path("mason/packages/powershell-editor-services")
         if vim.fn.has("win32") ~= 1 then
           skip = "ps1 LSP is a Windows target (not enforced on this OS)"
@@ -624,13 +537,6 @@ local ok, err = pcall(function()
         if not prepare_ok then
           fail(row.fixture .. " [" .. row.lsp .. "]: could not isolate project: " .. tostring(isolated_fixture))
         end
-        -- Opening a fixture must NOT raise. The treesitter HIGHLIGHT query error
-        -- that used to fire during BufReadPost (nvim 0.12 bundled lua highlights
-        -- query vs nvim-treesitter main's older parser -> E5113) is fixed
-        -- canonically: the nvim-bundled langs are no longer installed by
-        -- nvim-treesitter, so the matched built-in query is in effect. A raise
-        -- here now means that regression is back -- record it as a failure, but
-        -- still pcall-isolate it so one bad fixture does not abort the probe.
         local open_ok, open_err = false, "isolated fixture preparation failed"
         if prepare_ok then
           open_ok, open_err = pcall(vim.cmd.edit, vim.fn.fnameescape(isolated_fixture))
@@ -662,10 +568,6 @@ local ok, err = pcall(function()
           end
         end
         local attached = wait_for_lsp_client(buf, row.lsp)
-        -- STRICT (see the header): a non-gated server that does not attach is a
-        -- hard failure. The treesitter highlight error that aborted FileType is
-        -- fixed canonically (the nvim-bundled langs are no longer installed by
-        -- nvim-treesitter), so a non-attach is now a real LSP/Mason regression.
         if attached then
           note(row.fixture .. " [" .. row.lsp .. "]: attached")
           if formatter_sample and conform_ok then
@@ -699,15 +601,6 @@ local ok, err = pcall(function()
     end
   end
 
-  -- (4) Matrix fixture runtime sanity. Parser support in gate 1 proves
-  -- nvim-treesitter advertises the parser; synchronous bootstrap above proves
-  -- setup can build it; opening every fixture under the real production init and
-  -- checking captures proves the config can actually highlight that filetype.
-  -- This covers parser-backed rows with no LSP, which the LSP attach gate above
-  -- intentionally skips. Keep this AFTER the explicit LSP attach gate: opening
-  -- every fixture under the production config can start LSPs as collateral.
-  -- Disable the tested LSP configs after their explicit gate so these later
-  -- parser/syntax checks do not create unrelated server processes.
   pcall(vim.lsp.enable, lsp_names, false)
   local disabled_stopped, disabled_lingering = stop_all_lsp_clients()
   if not disabled_stopped then
@@ -729,10 +622,6 @@ local ok, err = pcall(function()
           .. tostring(vim.bo.filetype)
       )
     elseif row.parser then
-      -- macOS setup e2e can materialize some post-install parser captures
-      -- noticeably later than the local unit gate after the full setup pass.
-      -- Force the expected parser through the same start/parse boundary a real
-      -- buffer needs, then require visible highlight captures.
       local captured, capture_err = wait_for_treesitter_capture(0, row.parser)
       if captured then
         note(row.fixture .. ": opens as " .. row.filetype .. " with Tree-sitter captures")
@@ -751,11 +640,6 @@ local ok, err = pcall(function()
     pcall(vim.cmd, "silent! bwipeout!")
   end
 
-  -- (5) indentexpr preservation for the auto-started bundled filetypes. Removing
-  -- the bundled langs from the install list must NOT drop the indentexpr the
-  -- FileType autocmd promises (the pre-fix behavior). Source-shape tests only
-  -- prove the table/loop exist; this proves the option is actually set on a real
-  -- buffer after FileType processing. help has no fixture, so synthesize one.
   local indent_expr = "v:lua.require'nvim-treesitter'.indentexpr()"
   local bundled_indent = {
     { ft = "lua", fixture = "sample.lua" },
@@ -768,11 +652,8 @@ local ok, err = pcall(function()
     if b.synth then
       vim.cmd("enew")
       vim.api.nvim_buf_set_lines(0, 0, -1, false, { "*synthetic.txt*  A synthetic help buffer", "", "Heading~" })
-      vim.bo.filetype = b.ft -- fires FileType help -> our autocmd sets indentexpr
+      vim.bo.filetype = b.ft
     else
-      -- A fixture that fails to open (or that detects the wrong filetype) would
-      -- silently make the indentexpr check meaningless -- treat both as failures
-      -- so this gate can't pass for the wrong reason.
       local open_ok, open_err = pcall(vim.cmd.edit, vim.fn.fnameescape(fixtures .. b.fixture))
       if not open_ok then
         opened = false
@@ -804,14 +685,9 @@ local ok, err = pcall(function()
     pcall(vim.cmd, "silent! bwipeout!")
   end
 
-  -- (6) Regex syntax fallback for daily editing languages. Tree-sitter main
-  -- clears the buffer-local 'syntax' option when it starts; restore the built-in
-  -- syntax file afterward so real buffers do not look like plain text.
   local syntax_fallback = {
     { fixture = "sample.c", ft = "c", syntax = { 0, 0 }, parser = "c" },
     { fixture = "sample.cpp", ft = "cpp", syntax = { 0, 0 }, parser = "cpp" },
-    -- CMake arguments are the important syntax-only fallback case; command
-    -- names still prove Tree-sitter is active.
     { fixture = "CMakeLists.txt", ft = "cmake", syntax = { 1, 8 }, parser = "cmake" },
     { fixture = "sample.py", ft = "python", syntax = { 0, 0 }, parser = "python" },
     { fixture = "sample.rs", ft = "rust", syntax = { 0, 0 }, parser = "rust" },

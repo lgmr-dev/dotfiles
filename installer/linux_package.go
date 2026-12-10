@@ -16,8 +16,6 @@ import (
 	"strings"
 )
 
-// LinuxPackagePin supplies a reviewed vendor DEB to the existing APT lifecycle.
-// Package dependencies, service scripts and removal remain native dpkg work.
 type LinuxPackagePin struct {
 	Package      string `json:"package"`
 	Version      string `json:"version"`
@@ -168,7 +166,6 @@ func (d *LinuxAPTDriver) cleanupPackagePayload(pin LinuxPackagePin) error {
 	return os.Remove(filepath.Dir(file))
 }
 
-// These include vendor-script publications that dpkg --verify cannot inspect.
 func linuxPackagePublications(name string) []string {
 	switch name {
 	case "tailscale":
@@ -186,7 +183,7 @@ func (d *LinuxAPTDriver) checkPackagePublications(ctx context.Context, name stri
 		}
 		script += "; do if [ -e \"$p\" ] || [ -L \"$p\" ]; then printf '%s\\n' \"$p\"; fi; done"
 	} else {
-		return nil // This vendor's entrypoints are package files, checked by dpkg.
+		return nil
 	}
 	output, err := d.Query(ctx, false, "/bin/sh", nil, "-c", script)
 	if err != nil || strings.TrimSpace(string(output)) != "" {

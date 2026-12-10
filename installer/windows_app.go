@@ -18,8 +18,6 @@ import (
 //go:embed windows-app-pins.json
 var windowsAppPinData []byte
 
-// WindowsAppPin identifies a reviewed per-user NSIS installer and the
-// application that it registers. The application updates itself.
 type WindowsAppPin struct {
 	Version     string `json:"version"`
 	URL         string `json:"url"`
@@ -71,8 +69,6 @@ func DefaultWindowsAppPins() (map[string]WindowsAppPin, error) {
 	return pins, nil
 }
 
-// WindowsAppDriver runs a pinned per-user installer through the locked native
-// session. It never elevates. Query is read-only PowerShell.
 type WindowsAppDriver struct {
 	Directory, WorkerDirectory, PowerShell, Programs string
 	Pins                                             map[string]WindowsAppPin

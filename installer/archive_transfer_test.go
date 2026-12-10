@@ -67,13 +67,11 @@ func transferData(size int) []byte {
 	return data
 }
 
-// serveRanges implements Range and If-Range through the standard library.
 func serveRanges(w http.ResponseWriter, r *http.Request, data []byte) {
 	w.Header().Set("ETag", `"fixture"`)
 	http.ServeContent(w, r, "tool", time.Unix(1, 0), bytes.NewReader(data))
 }
 
-// cutAfter ends the connection after limit body bytes, like a reset stream.
 type cutAfter struct {
 	http.ResponseWriter
 	left int
@@ -90,8 +88,6 @@ func (w *cutAfter) Write(data []byte) (int, error) {
 	return n, err
 }
 
-// stallAfter sends a full-length response header and size bytes, then waits
-// for the client to abandon the request.
 func stallAfter(w http.ResponseWriter, r *http.Request, data []byte, size int, ranges bool) {
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.Header().Set("ETag", `"fixture"`)
@@ -131,8 +127,6 @@ func fetchForTest(t *testing.T, policy archiveTransfer, client *http.Client, url
 	return written, nil
 }
 
-// A reset in the middle of the body (HTTP/2 INTERNAL_ERROR on hosted macOS,
-// 2026-10-28) used to fail the download; it now resumes with the kept bytes.
 func TestArchiveDownloadResumesAfterConnectionLoss(t *testing.T) {
 	data := archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: string(transferData(256 << 10)), Mode: 0755}})
 	half := len(data) / 2
@@ -163,8 +157,6 @@ func TestArchiveDownloadResumesAfterConnectionLoss(t *testing.T) {
 	}
 }
 
-// A slow HTTP/2 attempt is abandoned and resumed on a new connection: reusing
-// the pooled connection would stay on the slow path.
 func TestArchiveTransferReconnectsAnAttemptBelowTheMinimum(t *testing.T) {
 	data := transferData(256 << 10)
 	server, log := transferServer(t, true, func(attempt int, w http.ResponseWriter, r *http.Request) {
@@ -194,8 +186,6 @@ func TestArchiveTransferReconnectsAnAttemptBelowTheMinimum(t *testing.T) {
 	}
 }
 
-// Without byte ranges a slow attempt would lose its bytes, so only a complete
-// stall abandons it.
 func TestArchiveTransferKeepsSlowProgressWithoutRanges(t *testing.T) {
 	data := transferData(64 << 10)
 	server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
@@ -216,9 +206,6 @@ func TestArchiveTransferKeepsSlowProgressWithoutRanges(t *testing.T) {
 	}
 }
 
-// A server that advertises ranges but answers a resume with the whole file is
-// treated as having no ranges for the rest of the transfer. Abandoning its slow
-// attempts would discard every restart's progress.
 func TestArchiveTransferKeepsSlowProgressAfterAnIgnoredResume(t *testing.T) {
 	data := transferData(64 << 10)
 	server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
@@ -299,7 +286,6 @@ func TestArchiveTransferStopsOnlyRetryableFailures(t *testing.T) {
 				w.WriteHeader(test.status)
 			})
 			_, err := fetchForTest(t, testArchiveTransfer, server.Client(), server.URL+"/tool", nil)
-			// Retried failures report their attempts; a machine request has no display.
 			if err == nil || !strings.Contains(err.Error(), "HTTP "+strconv.Itoa(test.status)) || len(log.all()) != test.requests ||
 				test.requests > 1 && !strings.Contains(err.Error(), "(3 attempts, 0 resumed, 0 restarted)") {
 				t.Fatalf("requests = %d, want %d; error %v", len(log.all()), test.requests, err)

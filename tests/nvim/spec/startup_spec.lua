@@ -273,12 +273,6 @@ describe("startup time", function()
       checkout_plugin(plugin_root, name, sources[name], lock[name].commit)
     end
 
-    -- The production bootstrap proves more than HEAD: it also requires the
-    -- reviewed origin, locked default-branch metadata, cleanliness, and entry
-    -- file. A persistent prewarm cloned while upstream advertised another
-    -- default branch can therefore have the right commit but still require a
-    -- transactional production repair. Complete that exact proof before the
-    -- timed init so the benchmark tests warm startup rather than cache repair.
     local lazy_lock = assert(lock["lazy.nvim"], "lazy.nvim lock entry is missing")
     diag("proving the prewarmed lazy.nvim cache through the production identity boundary")
     require("util.pinned_git_checkout").ensure({
@@ -357,8 +351,6 @@ describe("startup time", function()
     prewarm_locked_plugin_checkouts(data_path, repo_root)
     assert_plugin_cache(data_path, repo_root)
 
-    -- Every directory component is valid. Only the optional loader's encoding
-    -- of the entire absolute source path into one filename exceeds NAME_MAX.
     local runtime_path = root .. "/runtime"
     while #vim.uri_encode(runtime_path .. "/lua/long_runtime_probe.lua", "rfc2396") <= 300 do
       runtime_path = runtime_path .. "/nested"
@@ -408,8 +400,6 @@ describe("startup time", function()
     mkdir(run_root .. "/userprofile")
 
     local env = {
-      -- Lazy resets runtimepath to stdpath('config'); the real configuration
-      -- must occupy that path rather than only being passed with -u.
       XDG_CONFIG_HOME = repo_root,
       XDG_DATA_HOME = shared_data,
       XDG_STATE_HOME = run_root .. "/state",
@@ -424,11 +414,6 @@ describe("startup time", function()
     local lazy_path = data_path .. "/lazy/lazy.nvim"
     clear_startup_parser_outputs(data_path)
 
-    -- Preclone the locked plugin graph before running the real init. Calling
-    -- Lazy's installer/restore path here would also run plugin build hooks; for
-    -- nvim-treesitter main, :TSUpdate starts asynchronous compiler work that can
-    -- outlive the prewarm child and make the startup timing measure dependency
-    -- bootstrap load instead of warm real-init time.
     prewarm_locked_plugin_checkouts(data_path, repo_root)
     assert_plugin_cache(data_path, repo_root)
     assert_no_parser_build_outputs(data_path, "plugin cache prewarm")

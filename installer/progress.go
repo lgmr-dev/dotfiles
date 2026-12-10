@@ -9,10 +9,6 @@ import (
 	"time"
 )
 
-// Progress displays approved work while it runs. Step receives installer
-// status, Output receives live native command output. Both are display only:
-// they must not fail, and provider evidence keeps its own bounded capture.
-// Previews and machine requests carry no progress.
 type Progress struct {
 	Step   func(string)
 	Output io.Writer
@@ -35,8 +31,6 @@ func progressOutput(ctx context.Context) io.Writer {
 	return progress.Output
 }
 
-// reportDetail writes one line beneath the current step. The Output contract
-// excludes write failures, so there is no error to return.
 func reportDetail(ctx context.Context, format string, arguments ...any) {
 	if output := progressOutput(ctx); output != nil {
 		_, _ = fmt.Fprintf(output, format+"\n", arguments...)
@@ -45,13 +39,11 @@ func reportDetail(ctx context.Context, format string, arguments ...any) {
 
 func progressVerb(r Resource, action string) string {
 	if r.Action == "retire" {
-		return "" // Retirement names already describe their effect.
+		return ""
 	}
 	return map[string]string{"install": "Installing ", "update": "Updating ", "repair": "Repairing ", "adopt": "Replacing ", "remove": "Removing "}[action]
 }
 
-// Show which native program runs, not its environment. Long recipes, such as
-// encoded PowerShell, are shortened because the display is not evidence.
 func displayCommand(command nativeCommand) string {
 	words := []string{path.Base(strings.ReplaceAll(command.Program, `\`, "/"))}
 	for _, argument := range command.Arguments {
@@ -81,7 +73,6 @@ func formatElapsed(elapsed time.Duration) string {
 	return elapsed.Round(time.Second).String()
 }
 
-// downloadProgress rewrites one display line at most twice per second.
 type downloadProgress struct {
 	output      io.Writer
 	name        string

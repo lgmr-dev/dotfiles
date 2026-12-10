@@ -17,8 +17,6 @@ import (
 	"strings"
 )
 
-// LinuxCodePin is the fixed official Code DEB input to the APT provider. APT
-// still owns installation, dependency resolution, operation evidence and removal.
 type LinuxCodePin struct {
 	Version      string `json:"version"`
 	URL          string `json:"url"`
@@ -101,23 +99,17 @@ func linuxCodeDeclaredModes(version string) (linuxCodeModes, error) {
 	return linuxCodeModes{Sandbox: "755"}, nil
 }
 
-// Debconf's environment grammar cannot encode a filename containing whitespace;
-// dpkg also changes maintainer-script cwd to /. Use an exclusive native temporary
-// input, never an alias or a shortened package/state/profile path. The writable
-// database accepts only this one question; all other package answers stay in the
-// normal system database. This also suppresses postrm's repository/key removal.
 const linuxCodeDebconf = "Name: code/add-microsoft-repo\nTemplate: code/add-microsoft-repo\nValue: false\nOwners: code\nFlags: seen\n\n"
 
 const linuxCodeCopilotDebconf = "Name: code/add-copilot-command\nTemplate: code/add-copilot-command\nValue: false\nOwners: code\nFlags: seen\n\n" + linuxCodeDebconf
 
 type linuxCodeInput struct {
-	Pin       LinuxCodePin `json:"pin"`
-	Operation string       `json:"operation"`
-	Directory string       `json:"directory"`
-	Identity  string       `json:"identity"`
-	// Older pending inputs omit this permission and retain their exact commands.
-	AllowDowngrade bool `json:"allow_downgrade,omitempty"`
-	DeclineCopilot bool `json:"decline_copilot,omitempty"`
+	Pin            LinuxCodePin `json:"pin"`
+	Operation      string       `json:"operation"`
+	Directory      string       `json:"directory"`
+	Identity       string       `json:"identity"`
+	AllowDowngrade bool         `json:"allow_downgrade,omitempty"`
+	DeclineCopilot bool         `json:"decline_copilot,omitempty"`
 }
 
 func (input linuxCodeInput) database() string {
@@ -158,7 +150,7 @@ func newLinuxCodeInput(pin LinuxCodePin, operation string) (*linuxCodeInput, err
 	}
 	_, writeErr := io.WriteString(file, input.database())
 	if err := errors.Join(writeErr, file.Chmod(0644), file.Sync(), file.Close()); err != nil {
-		return nil, err // Preserve uncertain input for inspection.
+		return nil, err
 	}
 	return input, nil
 }
@@ -281,9 +273,6 @@ func (d *LinuxAPTDriver) verifyCodePayload(pin LinuxCodePin) error {
 	return nil
 }
 
-// Delete only the exact verified transaction input after successful native
-// completion. Interrupted cleanup may leave an empty directory; unexpected
-// children or changed payloads remain available for inspection and recovery.
 func (d *LinuxAPTDriver) cleanupCodePayload(pin LinuxCodePin) error {
 	file := d.codePayload(pin)
 	bound, err := bindConfigDestination(file)
@@ -311,8 +300,6 @@ func (d *LinuxAPTDriver) cleanupCodePayload(pin LinuxCodePin) error {
 	return os.Remove(filepath.Dir(file))
 }
 
-// These are the reviewed DEB's nonshared publications plus the legacy command
-// that its postinst removes. Do not let dpkg overwrite a personal installation.
 var linuxCodePublications = []string{
 	"/usr/share/code", "/usr/bin/code", "/usr/local/bin/code",
 	"/usr/share/appdata/com.microsoft.VSCode.appdata.xml",
@@ -339,8 +326,6 @@ func (d *LinuxAPTDriver) checkCodeCollisions(ctx context.Context, absent bool) e
 	return nil
 }
 
-// Package checksum verification does not check this postinst-created symlink.
-// Verify the actual canonical executable and trusted parent ownership as well.
 const linuxCodeHealth = "set -eu\n" +
 	"fail() { printf 'Code native health: %s\\n' \"$*\" >&2; exit 1; }\n" +
 	"sandbox=$1 cache=$2\n" +
@@ -369,8 +354,6 @@ const linuxCodeRemoveLink = "set -eu\n" +
 	"  [ \"$(readlink /usr/bin/code)\" = /usr/share/code/bin/code ]\n" +
 	"fi\n"
 
-// Version is display/approval metadata, not native ownership. dpkg owns Debian
-// ordering (epochs, revisions and prereleases); only its false exit is benign.
 func (d *LinuxAPTDriver) codeApplyDetail(ctx context.Context, current string) (string, error) {
 	if len(current) > 256 || strings.ContainsAny(current, "\x00\r\n\t") {
 		return "", errors.New("invalid Code version observation")
@@ -399,9 +382,6 @@ func (d *LinuxAPTDriver) codeApplyDetail(ctx context.Context, current string) (s
 	return "", errors.Join(errors.New("cannot compare installed Code with reviewed pin"), err)
 }
 
-// Only the saved fixed-DEB update may account for this one exact APT history
-// downgrade. Success still requires operation-linked dpkg completion and the
-// current requested version; unrelated package downgrades remain fatal.
 func linuxCodeApprovedDowngrade(intent linuxAPTIntent) string {
 	if intent.Code == nil || !intent.Code.AllowDowngrade {
 		return ""

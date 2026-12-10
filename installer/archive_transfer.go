@@ -14,21 +14,12 @@ import (
 	"time"
 )
 
-// archiveTransfer bounds one archive download across reconnections. On
-// 2026-10-28 GitHub-hosted macOS runners reached nodejs.org through paths that
-// alternated between sub-second transfers, trickles below 15 KiB/s and HTTP/2
-// stream resets, while the same file took 4 s from a home Mac. A single request
-// stayed on its slow path until the 15-minute limit and failed every macOS Node
-// lifecycle. Each attempt therefore opens fresh connections, an attempt slower
-// than the minimum is abandoned, and a server that offers byte ranges continues
-// from the kept bytes. The caller's complete SHA-256 check remains the only
-// integrity authority; ranges never decide which bytes are correct.
 type archiveTransfer struct {
-	limit    time.Duration // whole download, every attempt included
-	window   time.Duration // interval over which attempt progress is measured
-	minimum  int64         // bytes a resumable attempt must deliver per window
-	attempts int           // consecutive attempts that may keep no new bytes
-	backoff  time.Duration // delay after the first such attempt, then doubled
+	limit    time.Duration
+	window   time.Duration
+	minimum  int64
+	attempts int
+	backoff  time.Duration
 }
 
 var defaultArchiveTransfer = archiveTransfer{
@@ -41,21 +32,19 @@ var defaultArchiveTransfer = archiveTransfer{
 
 var errArchiveTransferSlow = errors.New("archive transfer too slow")
 
-// archivePermanentError marks a response that a new connection cannot change.
 type archivePermanentError struct{ error }
 
 func (e archivePermanentError) Unwrap() error { return e.error }
 
 type archiveTransferState struct {
-	file      *os.File
-	digest    hash.Hash
-	progress  *downloadProgress
-	kept      int64  // verified-length bytes written to file and digest
-	total     int64  // declared length of the last full response; 0 or -1 is unknown
-	validator string // strong ETag or Last-Modified for If-Range
-	ranges    bool   // the full response offered byte ranges of an unencoded body
-	unhonored bool   // a resume was answered without the requested range
-	// Counts for the final error; a machine request has no progress display.
+	file                         *os.File
+	digest                       hash.Hash
+	progress                     *downloadProgress
+	kept                         int64
+	total                        int64
+	validator                    string
+	ranges                       bool
+	unhonored                    bool
 	attempts, resumed, restarted int
 }
 
@@ -79,9 +68,6 @@ func (s *archiveTransferState) restart() error {
 	return nil
 }
 
-// unhonoredResume starts over after a server answered a resume without the
-// requested range. Its advertised ranges are not trusted again in this
-// transfer: abandoning its slow attempts would discard every restart's bytes.
 func (s *archiveTransferState) unhonoredResume() error {
 	s.unhonored = true
 	return s.restart()
@@ -100,8 +86,6 @@ func (s *archiveTransferState) Write(data []byte) (int, error) {
 	return n, nil
 }
 
-// fetch writes the complete response body for rawURL to file and digest and
-// returns its length. The caller verifies size and SHA-256.
 func (p archiveTransfer) fetch(ctx context.Context, client *http.Client, rawURL string, file *os.File, digest hash.Hash, display io.Writer, name string) (int64, error) {
 	ctx, cancel := context.WithTimeout(ctx, p.limit)
 	defer cancel()
@@ -157,8 +141,6 @@ func (p archiveTransfer) attempt(ctx context.Context, client *http.Client, rawUR
 	}
 	attemptCtx, stop := context.WithCancelCause(ctx)
 	defer stop(nil)
-	// Every attempt gets its own connection pool. Reusing a pooled HTTP/2
-	// connection would keep the attempt on the path that just failed.
 	c := *client
 	if base, ok := transportOrDefault(client.Transport).(*http.Transport); ok {
 		fresh := base.Clone()
@@ -180,8 +162,6 @@ func (p archiveTransfer) attempt(ctx context.Context, client *http.Client, rawUR
 				return
 			case <-ticker.C:
 				now := received.Load()
-				// Abandoning a slow attempt keeps its bytes only when the server
-				// can resume; otherwise only a complete stall starts over.
 				if now == last || resumable.Load() && now-last < p.minimum {
 					stop(fmt.Errorf("%w: %s in %s", errArchiveTransferSlow, formatBytes(now-last), p.window))
 					return
@@ -215,8 +195,6 @@ func (p archiveTransfer) attempt(ctx context.Context, client *http.Client, rawUR
 		}
 		s.resumed++
 	case code == http.StatusOK:
-		// A full response to a resume means the server ignored the range or
-		// the If-Range validator changed: discard the kept bytes.
 		if s.kept > 0 {
 			if err := s.unhonoredResume(); err != nil {
 				return err
@@ -256,7 +234,6 @@ func (p archiveTransfer) attempt(ctx context.Context, client *http.Client, rawUR
 	return nil
 }
 
-// attemptError reports the watchdog's reason rather than the cancellation it caused.
 func attemptError(ctx context.Context, err error) error {
 	if cause := context.Cause(ctx); errors.Is(cause, errArchiveTransferSlow) {
 		return cause
@@ -289,8 +266,6 @@ func acceptsByteRanges(header http.Header) bool {
 	return false
 }
 
-// rangeValidator returns a validator that If-Range accepts: a strong ETag, or
-// Last-Modified. Without one, the final checksum still rejects a changed file.
 func rangeValidator(header http.Header) string {
 	if tag := header.Get("ETag"); strings.HasPrefix(tag, `"`) {
 		return tag
@@ -298,7 +273,6 @@ func rangeValidator(header http.Header) string {
 	return header.Get("Last-Modified")
 }
 
-// matchesContentRange accepts exactly "bytes start-(total-1)/total".
 func matchesContentRange(value string, start, total int64) bool {
 	spec, ok := strings.CutPrefix(value, "bytes ")
 	if !ok || total <= start {

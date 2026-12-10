@@ -42,8 +42,6 @@ func (d *ArchiveDriver) prepareRustArchive(ctx context.Context, pin ArchivePin, 
 	return nil
 }
 
-// Component manifests remain as provenance. Only the fixed distribution
-// payload subtrees are merged; scripts and unrelated files are never run.
 func mergeRustComponent(ctx context.Context, source, payload string) error {
 	for _, name := range []string{"bin", "lib", "libexec", "share", "etc"} {
 		from := filepath.Join(source, name)
@@ -59,8 +57,6 @@ func mergeRustComponent(ctx context.Context, source, payload string) error {
 	return nil
 }
 
-// Merge only verified, newly extracted component directories. Existing leaves
-// are collisions and are never replaced, even if their bytes happen to match.
 func mergeRustDirectory(ctx context.Context, source, destination string) error {
 	if err := ctx.Err(); err != nil {
 		return err

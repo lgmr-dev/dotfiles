@@ -18,8 +18,6 @@ func TestNativeArchiveWindowsFormatters(t *testing.T) {
 	nativeWindowsFormatterLifecycle(t)
 }
 
-// Also called by the fresh VC-runtime container after its prerequisite installs.
-// Ordinary archive tests reuse the runtime; they never install system packages.
 func nativeWindowsFormatterLifecycle(t *testing.T) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)

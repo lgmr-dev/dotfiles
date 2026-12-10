@@ -55,8 +55,6 @@ func TestInvalidHistoricalJournalBodyIsPreservedWithoutBlocking(t *testing.T) {
 	}
 }
 
-// Simulate damage at the external persistence boundary after engine completion
-// proof, before provider finalization. The real finalizer must still reject it.
 type corruptCompletedJournal struct {
 	Driver
 	finalizer TransactionDriver

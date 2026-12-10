@@ -32,7 +32,7 @@ chmod +x "$HOME/.local/share/dotfiles/tmux-plugins/tpm/tpm"
 
 load_output="$(tmux -L "$sock_name" -f "$REPO_ROOT/tmux/tmux.conf" \
     new-session -d -s "$session_name" 'sleep 30' 2>&1 || true)"
-if printf '%s\n' "$load_output" | grep -qiE 'invalid option|unknown option|invalid command|unknown command'; then
+if grep -qiE 'invalid option|unknown option|invalid command|unknown command' <<<"$load_output"; then
     echo "FAIL: tmux.conf produced a config error on $(tmux -V): $load_output"
     exit 1
 fi
@@ -58,19 +58,19 @@ fi
 echo "  prefix = $prefix"
 
 keys="$(tmux -L "$sock_name" list-keys -T prefix)"
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]h[[:space:]]+select-pane[[:space:]]+-L'; then
+if ! grep -Eq 'bind-key.*[[:space:]]h[[:space:]]+select-pane[[:space:]]+-L' <<<"$keys"; then
     echo "FAIL: prefix+h must keep pane-focus-left"
     exit 1
 fi
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]l[[:space:]]+select-pane[[:space:]]+-R'; then
+if ! grep -Eq 'bind-key.*[[:space:]]l[[:space:]]+select-pane[[:space:]]+-R' <<<"$keys"; then
     echo "FAIL: prefix+l must keep pane-focus-right"
     exit 1
 fi
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]H[[:space:]].*swap-window[[:space:]]+-t[[:space:]]+-1'; then
+if ! grep -Eq 'bind-key.*[[:space:]]H[[:space:]].*swap-window[[:space:]]+-t[[:space:]]+-1' <<<"$keys"; then
     echo "FAIL: prefix+H must swap the current window left"
     exit 1
 fi
-if ! printf '%s\n' "$keys" | grep -Eq 'bind-key.*[[:space:]]L[[:space:]].*swap-window[[:space:]]+-t[[:space:]]+\+1'; then
+if ! grep -Eq 'bind-key.*[[:space:]]L[[:space:]].*swap-window[[:space:]]+-t[[:space:]]+\+1' <<<"$keys"; then
     echo "FAIL: prefix+L must swap the current window right"
     exit 1
 fi
@@ -101,7 +101,7 @@ tmux -L "$sock_name" set -g @rosepine-variant moon
 tmux -L "$sock_name" source-file "$REPO_ROOT/tmux/tmux.conf" || true
 check @rosepine-variant moon
 check status-style "fg=#908caa,bg=default"
-if ! show status-left | grep -q '#393552'; then
+if ! grep -q '#393552' <<<"$(show status-left)"; then
     echo "FAIL: moon variant must repaint the generated pill config"; exit 1
 fi
 tmux -L "$sock_name" source-file "$REPO_ROOT/tmux/tmux.conf" || true

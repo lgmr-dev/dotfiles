@@ -59,14 +59,13 @@ The daily [pin workflow](../../.github/workflows/agent-cli-pins.yml) runs
 The workflow never merges. It pushes as a GitHub App, so that its push starts
 the required checks. The script changes only the version, the URL and the
 SHA-256, and never a major version. Any other layout change stops that tool
-for manual review. Of the agent CLIs, the selections install only the T3, Muse
-Code and Kiro CLI pins. The vendor checks:
+for manual review. The workflow and Renovate never change the retired archive
+pins of Claude Code, Codex, Copilot CLI, OpenCode and Pi. No selection installs
+them, and setup keeps them only to remove the copies of earlier releases. The
+vendor checks:
 
 | Tool | Check |
 |---|---|
-| Claude Code | The release manifest has a valid signature from the fixed Anthropic release key. Each npm package matches its SHA-512 integrity, and its binary matches the signed checksum. |
-| Codex | Each npm package matches its SHA-512 integrity and contains the pinned commands and files. |
-| Copilot CLI | Each asset matches its GitHub release digest and `SHA256SUMS.txt`, and contains one executable. The release is at least three days old. |
 | Kiro CLI | Each file matches the size and SHA-256 in the current Kiro manifest. The pin records the fixed-version URL. |
 | Muse Code | Each file matches the size and SHA-256 in the manifest that the `muse-stable` channel names. |
 | GitHub recipes | Each asset matches its published SHA-256 and the installed layout. The release is at least three days old. |

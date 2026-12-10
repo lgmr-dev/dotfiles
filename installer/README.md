@@ -41,6 +41,12 @@ In `installer-engine.yml`, the step "Time the first containers after the image
 pull" must run before the Build Tools lifecycle. The first container after a
 pull is slow, and it caused the Build Tools timeouts of 2026-10-23.
 
+The step "Move Claude Code from the archive of release v2.3.0 to its channel"
+must run after the public keyboard journey and before the other installer
+fixtures. The keyboard journey needs an absent installer state. Windows shares
+its known folders between the steps, and v2.3.0 cannot read the records of later
+releases.
+
 ## External limits
 
 Keep these limits of other tools when you change the file.

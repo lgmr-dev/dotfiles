@@ -182,31 +182,7 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"t3-code"}})
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"t3-code", "claude-code"}})
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"t3-code", "claude-code", "codex"}})
-	platform := nativePlatform(t)
-	if platform.OS == "linux" {
-		platform.APT, err = DiscoverLinuxAPT(context.Background())
-	} else if platform.OS == "darwin" {
-		platform.Homebrew, err = DiscoverHomebrew(context.Background())
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	folders := ConfigFolders{Home: home, Config: filepath.Join(home, ".config"), Zsh: home}
-	stateDirectory := filepath.Join(home, ".local", "state", "dotfiles")
-	if platform.OS == "windows" {
-		folders, err = DiscoverConfigFolders()
-		if err != nil {
-			t.Fatal(err)
-		}
-		stateDirectory, err = DiscoverStateDirectory(platform.Context, folders)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	c, err := NewNativeController(repository, "agent-inspection", stateDirectory, platform, folders)
-	if err != nil {
-		t.Fatal(err)
-	}
+	c, platform, folders, stateDirectory := nativeAgentInspection(t, repository, home)
 	d := c.Driver.(*NativeDriver)
 	commands := map[string]string{}
 	resources := map[string]string{"codex": "cli.codex", "claude": "cli.claude-code", "t3": "tool.t3"}
@@ -312,6 +288,37 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 			}
 		}
 	}
+}
+
+func nativeAgentInspection(t *testing.T, repository, home string) (Controller, NativePlatform, ConfigFolders, string) {
+	t.Helper()
+	platform := nativePlatform(t)
+	var err error
+	if platform.OS == "linux" {
+		platform.APT, err = DiscoverLinuxAPT(context.Background())
+	} else if platform.OS == "darwin" {
+		platform.Homebrew, err = DiscoverHomebrew(context.Background())
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	folders := ConfigFolders{Home: home, Config: filepath.Join(home, ".config"), Zsh: home}
+	stateDirectory := filepath.Join(home, ".local", "state", "dotfiles")
+	if platform.OS == "windows" {
+		folders, err = DiscoverConfigFolders()
+		if err != nil {
+			t.Fatal(err)
+		}
+		stateDirectory, err = DiscoverStateDirectory(platform.Context, folders)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	c, err := NewNativeController(repository, "agent-inspection", stateDirectory, platform, folders)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c, platform, folders, stateDirectory
 }
 
 func exerciseT3Server(t *testing.T, command, home string) {

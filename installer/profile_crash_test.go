@@ -23,6 +23,8 @@ type profileCrashFixture struct {
 	Request                 Request
 }
 
+const profileChildFinished = "parent did not interrupt the profile publication"
+
 func TestProfileCrashChild(t *testing.T) {
 	path := os.Getenv("DOTFILES_PROFILE_CRASH_FIXTURE")
 	if path == "" {
@@ -38,7 +40,7 @@ func TestProfileCrashChild(t *testing.T) {
 	}
 	c := Controller{Catalog: &f.Catalog, Context: f.Target, Source: f.Source, Home: f.Home, StatePath: f.StatePath, Driver: &f.Driver}
 	dispatchApproved(t, c, f.Request)
-	t.Fatal("parent did not interrupt the profile publication")
+	t.Fatal(profileChildFinished)
 }
 
 func TestProfileRecoversAfterProcessDeathDuringPublication(t *testing.T) {
@@ -46,77 +48,87 @@ func TestProfileRecoversAfterProcessDeathDuringPublication(t *testing.T) {
 		for _, recovery := range []string{"resume", "restore"} {
 			for _, firstPublished := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s/%s/first-published=%t", action, recovery, firstPublished), func(t *testing.T) {
-					c, d, _ := profileController(t)
-					preserved := map[string][]byte{}
-					d.Targets["profile.test"] = nil
-					for i := range 8 {
-						path := filepath.Join(c.Home, fmt.Sprintf("profile-%d", i))
-						writeConfigFixture(t, path, "# personal settings\n")
-						d.Targets["profile.test"] = append(d.Targets["profile.test"], ProfileTarget{path, "# original integration"})
-					}
-					request := Request{Schema: 1, Mode: "apply", Selected: []string{"test"}}
-					if action != "install" {
-						dispatchApproved(t, c, request)
-						request = Request{Schema: 1, Mode: "update"}
-						for i := range d.Targets["profile.test"] {
-							d.Targets["profile.test"][i].Script = "# updated integration"
+					var (
+						c                   Controller
+						d                   *ProfileDriver
+						preserved, original map[string][]byte
+						request             Request
+						j                   profileJournal
+						state               State
+						err                 error
+					)
+					retryUntilKillInterrupts(t, func() bool {
+						c, d, _ = profileController(t)
+						preserved, j = map[string][]byte{}, profileJournal{}
+						d.Targets["profile.test"] = nil
+						for i := range 8 {
+							path := filepath.Join(c.Home, fmt.Sprintf("profile-%d", i))
+							writeConfigFixture(t, path, "# personal settings\n")
+							d.Targets["profile.test"] = append(d.Targets["profile.test"], ProfileTarget{path, "# original integration"})
 						}
-						if action == "remove" {
-							request = Request{Schema: 1, Mode: "apply", Selected: []string{}}
-						} else if action == "adopt" || action == "remove-after-adopt" {
-							for _, target := range d.Targets["profile.test"] {
-								data, err := os.ReadFile(target.Path)
-								if err != nil {
-									t.Fatal(err)
-								}
-								writeConfigFixture(t, target.Path, string(bytes.ReplaceAll(data, []byte("# original integration"), []byte("# personal integration"))))
+						request = Request{Schema: 1, Mode: "apply", Selected: []string{"test"}}
+						if action != "install" {
+							dispatchApproved(t, c, request)
+							request = Request{Schema: 1, Mode: "update"}
+							for i := range d.Targets["profile.test"] {
+								d.Targets["profile.test"][i].Script = "# updated integration"
 							}
-							request = Request{Schema: 1, Mode: "update", Adopt: []string{"profile.test"}}
-							if action == "remove-after-adopt" {
-								dispatchApproved(t, c, request)
-								state, err := LoadState(c.StatePath, c.Home)
-								if err != nil {
-									t.Fatal(err)
-								}
-								j, err := d.readJournal("profile.test", state.Receipts["profile.test"])
-								if err != nil {
-									t.Fatal(err)
-								}
-								for _, e := range j.Entries {
-									path := filepath.Join(e.Workspace, "previous")
-									preserved[path], err = os.ReadFile(path)
+							if action == "remove" {
+								request = Request{Schema: 1, Mode: "apply", Selected: []string{}}
+							} else if action == "adopt" || action == "remove-after-adopt" {
+								for _, target := range d.Targets["profile.test"] {
+									data, err := os.ReadFile(target.Path)
 									if err != nil {
 										t.Fatal(err)
 									}
+									writeConfigFixture(t, target.Path, string(bytes.ReplaceAll(data, []byte("# original integration"), []byte("# personal integration"))))
 								}
-								request = Request{Schema: 1, Mode: "apply", Selected: []string{}}
+								request = Request{Schema: 1, Mode: "update", Adopt: []string{"profile.test"}}
+								if action == "remove-after-adopt" {
+									dispatchApproved(t, c, request)
+									state, err := LoadState(c.StatePath, c.Home)
+									if err != nil {
+										t.Fatal(err)
+									}
+									j, err := d.readJournal("profile.test", state.Receipts["profile.test"])
+									if err != nil {
+										t.Fatal(err)
+									}
+									for _, e := range j.Entries {
+										path := filepath.Join(e.Workspace, "previous")
+										preserved[path], err = os.ReadFile(path)
+										if err != nil {
+											t.Fatal(err)
+										}
+									}
+									request = Request{Schema: 1, Mode: "apply", Selected: []string{}}
+								}
 							}
 						}
-					}
-					original := map[string][]byte{}
-					for _, target := range d.Targets["profile.test"] {
-						data, err := os.ReadFile(target.Path)
-						if err != nil {
-							t.Fatal(err)
+						original = map[string][]byte{}
+						for _, target := range d.Targets["profile.test"] {
+							data, err := os.ReadFile(target.Path)
+							if err != nil {
+								t.Fatal(err)
+							}
+							original[target.Path] = data
 						}
-						original[target.Path] = data
-					}
-					watchedIndex := 0
-					if firstPublished {
-						watchedIndex = 1
-					}
-					killProfileChildAfterMove(t, c, d, request, "previous", watchedIndex)
-					state, err := LoadState(c.StatePath, c.Home)
-					if err != nil || state.Transaction == nil {
-						t.Fatal("kill missed the active transaction", err)
-					}
-					j, err := d.readJournal("profile.test", state.Receipts["profile.test"])
-					if err != nil || j.Complete || j.Entries[len(j.Entries)-1].Published {
-						t.Fatal("kill did not interrupt actual publication", j, err)
-					}
-					if firstPublished && !j.Entries[0].Published {
-						t.Fatal("second-profile cut did not prove publication of the first profile")
-					}
+						watchedIndex := 0
+						if firstPublished {
+							watchedIndex = 1
+						}
+						if killProfileChildAfterMove(t, c, d, request, "previous", watchedIndex) {
+							return true
+						}
+						var published bool
+						if j, published = publishedEveryProfile(t, c, d); published {
+							return true
+						}
+						if firstPublished && !j.Entries[0].Published {
+							t.Fatal("second-profile cut did not prove publication of the first profile")
+						}
+						return false
+					})
 					request = Request{Schema: 1, Mode: request.Mode, Retry: true}
 					var recreated []byte
 					unpublished := false
@@ -252,7 +264,9 @@ func TestScopedProfileRestorationRecoversAfterProcessDeath(t *testing.T) {
 		}
 		writeConfigFixture(t, target.Path, string(append(data, edit...)))
 	}
-	killProfileChildAfterMove(t, c, d, Request{Schema: 1, Mode: "restore"}, filepath.Join("restore", "previous"), 0)
+	if killProfileChildAfterMove(t, c, d, Request{Schema: 1, Mode: "restore"}, filepath.Join("restore", "previous"), 0) {
+		t.Fatal("the child finished the restoration before the kill")
+	}
 	j, err = d.readRecoveryJournal("profile.test", state.Receipts["profile.test"])
 	if err != nil || !j.Restoring || j.Complete || len(j.Restoration) == 0 || len(j.Restoration) == len(j.Entries) && j.Restoration[len(j.Restoration)-1].Published {
 		t.Fatal("kill missed actual scoped restoration", j, err)
@@ -272,7 +286,31 @@ func TestScopedProfileRestorationRecoversAfterProcessDeath(t *testing.T) {
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{}})
 }
 
-func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, request Request, watched string, watchedIndex int) {
+func retryUntilKillInterrupts(t *testing.T, attempt func() (late bool)) {
+	t.Helper()
+	const maxAttempts = 5
+	for n := 1; attempt(); n++ {
+		if n == maxAttempts {
+			t.Fatalf("the child finished the publication before the kill in %d attempts", maxAttempts)
+		}
+		t.Logf("attempt %d: the child finished the publication before the kill arrived", n)
+	}
+}
+
+func publishedEveryProfile(t *testing.T, c Controller, d *ProfileDriver) (profileJournal, bool) {
+	t.Helper()
+	state, err := LoadState(c.StatePath, c.Home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	j, err := d.readJournal("profile.test", state.Receipts["profile.test"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	return j, j.Complete || j.Entries[len(j.Entries)-1].Published
+}
+
+func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, request Request, watched string, watchedIndex int) (finished bool) {
 	t.Helper()
 	f := profileCrashFixture{c.Home, c.StatePath, c.Source, *c.Catalog, c.Context, *d, request}
 	fixture := filepath.Join(c.Home, "crash-fixture.json")
@@ -293,13 +331,13 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 	if err := child.Start(); err != nil {
 		t.Fatal(err)
 	}
+	exited := make(chan error, 1)
+	go func() { exited <- child.Wait() }()
 	waited := false
 	t.Cleanup(func() {
 		if !waited {
-			if err := child.Process.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
-				t.Error(err)
-			}
-			if err := child.Wait(); err == nil {
+			_ = child.Process.Kill()
+			if err := <-exited; err == nil {
 				t.Error("uninterrupted child succeeded")
 			}
 		}
@@ -308,8 +346,15 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 		}
 	})
 	deadline := time.Now().Add(15 * time.Second)
-	moved := false
-	for time.Now().Before(deadline) && !moved {
+	moved, ended := false, false
+	var result error
+	for time.Now().Before(deadline) && !moved && !ended {
+		select {
+		case result = <-exited:
+			ended = true
+			continue
+		default:
+		}
 		state, err := LoadState(c.StatePath, c.Home)
 		if err != nil && strings.Contains(err.Error(), "installer document changed while opening; retry discovery") {
 			continue
@@ -329,15 +374,29 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 			t.Fatal(err)
 		}
 	}
-	if !moved {
-		output, err := os.ReadFile(log.Name())
-		t.Fatalf("child did not move a real profile: %s (%v)", output, err)
+	if moved {
+		_ = child.Process.Kill()
+		result = <-exited
+		ended = true
 	}
-	if err := child.Process.Kill(); err != nil {
+	waited = ended
+	output, err := os.ReadFile(log.Name())
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := child.Wait(); err == nil {
+	finished = bytes.Contains(output, []byte(profileChildFinished))
+	if moved && !finished {
+		state, err := LoadState(c.StatePath, c.Home)
+		if err != nil {
+			t.Fatal(err)
+		}
+		finished = state.Transaction == nil
+	}
+	if !moved && !finished {
+		t.Fatalf("child did not move a real profile: %s", output)
+	}
+	if result == nil && ended {
 		t.Fatal("child survived process kill")
 	}
-	waited = true
+	return finished
 }

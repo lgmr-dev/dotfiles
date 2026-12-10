@@ -5,7 +5,7 @@ export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1
 
 fetch_objects() {
   local filter=()
-  if git config --get-regexp '^remote\..*\.promisor$' 2>/dev/null | grep -q ' true$'; then
+  if grep -q ' true$' < <(git config --get-regexp '^remote\..*\.promisor$' 2>/dev/null); then
     filter=(--filter=blob:none)
   fi
   git fetch -q --no-write-fetch-head ${filter[@]+"${filter[@]}"} "$@"

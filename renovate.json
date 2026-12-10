@@ -443,6 +443,19 @@
       "automerge": false
     },
     {
+      "description": "Retired agent CLI archives keep their last pins so that setup can remove the copies of earlier releases. No selection installs them.",
+      "matchFileNames": [
+        "installer/archive-pins.json"
+      ],
+      "matchDepNames": [
+        "anomalyco/opencode",
+        "earendil-works/pi",
+        "github/copilot-cli"
+      ],
+      "enabled": false,
+      "automerge": false
+    },
+    {
       "matchFileNames": [
         "installer/archive-pins.json"
       ],

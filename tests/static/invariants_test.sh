@@ -130,20 +130,17 @@ else
     echo "ok  : editorconfig_check.sh excludes generated tests/.cache and OS metadata content"
 fi
 
+attributes="$(git check-attr eol text -- tests/nvim/fixtures/sample.bat tests/.cache/attr-probe.cmd || true)"
 if grep -Eq '^[[:space:]]*end_of_line[[:space:]]*=[[:space:]]*crlf' .editorconfig; then
     echo "FAIL: .editorconfig must not request CRLF; .gitattributes intentionally keeps repo text LF-only"
     fail=1
 elif awk '$0 !~ /^[[:space:]]*#/ && $0 ~ /eol=crlf/ { found = 1 } END { exit(found ? 0 : 1) }' .gitattributes; then
     echo "FAIL: .gitattributes must not add CRLF overrides; repo text stays LF-only across platforms"
     fail=1
-elif ! git check-attr eol text -- tests/nvim/fixtures/sample.bat tests/.cache/attr-probe.cmd |
-    grep -Fqx 'tests/nvim/fixtures/sample.bat: eol: lf' ||
-    ! git check-attr eol text -- tests/nvim/fixtures/sample.bat tests/.cache/attr-probe.cmd |
-        grep -Fqx 'tests/nvim/fixtures/sample.bat: text: set' ||
-    ! git check-attr eol text -- tests/nvim/fixtures/sample.bat tests/.cache/attr-probe.cmd |
-        grep -Fqx 'tests/.cache/attr-probe.cmd: eol: lf' ||
-    ! git check-attr eol text -- tests/nvim/fixtures/sample.bat tests/.cache/attr-probe.cmd |
-        grep -Fqx 'tests/.cache/attr-probe.cmd: text: set'; then
+elif ! grep -Fqx 'tests/nvim/fixtures/sample.bat: eol: lf' <<<"$attributes" ||
+    ! grep -Fqx 'tests/nvim/fixtures/sample.bat: text: set' <<<"$attributes" ||
+    ! grep -Fqx 'tests/.cache/attr-probe.cmd: eol: lf' <<<"$attributes" ||
+    ! grep -Fqx 'tests/.cache/attr-probe.cmd: text: set' <<<"$attributes"; then
     echo "FAIL: .gitattributes must explicitly enforce LF text checkout for .bat and .cmd files"
     fail=1
 else

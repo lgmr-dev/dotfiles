@@ -113,15 +113,24 @@ func TestJSONSettingsSavedScopeCannotChangeDuringRecovery(t *testing.T) {
 func TestJSONSettingsRecoversAfterProcessDeath(t *testing.T) {
 	for _, recoverMode := range []string{"resume", "restore"} {
 		t.Run(recoverMode, func(t *testing.T) {
-			c, d, _ := jsonSettingsController(t)
-			d.Targets["profile.test"] = nil
-			for i := range 8 {
-				path := filepath.Join(c.Home, string(rune('a'+i))+".json")
-				writeConfigFixture(t, path, `{"model":"personal"}`)
-				d.Targets["profile.test"] = append(d.Targets["profile.test"], ProfileTarget{path, `{"theme":"rose-pine"}`})
-			}
-			request := Request{Schema: 1, Mode: "apply", Selected: []string{"test"}}
-			killProfileChildAfterMove(t, c, d, request, "previous", 1)
+			var (
+				c Controller
+				d *ProfileDriver
+			)
+			retryUntilKillInterrupts(t, func() bool {
+				c, d, _ = jsonSettingsController(t)
+				d.Targets["profile.test"] = nil
+				for i := range 8 {
+					path := filepath.Join(c.Home, string(rune('a'+i))+".json")
+					writeConfigFixture(t, path, `{"model":"personal"}`)
+					d.Targets["profile.test"] = append(d.Targets["profile.test"], ProfileTarget{path, `{"theme":"rose-pine"}`})
+				}
+				if killProfileChildAfterMove(t, c, d, Request{Schema: 1, Mode: "apply", Selected: []string{"test"}}, "previous", 1) {
+					return true
+				}
+				_, published := publishedEveryProfile(t, c, d)
+				return published
+			})
 			if recoverMode == "restore" {
 				dispatchApproved(t, c, Request{Schema: 1, Mode: "restore"})
 			} else {

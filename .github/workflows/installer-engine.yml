@@ -95,6 +95,11 @@ jobs:
           if ! command -v tmux >/dev/null; then
             HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install tmux
           fi
+      - name: Move Claude Code from the archive of release v2.3.0 to its channel
+        if: ${{ !cancelled() && matrix.part != 'packages' }}
+        env:
+          DOTFILES_TEST_AGENT_CLIS: '1'
+        run: go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIMovesFromTheArchiveOfAnEarlierRelease$' .
       - name: Check formatting and dependencies
         if: ${{ !cancelled() && matrix.part != 'packages' }}
         run: |

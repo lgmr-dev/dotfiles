@@ -31,7 +31,7 @@ describe("LSP setup", function()
     )
     assert.is_truthy(
       mason_src:find('if vim.fn.has("linux") ~= 1 then', 1, true),
-      "Linux must leave clangd to the Nix package layer"
+      "Linux must leave clangd to the APT package"
     )
     assert.is_truthy(
       mason_src:find('table.insert(tools, 2, "clangd")', 1, true),

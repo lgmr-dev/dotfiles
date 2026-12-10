@@ -436,7 +436,7 @@
         "installer/homebrew_bootstrap.go",
         "nvim/mason-registry/lock.json"
       ],
-      "dependencyDashboardApproval": true,
+      "dependencyDashboardApproval": false,
       "addLabels": [
         "pinned-downloads"
       ],

@@ -3,9 +3,9 @@
   "resources": {
     "tool.starship": {
       "darwin/arm64": {
-        "version": "1.27.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.27.0/starship-aarch64-apple-darwin.tar.gz",
-        "sha256": "5362da8cb2928f98f3ce0ffda697cf0f8de70081db000dae316d6d3a404f6cf0",
+        "version": "1.28.0",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-apple-darwin.tar.gz",
+        "sha256": "216b41285a4e07ba8029ecc3e084f7c695186c274f4ae157d8787de25d93498e",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -15,9 +15,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.27.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89",
+        "version": "1.28.0",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -27,9 +27,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "1.27.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.27.0/starship-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "341f5cbf24699fa0b27ec88965ad25f862ea09e15d35a543fd6ffdff1d2aa00d",
+        "version": "1.28.0",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-unknown-linux-musl.tar.gz",
+        "sha256": "d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -39,9 +39,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.27.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-pc-windows-msvc.zip",
-        "sha256": "7764f861805376af2812dd78c84fadc16b714cf3f346baed9b597bfda8484403",
+        "version": "1.28.0",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-pc-windows-msvc.zip",
+        "sha256": "072c2829e53d009b32bfa11a176900c2e7ee8348245bcc5b48e4f283519be227",
         "format": "zip",
         "commands": {
           "starship": "starship.exe"
@@ -1054,9 +1054,9 @@
     },
     "tool.node": {
       "darwin/arm64": {
-        "version": "26.14.0",
-        "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz",
-        "sha256": "1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe",
+        "version": "26.15.0",
+        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz",
+        "sha256": "6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -1079,9 +1079,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "26.14.0",
-        "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz",
-        "sha256": "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c",
+        "version": "26.15.0",
+        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz",
+        "sha256": "a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -1105,9 +1105,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "26.14.0",
-        "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-arm64.tar.gz",
-        "sha256": "206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7",
+        "version": "26.15.0",
+        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz",
+        "sha256": "7fee839b2ac4e5f1ed4cf56c2e484b317e9ca8e06b7829fa10ba465a98251e67",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -1131,9 +1131,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "26.14.0",
-        "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip",
-        "sha256": "3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c",
+        "version": "26.15.0",
+        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip",
+        "sha256": "879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97f53",
         "format": "zip",
         "strip_components": 1,
         "commands": {

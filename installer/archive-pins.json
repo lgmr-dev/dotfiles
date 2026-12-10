@@ -2944,9 +2944,9 @@
     },
     "tool.claude": {
       "darwin/arm64": {
-        "version": "2.1.339",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.339.tgz",
-        "sha256": "123edd32568a07e3a48a46a9608fb27327b1f2e94e38c402e402e65532585190",
+        "version": "2.1.341",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.341.tgz",
+        "sha256": "8bb802ed31d1dc6bd1cd7836ef0ad52b817560e56ad350426d73a1c3273bd299",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2957,9 +2957,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "2.1.339",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.339.tgz",
-        "sha256": "cc44a62a1f1c56b38ab06cc0a2290b236fd369d8ceddf311f29eb11b2bf86ca7",
+        "version": "2.1.341",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.341.tgz",
+        "sha256": "e2fe8660f0e4724317fb08cfd66c90de8c6fd1b1885710ec43e11b308b210365",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2971,9 +2971,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "2.1.339",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.339.tgz",
-        "sha256": "eed74debdcf878f4b2e3880b8ba052c6523b05e265d4a85dccfaf0e2cd768b86",
+        "version": "2.1.341",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.341.tgz",
+        "sha256": "d7845203e07d7121e17eaa5a00f04e5009d1339a51df973fb3f6cc8370aaec14",
         "format": "tar.gz",
         "commands": {
           "claude": "claude"
@@ -2985,9 +2985,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "2.1.339",
-        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.339.tgz",
-        "sha256": "f9f5ab765d6c52d8a3d96be53dbc14384e25674772d49212ca18a428362d63c1",
+        "version": "2.1.341",
+        "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-win32-x64/-/claude-code-win32-x64-2.1.341.tgz",
+        "sha256": "e061b569977f92ebcf2302a2a77dee3d274023f8b311cbbcf52fff0ea52c520e",
         "format": "tar.gz",
         "commands": {
           "claude": "claude.exe"
@@ -3000,9 +3000,9 @@
     },
     "tool.codex": {
       "darwin/arm64": {
-        "version": "0.174.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-darwin-arm64.tgz",
-        "sha256": "e5a1b67b210b12e19e9c4b2e6d4718900bf11c2807e893f50e18c7fec930c543",
+        "version": "0.175.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.175.0-darwin-arm64.tgz",
+        "sha256": "8eb92d17b9bbab3bf8edbbf6cda926cdf0a312db184e3cd5ed77c3ee951360be",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/aarch64-apple-darwin/bin/codex",
@@ -3020,9 +3020,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "0.174.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-linux-x64.tgz",
-        "sha256": "8e5c8e15326c377a93e4fc713120dfe3c3bb0f29582ec89d053ac8c36fb29052",
+        "version": "0.175.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.175.0-linux-x64.tgz",
+        "sha256": "ed34e2289ae637f7bf2bb7a128d6598ff8e14f1ee2b6949256bedd57d16fcce7",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/x86_64-unknown-linux-musl/bin/codex",
@@ -3041,9 +3041,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "0.174.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-linux-arm64.tgz",
-        "sha256": "f31e3687226ad881b746dae00d8398c00883c694c69b5f8672bcf1ef0534b4f2",
+        "version": "0.175.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.175.0-linux-arm64.tgz",
+        "sha256": "7acd68a257913d62da95f547c90f5cfe6cab14c4c23e174186a6035f90217423",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/aarch64-unknown-linux-musl/bin/codex",
@@ -3062,9 +3062,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "0.174.0",
-        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.174.0-win32-x64.tgz",
-        "sha256": "75476ea16558f31a44873c515d70b0fdd8296b524f9ab9fbe417677da7969ffa",
+        "version": "0.175.0",
+        "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.175.0-win32-x64.tgz",
+        "sha256": "2d1856348292a6bf1eb48568c5d0d2d5882be42e37f7382e6793e0a20f4182dd",
         "format": "tar.gz",
         "commands": {
           "codex": "vendor/x86_64-pc-windows-msvc/bin/codex.exe",
@@ -3548,9 +3548,9 @@
     },
     "tool.t3": {
       "darwin/arm64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/t3-0.1.13-darwin-arm64.tar.gz",
-        "sha256": "d83b2e1ef9557e12f340a7299646203cdcdd5ee0af3272e6922c26410cfef396",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-darwin-arm64.tar.gz",
+        "sha256": "3c81a83ff430ab595097d573b78adeb4b2106b981bba0ea1f8d138af7c7260ab",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3565,9 +3565,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/t3-0.1.13-linux-x64.tar.gz",
-        "sha256": "64e0f8446d3f618b157d4e5a0a6808ab3c8bf1a1b3e44eab3100e554be05e5d7",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-x64.tar.gz",
+        "sha256": "fa7dac81fc43fe23a0fca9aff1dfbbd3aee1c34de8081a5c3055246153ced0d2",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3583,9 +3583,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/t3-0.1.13-linux-arm64.tar.gz",
-        "sha256": "c553c17db07030d032808989427db5022bf04027ebcec2218c69fb1a5fa1377f",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-arm64.tar.gz",
+        "sha256": "33044030a98677fd09fc47eb2ad01eea166c53416be25fe46269c97fe27c82af",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3601,9 +3601,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/t3-0.1.13-win32-x64.zip",
-        "sha256": "691457b9fb0fec2de132a0da1e801997a79e9be9c148981d291c37bf6d312a3e",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-win32-x64.zip",
+        "sha256": "75b0a2e92c6b999c4daa55fc18e9d9291a6aff66d43dcedf99d3c0dab9ffc923",
         "format": "zip",
         "strip_components": 1,
         "commands": {

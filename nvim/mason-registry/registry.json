@@ -2846,7 +2846,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.12.1"
+      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.13.0"
     },
     "bin": {
       "codex-acp": "npm:codex-acp"
@@ -3370,7 +3370,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/cspell@10.6.0"
+      "id": "pkg:npm/cspell@10.7.0"
     },
     "bin": {
       "cspell": "npm:cspell"
@@ -4922,7 +4922,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/mattn/efm-langserver@v0.0.57",
+      "id": "pkg:github/mattn/efm-langserver@v0.0.58",
       "asset": [
         {
           "target": "darwin_x64",
@@ -7896,7 +7896,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/@herb-tools/language-server@0.11.2"
+      "id": "pkg:npm/@herb-tools/language-server@0.11.3"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/marcoroth/herb/v{{version}}/javascript/packages/vscode/package.json"
@@ -11323,7 +11323,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/mhersson/mpls@v0.24.0",
+      "id": "pkg:github/mhersson/mpls@v0.24.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -13155,7 +13155,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/phpstan/phpstan@2.3.7",
+      "id": "pkg:github/phpstan/phpstan@2.4.0",
       "asset": {
         "file": "phpstan.phar"
       }
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.25.1"
+      "id": "pkg:composer/vimeo/psalm@7.27.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -15584,7 +15584,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rust-glancer/rust-glancer@v0.5.2",
+      "id": "pkg:github/rust-glancer/rust-glancer@v0.5.3",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -16015,7 +16015,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40shopify/cli@5.1.0"
+      "id": "pkg:npm/%40shopify/cli@5.2.0"
     },
     "bin": {
       "shopify": "npm:shopify"
@@ -16617,7 +16617,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/snyk/cli@v1.1309.0",
+      "id": "pkg:github/snyk/cli@v1.1309.1",
       "asset": [
         {
           "target": "darwin_x64",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13739",
+      "id": "pkg:gem/sorbet@0.6.13741",
       "supported_platforms": [
         "unix"
       ]
@@ -17610,7 +17610,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/stylelint@18.1.0"
+      "id": "pkg:npm/stylelint@18.2.0"
     },
     "bin": {
       "stylelint": "npm:stylelint"
@@ -19034,7 +19034,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/Myriad-Dreamin/tinymist@v0.15.12",
+      "id": "pkg:github/Myriad-Dreamin/tinymist@v0.15.14",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -19955,7 +19955,7 @@
     ],
     "categories": [],
     "source": {
-      "id": "pkg:github/astral-sh/uv@0.13.12",
+      "id": "pkg:github/astral-sh/uv@0.13.13",
       "asset": [
         {
           "target": "darwin_x64",

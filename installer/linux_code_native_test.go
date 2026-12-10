@@ -154,7 +154,7 @@ func TestNativeLinuxCodeDEBLifecycle(t *testing.T) {
 			if err != nil || inventory["code:"+runtime.GOARCH].Version != externalVersion {
 				t.Fatal("external native upgrade missing", err)
 			}
-			detail, err := d.codeApplyDetail(ctx, externalVersion)
+			detail, _, err := d.codeApplyDetail(ctx, externalVersion)
 			if err != nil || !strings.Contains(detail, "downgrade") {
 				t.Fatal("epoch-aware downgrade disclosure missing", detail, err)
 			}

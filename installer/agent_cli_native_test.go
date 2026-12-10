@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -208,27 +209,29 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 	}
 	d := c.Driver.(*NativeDriver)
 	commands := map[string]string{}
+	resources := map[string]string{"codex": "cli.codex", "claude": "cli.claude-code", "t3": "tool.t3"}
 	for _, agent := range []struct{ command, product string }{{"codex", "Codex"}, {"claude", "Claude Code"}, {"t3", "T3 Code"}} {
-		commands[agent.command], err = d.Archives.CommandPath("tool."+agent.command, agent.command)
-		if err != nil {
-			t.Fatal(err)
-		}
+		commands[agent.command] = agentCommandPath(t, d, resources[agent.command], agent.command)
 		exerciseAgentCLI(t, commands[agent.command], agent.product, home)
 	}
-	agents := []string{"tool.t3", "tool.claude", "tool.codex", "tool.copilot", "tool.muse", "tool.opencode", "tool.pi"}
+	agents := []string{"tool.t3", "tool.muse"}
+	channels := []string{"cli.claude-code", "cli.codex", "cli.copilot", "cli.opencode", "cli.pi"}
 	selected := []string{"t3-code", "claude-code", "codex", "copilot-cli"}
 	apply(Request{Schema: 1, Mode: "apply", Selected: selected})
-	commands["copilot"] = exerciseInstalledVersionedCLI(t, d, home, "tool.copilot", "copilot", "Copilot CLI")
+	commands["copilot"] = exerciseInstalledVersionedCLI(t, d, home, "cli.copilot", "copilot", "Copilot CLI")
 	selected = append(selected, "muse-code")
 	apply(Request{Schema: 1, Mode: "apply", Selected: selected})
 	commands["muse"] = exerciseInstalledVersionedCLI(t, d, home, "tool.muse", "muse", "Muse Code")
 	selected = append(selected, "opencode")
 	apply(Request{Schema: 1, Mode: "apply", Selected: selected})
-	commands["opencode"] = exerciseInstalledVersionedCLI(t, d, home, "tool.opencode", "opencode", "OpenCode")
+	commands["opencode"] = exerciseInstalledVersionedCLI(t, d, home, "cli.opencode", "opencode", "OpenCode")
 	selected = append(selected, "pi")
 	apply(Request{Schema: 1, Mode: "apply", Selected: selected})
-	commands["pi"] = exerciseInstalledVersionedCLI(t, d, home, "tool.pi", "pi", "Pi")
-	removeShared := []string{"tool.git"}
+	commands["pi"] = exerciseInstalledVersionedCLI(t, d, home, "cli.pi", "pi", "Pi")
+	removeShared := []string{"tool.git", "tool.node"}
+	if platform.OS == "darwin" {
+		removeShared = append(removeShared, "cli.claude-code", "cli.codex", "cli.copilot", "cli.opencode")
+	}
 	if platform.OS == "windows" {
 		removeShared = append(removeShared, "tool.powershell")
 	} else {
@@ -248,8 +251,17 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 			t.Fatal("unchanged agent update was not idempotent", id, action)
 		}
 	}
+	for _, id := range channels {
+		if action := operation(t, update.Plan, id).Action; action != "update" {
+			t.Fatal("Update did not run the standard channel of the agent", id, action)
+		}
+	}
 	for _, agent := range []struct{ command, product string }{{"claude", "Claude Code"}, {"t3", "T3 Code"}} {
-		if err := os.Remove(d.Archives.currentLink("tool." + agent.command)); err != nil {
+		damaged := commands[agent.command]
+		if resources[agent.command] == "tool.t3" {
+			damaged = d.Archives.currentLink("tool.t3")
+		}
+		if err := os.Remove(damaged); err != nil {
 			t.Fatal("damage the fixture-owned entrypoint", agent.command, err)
 		}
 		apply(Request{Schema: 1, Mode: "repair"})
@@ -266,13 +278,21 @@ func TestNativeAgentCLIInstalledApplicationLifecycle(t *testing.T) {
 		}
 		witnesses[path] = string(contents)
 	}
-	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"codex"}, RemoveShared: []string{"tool.git"}})
+	apply(Request{Schema: 1, Mode: "apply", Selected: []string{"codex"}, RemoveShared: removeShared})
 	exerciseAgentCLI(t, commands["codex"], "Codex", home)
 	for _, id := range []string{"claude", "t3"} {
 		if _, err := os.Lstat(commands[id]); !os.IsNotExist(err) {
 			t.Fatal("removed agent entrypoint remains", id, err)
 		}
 	}
+	current, err := LoadState(filepath.Join(stateDirectory, "state.json"), folders.Home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	removeShared = slices.DeleteFunc(removeShared, func(id string) bool {
+		_, recorded := current.Receipts[id]
+		return !recorded
+	})
 	apply(Request{Schema: 1, Mode: "apply", Selected: []string{}, RemoveShared: removeShared})
 	for id, command := range commands {
 		if _, err := os.Lstat(command); !os.IsNotExist(err) {

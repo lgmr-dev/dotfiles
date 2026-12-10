@@ -17,7 +17,7 @@ func configureKiroSettings(d *ProfileDriver, target Context, folders ConfigFolde
 		d.JSONFields = map[string][]string{}
 	}
 	d.JSONFields[kiroSettingsResource] = []string{"app.disableAutoupdates"}
-	d.Targets[kiroSettingsResource] = []ProfileTarget{{Path: filepath.Join(kiroHome(folders.Home, locations.KiroHome), "settings", "cli.json"), Script: `{"app.disableAutoupdates":true}`}}
+	d.Targets[kiroSettingsResource] = []ProfileTarget{{Path: filepath.Join(kiroHome(folders.Home, locations.KiroHome), "settings", "cli.json"), Script: `{"app.disableAutoupdates":false}`}}
 }
 
 func retainKiroSettingsTarget(d *ProfileDriver, state State) error {

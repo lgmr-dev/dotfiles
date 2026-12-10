@@ -15,6 +15,7 @@ type BrewDriver struct {
 	Packages                   map[string]string
 	Checks                     map[string][]string
 	Casks                      map[string]brewCaskSpec
+	CommandCasks               map[string]brewCommandCask
 	Environment                []string
 	Keep                       []string
 	Query                      nativeCommandRunner
@@ -85,6 +86,12 @@ func (d *BrewDriver) validate(r Resource) (string, error) {
 	if spec, ok := d.Casks[r.ID]; ok {
 		if err := spec.validate(full); err != nil {
 			return "", err
+		}
+		return "cask/" + name, nil
+	}
+	if cask, ok := d.CommandCasks[r.ID]; ok {
+		if cask.Token != full || !brewPackageName.MatchString(cask.Command) {
+			return "", errors.New("invalid Homebrew command cask")
 		}
 		return "cask/" + name, nil
 	}
@@ -193,6 +200,12 @@ func (d *BrewDriver) intent(operation string) (brewIntent, error) {
 		if spec, cask := d.Casks[intent.Resource]; cask {
 			if intent.Package != d.Packages[intent.Resource] || spec.validate(intent.Package) != nil || !slices.Equal(command.Arguments, spec.arguments(intent.Action, intent.Package)) || len(intent.Preserved) != 0 || len(intent.UncheckedCasks) != 0 {
 				return intent, errors.New("saved Homebrew cask command differs from its trusted recipe")
+			}
+			continue
+		}
+		if _, cask := d.CommandCasks[intent.Resource]; cask {
+			if intent.Package != d.Packages[intent.Resource] || !slices.Equal(command.Arguments, commandCaskArguments(intent.Action, intent.Package)) || len(intent.Preserved) != 0 || len(intent.UncheckedCasks) != 0 {
+				return intent, errors.New("saved Homebrew command cask differs from its trusted recipe")
 			}
 			continue
 		}
@@ -313,7 +326,8 @@ func (d *BrewDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (
 	}
 	pkg, present := installed[name]
 	o := Observation{Provider: "homebrew-formula", Identity: filepath.Join(d.Cellar, name), Scope: "machine", Present: present, Healthy: present && pkg.Healthy}
-	if _, cask := d.Casks[r.ID]; o.Healthy && !cask {
+	commandCask, isCommandCask := d.CommandCasks[r.ID]
+	if _, cask := d.Casks[r.ID]; o.Healthy && !cask && (!isCommandCask || d.commandCaskLinked(commandCask)) {
 		if err := d.check(ctx, r); err != nil {
 			if ctx.Err() != nil {
 				return o, ctx.Err()
@@ -349,6 +363,9 @@ func (d *BrewDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (
 		if err != nil || o.Unknown {
 			return o, err
 		}
+	}
+	if cask, ok := d.CommandCasks[r.ID]; ok {
+		o = d.observeCommandCask(o, cask)
 	}
 	if receipt.OperationID != "" {
 		intent, err := d.intent(receipt.OperationID)
@@ -472,7 +489,7 @@ func (d *BrewDriver) change(ctx context.Context, r Resource, action string, rece
 		if !resume {
 			return Observation{}, errors.New("failed Homebrew command requires explicit recovery approval")
 		}
-		if _, cask := d.Casks[r.ID]; !cask && action != "remove" && command.Arguments[2] != intent.Package {
+		if !d.isCask(r.ID) && action != "remove" && command.Arguments[2] != intent.Package {
 			retryMaintenance = command.Arguments
 		}
 	}
@@ -508,7 +525,7 @@ func (d *BrewDriver) change(ctx context.Context, r Resource, action string, rece
 		}
 		pool := []string{}
 		for name, owned := range state.Pool {
-			if _, cask := d.Casks[r.ID]; cask {
+			if d.isCask(r.ID) {
 				continue
 			}
 			if err := d.proveOwnership(owned); err != nil {
@@ -554,6 +571,12 @@ func (d *BrewDriver) change(ctx context.Context, r Resource, action string, rece
 			intent.Remove = []string{name}
 		}
 	}
+	if _, cask := d.CommandCasks[r.ID]; cask {
+		arguments = commandCaskArguments(action, intent.Package)
+		if action == "remove" {
+			intent.Remove = []string{name}
+		}
+	}
 	if len(retryMaintenance) > 0 {
 		arguments = retryMaintenance
 	}
@@ -588,6 +611,9 @@ func (d *BrewDriver) finish(ctx context.Context, r Resource, receipt Receipt, in
 			return Observation{}, errors.New("Homebrew cask did not reach its verified application state")
 		}
 	}
+	if cask, ok := d.CommandCasks[r.ID]; ok && intent.Action != "remove" && !d.commandCaskLinked(cask) {
+		return Observation{}, errors.New("Homebrew did not link the " + cask.Command + " command to its cask")
+	}
 	if intent.Action == "remove" {
 		if _, present := installed[name]; present {
 			return Observation{}, errors.New("Homebrew did not remove the requested root")
@@ -603,7 +629,7 @@ func (d *BrewDriver) finish(ctx context.Context, r Resource, receipt Receipt, in
 		}
 		delete(state.Roots, r.ID)
 		for name, owned := range state.Pool {
-			if _, cask := d.Casks[r.ID]; cask {
+			if d.isCask(r.ID) {
 				continue
 			}
 			if pkg, present := installed[name]; present {
@@ -634,7 +660,7 @@ func (d *BrewDriver) finish(ctx context.Context, r Resource, receipt Receipt, in
 		if err := d.check(ctx, r); err != nil {
 			return Observation{}, err
 		}
-		if _, cask := d.Casks[r.ID]; !cask {
+		if !d.isCask(r.ID) {
 			if err := d.maintainDependents(ctx, &intent); err != nil {
 				return Observation{}, err
 			}

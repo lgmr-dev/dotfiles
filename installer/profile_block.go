@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -123,6 +124,8 @@ func profileBlockBounds(data []byte, id string) (start, end int, missing []byte,
 	return 0, 0, nil, errors.New("profile block markers were edited; preserve the file")
 }
 
+var releasedJSONFields = map[string][]string{t3SettingsResource: {"enableProviderUpdateChecks"}}
+
 func renderProfileBlock(data []byte, id, script string, fields ...string) ([]byte, error) {
 	if id == gitSettingsResource {
 		if err := validateGitEncoding(data); err != nil {
@@ -134,8 +137,20 @@ func renderProfileBlock(data []byte, id, script string, fields ...string) ([]byt
 	}
 	if len(fields) != 0 {
 		properties, err := jsonProperties([]byte(script))
-		if err != nil || len(properties) != len(fields) {
-			return nil, errors.Join(errors.New("JSON recipe must declare exactly its managed fields"), err)
+		declared := map[string]bool{}
+		for _, property := range properties {
+			declared[property.name] = true
+			if !slices.Contains(fields, property.name) {
+				err = errors.Join(err, errors.New(property.name+" is not a managed field"))
+			}
+		}
+		for _, field := range fields {
+			if !declared[field] && !slices.Contains(releasedJSONFields[id], field) {
+				err = errors.Join(err, errors.New(field+" is missing"))
+			}
+		}
+		if err != nil || len(properties) == 0 {
+			return nil, errors.Join(errors.New("JSON recipe must declare each managed field that is not released"), err)
 		}
 		if _, _, err := replaceJSONFields(nil, fields, []byte(script)); err != nil {
 			return nil, err

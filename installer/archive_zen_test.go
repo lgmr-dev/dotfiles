@@ -30,9 +30,8 @@ func TestZenLauncherKeepsProfileSelectionAndPayloadStable(t *testing.T) {
 		if err := prepareZen(pin, root); err != nil {
 			t.Fatal(err)
 		}
-		policy, err := os.ReadFile(filepath.Join(root, "distribution", "policies.json"))
-		if err != nil || string(policy) != "{\"policies\":{\"DisableAppUpdate\":true}}\n" {
-			t.Fatal("missing native updater policy", string(policy), err)
+		if _, err := os.Stat(filepath.Join(root, "distribution")); !os.IsNotExist(err) {
+			t.Fatal("the Zen updater must stay on", err)
 		}
 		before, err := snapshotTree(root, maxPackageBytes, maxPackageEntries)
 		if err != nil {
@@ -71,7 +70,7 @@ func TestZenPreparationRevisionBoundToPlatform(t *testing.T) {
 	for revision := 0; revision <= 3; revision++ {
 		pin := pins["tool.zen"]
 		pin.ZenProfileRevision = revision
-		if err := validateZenPin(pin); (err == nil) != (revision == 1) {
+		if err := validateZenPin(pin); (err == nil) != (revision == 1 || revision == 2) {
 			t.Fatal(revision, err)
 		}
 	}

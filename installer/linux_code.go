@@ -354,32 +354,32 @@ const linuxCodeRemoveLink = "set -eu\n" +
 	"  [ \"$(readlink /usr/bin/code)\" = /usr/share/code/bin/code ]\n" +
 	"fi\n"
 
-func (d *LinuxAPTDriver) codeApplyDetail(ctx context.Context, current string) (string, error) {
+func (d *LinuxAPTDriver) codeApplyDetail(ctx context.Context, current string) (detail string, newer bool, err error) {
 	if len(current) > 256 || strings.ContainsAny(current, "\x00\r\n\t") {
-		return "", errors.New("invalid Code version observation")
+		return "", false, errors.New("invalid Code version observation")
 	}
 	if current == "" {
-		return "install reviewed Code pin " + d.Code.Version, nil
+		return "install reviewed Code pin " + d.Code.Version, false, nil
 	}
-	detail := fmt.Sprintf("Code %q -> reviewed pin %s", current, d.Code.Version)
+	detail = fmt.Sprintf("Code %q -> reviewed pin %s", current, d.Code.Version)
 	if current == d.Code.Version {
-		return detail, nil
+		return detail, false, nil
 	}
 	output, err := d.Query(ctx, false, d.Location.Dpkg, nil, "--compare-versions", current, "gt", d.Code.Version)
 	if ctx.Err() != nil {
-		return "", ctx.Err()
+		return "", false, ctx.Err()
 	}
 	if len(output) != 0 {
-		return "", errors.New("unexpected dpkg version comparison output")
+		return "", false, errors.New("unexpected dpkg version comparison output")
 	}
 	if err == nil {
-		return "downgrade " + detail, nil
+		return "downgrade " + detail, true, nil
 	}
 	var status *exec.ExitError
 	if errors.As(err, &status) && status.ExitCode() == 1 {
-		return detail, nil
+		return detail, false, nil
 	}
-	return "", errors.Join(errors.New("cannot compare installed Code with reviewed pin"), err)
+	return "", false, errors.Join(errors.New("cannot compare installed Code with reviewed pin"), err)
 }
 
 func linuxCodeApprovedDowngrade(intent linuxAPTIntent) string {

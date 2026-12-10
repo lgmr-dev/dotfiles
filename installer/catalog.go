@@ -52,8 +52,9 @@ type Resource struct {
 }
 
 type Binding struct {
-	Provider string `json:"provider"`
-	Package  string `json:"package"`
+	Provider     string `json:"provider"`
+	Package      string `json:"package"`
+	SelfUpdating bool   `json:"self_updating,omitempty"`
 }
 
 type Catalog struct {
@@ -122,8 +123,14 @@ func (c *Catalog) Validate() error {
 			if (os != "darwin" && os != "linux" && os != "windows") || !r.Available(Context{OS: os}) || binding.Package == "" || r.Action == "" {
 				return fmt.Errorf("invalid package binding for %s on %s", r.ID, os)
 			}
-			if binding.Provider != "archive" && !isHomebrewPackage(binding.Provider) && binding.Provider != "apt" && binding.Provider != "windows-app" {
+			if binding.Provider != "archive" && !isHomebrewPackage(binding.Provider) && binding.Provider != "apt" && binding.Provider != "windows-app" && binding.Provider != npmProvider {
 				return fmt.Errorf("invalid package provider %q for %s", binding.Provider, r.ID)
+			}
+			if binding.SelfUpdating && binding.Provider != "archive" {
+				return fmt.Errorf("only a private archive of %s can update itself in place", r.ID)
+			}
+			if binding.Provider == npmProvider && (!npmPackageName.MatchString(binding.Package) || !slices.Contains(r.Dependencies(Context{OS: os}), "tool.node") || r.Scope != "user") {
+				return fmt.Errorf("invalid npm binding for %s", r.ID)
 			}
 			if binding.Provider == "apt" && (os != "linux" || !aptArgument.MatchString(binding.Package)) {
 				return fmt.Errorf("invalid APT binding for %s", r.ID)
@@ -133,7 +140,7 @@ func (c *Catalog) Validate() error {
 					return fmt.Errorf("invalid Homebrew formula binding for %s", r.ID)
 				}
 			}
-			if binding.Provider == "homebrew-cask" && map[string]string{"app.zen": "zen", "app.t3-code": "t3-code"}[r.ID] != binding.Package {
+			if binding.Provider == "homebrew-cask" && map[string]string{"app.zen": "zen", "app.t3-code": "t3-code"}[r.ID] != binding.Package && brewCommandCasks[r.ID].Token != binding.Package {
 				return fmt.Errorf("unsupported native application %s", r.ID)
 			}
 			if binding.Provider == "windows-app" && (os != "windows" || r.ID != "app.t3-code-windows" || binding.Package != "t3-code" || r.Scope != "user") {

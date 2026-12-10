@@ -62,8 +62,22 @@ instead.
    --tags` and check out the target tag.
 4. Open setup again and choose **Update tools**.
 
-Update installs the versions that this checkout pins. Sentinel is the one
-exception: Update installs its latest release.
+Update installs the versions that this checkout pins, with these exceptions:
+
+- Sentinel gets its latest release.
+- Claude Code, Codex, Copilot, OpenCode and Pi get their latest npm release. On
+  macOS, the Homebrew ones get the latest release in the local Homebrew
+  metadata, because setup does not run `brew update`. Update never moves a
+  healthy CLI back to an earlier version.
+- Kiro CLI, VS Code on macOS and Zen on Linux update themselves. Update does
+  not replace a copy that the vendor updated. Check keeps it as owned, with a
+  note.
+- On Linux, Update keeps an owned VS Code that is newer than the pin. Repair
+  installs the pin again when Code fails its check.
+
+On a machine where the agent CLIs came from archives, the first Update
+installs them from npm or Homebrew and removes the archive folders from `PATH`.
+The next **Choose tools** apply removes the archive copies.
 
 After a checkout update that changes the Neovim pins, run **Update tools**
 before you open Neovim. Until then, Lazy stops at startup and Mason disables
@@ -130,28 +144,42 @@ Then retry the removal in setup. Do not change the owner of the whole prefix.
 
 ## Behavior that setup changes
 
-Setup turns off the auto-updates of these tools. Use **Update tools** instead.
-Other tools, such as Zen on macOS and T3 Code on macOS and Windows, update
-themselves.
+On Linux, the start script of T3 Code turns off its auto-updates. Use **Update
+tools** for it. The agent CLIs keep their own updaters on and come from the
+standard channel of their vendor:
 
-| Tool | Where setup turns it off |
-|---|---|
-| Claude Code, Copilot CLI, OpenCode | The managed shell environment |
-| Kiro CLI | `settings/cli.json` |
-| VS Code | The `update.mode` user setting |
-| T3 Code on Linux | Its start script |
-| Zen on Linux | Its application policy |
+| CLI | macOS | Linux and Windows |
+|---|---|---|
+| Claude Code | Homebrew cask `claude-code` | npm `@anthropic-ai/claude-code` |
+| Codex | Homebrew cask `codex` | npm `@openai/codex` |
+| GitHub Copilot | Homebrew cask `copilot-cli` | npm `@github/copilot` |
+| OpenCode | Homebrew formula `opencode` | npm `@opencode/cli` |
+| Pi | npm `@earendil-works/pi-coding-agent` | npm `@earendil-works/pi-coding-agent` |
 
-Copilot CLI ignores its own `autoUpdate` setting, so the managed shell sets
-`COPILOT_AUTO_UPDATE=false`.
+npm uses the managed Node.js and one private prefix, `<state>/npm-global`.
+`<state>` is `~/.local/state/dotfiles` on macOS and Linux, and
+`%LOCALAPPDATA%\dotfiles` on Windows. The managed shell puts its commands on
+`PATH` and sets `NPM_CONFIG_PREFIX` to it. Your own `npm install -g` in that
+shell also goes there, and the variable overrides a `prefix` in `~/.npmrc`.
+nvm does not accept the variable. To use nvm or your own prefix, unset it in a
+local hook. When you remove the last npm CLI, the folder leaves `PATH`, and your
+own packages stay in it.
 
-Claude Code, Copilot CLI and OpenCode can still update themselves when they
-start outside the managed shell, for example from an IDE. Copilot CLI then
-rewrites its managed copy, and **Check installation** reports the change. To put
-the pinned version back, approve its replacement in the setup review.
+npm runs the install scripts of these CLIs and of their dependencies, also with
+a personal `ignore-scripts=true`. A copy that you installed outside the private
+prefix stays yours. On macOS, a command of another source at the Homebrew bin
+path blocks the cask install until you remove it. To remove a cask, also tick
+the machine-wide removal choice.
 
-VS Code Settings Sync copies `update.mode` to your other machines. Exclude it
-from sync if those machines must update on their own.
+Setup sets `app.disableAutoupdates` to `false` in the Kiro `settings/cli.json`.
+An existing `true` needs your approval in the review. After a vendor update of
+Kiro CLI or Zen on Linux, removal deletes the command link and keeps the
+updated copy. Delete that folder yourself.
+
+Setup sets the VS Code `update.mode` to `default`. Settings Sync copies it to
+your other machines. Exclude it from sync if those machines must not update.
+On Linux, setup does not add the Microsoft APT repository, because the Code
+package removes that repository only on purge.
 
 Setup writes these T3 Code settings to `userdata/settings.json` in the default
 T3 home, `~/.t3`. A T3 server whose `T3CODE_HOME` names another home does not
@@ -162,12 +190,12 @@ read them.
 | New threads | Start in a new worktree, with a semantic branch name |
 | Worktrees | Clean up eligible worktrees after a PR merge or a thread deletion |
 | Merge method | Squash, with agent credits removed |
-| Provider update checks | Off |
+| Provider update checks | On, the T3 default. Repair turns them on again. |
 | Threads | Resume after usage limits, no auto-settle, compaction on return |
 | Theme | Rosé Pine Moon |
 
-Update the Codex and Claude Code that setup installed with **Update tools**,
-not with the provider Update button in T3 Code.
+The provider **Update** and **Update all** buttons in T3 Code run the updaters
+of the agent CLIs. Check keeps the updated CLIs as owned.
 
 Only one T3 server can use a T3 home at a time. If the app shows "This T3 home
 is unavailable", stop the other `t3` server. `t3 service uninstall` removes the

@@ -98,7 +98,7 @@ func (s *nativeSession) close() error {
 
 func (d *NativeDriver) AcquireMutation(ctx context.Context) (func() error, error) {
 	if d.session == nil {
-		if d.Brew != nil || d.Homebrew != nil || d.AppleCLT != nil || d.APT != nil || d.WindowsVendor != nil || d.BuildTools != nil || d.NvimSync != nil {
+		if d.Brew != nil || d.Homebrew != nil || d.AppleCLT != nil || d.APT != nil || d.WindowsVendor != nil || d.BuildTools != nil || d.NvimSync != nil || d.NPM != nil {
 			return nil, errors.New("native package providers require their mutation session")
 		}
 		return func() error { return nil }, ctx.Err()

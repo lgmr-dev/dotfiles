@@ -230,7 +230,7 @@ func TestSentinelInstallerCommandFollowsPlatformAndHosts(t *testing.T) {
 
 func TestSentinelCountsTheOpenCodeThatTheSelectionInstalls(t *testing.T) {
 	d, processes := sentinelFixture(t, Context{OS: "linux", Arch: "amd64"})
-	d.Selected = []string{"tool.opencode"}
+	d.Selected = []string{"cli.opencode"}
 	if _, err := sentinelApply(t, d); err != nil {
 		t.Fatal(err)
 	}

@@ -3152,9 +3152,9 @@
     },
     "tool.muse": {
       "darwin/arm64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-aarch64-macos",
-        "sha256": "d8faeec8b3a2507125d97f1a79ae18781d254e8cd376f26531587fb6e043c27d",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-aarch64-macos",
+        "sha256": "b1d3a4032de4adceb19e247e1a423d1c4b0edaf425b1627333413382411a956e",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3165,9 +3165,9 @@
         "file": "muse"
       },
       "linux/amd64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-x86-linux",
-        "sha256": "c1b728fb9732503c5e1869e3ad2f2c9bdb5b2638fb4cf398d6e2c46aa6d8f94a",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-x86-linux",
+        "sha256": "987080744b3928c3dd9b6ad1165632991b089c044609af7daec1efcd303d4202",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3178,9 +3178,9 @@
         "file": "muse"
       },
       "linux/arm64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-aarch64-linux",
-        "sha256": "8fe089115ef137879fca46986d55edf18d5d3ab9cfdb6441c67e9d1807b4108a",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-aarch64-linux",
+        "sha256": "393b3b966506ea0d6576ac3e7dc0327873d1c1fb2845561033061a631b708246",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3191,9 +3191,9 @@
         "file": "muse"
       },
       "windows/amd64": {
-        "version": "1.4.25-R9361.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.25-R9361.1&file=muse-x86-windows.exe",
-        "sha256": "eb03512b06982dd02481fcf5f090442824d92ff6070607afe5c7228596f3b089",
+        "version": "1.4.28-R10562.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-x86-windows.exe",
+        "sha256": "9f136c24a4613b672e414282f0414cdd9ac373f13fb4cf66f020370fb3611330",
         "format": "file",
         "commands": {
           "muse": "muse.exe"
@@ -3444,9 +3444,9 @@
     },
     "tool.t3-code-app": {
       "linux/amd64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/T3-Code-0.1.13-amd64.deb",
-        "sha256": "630dfe9d041b42622d9e5d5b1138b3f1068136eb12af85ec34d491e33aeaa061",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/T3-Code-0.1.14-amd64.deb",
+        "sha256": "36bb7ef8ebfc46c6fb660dd732a93923302b1c1bc7378d78c141bc0a3bba3b03",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],
@@ -3460,9 +3460,9 @@
         "t3_code_launcher": true
       },
       "linux/arm64": {
-        "version": "0.1.13",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.13/T3-Code-0.1.13-arm64.deb",
-        "sha256": "34ce948112c9d52891464fac2d4f61ddaabf94bbf1c706902156b822e32151d7",
+        "version": "0.1.14",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/T3-Code-0.1.14-arm64.deb",
+        "sha256": "491e9c95c2fc222f7e4f66a8100609326aa3fafa40c300744d3beebfc6546105",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],
@@ -3478,9 +3478,9 @@
     },
     "tool.zen": {
       "linux/amd64": {
-        "version": "1.25b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.25b/zen.linux-x86_64.tar.xz",
-        "sha256": "22190b923a53ef564d2372eb03855f327c73612b827dfa9f0a2f958611efaefd",
+        "version": "1.25.1b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen.linux-x86_64.tar.xz",
+        "sha256": "366cc544f6b4b041815e7f4752edc2b491e6a8b0a943d2bcb04fe7cd945aff29",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {
@@ -3496,12 +3496,12 @@
         ],
         "libc": "glibc",
         "zen_profile": true,
-        "zen_profile_revision": 1
+        "zen_profile_revision": 2
       },
       "linux/arm64": {
-        "version": "1.25b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.25b/zen.linux-aarch64.tar.xz",
-        "sha256": "5139ceec61ae8b86e4143e54d78fa8821dc4f83c3f5c34fe45702939939c1481",
+        "version": "1.25.1b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen.linux-aarch64.tar.xz",
+        "sha256": "d2b81cc229a29a61d7873d9ac36b3279a5440a9a81cfcc475356b23d0e3d6c0b",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {
@@ -3517,14 +3517,14 @@
         ],
         "libc": "glibc",
         "zen_profile": true,
-        "zen_profile_revision": 1
+        "zen_profile_revision": 2
       }
     },
     "tool.xremap": {
       "linux/amd64": {
-        "version": "0.15.19",
-        "url": "https://github.com/xremap/xremap/releases/download/v0.15.19/xremap-linux-x86_64-full.zip",
-        "sha256": "b4bbef724cf4366408415b29516c723c2b470fe87250d03fc1bfd83a16d78651",
+        "version": "0.15.20",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.20/xremap-linux-x86_64-full.zip",
+        "sha256": "20e82691d1b9dec4ba5a41ec9e16b6338c289e10eabc61c6eb262047ec49a287",
         "format": "zip",
         "commands": {
           "xremap": "xremap"
@@ -3534,9 +3534,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.15.19",
-        "url": "https://github.com/xremap/xremap/releases/download/v0.15.19/xremap-linux-aarch64-full.zip",
-        "sha256": "bdc0c0c9bf08ee3e7c87ece9a7092a00a232a088a799e28eff94a7d9ca56aaa3",
+        "version": "0.15.20",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.20/xremap-linux-aarch64-full.zip",
+        "sha256": "9f5841af5f7be5ababe3e4f8ff9de284ab37e4c7678e65701dc913ae78551d9b",
         "format": "zip",
         "commands": {
           "xremap": "xremap"

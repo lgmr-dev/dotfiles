@@ -93,6 +93,11 @@ func (d *BrewDriver) runSavedCommand(ctx context.Context, intent brewIntent, com
 			return err
 		}
 	}
+	if cask, ok := d.CommandCasks[intent.Resource]; ok {
+		if err := d.checkCommandCaskMutation(ctx, intent, cask); err != nil {
+			return err
+		}
+	}
 	if command.Arguments[0] == "uninstall" {
 		installed, err := brewInventory(ctx, d.Query)
 		if err != nil {

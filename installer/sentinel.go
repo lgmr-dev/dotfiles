@@ -50,7 +50,7 @@ func sentinelOlder(a, b string) bool {
 
 var sentinelHosts = []string{"codex", "claude", "copilot", "kiro", "opencode"}
 
-var sentinelCLIs = map[string]string{"codex": "tool.codex", "claude": "tool.claude", "copilot": "tool.copilot", "kiro": "tool.kiro", "opencode": "tool.opencode"}
+var sentinelCLIs = map[string]string{"codex": "cli.codex", "claude": "cli.claude-code", "copilot": "cli.copilot", "kiro": "tool.kiro", "opencode": "cli.opencode"}
 
 type SentinelLocations struct {
 	CodexHome, ConfigHome, ClaudeConfigDir, KiroHome, CopilotHome string

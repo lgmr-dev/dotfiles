@@ -51,30 +51,42 @@ func exerciseInstalledKiroCLI(t *testing.T, d *NativeDriver, home string, witnes
 	if err == nil {
 		err = json.Unmarshal(data, &values)
 	}
-	if err != nil || values["app.disableAutoupdates"] != true || values["chat.greeting.enabled"] != false {
-		t.Fatalf("Kiro CLI can still replace its pinned payload or lost a personal setting: %q %v", data, err)
+	if err != nil || values["app.disableAutoupdates"] != false || values["chat.greeting.enabled"] != false {
+		t.Fatalf("Kiro CLI cannot update itself or lost a personal setting: %q %v", data, err)
 	}
-	t.Log("installed Kiro CLI: pinned commands run without credentials, self-update off beside personal settings")
+	t.Log("installed Kiro CLI: pinned commands run without credentials, self-update on beside personal settings")
 	return commands["kiro-cli"]
 }
 
 func exerciseInstalledVersionedCLI(t *testing.T, d *NativeDriver, home, resource, name, product string) string {
 	t.Helper()
-	pin, ok := d.Archives.Pins[resource]
-	if !ok {
-		t.Fatal("native runner has no artifact for", product)
-	}
-	command, err := d.Archives.CommandPath(resource, name)
-	if err != nil {
-		t.Fatal(err)
-	}
+	command := agentCommandPath(t, d, resource, name)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, command, "--version")
 	cmd.Dir, cmd.Env, cmd.WaitDelay = home, agentCLIEnvironment(home), 2*time.Second
 	output, err := agentCLIOutput(ctx, cmd)
-	if err != nil || !strings.Contains(string(output), pin.Version) {
-		t.Fatalf("pinned %s did not run from its private payload: %v\n%s", product, err, output)
+	if pin, pinned := d.Archives.Pins[resource]; err != nil || pinned && !strings.Contains(string(output), pin.Version) {
+		t.Fatalf("%s did not run from its installed channel: %v\n%s", product, err, output)
+	}
+	return command
+}
+
+func agentCommandPath(t *testing.T, d *NativeDriver, resource, name string) string {
+	t.Helper()
+	r, _ := d.Catalog.Resource(resource)
+	switch provider := r.Bindings[d.Context.OS].Provider; {
+	case provider == npmProvider:
+		if d.Context.OS == "windows" {
+			name += ".cmd"
+		}
+		return filepath.Join(d.NPM.binDirectory(), name)
+	case isHomebrewPackage(provider):
+		return filepath.Join(filepath.Dir(d.Brew.Cellar), "bin", name)
+	}
+	command, err := d.Archives.CommandPath(resource, name)
+	if err != nil {
+		t.Fatal(err)
 	}
 	return command
 }

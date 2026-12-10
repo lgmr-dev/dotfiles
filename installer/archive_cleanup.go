@@ -33,8 +33,11 @@ func (d *ArchiveDriver) cleanGeneration(id, generation string) ([]string, error)
 			return []string{path}, nil
 		}
 		entries, err := inspectTree(path, maxPackageBytes, maxPackageEntries)
-		if err != nil {
+		if err != nil && !d.SelfUpdating[id] {
 			return nil, err
+		}
+		if err != nil {
+			return []string{path}, nil
 		}
 		cleanup = archiveCleanup{Schema: 1, Generation: generation, Version: version, Entries: entries}
 		if err := d.validateCleanup(id, cleanup); err != nil {

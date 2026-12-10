@@ -39,7 +39,7 @@ func TestSelectedPOSIXPaletteWorksWithoutZsh(t *testing.T) {
 			}
 			d := &ProfileDriver{Directory: filepath.Join(home, "state"), Targets: map[string][]ProfileTarget{}}
 			archives := &ArchiveDriver{Directory: filepath.Join(home, "packages"), Pins: pins}
-			if err := configureShellProfiles(d, platform.Context, ConfigFolders{Home: home}, archives, filepath.Join(home, "starship.toml"), fixture.selected); err != nil {
+			if err := configureShellProfiles(d, platform.Context, ConfigFolders{Home: home}, archives, filepath.Join(home, "starship.toml"), fixture.selected, nil, ""); err != nil {
 				t.Fatal(err)
 			}
 			init := filepath.Join(d.Directory, "shells", "init.sh")

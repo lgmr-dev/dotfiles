@@ -195,6 +195,10 @@ func checkArchivePayload(root *os.Root, pin ArchivePin) error {
 			return errors.Join(fmt.Errorf("archive lacks required file %s", name), err)
 		}
 	}
+	return checkArchiveCommands(root, pin)
+}
+
+func checkArchiveCommands(root *os.Root, pin ArchivePin) error {
 	for _, name := range pin.Commands {
 		info, err := root.Stat(filepath.FromSlash(name))
 		if err != nil || !info.Mode().IsRegular() || runtime.GOOS != "windows" && info.Mode().Perm()&0111 == 0 {

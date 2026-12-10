@@ -70,7 +70,7 @@ func (s brewCaskSpec) arguments(action, token string) []string {
 
 func (d *BrewDriver) commandEnvironment(resource, operation string, schema int) []string {
 	env := slices.Clone(d.Environment)
-	if _, cask := d.Casks[resource]; cask {
+	if d.isCask(resource) {
 		env = append(env, "HOMEBREW_CASK_OPTS=", "HOMEBREW_NO_SUDO=1")
 	}
 	if schema >= 4 {

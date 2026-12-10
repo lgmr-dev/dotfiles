@@ -71,12 +71,30 @@ func TestLinuxCodeVersionChangeDoesNotStrandOwnedRemoval(t *testing.T) {
 		}
 	}
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"vscode"}})
+	query := f.driver.Query
+	f.driver.Query = func(ctx context.Context, privileged bool, program string, input []byte, args ...string) ([]byte, error) {
+		if program == "/bin/sh" && len(args) > 4 && args[1] == linuxCodeHealth {
+			modes, err := linuxCodeDeclaredModes(f.driver.Code.Version)
+			if err != nil || args[3] != modes.Sandbox || args[4] != modes.RootOnly {
+				return nil, errors.Join(errors.New("the installed Code has the modes of its reviewed pin"), err)
+			}
+		}
+		return query(ctx, privileged, program, input, args...)
+	}
 	pkg := f.installed["code:amd64"]
-	pkg.Version = f.driver.Code.Version + "1"
+	pkg.Version = f.driver.Code.Version + "9"
 	f.installed[pkg.Name] = pkg
 	plan, err := c.Preview(context.Background(), Request{Schema: 1, Mode: "update", Selected: []string{"vscode"}})
-	if err != nil || operation(t, plan, "tool.vscode").Action != "update" {
-		t.Fatal("native version change demanded unsupported adoption", plan, err)
+	if err != nil || operation(t, plan, "tool.vscode").Action != "keep" {
+		t.Fatal("Update does not keep a newer native Code release", plan, err)
+	}
+	advanced := *f.driver.Code
+	advanced.Version += "1"
+	advanced.URL = strings.Replace(advanced.URL, "code_"+f.driver.Code.Version+"_", "code_"+advanced.Version+"_", 1)
+	f.driver.Code = &advanced
+	plan, err = c.Preview(context.Background(), Request{Schema: 1, Mode: "update", Selected: []string{"vscode"}})
+	if err != nil || operation(t, plan, "tool.vscode").Action != "keep" {
+		t.Fatal("a newer reviewed pin downgrades a newer native Code release", plan, err)
 	}
 	plan, err = c.Preview(context.Background(), Request{Schema: 1, Mode: "apply", Selected: []string{}, RemoveShared: []string{"tool.vscode"}})
 	if err != nil || operation(t, plan, "tool.vscode").Action != "remove" {

@@ -105,9 +105,12 @@ take it over. A weekly PR with `needs-owner` stays with the owner.
   worker never reads a password. The controller asks one time, in the
   foreground.
 - Verify each archive checksum before extraction. Never weaken a payload
-  fingerprint to accept a vendor update.
-- Update applies the pins of the checkout. Sentinel is the only tool that
-  Update takes at its latest release.
+  fingerprint to accept a vendor update. Exception: an archive binding marked
+  `self_updating` keeps its recorded fingerprint and accepts vendor updates in
+  place.
+- Update applies the pins of the checkout, with these exceptions. Sentinel
+  and the npm agent CLIs get their latest release. The Homebrew agent CLIs get
+  the latest release in the local Homebrew metadata.
 - Check only reads.
 - The apply log is a record, not evidence.
 

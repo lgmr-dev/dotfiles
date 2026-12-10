@@ -105,7 +105,7 @@ func configureHomebrew(platform NativePlatform, home string, catalog *Catalog, s
 		return nil, err
 	}
 	d := &BrewDriver{Directory: filepath.Dir(session.Directory), Program: location.Program, Cellar: location.Cellar,
-		Packages: map[string]string{}, Checks: map[string][]string{}, Casks: map[string]brewCaskSpec{}, Environment: slices.Clone(brewProcessControls), Query: location.query, Run: session.run, approval: &brewApproval{}}
+		Packages: map[string]string{}, Checks: map[string][]string{}, Casks: map[string]brewCaskSpec{}, CommandCasks: map[string]brewCommandCask{}, Environment: slices.Clone(brewProcessControls), Query: location.query, Run: session.run, approval: &brewApproval{}}
 	for _, resource := range catalog.Resources {
 		binding := resource.Bindings[platform.OS]
 		if !isHomebrewPackage(binding.Provider) {
@@ -123,6 +123,12 @@ func configureHomebrew(platform NativePlatform, home string, catalog *Catalog, s
 			d.Checks[resource.ID] = []string{filepath.Join(location.Prefix, "bin", "tmux"), "-V"}
 		case "tool.tailscale":
 			d.Checks[resource.ID] = []string{filepath.Join(location.Prefix, "bin", "tailscale"), "version"}
+		case "cli.opencode":
+			d.Checks[resource.ID] = []string{filepath.Join(location.Prefix, "bin", "opencode"), "--version"}
+		case "cli.claude-code", "cli.codex", "cli.copilot":
+			cask := brewCommandCasks[resource.ID]
+			d.CommandCasks[resource.ID] = cask
+			d.Checks[resource.ID] = []string{filepath.Join(location.Prefix, "bin", cask.Command), "--version"}
 		default:
 			return nil, fmt.Errorf("%s lacks its native command health check", resource.ID)
 		}
@@ -133,7 +139,8 @@ func configureHomebrew(platform NativePlatform, home string, catalog *Catalog, s
 func homebrewCommandDirectories(platform NativePlatform, catalog *Catalog, selected []string) []string {
 	if platform.Homebrew != nil {
 		for _, id := range selected {
-			if resource, ok := catalog.Resource(id); ok && resource.Bindings[platform.OS].Provider == "homebrew-formula" {
+			resource, _ := catalog.Resource(id)
+			if _, cask := brewCommandCasks[id]; cask || resource.Bindings[platform.OS].Provider == "homebrew-formula" {
 				return []string{filepath.Join(platform.Homebrew.Prefix, "bin")}
 			}
 		}

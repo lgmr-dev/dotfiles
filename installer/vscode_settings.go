@@ -25,6 +25,6 @@ func configureVSCodeSettings(d *ProfileDriver, target Context, folders ConfigFol
 		"window.autoDetectColorScheme":false,
 		"editor.fontFamily":"'Hack Nerd Font', Consolas, monospace",
 		"terminal.integrated.fontFamily":"'Hack Nerd Font', Consolas, monospace",
-		"update.mode":"none"
+		"update.mode":"default"
 	}`}}
 }

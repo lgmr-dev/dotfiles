@@ -17,7 +17,7 @@
     {
       "id": "vscode",
       "name": "VS Code",
-      "description": "Editor with Rose Pine, fonts and updates via setup; Settings Sync can copy the update preference",
+      "description": "Editor with Rose Pine and fonts; its own updater keeps it current on macOS; on Linux and Windows it shows update notices and setup updates it; Settings Sync can copy the update preference",
       "capability": true,
       "category": "Editors",
       "requires": [
@@ -367,29 +367,29 @@
     {
       "id": "claude-code",
       "name": "Claude Code CLI",
-      "description": "Standalone terminal coding agent; sign in after installation",
+      "description": "Terminal coding agent from Homebrew on macOS and npm on Linux and Windows; its own updater and T3 Code can update it; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "requires": [
-        "tool.claude"
+        "cli.claude-code"
       ],
       "scope": "user"
     },
     {
       "id": "codex",
       "name": "Codex CLI",
-      "description": "Standalone terminal coding agent; sign in after installation",
+      "description": "Terminal coding agent from Homebrew on macOS and npm on Linux and Windows; its own updater and T3 Code can update it; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "requires": [
-        "tool.codex"
+        "cli.codex"
       ],
       "scope": "user"
     },
     {
       "id": "kiro-cli",
       "name": "Kiro CLI",
-      "description": "Standalone terminal coding agent (macOS/Linux); sign in after installation; its self-update stays off so Update applies the reviewed version",
+      "description": "Standalone terminal coding agent (macOS/Linux); sign in after installation; its own updater keeps it current",
       "capability": true,
       "category": "AI coding",
       "platforms": [
@@ -405,11 +405,11 @@
     {
       "id": "copilot-cli",
       "name": "GitHub Copilot CLI",
-      "description": "Standalone terminal coding agent; sign in after installation; managed shells keep its self-update off so Update applies the reviewed version",
+      "description": "Terminal coding agent from Homebrew on macOS and npm on Linux and Windows; it updates itself; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "requires": [
-        "tool.copilot"
+        "cli.copilot"
       ],
       "scope": "user"
     },
@@ -427,22 +427,22 @@
     {
       "id": "opencode",
       "name": "OpenCode CLI",
-      "description": "Standalone terminal coding agent; sign in after installation; managed shells keep its self-update off so Update applies the reviewed version",
+      "description": "Terminal coding agent from Homebrew on macOS and npm on Linux and Windows; its own updater and T3 Code can update it; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "requires": [
-        "tool.opencode"
+        "cli.opencode"
       ],
       "scope": "user"
     },
     {
       "id": "pi",
       "name": "Pi coding agent",
-      "description": "Standalone terminal coding agent; sign in after installation; setup installs the pinned release binary, which does not update itself",
+      "description": "Terminal coding agent from npm; its own updater and T3 Code can update it; sign in after installation",
       "capability": true,
       "category": "AI coding",
       "requires": [
-        "tool.pi"
+        "cli.pi"
       ],
       "scope": "user"
     },
@@ -1325,7 +1325,8 @@
       "bindings": {
         "darwin": {
           "provider": "archive",
-          "package": "tool.vscode"
+          "package": "tool.vscode",
+          "self_updating": true
         },
         "linux": {
           "provider": "apt",
@@ -1510,11 +1511,13 @@
       "bindings": {
         "darwin": {
           "provider": "archive",
-          "package": "tool.kiro"
+          "package": "tool.kiro",
+          "self_updating": true
         },
         "linux": {
           "provider": "archive",
-          "package": "tool.kiro"
+          "package": "tool.kiro",
+          "self_updating": true
         }
       }
     },
@@ -1617,6 +1620,182 @@
           "provider": "archive",
           "package": "tool.pi"
         }
+      }
+    },
+    {
+      "id": "cli.claude-code",
+      "name": "Claude Code CLI",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-cask",
+          "package": "claude-code"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@anthropic-ai/claude-code"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@anthropic-ai/claude-code"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node"
+        ]
+      }
+    },
+    {
+      "id": "cli.codex",
+      "name": "Codex CLI",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-cask",
+          "package": "codex"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@openai/codex"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@openai/codex"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node"
+        ]
+      }
+    },
+    {
+      "id": "cli.copilot",
+      "name": "GitHub Copilot CLI",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-cask",
+          "package": "copilot-cli"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@github/copilot"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@github/copilot"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node",
+          "tool.powershell"
+        ]
+      }
+    },
+    {
+      "id": "cli.opencode",
+      "name": "OpenCode CLI",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "homebrew-formula",
+          "package": "opencode"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@opencode/cli"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@opencode/cli"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "infra.homebrew"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node"
+        ]
+      }
+    },
+    {
+      "id": "cli.pi",
+      "name": "Pi coding agent",
+      "requires": [
+        "tool.git",
+        "integration.shells"
+      ],
+      "action": "package",
+      "scope": "user",
+      "bindings": {
+        "darwin": {
+          "provider": "npm-global",
+          "package": "@earendil-works/pi-coding-agent"
+        },
+        "linux": {
+          "provider": "npm-global",
+          "package": "@earendil-works/pi-coding-agent"
+        },
+        "windows": {
+          "provider": "npm-global",
+          "package": "@earendil-works/pi-coding-agent"
+        }
+      },
+      "platform_requires": {
+        "darwin": [
+          "tool.node"
+        ],
+        "linux": [
+          "tool.node"
+        ],
+        "windows": [
+          "tool.node"
+        ]
       }
     },
     {
@@ -2870,7 +3049,8 @@
       "bindings": {
         "linux": {
           "provider": "archive",
-          "package": "tool.zen"
+          "package": "tool.zen",
+          "self_updating": true
         }
       },
       "platform_requires": {

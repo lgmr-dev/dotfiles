@@ -177,6 +177,9 @@ else:
         fail("renovate.json must keep the pinned CI tool constants and monthly cargo-binstall installer rules")
     elif not (pinned_index < weekly_index and pinned_index < monthly_index):
         fail("the weekly and monthly rules must follow the pinned CI tool constants rule, because a later rule replaces its group and automerge")
+    for idx, rule in enumerate(package_rules):
+        if rule.get("dependencyDashboardApproval") is True:
+            fail(f"renovate package rule {idx + 1} must not offer pinned downloads for dashboard approval")
 
 settings = pathlib.Path(".github/settings.yml").read_text(encoding="utf-8")
 for snippet in (

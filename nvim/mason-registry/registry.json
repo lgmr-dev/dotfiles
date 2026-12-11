@@ -864,7 +864,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/thqby/vscode-autohotkey2-lsp@v3.1.1",
+      "id": "pkg:github/thqby/vscode-autohotkey2-lsp@v3.1.3",
       "asset": {
         "file": "vscode-autohotkey2-lsp-{{ version | strip_prefix \"v\" }}.vsix"
       }
@@ -1375,7 +1375,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/@biomejs/biome@2.6.9"
+      "id": "pkg:npm/@biomejs/biome@2.6.10"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/biomejs/biome-vscode/main/package.json"
@@ -1401,7 +1401,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:pypi/black@26.10.1"
+      "id": "pkg:pypi/black@26.12.0"
     },
     "bin": {
       "black": "pypi:black"
@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.114.0"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.115.0"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.576.0"
+      "id": "pkg:npm/%40github/copilot-language-server@1.577.0"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -3248,7 +3248,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/cronstrue@3.54.0"
+      "id": "pkg:npm/cronstrue@3.61.0"
     },
     "bin": {
       "cronstrue": "npm:cronstrue"
@@ -4032,7 +4032,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/remoteoss/dexter@v0.7.2",
+      "id": "pkg:github/remoteoss/dexter@v0.8.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -4545,7 +4545,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/dprint/dprint@0.66.1",
+      "id": "pkg:github/dprint/dprint@0.66.2",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -7428,7 +7428,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/graphql-language-service-cli@4.0.1"
+      "id": "pkg:npm/graphql-language-service-cli@5.0.0"
     },
     "bin": {
       "graphql-lsp": "npm:graphql-lsp"
@@ -8475,7 +8475,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:generic/eclipse/eclipse.jdt.ls@v1.63.0",
+      "id": "pkg:generic/eclipse/eclipse.jdt.ls@v1.64.0",
       "download": [
         {
           "target": [
@@ -9055,7 +9055,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:pypi/jupytext@1.19.7"
+      "id": "pkg:pypi/jupytext@1.19.8"
     },
     "bin": {
       "jupytext": "pypi:jupytext"
@@ -10806,7 +10806,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40marko/language-server@3.7.0"
+      "id": "pkg:npm/%40marko/language-server@3.7.2"
     },
     "bin": {
       "marko-language-server": "npm:marko-language-server"
@@ -12069,7 +12069,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/npm-groovy-lint@19.0.1"
+      "id": "pkg:npm/npm-groovy-lint@19.0.2"
     },
     "bin": {
       "npm-groovy-lint": "npm:npm-groovy-lint"
@@ -12795,7 +12795,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:cargo/pbls@1.0.1?repository_url=https://git.sr.ht/~rrc/pbls"
+      "id": "pkg:cargo/pbls@1.2.2?repository_url=https://git.sr.ht/~rrc/pbls"
     },
     "bin": {
       "pbls": "cargo:pbls"
@@ -13397,7 +13397,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/prettier@3.10.1"
+      "id": "pkg:npm/prettier@3.10.2"
     },
     "bin": {
       "prettier": "npm:prettier"
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.27.0"
+      "id": "pkg:composer/vimeo/psalm@7.30.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.69.1"
+      "id": "pkg:pypi/pymobiledevice3@11.70.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -15459,7 +15459,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rvben/rumdl@v0.3.10",
+      "id": "pkg:github/rvben/rumdl@v0.3.11",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -15588,27 +15588,27 @@
       "asset": [
         {
           "target": "linux_x64_gnu",
-          "file": "rust-glancer-0.2.0-x86_64-unknown-linux-gnu.tar.gz",
+          "file": "rust-glancer-x86_64-unknown-linux-gnu.tar.gz",
           "bin": "rust-glancer"
         },
         {
           "target": "linux_arm64_gnu",
-          "file": "rust-glancer-0.2.0-aarch64-unknown-linux-gnu.tar.gz",
+          "file": "rust-glancer-aarch64-unknown-linux-gnu.tar.gz",
           "bin": "rust-glancer"
         },
         {
           "target": "darwin_x64",
-          "file": "rust-glancer-0.2.0-x86_64-apple-darwin.tar.gz",
+          "file": "rust-glancer-x86_64-apple-darwin.tar.gz",
           "bin": "rust-glancer"
         },
         {
           "target": "darwin_arm64",
-          "file": "rust-glancer-0.2.0-aarch64-apple-darwin.tar.gz",
+          "file": "rust-glancer-aarch64-apple-darwin.tar.gz",
           "bin": "rust-glancer"
         },
         {
           "target": "win_x64",
-          "file": "rust-glancer-0.2.0-x86_64-pc-windows-msvc.tar.gz",
+          "file": "rust-glancer-x86_64-pc-windows-msvc.tar.gz",
           "bin": "rust-glancer.exe"
         }
       ]
@@ -16015,7 +16015,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40shopify/cli@5.2.0"
+      "id": "pkg:npm/%40shopify/cli@5.2.1"
     },
     "bin": {
       "shopify": "npm:shopify"
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13741",
+      "id": "pkg:gem/sorbet@0.6.13743",
       "supported_platforms": [
         "unix"
       ]
@@ -17261,7 +17261,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/sbdchd/squawk@v2.74.0",
+      "id": "pkg:github/sbdchd/squawk@v2.75.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -17926,7 +17926,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/nicklockwood/SwiftFormat@0.64.7",
+      "id": "pkg:github/nicklockwood/SwiftFormat@0.64.8",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -18969,7 +18969,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/tilt-dev/tilt@v0.37.9",
+      "id": "pkg:github/tilt-dev/tilt@v0.38.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -19706,7 +19706,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:pypi/ty@1.1.0"
+      "id": "pkg:pypi/ty@1.2.0"
     },
     "bin": {
       "ty": "pypi:ty"
@@ -19871,7 +19871,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/Enter-tainer/typstyle@v0.15.3",
+      "id": "pkg:github/Enter-tainer/typstyle@v0.15.4",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -20238,7 +20238,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/errata-ai/vale@v3.29.0",
+      "id": "pkg:github/errata-ai/vale@v3.30.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20815,7 +20815,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40vue/language-server@3.3.14",
+      "id": "pkg:npm/%40vue/language-server@3.4.0",
       "extra_packages": [
         "typescript@6.0.3",
         "@vue/typescript-plugin"
@@ -21924,7 +21924,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:pypi/zuban@0.11.1"
+      "id": "pkg:pypi/zuban@0.11.2"
     },
     "bin": {
       "zuban": "pypi:zuban"

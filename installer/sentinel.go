@@ -26,8 +26,8 @@ const (
 )
 
 const (
-	sentinelFloorTag = "v0.4.0"
-	sentinelCommit   = "c7dde3742b8772997b6746f7190871b410ec84b1"
+	sentinelFloorTag = "v0.8.0"
+	sentinelCommit   = "41df20d4127b82e6aa09c36115a28a6a9053e343"
 )
 
 var sentinelFixedRelease = false

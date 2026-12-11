@@ -2,7 +2,7 @@
 
 The Go installer behind `setup.sh` and `setup.ps1`. The
 [README](../README.md) describes what it does for the user. The rules that the
-code must keep and the test commands are in [CLAUDE.md](../CLAUDE.md).
+code must keep and the test commands are in [AGENTS.md](../AGENTS.md).
 
 ## Native tests
 

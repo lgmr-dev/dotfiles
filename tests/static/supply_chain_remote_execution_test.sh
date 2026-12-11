@@ -253,7 +253,7 @@ for banned in (
 
 setup_doc_files = [
     pathlib.Path("README.md"),
-    pathlib.Path("CLAUDE.md"),
+    pathlib.Path("AGENTS.md"),
     pathlib.Path("setup.sh"),
     pathlib.Path("setup.ps1"),
 ]

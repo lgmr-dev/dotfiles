@@ -110,5 +110,5 @@ changes the code that the major update needs. The agent never approves a
 dashboard item. It opens a `needs-owner` issue for an item that needs the owner
 or that still fails after one fix.
 
-[CLAUDE.md](../../CLAUDE.md#merges) has the rules for the weekly
+[AGENTS.md](../../AGENTS.md#merges) has the rules for the weekly
 validator-constants PR.

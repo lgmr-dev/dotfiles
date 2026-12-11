@@ -26,14 +26,10 @@ A checkout from before the rewrite cannot pull.
    Otherwise choose **Update tools**.
 
 A Sentinel install of Sentinel v0.4.0 or v0.5.0 from before the rewrite
-records a commit that GitHub no longer has. Repair and removal of that install
-work only while its checkout in the state folder is complete, so keep it.
-
-- If **Check installation** reports no problem, **Update tools** moves the
-  install to the latest Sentinel release.
-- If **Check installation** reports Sentinel differences, **Update tools**
-  repairs first, from the complete checkout. Run **Update tools** a second
-  time to install the latest release.
+records a commit that GitHub no longer has. Setup does not need that commit.
+**Check installation** reports each Sentinel install older than v0.8.0.
+**Update tools** repairs it with the latest Sentinel release. When setup
+cannot get the latest release, it installs v0.8.0. Removal uses v0.8.0.
 
 ## From a release before v1.2.0
 

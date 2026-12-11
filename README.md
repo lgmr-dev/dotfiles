@@ -662,7 +662,7 @@ needs a terminal that allows it.
 
 ## Development
 
-Run `make hooks` one time in each clone. [CLAUDE.md](CLAUDE.md) lists the test
+Run `make hooks` one time in each clone. [AGENTS.md](AGENTS.md) lists the test
 commands and the rules for changes. [docs/RELEASING.md](docs/RELEASING.md)
 describes a release. Report a vulnerability as [SECURITY.md](SECURITY.md)
 describes.

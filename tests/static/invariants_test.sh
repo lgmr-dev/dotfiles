@@ -19,7 +19,7 @@ check_absent "NODE_TLS_REJECT_UNAUTHORIZED gone (security)" \
     "NODE_TLS_REJECT_UNAUTHORIZED" \
     --exclude-dir=.git --exclude-dir=.claude --exclude-dir=home \
     --exclude-dir=tests \
-    --exclude="CLAUDE.md" --exclude="README.md" \
+    --exclude="README.md" \
     .
 
 check_absent "vim.loop replaced by vim.uv (deprecation)" \
@@ -154,14 +154,11 @@ else
     echo "ok  : Windows CI uses test.ps1"
 fi
 
-if [[ ! -f AGENTS.md ]] || ! grep -q 'CLAUDE.md' AGENTS.md; then
-    echo "FAIL: AGENTS.md must stay a thin pointer to CLAUDE.md"
-    fail=1
-elif [[ "$(wc -l < AGENTS.md | tr -d ' ')" -gt 25 ]]; then
-    echo "FAIL: AGENTS.md must stay thin; keep the canonical guide in CLAUDE.md"
+if [[ ! -f AGENTS.md ]] || [[ "$(cat CLAUDE.md 2>/dev/null)" != "@AGENTS.md" ]]; then
+    echo "FAIL: CLAUDE.md must hold only @AGENTS.md; keep the agent guide in AGENTS.md"
     fail=1
 else
-    echo "ok  : AGENTS.md points to the canonical CLAUDE.md guide"
+    echo "ok  : CLAUDE.md imports the AGENTS.md guide"
 fi
 
 if grep -q 'PlenaryBustedDirectory' tests/nvim/run.ps1 2>/dev/null \

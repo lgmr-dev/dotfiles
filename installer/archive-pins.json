@@ -1158,9 +1158,9 @@
     },
     "tool.powershell": {
       "windows/amd64": {
-        "version": "7.7.0",
-        "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip",
-        "sha256": "7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f",
+        "version": "7.7.1",
+        "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-win-x64.zip",
+        "sha256": "8f4c3878c8da9a5a599c23294fd585ab3c4269a4ec140cf18b7904cdca132a48",
         "format": "zip",
         "commands": {
           "pwsh": "pwsh.exe"
@@ -3365,9 +3365,9 @@
     },
     "tool.openwhispr": {
       "darwin/arm64": {
-        "version": "1.12.2",
-        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.2/OpenWhispr-1.12.2-arm64-mac.zip",
-        "sha256": "bb421db87110a886832eab167602e965c6e1f6915ff6f688fc8b21be7309cab4",
+        "version": "1.12.5",
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.5/OpenWhispr-1.12.5-arm64-mac.zip",
+        "sha256": "3024b277b3fb3572693c907a6e4c639b7374ed7f7ef8307da56b0225c64ca6c9",
         "format": "zip",
         "commands": {},
         "bin_dirs": [],
@@ -3377,9 +3377,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.12.2",
-        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.2/OpenWhispr-1.12.2-linux-x64.tar.gz",
-        "sha256": "22f20b472b2713200f00f4cba349e6af0f6cc94ab2461c7c943ff412f30f0e4d",
+        "version": "1.12.5",
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.5/OpenWhispr-1.12.5-linux-x64.tar.gz",
+        "sha256": "7713e9148f16d73756f6fdc57eb035ee849b2687079329caefa44545ef52eb86",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3548,9 +3548,9 @@
     },
     "tool.t3": {
       "darwin/arm64": {
-        "version": "0.1.14",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-darwin-arm64.tar.gz",
-        "sha256": "3c81a83ff430ab595097d573b78adeb4b2106b981bba0ea1f8d138af7c7260ab",
+        "version": "0.1.15",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-darwin-arm64.tar.gz",
+        "sha256": "df287940e8c75b23f766bc77110351e1d4569ab9e9e62773cc4e3adbe1009d64",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3565,9 +3565,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "0.1.14",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-x64.tar.gz",
-        "sha256": "fa7dac81fc43fe23a0fca9aff1dfbbd3aee1c34de8081a5c3055246153ced0d2",
+        "version": "0.1.15",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-x64.tar.gz",
+        "sha256": "ea80913cdfb6c823614cac110dc86b32dc7a9fb3369cedacea029ef08414e7a4",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3583,9 +3583,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "0.1.14",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-linux-arm64.tar.gz",
-        "sha256": "33044030a98677fd09fc47eb2ad01eea166c53416be25fe46269c97fe27c82af",
+        "version": "0.1.15",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-arm64.tar.gz",
+        "sha256": "e7dc5bb8d5fd0059fbca314810fd12e5e42b65f4222514059e6cd1b8c4670015",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3601,9 +3601,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "0.1.14",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.14/t3-0.1.14-win32-x64.zip",
-        "sha256": "75b0a2e92c6b999c4daa55fc18e9d9291a6aff66d43dcedf99d3c0dab9ffc923",
+        "version": "0.1.15",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-win32-x64.zip",
+        "sha256": "f385c865f277f9d6af8f97f5aa834b651d8b7e664226958f56d04e86bb5c3cab",
         "format": "zip",
         "strip_components": 1,
         "commands": {

@@ -361,6 +361,12 @@ describe("startup time", function()
     vim.fn.writefile({
       "local ok, err = pcall(function()",
       "  assert(vim.v.errmsg == '', vim.v.errmsg)",
+      "  local runtime_plugins = vim.fs.normalize(vim.env.VIMRUNTIME) .. '/plugin/'",
+      "  for _, script in ipairs(vim.fn.getscriptinfo()) do",
+      "    local path = vim.fs.normalize(script.name)",
+      "    local name = vim.fn.fnamemodify(path, ':t:r')",
+      "    assert(not (vim.startswith(path, runtime_plugins) and vim.tbl_contains({ 'gzip', 'tarPlugin', 'tohtml', 'tutor', 'zip', 'zipPlugin' }, name)), 'disabled runtime plugin loaded: ' .. path)",
+      "  end",
       "  vim.opt.rtp:prepend(" .. string.format("%q", runtime_path) .. ")",
       "  assert(require('long_runtime_probe').ready)",
       "  local plugin = assert(require('lazy.core.config').plugins['nvim-dap-ui'])",

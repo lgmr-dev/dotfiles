@@ -1961,7 +1961,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/cfn-lint@1.61.0"
+      "id": "pkg:pypi/cfn-lint@1.62.0"
     },
     "bin": {
       "cfn-lint": "pypi:cfn-lint"
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.5"
+      "id": "pkg:pypi/djlint@1.54.8"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -4545,7 +4545,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/dprint/dprint@0.66.2",
+      "id": "pkg:github/dprint/dprint@0.66.3",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -5190,7 +5190,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/@olrtg/emmet-language-server@2.8.0"
+      "id": "pkg:npm/@olrtg/emmet-language-server@2.8.1"
     },
     "bin": {
       "emmet-language-server": "npm:emmet-language-server"
@@ -5651,7 +5651,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/elixir-lang/expert@v0.2.4",
+      "id": "pkg:github/elixir-lang/expert@v0.2.6",
       "asset": [
         {
           "target": "darwin_x64",
@@ -6078,7 +6078,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/fourmolu/fourmolu@v0.21.0.0",
+      "id": "pkg:github/fourmolu/fourmolu@v0.21.1.0",
       "asset": [
         {
           "target": [
@@ -9206,7 +9206,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/kcl-lang/kcl@v0.13.3",
+      "id": "pkg:github/kcl-lang/kcl@v0.13.4",
       "asset": [
         {
           "target": "darwin_x64",
@@ -12727,7 +12727,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/jolars/panache@v3.20.0",
+      "id": "pkg:github/jolars/panache@v3.20.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.31.0"
+      "id": "pkg:composer/vimeo/psalm@7.32.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.71.0"
+      "id": "pkg:pypi/pymobiledevice3@11.72.1"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -14329,7 +14329,7 @@
       "lsp": "vscode:https://raw.githubusercontent.com/facebook/pyrefly/{{version}}/lsp/package.json"
     },
     "source": {
-      "id": "pkg:pypi/pyrefly@1.5.2"
+      "id": "pkg:pypi/pyrefly@1.5.3"
     },
     "bin": {
       "pyrefly": "pypi:pyrefly"
@@ -15459,7 +15459,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rvben/rumdl@v0.3.11",
+      "id": "pkg:github/rvben/rumdl@v0.4.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -16829,7 +16829,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/ethereum/solidity@v0.8.39",
+      "id": "pkg:github/ethereum/solidity@v0.9.0",
       "asset": [
         {
           "target": [
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13743",
+      "id": "pkg:gem/sorbet@0.6.13744",
       "supported_platforms": [
         "unix"
       ]
@@ -20815,7 +20815,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40vue/language-server@3.4.0",
+      "id": "pkg:npm/%40vue/language-server@3.4.1",
       "extra_packages": [
         "typescript@6.0.3",
         "@vue/typescript-plugin"
@@ -21553,7 +21553,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/bbannier/zeek-language-server@v0.77.1",
+      "id": "pkg:github/bbannier/zeek-language-server@v0.78.1",
       "asset": [
         {
           "target": "linux_x64_gnu",

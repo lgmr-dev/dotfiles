@@ -156,7 +156,7 @@ func TestLinuxCodeDesiredNeverSuppressesDriftOrRepair(t *testing.T) {
 			switch change {
 			case "pin":
 				pin := *f.driver.Code
-				pin.Version = "1.150.0-12345"
+				pin.Version = f.driver.Code.Version + "1"
 				pin.URL = strings.Replace(pin.URL, f.driver.Code.Version, pin.Version, 1)
 				f.driver.Code, f.version = &pin, pin.Version
 			case "older":

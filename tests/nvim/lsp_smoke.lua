@@ -82,7 +82,7 @@ local ok, err = pcall(function()
   end
 
   local managed = vim.fs.normalize(vim.fn.stdpath("data")) .. "/"
-  local bundled_parsers = { "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }
+  local bundled_parsers = require("plugins.treesitter")[1].opts.dotfiles_bundled_parsers
   for _, lang in ipairs(bundled_parsers) do
     local overrides = {}
     for _, so in ipairs(vim.api.nvim_get_runtime_file("parser/" .. lang .. ".so", true)) do
@@ -153,7 +153,7 @@ local ok, err = pcall(function()
       local expected_managed_queries = {}
       local expected_managed_query_set = {}
       local parser_configs_ok, parser_configs = pcall(require, "nvim-treesitter.parsers")
-      local bundled_parser_set = to_set({ "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" })
+      local bundled_parser_set = to_set(bundled_parsers)
       local cfg_ok, cfg = pcall(require, "nvim-treesitter.config")
       if
         not cfg_ok

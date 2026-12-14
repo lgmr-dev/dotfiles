@@ -114,6 +114,11 @@ describe("treesitter main migration", function()
     "diff",
     "gitcommit",
   }
+  if vim.fn.has("nvim-0.13") == 1 then
+    required = vim.tbl_filter(function(parser)
+      return parser ~= "diff"
+    end, required)
+  end
 
   it("excludes Neovim-bundled languages from the install list (canonical fix)", function()
     local installed = {}
@@ -127,6 +132,23 @@ describe("treesitter main migration", function()
       src:match('nvim_bundled_started_here%s*=%s*%{ "c", "vim" %}'),
       "c and vim must be started via Neovim's matched built-in parser"
     )
+  end)
+
+  it("treats each parser that the running Neovim bundles as bundled", function()
+    local spec = require("plugins.treesitter")[1]
+    local installed = {}
+    for _, parser in ipairs(spec.opts.dotfiles_parsers) do
+      installed[parser] = true
+    end
+    local bundled = {}
+    for _, parser in ipairs(spec.opts.dotfiles_bundled_parsers) do
+      bundled[parser] = true
+    end
+    for _, path in ipairs(vim.api.nvim_get_runtime_file("parser/*.so", true)) do
+      local parser = vim.fn.fnamemodify(path, ":t:r")
+      assert.is_nil(installed[parser], parser .. " is Neovim-bundled; it must NOT be in dotfiles_parsers")
+      assert.is_true(bundled[parser] == true, parser .. " is Neovim-bundled; it must be in dotfiles_bundled_parsers")
+    end
   end)
 
   it("purges stale nvim-treesitter parser overrides for the bundled languages", function()

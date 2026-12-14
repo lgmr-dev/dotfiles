@@ -19,14 +19,14 @@ function M.check()
   vim.opt.rtp:prepend(vim.fs.joinpath(runtime, "site"))
   vim.opt.rtp:append(vim.fs.joinpath(runtime, "lazy", "nvim-treesitter"))
   vim.opt.rtp:append(vim.fs.joinpath(runtime, "lazy", "mason.nvim"))
-  local parsers = require("plugins.treesitter")[1].opts.dotfiles_parsers
-  for _, language in ipairs(parsers) do
+  local treesitter_opts = require("plugins.treesitter")[1].opts
+  for _, language in ipairs(treesitter_opts.dotfiles_parsers) do
     local path = vim.fs.joinpath(runtime, "site", "parser", language .. ".so")
     assert(vim.uv.fs_stat(path), "missing parser: " .. language)
     assert(vim.treesitter.language.add(language, { path = path }), "cannot load parser: " .. language)
     assert(vim.treesitter.query.get(language, "highlights"), "missing highlights: " .. language)
   end
-  for _, language in ipairs({ "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }) do
+  for _, language in ipairs(treesitter_opts.dotfiles_bundled_parsers) do
     assert(not vim.uv.fs_stat(vim.fs.joinpath(runtime, "site", "parser", language .. ".so")), "bundled parser override")
     assert(not vim.uv.fs_stat(vim.fs.joinpath(runtime, "site", "queries", language)), "bundled query override")
   end

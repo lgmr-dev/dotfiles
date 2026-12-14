@@ -99,6 +99,14 @@ local nvim_bundled_autostarted_filetypes = { "lua", "markdown", "help", "query" 
 
 local nvim_bundled_parsers = { "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }
 
+if vim.fn.has("nvim-0.13") == 1 then
+  table.insert(nvim_bundled_parsers, "diff")
+  table.insert(nvim_bundled_started_here, "diff")
+  treesitter_parsers = vim.tbl_filter(function(parser)
+    return parser ~= "diff"
+  end, treesitter_parsers)
+end
+
 local parser_filetype_aliases = {
   bash = { "sh" },
   bibtex = { "bib" },
@@ -185,7 +193,7 @@ return {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
     build = update_installed_parsers_for_build,
-    opts = { dotfiles_parsers = treesitter_parsers },
+    opts = { dotfiles_parsers = treesitter_parsers, dotfiles_bundled_parsers = nvim_bundled_parsers },
     cmd = { "TSInstall", "TSInstallFromGrammar", "TSUpdate", "TSUninstall", "TSLog" },
     event = { "BufReadPre", "BufNewFile" },
     config = function()

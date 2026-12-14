@@ -2784,9 +2784,9 @@
     },
     "tool.aerospace": {
       "darwin/arm64": {
-        "version": "0.21.1-Beta",
-        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.21.1-Beta/AeroSpace-v0.21.1-Beta.zip",
-        "sha256": "4f44d0710f71f1bc3b3c6b20af17bc1857773fb5432696ecc04f300934fad131",
+        "version": "0.22.1-Beta",
+        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.22.1-Beta/AeroSpace-v0.22.1-Beta.zip",
+        "sha256": "2427e27240d324ad9ff55b90dc65ed4e4cac8e85da19ed5bfeb2e8968ad66e51",
         "format": "zip",
         "commands": {
           "aerospace": "bin/aerospace"
@@ -3478,9 +3478,9 @@
     },
     "tool.zen": {
       "linux/amd64": {
-        "version": "1.25.1b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen.linux-x86_64.tar.xz",
-        "sha256": "366cc544f6b4b041815e7f4752edc2b491e6a8b0a943d2bcb04fe7cd945aff29",
+        "version": "1.26b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen.linux-x86_64.tar.xz",
+        "sha256": "2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {
@@ -3499,9 +3499,9 @@
         "zen_profile_revision": 2
       },
       "linux/arm64": {
-        "version": "1.25.1b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen.linux-aarch64.tar.xz",
-        "sha256": "d2b81cc229a29a61d7873d9ac36b3279a5440a9a81cfcc475356b23d0e3d6c0b",
+        "version": "1.26b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen.linux-aarch64.tar.xz",
+        "sha256": "15beb0ae577bf3d8338e89cf21c0841a233519b3ad8dd35aa399e52d11409539",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {

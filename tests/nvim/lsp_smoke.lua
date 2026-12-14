@@ -127,19 +127,11 @@ local ok, err = pcall(function()
   else
     local available = to_set(nts.get_available())
     local unsupported = to_set(nts.get_available(4))
-    local fh = io.open(repo_root .. "/nvim/lua/plugins/treesitter.lua")
-    local body = fh and fh:read("*a"):match("local%s+treesitter_parsers%s*=%s*%{(.-)%}\n")
-    local explicit_parsers = {}
-    if fh then
-      fh:close()
-    end
-    if not body then
-      fail("could not read the treesitter_parsers block from treesitter.lua")
-    elseif vim.tbl_isempty(available) then
+    local explicit_parsers = require("plugins.treesitter")[1].opts.dotfiles_parsers
+    if vim.tbl_isempty(available) then
       fail("nvim-treesitter get_available() returned nothing (plugin not loaded?)")
     else
-      for p in body:gmatch('"([^"]+)"') do
-        table.insert(explicit_parsers, p)
+      for _, p in ipairs(explicit_parsers) do
         if available[p] and not unsupported[p] then
           note("parser supported: " .. p)
         else

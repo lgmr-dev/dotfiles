@@ -144,7 +144,12 @@ describe("treesitter main migration", function()
     for _, parser in ipairs(spec.opts.dotfiles_bundled_parsers) do
       bundled[parser] = true
     end
-    for _, path in ipairs(vim.api.nvim_get_runtime_file("parser/*.so", true)) do
+    local data_prefix = vim.fs.normalize(vim.fn.stdpath("data")) .. "/"
+    local bundled_files = vim.tbl_filter(function(path)
+      return not vim.startswith(vim.fs.normalize(path), data_prefix)
+    end, vim.api.nvim_get_runtime_file("parser/*", true))
+    assert.is_true(#bundled_files > 0, "Neovim must bundle parsers")
+    for _, path in ipairs(bundled_files) do
       local parser = vim.fn.fnamemodify(path, ":t:r")
       assert.is_nil(installed[parser], parser .. " is Neovim-bundled; it must NOT be in dotfiles_parsers")
       assert.is_true(bundled[parser] == true, parser .. " is Neovim-bundled; it must be in dotfiles_bundled_parsers")

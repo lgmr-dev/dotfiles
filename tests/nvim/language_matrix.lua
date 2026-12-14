@@ -150,6 +150,13 @@ return {
     formatters = {},
     lsp = false,
   },
-  { fixture = "sample.diff", filetype = "diff", parser = "diff", formatters = {}, lsp = false },
+  {
+    fixture = "sample.diff",
+    filetype = "diff",
+    parser = "diff",
+    bundled = vim.fn.has("nvim-0.13") == 1,
+    formatters = {},
+    lsp = false,
+  },
   { fixture = "COMMIT_EDITMSG", filetype = "gitcommit", parser = "gitcommit", formatters = {}, lsp = false },
 }

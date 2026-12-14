@@ -82,7 +82,7 @@ local ok, err = pcall(function()
   end
 
   local managed = vim.fs.normalize(vim.fn.stdpath("data")) .. "/"
-  local bundled_parsers = { "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }
+  local bundled_parsers = require("plugins.treesitter")[1].opts.dotfiles_bundled_parsers
   for _, lang in ipairs(bundled_parsers) do
     local overrides = {}
     for _, so in ipairs(vim.api.nvim_get_runtime_file("parser/" .. lang .. ".so", true)) do
@@ -127,19 +127,11 @@ local ok, err = pcall(function()
   else
     local available = to_set(nts.get_available())
     local unsupported = to_set(nts.get_available(4))
-    local fh = io.open(repo_root .. "/nvim/lua/plugins/treesitter.lua")
-    local body = fh and fh:read("*a"):match("local%s+treesitter_parsers%s*=%s*%{(.-)%}\n")
-    local explicit_parsers = {}
-    if fh then
-      fh:close()
-    end
-    if not body then
-      fail("could not read the treesitter_parsers block from treesitter.lua")
-    elseif vim.tbl_isempty(available) then
+    local explicit_parsers = require("plugins.treesitter")[1].opts.dotfiles_parsers
+    if vim.tbl_isempty(available) then
       fail("nvim-treesitter get_available() returned nothing (plugin not loaded?)")
     else
-      for p in body:gmatch('"([^"]+)"') do
-        table.insert(explicit_parsers, p)
+      for _, p in ipairs(explicit_parsers) do
         if available[p] and not unsupported[p] then
           note("parser supported: " .. p)
         else
@@ -153,7 +145,7 @@ local ok, err = pcall(function()
       local expected_managed_queries = {}
       local expected_managed_query_set = {}
       local parser_configs_ok, parser_configs = pcall(require, "nvim-treesitter.parsers")
-      local bundled_parser_set = to_set({ "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" })
+      local bundled_parser_set = to_set(bundled_parsers)
       local cfg_ok, cfg = pcall(require, "nvim-treesitter.config")
       if
         not cfg_ok

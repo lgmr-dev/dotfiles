@@ -3,12 +3,8 @@ local matrix = dofile(repo_root .. "/tests/nvim/language_matrix.lua")
 local fixtures = repo_root .. "/tests/nvim/fixtures/"
 
 local function installed_parsers()
-  local fh = assert(io.open(repo_root .. "/nvim/lua/plugins/treesitter.lua", "r"))
-  local src = fh:read("*a")
-  fh:close()
-  local body = assert(src:match("local%s+treesitter_parsers%s*=%s*%{(.-)%}\n"), "treesitter_parsers block not found")
   local set = {}
-  for p in body:gmatch('"([^"]+)"') do
+  for _, p in ipairs(require("plugins.treesitter")[1].opts.dotfiles_parsers) do
     set[p] = true
   end
   return set

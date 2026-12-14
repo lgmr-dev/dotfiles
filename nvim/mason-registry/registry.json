@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.115.0"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.115.1"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -2296,7 +2296,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/clice-io/clice@v1.0.0",
+      "id": "pkg:github/clice-io/clice@v1.2.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.577.0"
+      "id": "pkg:npm/%40github/copilot-language-server@1.578.0"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -3248,7 +3248,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/cronstrue@3.64.0"
+      "id": "pkg:npm/cronstrue@3.66.0"
     },
     "bin": {
       "cronstrue": "npm:cronstrue"
@@ -3923,7 +3923,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/denoland/deno@v2.9.8",
+      "id": "pkg:github/denoland/deno@v2.9.9",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -7071,7 +7071,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:golang/golang.org/x/tools@v0.53.0#cmd/goimports"
+      "id": "pkg:golang/golang.org/x/tools@v0.54.0#cmd/goimports"
     },
     "bin": {
       "goimports": "golang:goimports"
@@ -7114,7 +7114,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/golangci/golangci-lint@v2.15.0",
+      "id": "pkg:github/golangci/golangci-lint@v2.16.0",
       "asset": [
         {
           "target": "linux_armv6l",
@@ -10873,7 +10873,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/markuplint@5.8.0"
+      "id": "pkg:npm/markuplint@5.9.0"
     },
     "bin": {
       "markuplint": "npm:markuplint"
@@ -12220,7 +12220,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/oelint-adv@9.14.1"
+      "id": "pkg:pypi/oelint-adv@9.14.2"
     },
     "bin": {
       "oelint-adv": "pypi:oelint-adv"
@@ -12414,7 +12414,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:github/open-policy-agent/opa@v1.23.0",
+      "id": "pkg:github/open-policy-agent/opa@v1.23.2",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -12632,7 +12632,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/oxfmt@0.81.0"
+      "id": "pkg:npm/oxfmt@0.82.0"
     },
     "bin": {
       "oxfmt": "npm:oxfmt"
@@ -12657,7 +12657,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/oxlint@1.96.0"
+      "id": "pkg:npm/oxlint@1.97.0"
     },
     "bin": {
       "oxlint": "npm:oxlint"
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.32.0"
+      "id": "pkg:composer/vimeo/psalm@7.34.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14125,7 +14125,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/pylint@4.1.5"
+      "id": "pkg:pypi/pylint@4.2.0"
     },
     "bin": {
       "pylint": "pypi:pylint"
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.72.1"
+      "id": "pkg:pypi/pymobiledevice3@11.74.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -14676,7 +14676,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:gem/debug@1.11.1"
+      "id": "pkg:gem/debug@1.11.2"
     },
     "bin": {
       "rdbg": "gem:rdbg"
@@ -15798,7 +15798,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/semgrep@1.188.0",
+      "id": "pkg:pypi/semgrep@1.189.0",
       "supported_platforms": [
         "unix"
       ]
@@ -16015,7 +16015,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40shopify/cli@5.2.1"
+      "id": "pkg:npm/%40shopify/cli@5.2.2"
     },
     "bin": {
       "shopify": "npm:shopify"
@@ -16759,7 +16759,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/solargraph@0.62.2"
+      "id": "pkg:gem/solargraph@0.63.0"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/castwide/vscode-solargraph/master/package.json"
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13744",
+      "id": "pkg:gem/sorbet@0.6.13746",
       "supported_platforms": [
         "unix"
       ]
@@ -17029,7 +17029,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/sphinx-lint@1.0.2"
+      "id": "pkg:pypi/sphinx-lint@1.1.0"
     },
     "bin": {
       "sphinx-lint": "pypi:sphinx-lint"
@@ -19186,7 +19186,7 @@
       "lspconfig": "tombi"
     },
     "source": {
-      "id": "pkg:github/tombi-toml/tombi@v1.11.4",
+      "id": "pkg:github/tombi-toml/tombi@v1.12.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -19591,7 +19591,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40typespec/compiler@1.18.0"
+      "id": "pkg:npm/%40typespec/compiler@1.18.1"
     },
     "bin": {
       "tsp-server": "npm:tsp-server"

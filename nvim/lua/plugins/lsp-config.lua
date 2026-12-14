@@ -185,11 +185,14 @@ return {
       vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, opts)
       vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
       vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
+      local function open_diagnostic_float(_, bufnr)
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+      end
       vim.keymap.set("n", "[d", function()
-        vim.diagnostic.jump({ count = -1, float = true })
+        vim.diagnostic.jump({ count = -1, on_jump = open_diagnostic_float })
       end, opts)
       vim.keymap.set("n", "]d", function()
-        vim.diagnostic.jump({ count = 1, float = true })
+        vim.diagnostic.jump({ count = 1, on_jump = open_diagnostic_float })
       end, opts)
       vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, opts)
     end,

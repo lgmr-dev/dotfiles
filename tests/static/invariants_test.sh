@@ -37,6 +37,11 @@ check_absent "vim.lsp.set_log_level replaced by vim.lsp.log.set_level (0.11)" \
     --exclude-dir=.git --exclude-dir=tests \
     nvim/
 
+check_absent "vim.diagnostic.jump float option replaced by on_jump (0.13)" \
+    "diagnostic\\.jump\\(.*float *=" \
+    --exclude-dir=.git --exclude-dir=tests \
+    nvim/
+
 check_absent "starship literal '(style)' typo gone" \
     "\\]\\(style\\)" \
     --exclude-dir=.git --exclude-dir=tests \

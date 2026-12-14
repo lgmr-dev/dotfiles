@@ -416,7 +416,7 @@ The workspace keys are in [Navigation](#navigation-macos-and-linux).
 | `Ctrl+Option+/` | Tiles. Press again to change the direction. |
 | `Ctrl+Option+,` | Stacked windows. Press again to change the direction. |
 | `Ctrl+Option+F` | Full screen. |
-| `Ctrl+Option+Shift+;` | Service mode: `Esc` reloads, `r` resets the layout, `f` switches the window between floating and tiling, Backspace closes the other windows. |
+| `Ctrl+Option+Shift+;` | Service mode: `Esc` reloads, `r` resets the layout, `f` switches the window between floating and tiling, Backspace closes the other windows, `Ctrl+Option+Shift+H`, `J`, `K` or `L` joins the window with its neighbor in that direction. A neighbor container takes the window. A neighbor window gets a new container with it. |
 
 Do not use the green full-screen button. It moves the window to a macOS Space
 that AeroSpace does not manage.

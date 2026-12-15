@@ -310,7 +310,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:cargo/alejandra_cli@4.1.0?repository_url=https://github.com/kamadorueda/alejandra"
+      "id": "pkg:cargo/alejandra_cli@5.0.0?repository_url=https://github.com/kamadorueda/alejandra"
     },
     "bin": {
       "alejandra": "cargo:alejandra"
@@ -1725,7 +1725,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/bazelbuild/buildtools@v10.2.0",
+      "id": "pkg:github/bazelbuild/buildtools@v10.3.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -1961,7 +1961,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/cfn-lint@1.62.0"
+      "id": "pkg:pypi/cfn-lint@1.63.0"
     },
     "bin": {
       "cfn-lint": "pypi:cfn-lint"
@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.578.0"
+      "id": "pkg:npm/%40github/copilot-language-server@1.579.0"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -6291,7 +6291,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:github/cli/cli@v2.106.1",
+      "id": "pkg:github/cli/cli@v2.107.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -7286,7 +7286,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:golang/golang.org/x/tools/gopls@v0.24.0"
+      "id": "pkg:golang/golang.org/x/tools/gopls@v0.25.0"
     },
     "bin": {
       "gopls": "golang:gopls"
@@ -9908,7 +9908,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/redhat-developer/vscode-xml@0.30.0",
+      "id": "pkg:github/redhat-developer/vscode-xml@0.31.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -13277,7 +13277,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/apple/pkl-lsp@0.9.0",
+      "id": "pkg:github/apple/pkl-lsp@0.10.0",
       "asset": {
         "file": "pkl-lsp-{{ version }}.jar"
       }
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.34.0"
+      "id": "pkg:composer/vimeo/psalm@7.36.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.74.0"
+      "id": "pkg:pypi/pymobiledevice3@11.75.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -15357,7 +15357,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/astral-sh/ruff@0.17.6",
+      "id": "pkg:github/astral-sh/ruff@0.17.7",
       "asset": [
         {
           "target": "darwin_x64",
@@ -16015,7 +16015,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40shopify/cli@5.2.2"
+      "id": "pkg:npm/%40shopify/cli@5.2.3"
     },
     "bin": {
       "shopify": "npm:shopify"
@@ -16416,7 +16416,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/awslabs/smithy-language-server@0.10.0",
+      "id": "pkg:github/awslabs/smithy-language-server@0.11.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -16869,7 +16869,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/some-sass-language-server@2.3.9"
+      "id": "pkg:npm/some-sass-language-server@2.3.10"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/wkillerud/some-sass/some-sass-language-server@{{version}}/vscode-extension/package.json"
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13746",
+      "id": "pkg:gem/sorbet@0.6.13749",
       "supported_platforms": [
         "unix"
       ]
@@ -19706,7 +19706,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:pypi/ty@1.3.0"
+      "id": "pkg:pypi/ty@1.4.0"
     },
     "bin": {
       "ty": "pypi:ty"
@@ -19955,7 +19955,7 @@
     ],
     "categories": [],
     "source": {
-      "id": "pkg:github/astral-sh/uv@0.13.13",
+      "id": "pkg:github/astral-sh/uv@0.13.14",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20312,7 +20312,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/chipsalliance/verible@v0.0-4306-g230db676",
+      "id": "pkg:github/chipsalliance/verible@v0.0-4318-g18044dc8",
       "asset": [
         {
           "target": "linux_x64",
@@ -21232,7 +21232,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:github/yonaskolb/XcodeGen@2.49.0",
+      "id": "pkg:github/yonaskolb/XcodeGen@2.49.1",
       "asset": [
         {
           "target": "darwin_arm64",

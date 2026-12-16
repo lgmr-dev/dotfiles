@@ -400,7 +400,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40angular/language-server@22.3.2",
+      "id": "pkg:npm/%40angular/language-server@22.3.3",
       "extra_packages": [
         "typescript@5.8.3"
       ],
@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.115.1"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.116.0"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -4696,7 +4696,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:composer/symplify/easy-coding-standard@13.3.25"
+      "id": "pkg:composer/symplify/easy-coding-standard@13.3.26"
     },
     "bin": {
       "ecs": "composer:ecs"
@@ -5613,7 +5613,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/kaaveland/eugene@0.8.3",
+      "id": "pkg:github/kaaveland/eugene@0.8.5",
       "asset": [
         {
           "target": "linux_x64",
@@ -8813,7 +8813,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:github/microsoft/vscode-js-debug@v1.140.1",
+      "id": "pkg:github/microsoft/vscode-js-debug@v1.151.0",
       "asset": {
         "file": "js-debug-dap-{{version}}.tar.gz"
       },
@@ -9075,7 +9075,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/terror/just-lsp@0.13.0",
+      "id": "pkg:github/terror/just-lsp@0.13.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.36.0"
+      "id": "pkg:composer/vimeo/psalm@7.37.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -15459,7 +15459,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rvben/rumdl@v0.4.1",
+      "id": "pkg:github/rvben/rumdl@v0.4.2",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -16215,7 +16215,7 @@
       "Compiler"
     ],
     "source": {
-      "id": "pkg:github/shader-slang/slang@v2026.23.1",
+      "id": "pkg:github/shader-slang/slang@v2026.24",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13749",
+      "id": "pkg:gem/sorbet@0.6.13755",
       "supported_platforms": [
         "unix"
       ]
@@ -17479,7 +17479,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/steep@2.1.0"
+      "id": "pkg:gem/steep@2.2.0"
     },
     "bin": {
       "steep": "gem:steep"
@@ -18645,7 +18645,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/WGUNDERWOOD/tex-fmt@v0.5.7",
+      "id": "pkg:github/WGUNDERWOOD/tex-fmt@v0.5.8",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -19591,7 +19591,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40typespec/compiler@1.18.1"
+      "id": "pkg:npm/%40typespec/compiler@1.19.0"
     },
     "bin": {
       "tsp-server": "npm:tsp-server"
@@ -19757,7 +19757,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/tekumara/typos-vscode@v0.1.58",
+      "id": "pkg:github/tekumara/typos-vscode@v0.1.59",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20238,7 +20238,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/errata-ai/vale@v3.30.0",
+      "id": "pkg:github/errata-ai/vale@v3.31.0",
       "asset": [
         {
           "target": "darwin_x64",

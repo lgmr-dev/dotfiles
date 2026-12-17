@@ -261,9 +261,9 @@
     },
     "tool.atuin": {
       "darwin/arm64": {
-        "version": "18.27.0",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.27.0/atuin-aarch64-apple-darwin.tar.gz",
-        "sha256": "a408a3fb974ef52e145bb849f839e6d77c5aa66ffea929f4248a9f382d508abe",
+        "version": "18.28.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.28.0/atuin-aarch64-apple-darwin.tar.gz",
+        "sha256": "5cd735f8522a202249b371707dab09bd78669c557fac6c31360878fe7a861c34",
         "format": "tar.gz",
         "commands": {
           "atuin": "atuin"
@@ -274,9 +274,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "18.27.0",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.27.0/atuin-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "c6405dd5d6b55b457d158b50f35e8746a731af9b61d1878e340ad43dc5835463",
+        "version": "18.28.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.28.0/atuin-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "f497f5c9af88c45f2015683330d292939ede572283f86b11bf97102d221e0119",
         "format": "tar.gz",
         "commands": {
           "atuin": "atuin"
@@ -287,9 +287,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "18.27.0",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.27.0/atuin-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "7c695a8371f22e1093cdc8133d8cc06bfb1b099192ba0ea1b006aa4ac11715ff",
+        "version": "18.28.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.28.0/atuin-aarch64-unknown-linux-musl.tar.gz",
+        "sha256": "8848770807b2a9916d644ab84353f6f897b00ed5f9607d9c06b00d24d48621ba",
         "format": "tar.gz",
         "commands": {
           "atuin": "atuin"
@@ -300,9 +300,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "18.27.0",
-        "url": "https://github.com/atuinsh/atuin/releases/download/v18.27.0/atuin-x86_64-pc-windows-msvc.zip",
-        "sha256": "2c17d971835b064bbc4435468c74285d094f28bf39f82cc76f906557ca5af69b",
+        "version": "18.28.0",
+        "url": "https://github.com/atuinsh/atuin/releases/download/v18.28.0/atuin-x86_64-pc-windows-msvc.zip",
+        "sha256": "5b1a9e2f726201a734c462a812f41c50525dacda4750c39635816777e68d5ab0",
         "format": "zip",
         "commands": {
           "atuin": "atuin.exe"
@@ -580,9 +580,9 @@
     },
     "tool.gh": {
       "darwin/arm64": {
-        "version": "2.106.1",
-        "url": "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_macOS_arm64.zip",
-        "sha256": "629e8b6ea3d0e915091e65ef6477515c839885eba7c188383dc8773702c746d1",
+        "version": "2.107.0",
+        "url": "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_macOS_arm64.zip",
+        "sha256": "91e143fc21df77ec3130b7e68711f71075dd6aae330296f25fc8819a2f574fbe",
         "format": "zip",
         "commands": {
           "gh": "bin/gh"
@@ -593,9 +593,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "2.106.1",
-        "url": "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_arm64.tar.gz",
-        "sha256": "b661012cb007e5bb27ddc95946c1a4280d266f93af0c99cae7623b7480b72024",
+        "version": "2.107.0",
+        "url": "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_arm64.tar.gz",
+        "sha256": "2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f",
         "format": "tar.gz",
         "commands": {
           "gh": "bin/gh"
@@ -606,9 +606,9 @@
         "strip_components": 1
       },
       "windows/amd64": {
-        "version": "2.106.1",
-        "url": "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_windows_amd64.zip",
-        "sha256": "13a7ffb0aee8d0a172a6749916dd6d7b6b5013d4c3b08ef0533c6be769f61425",
+        "version": "2.107.0",
+        "url": "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_windows_amd64.zip",
+        "sha256": "c3614688f33174151507c695fecdcf6cb66455106a6c6bcd765d6b1ef71c2135",
         "format": "zip",
         "commands": {
           "gh": "bin/gh.exe"
@@ -618,9 +618,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "2.106.1",
-        "url": "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz",
-        "sha256": "1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d",
+        "version": "2.107.0",
+        "url": "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz",
+        "sha256": "3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270",
         "format": "tar.gz",
         "commands": {
           "gh": "bin/gh"
@@ -789,9 +789,9 @@
     },
     "tool.lazygit": {
       "darwin/arm64": {
-        "version": "0.67.0",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_darwin_arm64.tar.gz",
-        "sha256": "aa022063125f758ba32acde9f983d86cf61ed29251bc591e15c663ff9db97f08",
+        "version": "0.68.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_darwin_arm64.tar.gz",
+        "sha256": "fe9fec74347dd42eb82d89c85ad0cfc8182b127d64ab1abc10168ae5c810862e",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -801,9 +801,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.67.0",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_arm64.tar.gz",
-        "sha256": "9d526b51c288110f5bf5d799075ba877705d350ca19537d2b8d8a7c8e5c2b1db",
+        "version": "0.68.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_arm64.tar.gz",
+        "sha256": "13b33efd07da18bb72728c794aafbcd5a5f6dd21ad427a235e4edf161660ccce",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -813,9 +813,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "0.67.0",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz",
-        "sha256": "0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87",
+        "version": "0.68.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz",
+        "sha256": "a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4",
         "format": "tar.gz",
         "commands": {
           "lazygit": "lazygit"
@@ -825,9 +825,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "0.67.0",
-        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_windows_x86_64.zip",
-        "sha256": "beda3b6aa59d78224264d2b98748c231bb34b66525e5553b66af7c854a64a24e",
+        "version": "0.68.0",
+        "url": "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_windows_x86_64.zip",
+        "sha256": "b8268b59245b7c78267137000194ff23c9072c9d7797689b82f8c7f67e1687b8",
         "format": "zip",
         "commands": {
           "lazygit": "lazygit.exe"
@@ -3152,9 +3152,9 @@
     },
     "tool.muse": {
       "darwin/arm64": {
-        "version": "1.4.28-R10562.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-aarch64-macos",
-        "sha256": "b1d3a4032de4adceb19e247e1a423d1c4b0edaf425b1627333413382411a956e",
+        "version": "1.5.0-R11039.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.0-R11039.1&file=muse-aarch64-macos",
+        "sha256": "16bd51c3ffbc175f60537a364c87a5277efa000e68703eaea32312c2d5fab223",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3165,9 +3165,9 @@
         "file": "muse"
       },
       "linux/amd64": {
-        "version": "1.4.28-R10562.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-x86-linux",
-        "sha256": "987080744b3928c3dd9b6ad1165632991b089c044609af7daec1efcd303d4202",
+        "version": "1.5.0-R11039.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.0-R11039.1&file=muse-x86-linux",
+        "sha256": "7dba01d1065a465f30db9a2042cc257cfd754975f34313e26f4ae8ab5240428d",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3178,9 +3178,9 @@
         "file": "muse"
       },
       "linux/arm64": {
-        "version": "1.4.28-R10562.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-aarch64-linux",
-        "sha256": "393b3b966506ea0d6576ac3e7dc0327873d1c1fb2845561033061a631b708246",
+        "version": "1.5.0-R11039.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.0-R11039.1&file=muse-aarch64-linux",
+        "sha256": "f93d50f77f28344fe3ca10d15cd31114088e41d269e5b03a89d5362af1698666",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3191,9 +3191,9 @@
         "file": "muse"
       },
       "windows/amd64": {
-        "version": "1.4.28-R10562.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.4.28-R10562.1&file=muse-x86-windows.exe",
-        "sha256": "9f136c24a4613b672e414282f0414cdd9ac373f13fb4cf66f020370fb3611330",
+        "version": "1.5.0-R11039.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.0-R11039.1&file=muse-x86-windows.exe",
+        "sha256": "78412407466958484f60e813662515986ccff2fa8248024a5c8642adc5e7eede",
         "format": "file",
         "commands": {
           "muse": "muse.exe"
@@ -3365,9 +3365,9 @@
     },
     "tool.openwhispr": {
       "darwin/arm64": {
-        "version": "1.12.5",
-        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.5/OpenWhispr-1.12.5-arm64-mac.zip",
-        "sha256": "3024b277b3fb3572693c907a6e4c639b7374ed7f7ef8307da56b0225c64ca6c9",
+        "version": "1.12.6",
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.6/OpenWhispr-1.12.6-arm64-mac.zip",
+        "sha256": "eaca1c4f099824b04ae92adacb82afca02ec55cac1f3e9073a523882d991e486",
         "format": "zip",
         "commands": {},
         "bin_dirs": [],
@@ -3377,9 +3377,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.12.5",
-        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.5/OpenWhispr-1.12.5-linux-x64.tar.gz",
-        "sha256": "7713e9148f16d73756f6fdc57eb035ee849b2687079329caefa44545ef52eb86",
+        "version": "1.12.6",
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.6/OpenWhispr-1.12.6-linux-x64.tar.gz",
+        "sha256": "212e465981a84d97885a460457b504bf1ca50adc13e2396c1b8f7f53f6ac6f08",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3522,9 +3522,9 @@
     },
     "tool.xremap": {
       "linux/amd64": {
-        "version": "0.15.20",
-        "url": "https://github.com/xremap/xremap/releases/download/v0.15.20/xremap-linux-x86_64-full.zip",
-        "sha256": "20e82691d1b9dec4ba5a41ec9e16b6338c289e10eabc61c6eb262047ec49a287",
+        "version": "0.15.21",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.21/xremap-linux-x86_64-full.zip",
+        "sha256": "7b583c3fa9293aff5175dc7e25bd066fe49820e5164aef57d334114dcc3137f6",
         "format": "zip",
         "commands": {
           "xremap": "xremap"
@@ -3534,9 +3534,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.15.20",
-        "url": "https://github.com/xremap/xremap/releases/download/v0.15.20/xremap-linux-aarch64-full.zip",
-        "sha256": "9f5841af5f7be5ababe3e4f8ff9de284ab37e4c7678e65701dc913ae78551d9b",
+        "version": "0.15.21",
+        "url": "https://github.com/xremap/xremap/releases/download/v0.15.21/xremap-linux-aarch64-full.zip",
+        "sha256": "467560178d53635c68240a19710cf9058466881b36ae15d48d230ff5faba3758",
         "format": "zip",
         "commands": {
           "xremap": "xremap"
@@ -3548,9 +3548,9 @@
     },
     "tool.t3": {
       "darwin/arm64": {
-        "version": "0.1.15",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-darwin-arm64.tar.gz",
-        "sha256": "df287940e8c75b23f766bc77110351e1d4569ab9e9e62773cc4e3adbe1009d64",
+        "version": "0.1.16",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-darwin-arm64.tar.gz",
+        "sha256": "a9cb55a39c98e7d135e966edccc222a08c7ddba23c950e6730a3e045efd714b1",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3565,9 +3565,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "0.1.15",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-x64.tar.gz",
-        "sha256": "ea80913cdfb6c823614cac110dc86b32dc7a9fb3369cedacea029ef08414e7a4",
+        "version": "0.1.16",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-x64.tar.gz",
+        "sha256": "f1ba7ef3a640126cfdffd328e2ddbc3d634aa251189889f10b2242a481d413ca",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3583,9 +3583,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "0.1.15",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-linux-arm64.tar.gz",
-        "sha256": "e7dc5bb8d5fd0059fbca314810fd12e5e42b65f4222514059e6cd1b8c4670015",
+        "version": "0.1.16",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-arm64.tar.gz",
+        "sha256": "44663d582c950774ef9fb1507349d96102dd3e71f5b728a88e20acf67b447c04",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3601,9 +3601,9 @@
         "libc": "glibc"
       },
       "windows/amd64": {
-        "version": "0.1.15",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.15/t3-0.1.15-win32-x64.zip",
-        "sha256": "f385c865f277f9d6af8f97f5aa834b651d8b7e664226958f56d04e86bb5c3cab",
+        "version": "0.1.16",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-win32-x64.zip",
+        "sha256": "44af39d648fccec3ae5a5c9163d527432052812bd8025c774202f0db70012219",
         "format": "zip",
         "strip_components": 1,
         "commands": {

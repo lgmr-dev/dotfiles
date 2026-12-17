@@ -633,9 +633,9 @@
     },
     "tool.glab": {
       "darwin/arm64": {
-        "version": "1.138.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.138.0/downloads/glab_1.138.0_darwin_arm64.tar.gz",
-        "sha256": "cb55e007079663a9a5ecb76dc18e546b8c516d187c2d05db500ab5cae9135c18",
+        "version": "1.139.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_darwin_arm64.tar.gz",
+        "sha256": "29d99245accde3b4d20db2ca4cff3f5cb52fa53dde7622ea1582475fc6efee84",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -645,9 +645,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.138.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.138.0/downloads/glab_1.138.0_linux_amd64.tar.gz",
-        "sha256": "e05114f037d4d93a80003c410473c271421808c2939163d490fc30d4107d9971",
+        "version": "1.139.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_linux_amd64.tar.gz",
+        "sha256": "29450bcad663009f2d8ba8cd22ecf0898ab57b78e73ec4761bdf3d957665c0ba",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -657,9 +657,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "1.138.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.138.0/downloads/glab_1.138.0_linux_arm64.tar.gz",
-        "sha256": "568c4b073c3d5c3740e03652e54fdd879424108571c5d4b91313ad1ca2143f93",
+        "version": "1.139.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_linux_arm64.tar.gz",
+        "sha256": "6c280a43a65e65ea7fa61a3007dcf80a62815f9dc14b55f03991a33f70324c6e",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -669,9 +669,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.138.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.138.0/downloads/glab_1.138.0_windows_amd64.zip",
-        "sha256": "71861d71896de594bc20cc0dec21067fdd981187b85dafaa32096ab2436dc7af",
+        "version": "1.139.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_windows_amd64.zip",
+        "sha256": "6668911d0648885488a1d3dbd3a5324e8ac55a993c55013bb498b6feb9e3d4a8",
         "format": "zip",
         "commands": {
           "glab": "bin/glab.exe"

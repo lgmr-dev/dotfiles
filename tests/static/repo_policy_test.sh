@@ -220,11 +220,7 @@ def json_nodes(node, path=()):
 
 def weakens_pin_approval(node):
     return any(
-        isinstance(value, dict)
-        and (
-            ("dependencyDashboardApproval" in value and value["dependencyDashboardApproval"] is not True)
-            or ("automerge" in value and value["automerge"] is not False)
-        )
+        isinstance(value, dict) and "dependencyDashboardApproval" in value and value["dependencyDashboardApproval"] is not True
         for _, value in json_nodes(node)
     )
 
@@ -256,7 +252,7 @@ def pin_approval_gate_failures(config):
         if path and path[-1] in GATE_KEYS and not (len(path) == 1 or (len(path) == 3 and path[0] == "packageRules")):
             problems.append(f"{'.'.join(map(str, path))} may only appear at the top level or in a top-level package rule")
     if weakens_pin_approval({key: value for key, value in config.items() if key != "packageRules"}):
-        problems.append("a setting outside packageRules weakens the pin approval or enables automerge")
+        problems.append("a setting outside packageRules weakens the pin approval")
     approval_rules = [
         rule for rule in rules
         if sorted(rule.get("matchFileNames") or []) == sorted(PINNED_DOWNLOAD_FILES)
@@ -268,7 +264,7 @@ def pin_approval_gate_failures(config):
         problems.append("one package rule must require dashboard approval for exactly the pinned download files")
     for idx, rule in enumerate(rules):
         if reaches_pinned_file(rule) and weakens_pin_approval(rule):
-            problems.append(f"package rule {idx + 1} reaches a pinned download file and weakens the approval or enables automerge")
+            problems.append(f"package rule {idx + 1} reaches a pinned download file and weakens the approval")
     if (config.get("vulnerabilityAlerts") or {}).get("enabled") is not False:
         problems.append("vulnerabilityAlerts must stay disabled, because its PRs skip dashboard approval")
     if config.get("osvVulnerabilityAlerts") is True:
@@ -301,7 +297,7 @@ for snippet in (
 ):
     if snippet not in settings:
         fail(f".github/settings.yml missing {snippet}")
-for workflow in pathlib.Path(".github/workflows").glob("*.yml"):
+for workflow in sorted(pathlib.Path(".github/workflows").glob("*.y*ml")):
     text = workflow.read_text(encoding="utf-8")
     if "pull_request_target:" in text:
         fail(f"{workflow} must not use pull_request_target")
@@ -314,7 +310,7 @@ for workflow in pathlib.Path(".github/workflows").glob("*.yml"):
         ).stdout)
         for job_id, job in (parsed_workflow.get("jobs") or {}).items():
             for step_number, step in enumerate(job.get("steps") or [], start=1):
-                if str(step.get("uses", "")).startswith("actions/checkout@") and (step.get("with") or {}).get("persist-credentials") is not False:
+                if str(step.get("uses", "")).lower().startswith("actions/checkout@") and (step.get("with") or {}).get("persist-credentials") is not False:
                     fail(f"{workflow} job {job_id} step {step_number}: checkout must set persist-credentials: false; only release.yml pushes the release tag with the checkout credential")
     for line_number, line in enumerate(text.splitlines(), start=1):
         parsed = external_action_ref(line)

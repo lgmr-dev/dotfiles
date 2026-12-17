@@ -178,6 +178,118 @@ else:
     elif not (pinned_index < weekly_index and pinned_index < monthly_index):
         fail("the weekly and monthly rules must follow the pinned CI tool constants rule, because a later rule replaces its group and automerge")
 
+PINNED_DOWNLOAD_FILES = [
+    "installer/archive-pins.json",
+    "installer/linux-code-pins.json",
+    "installer/linux-package-pins.json",
+    "installer/bootstrap-toolchain.tsv",
+    "installer/homebrew_bootstrap.go",
+    "nvim/mason-registry/lock.json",
+]
+CUSTOM_MANAGER_FILE_PATTERNS = sorted([
+    r"/^\.github/workflows/test\.yml$/",
+    r"/^\.github/workflows/installer-engine\.yml$/",
+    r"/^scripts/validate-renovate\.sh$/",
+    r"/^installer/archive-pins\.json$/",
+    r"/^installer/linux-code-pins\.json$/",
+    r"/^installer/linux-package-pins\.json$/",
+    r"/^installer/bootstrap-toolchain\.tsv$/",
+    r"/^installer/homebrew_bootstrap\.go$/",
+    r"/^nvim/mason-registry/lock\.json$/",
+])
+RENOVATE_PRESETS = {
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":timezone(Etc/UTC)",
+}
+GATE_KEYS = {"packageRules", "dependencyDashboardApproval", "automerge"}
+
+
+def json_nodes(node, path=()):
+    yield path, node
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield from json_nodes(value, path + (key,))
+    elif isinstance(node, list):
+        for idx, value in enumerate(node):
+            yield from json_nodes(value, path + (idx,))
+
+
+def weakens_pin_approval(node):
+    return any(
+        isinstance(value, dict)
+        and (
+            ("dependencyDashboardApproval" in value and value["dependencyDashboardApproval"] is not True)
+            or ("automerge" in value and value["automerge"] is not False)
+        )
+        for _, value in json_nodes(node)
+    )
+
+
+def normalized_file_matcher(name):
+    return re.sub(r"/+$", "", re.sub(r"^(\./)+", "", name.lower()))
+
+
+def is_file_pattern(name):
+    return not re.fullmatch(r"[A-Za-z0-9._/-]+", name) or bool(re.search(r"^/|//|(^|/)\.\.?(/|$)", name))
+
+
+def reaches_pinned_file(rule):
+    matchers = rule.get("matchFileNames")
+    if matchers is None:
+        return True
+    pinned = [name.lower() for name in PINNED_DOWNLOAD_FILES]
+    for matcher in matchers:
+        prefix = normalized_file_matcher(matcher)
+        if is_file_pattern(matcher) or any(name == prefix or name.startswith(prefix + "/") for name in pinned):
+            return True
+    return False
+
+
+def pin_approval_gate_failures(config):
+    problems = []
+    rules = config.get("packageRules") or []
+    for path, _ in json_nodes(config):
+        if path and path[-1] in GATE_KEYS and not (len(path) == 1 or (len(path) == 3 and path[0] == "packageRules")):
+            problems.append(f"{'.'.join(map(str, path))} may only appear at the top level or in a top-level package rule")
+    if weakens_pin_approval({key: value for key, value in config.items() if key != "packageRules"}):
+        problems.append("a setting outside packageRules weakens the pin approval or enables automerge")
+    approval_rules = [
+        rule for rule in rules
+        if sorted(rule.get("matchFileNames") or []) == sorted(PINNED_DOWNLOAD_FILES)
+        and sorted(key for key in rule if key.startswith(("match", "exclude"))) == ["matchFileNames"]
+        and rule.get("dependencyDashboardApproval") is True
+        and rule.get("enabled") is not False
+    ]
+    if not approval_rules:
+        problems.append("one package rule must require dashboard approval for exactly the pinned download files")
+    for idx, rule in enumerate(rules):
+        if reaches_pinned_file(rule) and weakens_pin_approval(rule):
+            problems.append(f"package rule {idx + 1} reaches a pinned download file and weakens the approval or enables automerge")
+    if (config.get("vulnerabilityAlerts") or {}).get("enabled") is not False:
+        problems.append("vulnerabilityAlerts must stay disabled, because its PRs skip dashboard approval")
+    if config.get("osvVulnerabilityAlerts") is True:
+        problems.append("osvVulnerabilityAlerts must stay off, because its PRs skip dashboard approval")
+    for path, node in json_nodes(config):
+        if path and path[-1] == "extends":
+            for preset in node if isinstance(node, list) else [node]:
+                if preset not in RENOVATE_PRESETS:
+                    problems.append(f"preset {preset} is not reviewed for the pin approval gate")
+    patterns = sorted({
+        pattern
+        for manager in config.get("customManagers") or []
+        for pattern in (manager.get("managerFilePatterns") or manager.get("fileMatch") or [])
+    })
+    if patterns != CUSTOM_MANAGER_FILE_PATTERNS:
+        problems.append("customManagers must match exactly the reviewed pinned files, as anchored literal patterns")
+    return problems
+
+
+for message in pin_approval_gate_failures(renovate):
+    fail(f"renovate.json pin approval gate: {message}")
+
 settings = pathlib.Path(".github/settings.yml").read_text(encoding="utf-8")
 for snippet in (
     "allow_merge_commit: false",
@@ -194,6 +306,18 @@ for workflow in pathlib.Path(".github/workflows").glob("*.yml"):
         fail(f"{workflow} must not use pull_request_target")
     if "permissions:\n  contents: read" not in text:
         fail(f"{workflow} must declare read-only contents permission")
+    lines = text.splitlines()
+    for line_number, line in enumerate(lines, start=1):
+        checkout = re.match(r"^(\s*)- uses: actions/checkout@", line)
+        if not checkout or workflow.name == "release.yml":
+            continue
+        step = []
+        for following in lines[line_number:]:
+            if not following.startswith(checkout.group(1) + "  "):
+                break
+            step.append(following.strip())
+        if "persist-credentials: false" not in step:
+            fail(f"{workflow}:{line_number} checkout must set persist-credentials: false; only release.yml pushes the release tag with the checkout credential")
     for line_number, line in enumerate(text.splitlines(), start=1):
         parsed = external_action_ref(line)
         if parsed and not re.fullmatch(r"[0-9a-f]{40}", parsed[1]):

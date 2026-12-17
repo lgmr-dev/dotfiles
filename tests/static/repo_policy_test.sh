@@ -8,6 +8,7 @@ python3 - <<'PY'
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 root = pathlib.Path(".")
@@ -280,7 +281,7 @@ def pin_approval_gate_failures(config):
     patterns = sorted({
         pattern
         for manager in config.get("customManagers") or []
-        for pattern in (manager.get("managerFilePatterns") or manager.get("fileMatch") or [])
+        for pattern in [*(manager.get("managerFilePatterns") or []), *(manager.get("fileMatch") or [])]
     })
     if patterns != CUSTOM_MANAGER_FILE_PATTERNS:
         problems.append("customManagers must match exactly the reviewed pinned files, as anchored literal patterns")
@@ -306,18 +307,15 @@ for workflow in pathlib.Path(".github/workflows").glob("*.yml"):
         fail(f"{workflow} must not use pull_request_target")
     if "permissions:\n  contents: read" not in text:
         fail(f"{workflow} must declare read-only contents permission")
-    lines = text.splitlines()
-    for line_number, line in enumerate(lines, start=1):
-        checkout = re.match(r"^(\s*)- uses: actions/checkout@", line)
-        if not checkout or workflow.name == "release.yml":
-            continue
-        step = []
-        for following in lines[line_number:]:
-            if not following.startswith(checkout.group(1) + "  "):
-                break
-            step.append(following.strip())
-        if "persist-credentials: false" not in step:
-            fail(f"{workflow}:{line_number} checkout must set persist-credentials: false; only release.yml pushes the release tag with the checkout credential")
+    if workflow.name != "release.yml":
+        parsed_workflow = json.loads(subprocess.run(
+            ["ruby", "-ryaml", "-rjson", "-e", "puts JSON.dump(YAML.safe_load(File.read(ARGV[0]), aliases: true))", str(workflow)],
+            check=True, capture_output=True, text=True,
+        ).stdout)
+        for job_id, job in (parsed_workflow.get("jobs") or {}).items():
+            for step_number, step in enumerate(job.get("steps") or [], start=1):
+                if str(step.get("uses", "")).startswith("actions/checkout@") and (step.get("with") or {}).get("persist-credentials") is not False:
+                    fail(f"{workflow} job {job_id} step {step_number}: checkout must set persist-credentials: false; only release.yml pushes the release tag with the checkout credential")
     for line_number, line in enumerate(text.splitlines(), start=1):
         parsed = external_action_ref(line)
         if parsed and not re.fullmatch(r"[0-9a-f]{40}", parsed[1]):

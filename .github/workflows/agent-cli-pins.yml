@@ -21,6 +21,7 @@ jobs:
     name: Propose archive pins
     runs-on: ubuntu-26.04
     timeout-minutes: 45
+    environment: agent-pins
     env:
       BRANCH: automation/agent-cli-pins
     steps:

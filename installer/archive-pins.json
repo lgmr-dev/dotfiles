@@ -53,9 +53,9 @@
     },
     "tool.fzf": {
       "darwin/arm64": {
-        "version": "0.75.0",
-        "url": "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-darwin_arm64.tar.gz",
-        "sha256": "1e76698eb481436e42119bea6aa6e2bd9552ff090789d769c286e3c3a4e0ded6",
+        "version": "0.76.0",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-darwin_arm64.tar.gz",
+        "sha256": "f081dc20c9f255b9ad1d4258f4b0cbb62a394783047202c0782f9c1497de1b0a",
         "format": "tar.gz",
         "commands": {
           "fzf": "fzf"
@@ -65,9 +65,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "0.75.0",
-        "url": "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-windows_amd64.zip",
-        "sha256": "e3fb809d48094bea7f9f4df03b2fea33ae6e28a6cd32fdad9970cd79e1103901",
+        "version": "0.76.0",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-windows_amd64.zip",
+        "sha256": "5d6a8aa923a912ca29e06e954387f7fae12db33e65d8b3600e370c2657763c42",
         "format": "zip",
         "commands": {
           "fzf": "fzf.exe"
@@ -77,9 +77,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "0.75.0",
-        "url": "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_arm64.tar.gz",
-        "sha256": "bd0717badb6a5620387e014bb94209aac4d9eab6ab77b5348eabb0833aeb4d59",
+        "version": "0.76.0",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_arm64.tar.gz",
+        "sha256": "1c392676742a34bbadbfd8d8b5223836016a6da9afdc35e6785e32d57d5e85b4",
         "format": "tar.gz",
         "commands": {
           "fzf": "fzf"
@@ -89,9 +89,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "0.75.0",
-        "url": "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_amd64.tar.gz",
-        "sha256": "0d6640f83582d991cf429754baad64b07e3a4e439a6019670f4b91da1314141c",
+        "version": "0.76.0",
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz",
+        "sha256": "7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5",
         "format": "tar.gz",
         "commands": {
           "fzf": "fzf"
@@ -3365,9 +3365,9 @@
     },
     "tool.openwhispr": {
       "darwin/arm64": {
-        "version": "1.12.6",
-        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.6/OpenWhispr-1.12.6-arm64-mac.zip",
-        "sha256": "eaca1c4f099824b04ae92adacb82afca02ec55cac1f3e9073a523882d991e486",
+        "version": "1.12.7",
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.7/OpenWhispr-1.12.7-arm64-mac.zip",
+        "sha256": "34e963f2806f4966537d60b054eb4033a4ab2f7a6a5dc44fb166c8f33ff69435",
         "format": "zip",
         "commands": {},
         "bin_dirs": [],
@@ -3377,9 +3377,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.12.6",
-        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.6/OpenWhispr-1.12.6-linux-x64.tar.gz",
-        "sha256": "212e465981a84d97885a460457b504bf1ca50adc13e2396c1b8f7f53f6ac6f08",
+        "version": "1.12.7",
+        "url": "https://github.com/OpenWhispr/openwhispr/releases/download/v1.12.7/OpenWhispr-1.12.7-linux-x64.tar.gz",
+        "sha256": "516b43439a2c920e0fc7e3ace33a8b6c1019b60a02885cc27b5c2921ed156c48",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {

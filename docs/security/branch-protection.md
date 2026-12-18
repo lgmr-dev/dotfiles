@@ -1,7 +1,8 @@
 # Branch protection
 
 The files in [`.github/rulesets/`](../../.github/rulesets/) hold the desired
-protection of `main`. A checked-in file does not prove the live settings.
+protection of `main` and of the release tags. A checked-in file does not prove
+the live settings.
 The [Probot Settings app](https://probot.github.io/apps/settings/) applies
 `.github/settings.yml`, which holds no branch protection.
 
@@ -12,9 +13,13 @@ The [Probot Settings app](https://probot.github.io/apps/settings/) applies
 | `Protect main: integrity` | None | Required checks, pull requests, squash merges, linear history, no deletion or force push, no CodeQL error alert or security alert of high or higher severity |
 | `Protect main: review` | The owner, on pull requests | One approval, stale approvals dismissed on push, code owner review, approval of the last push, resolved threads |
 | `Protect main: owner updates` | The owner, on pull requests | Only the owner updates `main` |
+| `Protect release tags` | None | No update or deletion of a `v*` tag |
 
 Keep the layers separate. A review bypass must never bypass the integrity
 checks.
+
+The release tag ruleset does not block a new tag, because the release
+workflow pushes the tag with the workflow token.
 
 The commands in step 4 below read the live rulesets and the classic branch
 protection.
@@ -64,7 +69,7 @@ To change the required checks:
    ```
 
 5. After the merge, run `scripts/apply-repo-safeguards.sh` on `main`. The
-   script stops unless all three rulesets are active and classic branch
+   script stops unless all three `main` rulesets are active and classic branch
    protection is set. Skip this step while that is not true.
 
 Do not add no-op jobs and do not disable checks to get past this.

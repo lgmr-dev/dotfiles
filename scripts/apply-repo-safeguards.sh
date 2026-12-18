@@ -576,7 +576,8 @@ capture_and_validate_live_state() {
 
     gh api "repos/$repo/rulesets?includes_parents=false" > "$capture_dir/rulesets.json"
     if ! jq -e --arg repo "$repo" '
-      length == 3
+      map(select(.target != "tag"))
+      | length == 3
       and ([.[].name] | sort) == (["Protect main: integrity", "Protect main: owner updates", "Protect main: review"] | sort)
       and all(.[]; .source == $repo and .source_type == "Repository" and .target == "branch" and .enforcement == "active")
     ' "$capture_dir/rulesets.json" >/dev/null; then

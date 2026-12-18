@@ -57,7 +57,9 @@ Setup never writes the token.
 The daily [pin workflow](../../.github/workflows/agent-cli-pins.yml) runs
 [`scripts/update-agent-cli-pins.py`](../../scripts/update-agent-cli-pins.py).
 The workflow never merges. It pushes as a GitHub App, so that its push starts
-the required checks. The script changes only the version, the URL and the
+the required checks. The App private key is the secret
+`AGENT_PINS_APP_PRIVATE_KEY` of the `agent-pins` environment, which only `main`
+can use. The script changes only the version, the URL and the
 SHA-256, and never a major version. Any other layout change stops that tool
 for manual review. The workflow and Renovate never change the retired archive
 pins of Claude Code, Codex, Copilot CLI, OpenCode and Pi. No selection installs

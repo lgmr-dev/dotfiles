@@ -358,6 +358,14 @@ grep -F "no local snapshot or live state changed" <<<"$output" >/dev/null
 [[ ! -e "$fixture/.git/dotfiles-safeguards" ]] || { echo "FAIL: preflight-only created a recovery snapshot" >&2; exit 1; }
 echo "ok  : exact legacy live posture and provenance pass without mutation"
 
+state="$(new_case_state tag-ruleset)"
+jq '. + [{id: 104, name: "Protect release tags", source: "owner/repo", source_type: "Repository", target: "tag", enforcement: "active"}]' \
+    "$state/rulesets.json" > "$state/rulesets.tmp"
+mv "$state/rulesets.tmp" "$state/rulesets.json"
+run_safeguards "$state" "$mutation_log" --preflight-only >/dev/null
+[[ ! -s "$mutation_log" ]] || { echo "FAIL: preflight-only mutated live state" >&2; exit 1; }
+echo "ok  : the release tag ruleset next to the three main rulesets passes preflight"
+
 for policy in integrity review; do
     for drift in false missing; do
         state="$(new_case_state "extra-approval-$policy-$drift")"

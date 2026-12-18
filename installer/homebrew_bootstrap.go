@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const homebrewBootstrapCommit = "6096e4c85b4908be92dafd6e9a49633622a0003e"
+const homebrewBootstrapCommit = "d8ffea0653ca1f246393a66aeea69383e61ebdeb"
 const homebrewBootstrapSHA256 = "1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
 const homebrewBootstrapURL = "https://raw.githubusercontent.com/Homebrew/install/" + homebrewBootstrapCommit + "/install.sh"
 

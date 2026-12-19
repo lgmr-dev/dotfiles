@@ -3620,9 +3620,9 @@
     },
     "tool.gersemi": {
       "windows/amd64": {
-        "version": "0.29.2",
-        "url": "https://github.com/BlankSpruce/gersemi/releases/download/0.29.2/gersemi-windows.exe",
-        "sha256": "ff2e6d6335110c71e4a16d4138c5bafdbf22cc3af7f4b2ece4c5d03f66ad021a",
+        "version": "0.30.0",
+        "url": "https://github.com/BlankSpruce/gersemi/releases/download/0.30.0/gersemi-windows.exe",
+        "sha256": "1becf7c67dcf94a5879461f12c770e8d4f934e0584abedeeed5fe8aed095d7d6",
         "format": "file",
         "file": "gersemi.exe",
         "commands": {

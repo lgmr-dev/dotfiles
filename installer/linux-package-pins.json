@@ -4,19 +4,19 @@
     "tool.tailscale": {
       "amd64": {
         "package": "tailscale",
-        "version": "1.106.5",
+        "version": "1.106.6",
         "architecture": "amd64",
-        "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.5_amd64.deb",
-        "sha256": "d93ea348850b6a2e9cfe877526911dee40577cd28159294f127328edc7f1b6c1",
-        "size": 41166072
+        "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.deb",
+        "sha256": "b6be8819e3c19ce4eaa9abb0e65a7bf4bd795087232f03499fb1320b09492603",
+        "size": 41166064
       },
       "arm64": {
         "package": "tailscale",
-        "version": "1.106.5",
+        "version": "1.106.6",
         "architecture": "arm64",
-        "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.5_arm64.deb",
-        "sha256": "00a1d38a2eaf1f92fbadd5404320c6d161feb4366863f09fadeda1b579197f5f",
-        "size": 37873394
+        "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.6_arm64.deb",
+        "sha256": "cbf3afe1b26f91d0330efd9df0078893b9914912f7ec93c62a68ad61237f06be",
+        "size": 37878594
       }
     }
   }

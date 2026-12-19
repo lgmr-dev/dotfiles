@@ -561,7 +561,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.18.1",
+      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.20.0",
       "asset": {
         "file": "salesforcedx-vscode-apex-{{ version | strip_prefix \"v\" }}.vsix"
       }
@@ -1026,7 +1026,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/jolars/badness@v0.32.0",
+      "id": "pkg:github/jolars/badness@v1.0.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -1375,7 +1375,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/@biomejs/biome@2.6.10"
+      "id": "pkg:npm/@biomejs/biome@2.6.11"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/biomejs/biome-vscode/main/package.json"
@@ -1562,7 +1562,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/brighterscript-formatter@1.8.4"
+      "id": "pkg:npm/brighterscript-formatter@1.8.5"
     },
     "bin": {
       "bsfmt": "npm:bsfmt"
@@ -1583,7 +1583,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/brighterscript@0.73.8"
+      "id": "pkg:npm/brighterscript@0.73.9"
     },
     "bin": {
       "bsc": "npm:bsc"
@@ -1653,7 +1653,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40rokucommunity/bslint@0.8.48"
+      "id": "pkg:npm/%40rokucommunity/bslint@0.8.49"
     },
     "bin": {
       "bslint": "npm:bslint"
@@ -2171,7 +2171,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/clang-tidy@23.1.6"
+      "id": "pkg:pypi/clang-tidy@23.1.7"
     },
     "bin": {
       "clang-tidy": "pypi:clang-tidy",
@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.117.0"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.117.1"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -2789,7 +2789,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/github/codeql-cli-binaries@v2.27.6",
+      "id": "pkg:github/github/codeql-cli-binaries@v2.27.7",
       "asset": [
         {
           "target": [
@@ -2846,7 +2846,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.13.0"
+      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.14.1"
     },
     "bin": {
       "codex-acp": "npm:codex-acp"
@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.580.0"
+      "id": "pkg:npm/%40github/copilot-language-server@1.580.1"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -3248,7 +3248,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/cronstrue@3.67.0"
+      "id": "pkg:npm/cronstrue@3.68.0"
     },
     "bin": {
       "cronstrue": "npm:cronstrue"
@@ -5119,7 +5119,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/WhatsApp/erlang-language-platform@2026-11-30",
+      "id": "pkg:github/WhatsApp/erlang-language-platform@2026-12-14",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -6230,7 +6230,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:pypi/gdtoolkit@4.5.0"
+      "id": "pkg:pypi/gdtoolkit@4.8.0"
     },
     "bin": {
       "gdlint": "pypi:gdlint",
@@ -6251,7 +6251,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:pypi/gersemi@0.29.2"
+      "id": "pkg:pypi/gersemi@0.30.0"
     },
     "bin": {
       "gersemi": "pypi:gersemi"
@@ -10282,7 +10282,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/LuaLS/lua-language-server@3.19.2",
+      "id": "pkg:github/LuaLS/lua-language-server@3.19.4",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -10547,7 +10547,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/JohnnyMorganz/luau-lsp@1.70.1",
+      "id": "pkg:github/JohnnyMorganz/luau-lsp@1.71.0",
       "asset": [
         {
           "target": [
@@ -11762,7 +11762,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261207123437-be94db5d41cc#cmd/nilaway"
+      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261213234709-e1d86f105b6d#cmd/nilaway"
     },
     "bin": {
       "nilaway": "golang:nilaway"
@@ -12220,7 +12220,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/oelint-adv@9.14.2"
+      "id": "pkg:pypi/oelint-adv@9.15.0"
     },
     "bin": {
       "oelint-adv": "pypi:oelint-adv"
@@ -12727,7 +12727,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/jolars/panache@v3.20.1",
+      "id": "pkg:github/jolars/panache@v3.21.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -13257,7 +13257,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:composer/laravel/pint@v1.32.3"
+      "id": "pkg:composer/laravel/pint@v1.32.4"
     },
     "bin": {
       "pint": "composer:pint"
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.38.0"
+      "id": "pkg:composer/vimeo/psalm@7.39.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14200,7 +14200,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/pymarkdownlnt@0.9.42"
+      "id": "pkg:pypi/pymarkdownlnt@0.9.43"
     },
     "bin": {
       "pymarkdownlnt": "pypi:pymarkdownlnt"
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.75.0"
+      "id": "pkg:pypi/pymobiledevice3@11.77.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -14281,7 +14281,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:pypi/pyproject-fmt@2.31.4"
+      "id": "pkg:pypi/pyproject-fmt@2.31.6"
     },
     "bin": {
       "pyproject-fmt": "pypi:pyproject-fmt"
@@ -15002,7 +15002,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:pypi/robotcode@2.8.0?extra=all"
+      "id": "pkg:pypi/robotcode@2.9.0?extra=all"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/robotcodedev/robotcode/v{{version}}/package.json"
@@ -15520,7 +15520,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rust-lang/rust-analyzer@2026-12-07",
+      "id": "pkg:github/rust-lang/rust-analyzer@2026-12-14",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -15634,7 +15634,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/vhdl-ls/rust_hdl@v0.88.0",
+      "id": "pkg:github/vhdl-ls/rust_hdl@v0.89.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -16015,7 +16015,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40shopify/cli@5.2.3"
+      "id": "pkg:npm/%40shopify/cli@5.2.4"
     },
     "bin": {
       "shopify": "npm:shopify"
@@ -16499,7 +16499,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:pypi/snakefmt@2.1.0"
+      "id": "pkg:pypi/snakefmt@2.1.1"
     },
     "bin": {
       "snakefmt": "pypi:snakefmt"
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13757",
+      "id": "pkg:gem/sorbet@0.6.13759",
       "supported_platforms": [
         "unix"
       ]
@@ -17664,7 +17664,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/johnnymorganz/stylua@v2.6.0",
+      "id": "pkg:github/johnnymorganz/stylua@v2.7.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -17845,7 +17845,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/svelte-language-server@0.18.8",
+      "id": "pkg:npm/svelte-language-server@0.19.0",
       "extra_packages": [
         "typescript-svelte-plugin"
       ]
@@ -18915,7 +18915,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/joyme123/thrift-ls@v0.2.12",
+      "id": "pkg:github/joyme123/thrift-ls@v0.2.13",
       "asset": [
         {
           "target": "darwin_x64",
@@ -19295,7 +19295,7 @@
       "Compiler"
     ],
     "source": {
-      "id": "pkg:github/tree-sitter/tree-sitter@v0.27.2",
+      "id": "pkg:github/tree-sitter/tree-sitter@v0.27.3",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20084,7 +20084,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/daveshanley/vacuum@v0.43.0",
+      "id": "pkg:github/daveshanley/vacuum@v0.43.2",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -20576,7 +20576,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.18.1",
+      "id": "pkg:github/forcedotcom/salesforcedx-vscode@v68.20.0",
       "asset": {
         "file": "salesforcedx-vscode-visualforce-{{ version | strip_prefix \"v\" }}.vsix"
       }

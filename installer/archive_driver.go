@@ -219,7 +219,8 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	}
 	installed := archiveDesiredID(version.Pin)
 	expected := filepath.Join(d.versionDirectory(id, current.Version), "payload")
-	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 && archiveHasCommands(expected, pin) {
+	commands := archiveCommandsIn(expected, pin)
+	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 && commands == nil {
 		o.Desired = installed
 	}
 	activeIntent, err := d.readIntent(id, current.Operation)
@@ -234,15 +235,10 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	if link != "" && link != expected {
 		o.Pending = "command entrypoint changed or its publication is unfinished"
 	}
-	if changed && d.SelfUpdating[id] {
+	if changed && d.SelfUpdating[id] && commands == nil {
 		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps the update and shows the version that setup installed")
-		root, err := os.OpenRoot(expected)
-		if err == nil {
-			err = errors.Join(checkArchiveCommands(root, version.Pin), root.Close())
-		}
-		if err != nil {
-			o.Healthy, o.HealthIssue = false, "its updated copy has no usable command: "+err.Error()
-		}
+	} else if changed && d.SelfUpdating[id] {
+		o.Healthy, o.HealthIssue = false, "its updated copy has no usable command: "+commands.Error()
 	} else if changed {
 		o.Healthy = false
 		o.Adoptable = o.Pending == ""
@@ -254,12 +250,12 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	return o, nil
 }
 
-func archiveHasCommands(payload string, pin ArchivePin) bool {
+func archiveCommandsIn(payload string, pin ArchivePin) error {
 	root, err := os.OpenRoot(payload)
 	if err != nil {
-		return false
+		return err
 	}
-	return errors.Join(checkArchiveCommands(root, pin), root.Close()) == nil
+	return errors.Join(checkArchiveCommands(root, pin), root.Close())
 }
 
 func (d *ArchiveDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {

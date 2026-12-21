@@ -448,6 +448,33 @@ func TestSelfUpdatingArchiveKeepsTheVendorUpdate(t *testing.T) {
 	}
 }
 
+func TestSelfUpdatingArchiveKeepsAVendorUpdateThatHasTheReviewedCommands(t *testing.T) {
+	c, d, _ := archiveController(t)
+	pin, client, _ := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "version one", Mode: 0755}, {Name: "helper", Text: "helper one", Mode: 0755}}), "tar.gz")
+	pin.Commands = map[string]string{"tool": "tool", "helper": "helper"}
+	d.Pins["tool.shared"], d.Client = pin, client
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	payload, err := d.PayloadPath("tool.shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755), os.Remove(filepath.Join(payload, "helper"))); err != nil {
+		t.Fatal(err)
+	}
+	next, nextClient, nextRequests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "version two", Mode: 0755}}), "tar.gz")
+	next.Version = "2.0"
+	d.Pins["tool.shared"], d.Client = next, nextClient
+	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+	if err != nil || check.Status != "ready" {
+		t.Fatal("a vendor update with the reviewed commands is not healthy", check, err)
+	}
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+	if data, err := os.ReadFile(filepath.Join(payload, "tool")); err != nil || string(data) != "vendor update" || nextRequests.Load() != 0 {
+		t.Fatal("update replaced a vendor update that has the reviewed commands", string(data), err, nextRequests.Load())
+	}
+}
+
 func TestUpdateReplacesAVendorUpdateThatLacksTheCommandsOfANewLayout(t *testing.T) {
 	c, d, _ := archiveController(t)
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})

@@ -31,7 +31,7 @@ func exerciseInstalledKiroCLI(t *testing.T, d *NativeDriver, home string, witnes
 		t.Fatal("native runner has no Kiro CLI artifact")
 	}
 	commands := map[string]string{}
-	for _, name := range []string{"kiro-cli", "kiro-cli-chat"} {
+	for _, name := range []string{"kiro-cli"} {
 		command, err := d.Archives.CommandPath("tool.kiro", name)
 		if err != nil {
 			t.Fatal(err)

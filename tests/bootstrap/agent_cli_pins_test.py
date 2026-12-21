@@ -67,7 +67,7 @@ class FakeNetwork:
 
 
 class AgentCLIPinBumpTest(unittest.TestCase):
-    versions = {"tool.kiro": "2.999.0", "tool.muse": "1.999.0-R99999.1"}
+    versions = {"tool.kiro": "3.999.0", "tool.muse": "1.999.0-R99999.1"}
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -85,7 +85,8 @@ class AgentCLIPinBumpTest(unittest.TestCase):
         packages = []
         for target, name in pins_script.KIRO_FILES.items():
             pin = self.pins["tool.kiro"][target]
-            data = zipped({"kirocli/" + entry: b"kiro" for entry in layout(pin)}) if pin["format"] == "zip" else f"{name} bytes".encode()
+            files = {"kirocli/" + entry: b"kiro" for entry in layout(pin)}
+            data = zipped(files) if pin["format"] == "zip" else tgz(files)
             self.network.files[pins_script.KIRO_BASE + urllib.parse.quote(f"{version}/{name}")] = data
             packages.append({"download": f"{version}/{name}", "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)})
         self.network.texts[pins_script.KIRO_BASE + "latest/manifest.json"] = json.dumps({"version": version, "packages": packages}).encode()
@@ -124,7 +125,7 @@ class AgentCLIPinBumpTest(unittest.TestCase):
                 unchanged = {key: value for key, value in pin.items() if key not in ("version", "url", "sha256")}
                 self.assertEqual(unchanged, {key: value for key, value in before.items() if key not in ("version", "url", "sha256")})
             self.assertIn(f"`{tool}`:", summary)
-        self.assertEqual(resources["tool.kiro"]["darwin/arm64"]["url"], pins_script.KIRO_BASE + self.versions["tool.kiro"] + "/Kiro%20CLI.dmg")
+        self.assertEqual(resources["tool.kiro"]["darwin/arm64"]["url"], pins_script.KIRO_BASE + self.versions["tool.kiro"] + "/kirocli-universal-darwin.tar.gz")
 
     def test_current_versions_leave_the_pins_byte_identical(self):
         self.versions = {tool: sorted({pin["version"] for pin in self.pins[tool].values()})[0] for tool in self.versions}
@@ -155,17 +156,17 @@ class AgentCLIPinBumpTest(unittest.TestCase):
         self.assertOnlyToolFailed("tool.muse", "does not match its release manifest")
 
     def test_prereleases_are_never_pinned(self):
-        self.versions = {**self.versions, "tool.kiro": "2.1000.0-beta.1"}
+        self.versions = {**self.versions, "tool.kiro": "3.1000.0-beta.1"}
         self.publish_kiro()
         self.assertOnlyToolFailed("tool.kiro", "not a plain release version")
 
     def test_major_release_is_reported_without_changing_pins(self):
-        self.versions = {**self.versions, "tool.kiro": "3.0.0"}
+        self.versions = {**self.versions, "tool.kiro": "4.0.0"}
         self.publish_kiro()
         resources, summary, failures = self.run_bump("tool.kiro")
         self.assertEqual(resources["tool.kiro"], self.pins["tool.kiro"])
         self.assertEqual(failures, "")
-        self.assertIn("3.0.0 held", summary)
+        self.assertIn("4.0.0 held", summary)
 
 
 class GitHubPinBumpTest(unittest.TestCase):

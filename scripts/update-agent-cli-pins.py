@@ -23,7 +23,7 @@ AGENT_TOOLS = ("tool.kiro", "tool.muse")
 POLICY = ROOT / "scripts" / "archive-pin-updates.json"
 STABLE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?")
 KIRO_BASE = "https://prod.download.cli.kiro.dev/stable/"
-KIRO_FILES = {"darwin/arm64": "Kiro CLI.dmg", "linux/amd64": "kirocli-x86_64-linux.zip",
+KIRO_FILES = {"darwin/arm64": "kirocli-universal-darwin.tar.gz", "linux/amd64": "kirocli-x86_64-linux.zip",
               "linux/arm64": "kirocli-aarch64-linux.zip"}
 MUSE_CHANNEL = "https://api.meta.ai/muse-code/channels/muse-stable"
 MUSE_BASE = "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version={version}&file={file}"
@@ -248,8 +248,7 @@ def kiro(network, pins: dict, work: pathlib.Path):
             raise BumpError(f"Kiro CLI {name} does not match its release manifest")
         pin = pins["tool.kiro"][target]
         updates[target] = {"version": version, "url": url, "sha256": result["sha256"]}
-        if pin["format"] == "zip":
-            require_layout("Kiro CLI", target, pin, archive_names(file, "zip", pin.get("strip_components", 0)))
+        require_layout("Kiro CLI", target, pin, archive_names(file, pin["format"], pin.get("strip_components", 0)))
     return version, updates
 
 

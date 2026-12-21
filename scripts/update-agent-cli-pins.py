@@ -242,7 +242,7 @@ def kiro(network, pins: dict, work: pathlib.Path):
         if not package or not re.fullmatch(r"[0-9a-f]{64}", package.get("sha256", "")):
             raise BumpError(f"Kiro CLI {name} is missing from the {version} manifest")
         url = KIRO_BASE + urllib.parse.quote(f"{version}/{name}")
-        file = work / name.replace(" ", "-")
+        file = work / name
         result = network.download(url, file)
         if result["sha256"] != package["sha256"] or result["size"] != package.get("size"):
             raise BumpError(f"Kiro CLI {name} does not match its release manifest")

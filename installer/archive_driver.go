@@ -218,7 +218,8 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 		return o, err
 	}
 	installed := archiveDesiredID(version.Pin)
-	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 {
+	expected := filepath.Join(d.versionDirectory(id, current.Version), "payload")
+	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 && archiveHasCommands(expected, pin) {
 		o.Desired = installed
 	}
 	activeIntent, err := d.readIntent(id, current.Operation)
@@ -229,7 +230,6 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	if err != nil {
 		return o, err
 	}
-	expected := filepath.Join(d.versionDirectory(id, current.Version), "payload")
 	o.Healthy = installed == o.Desired && link == expected
 	if link != "" && link != expected {
 		o.Pending = "command entrypoint changed or its publication is unfinished"
@@ -252,6 +252,14 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 		o.CompletedOperation = current.Operation
 	}
 	return o, nil
+}
+
+func archiveHasCommands(payload string, pin ArchivePin) bool {
+	root, err := os.OpenRoot(payload)
+	if err != nil {
+		return false
+	}
+	return errors.Join(checkArchiveCommands(root, pin), root.Close()) == nil
 }
 
 func (d *ArchiveDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {

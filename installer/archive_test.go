@@ -448,6 +448,34 @@ func TestSelfUpdatingArchiveKeepsTheVendorUpdate(t *testing.T) {
 	}
 }
 
+func TestUpdateReplacesAVendorUpdateThatLacksTheCommandsOfANewLayout(t *testing.T) {
+	c, d, _ := archiveController(t)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	payload, err := d.PayloadPath("tool.shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	pin, client, pinRequests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "pkg/bin/tool", Text: "version two", Mode: 0755}}), "tar.gz")
+	pin.Version, pin.StripComponents, pin.Commands, pin.BinDirs = "2.0", 1, map[string]string{"tool": "bin/tool"}, []string{"bin"}
+	d.Pins["tool.shared"], d.Client = pin, client
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+	entrypoint, err := d.CommandPath("tool.shared", "tool")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(entrypoint); err != nil || string(data) != "version two" || pinRequests.Load() != 1 {
+		t.Fatal("update kept a vendor update that lacks the command of the new layout", string(data), err, pinRequests.Load())
+	}
+	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+	if err != nil || check.Status != "ready" {
+		t.Fatal("the new layout is not healthy after the update", check, err)
+	}
+}
+
 func TestRepairRestoresAVendorUpdateThatLostItsCommand(t *testing.T) {
 	for name, damage := range map[string]func(string) error{
 		"removed": os.Remove,

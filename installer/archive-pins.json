@@ -633,9 +633,9 @@
     },
     "tool.glab": {
       "darwin/arm64": {
-        "version": "1.139.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_darwin_arm64.tar.gz",
-        "sha256": "29d99245accde3b4d20db2ca4cff3f5cb52fa53dde7622ea1582475fc6efee84",
+        "version": "1.140.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_darwin_arm64.tar.gz",
+        "sha256": "e463d3e3323ad8c6e47f9e912ed6d540dd1b847de68db8735511ab4105ab11da",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -645,9 +645,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.139.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_linux_amd64.tar.gz",
-        "sha256": "29450bcad663009f2d8ba8cd22ecf0898ab57b78e73ec4761bdf3d957665c0ba",
+        "version": "1.140.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_linux_amd64.tar.gz",
+        "sha256": "122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -657,9 +657,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "1.139.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_linux_arm64.tar.gz",
-        "sha256": "6c280a43a65e65ea7fa61a3007dcf80a62815f9dc14b55f03991a33f70324c6e",
+        "version": "1.140.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_linux_arm64.tar.gz",
+        "sha256": "1ba946e3599f9a32ffde4726c11aa9a24e7640ae80c6933a03e754e5600767b5",
         "format": "tar.gz",
         "commands": {
           "glab": "bin/glab"
@@ -669,9 +669,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.139.0",
-        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.139.0/downloads/glab_1.139.0_windows_amd64.zip",
-        "sha256": "6668911d0648885488a1d3dbd3a5324e8ac55a993c55013bb498b6feb9e3d4a8",
+        "version": "1.140.0",
+        "url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_windows_amd64.zip",
+        "sha256": "fbe54cfde07d8552f02b424412b91325442a3d95faa719227cd7012b626d8bf1",
         "format": "zip",
         "commands": {
           "glab": "bin/glab.exe"
@@ -2784,9 +2784,9 @@
     },
     "tool.aerospace": {
       "darwin/arm64": {
-        "version": "0.22.1-Beta",
-        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.22.1-Beta/AeroSpace-v0.22.1-Beta.zip",
-        "sha256": "2427e27240d324ad9ff55b90dc65ed4e4cac8e85da19ed5bfeb2e8968ad66e51",
+        "version": "0.22.2-Beta",
+        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.22.2-Beta/AeroSpace-v0.22.2-Beta.zip",
+        "sha256": "1fa3e3e2ba4c83d583eb82eeeb885d5d3ff2c44301b287df124e6abd928b35e4",
         "format": "zip",
         "commands": {
           "aerospace": "bin/aerospace"
@@ -2803,9 +2803,9 @@
     },
     "tool.vscode": {
       "darwin/arm64": {
-        "version": "1.150.0",
-        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/c1c08d4bc39acf595a956a93846b9cd257d466af/VSCode-darwin-arm64.zip",
-        "sha256": "31a90ddefe68a95eb6164aa6e34e9fcbf565ca0fd500f9135fc85629ff1a8a33",
+        "version": "1.151.0",
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCode-darwin-arm64.zip",
+        "sha256": "8c989517a3b48e8e76e27265c82bfe37b4817919aa67d6303aa5a0e7531a6624",
         "format": "zip",
         "commands": {
           "code": "Visual Studio Code.app/Contents/Resources/app/bin/code"
@@ -2820,9 +2820,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.150.0",
-        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/c1c08d4bc39acf595a956a93846b9cd257d466af/VSCode-win32-x64-1.150.0.zip",
-        "sha256": "8c9d11299e55e46248c344542a9aa0b4943297ff06665fed4c3033b1c6e30f01",
+        "version": "1.151.0",
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCode-win32-x64-1.151.0.zip",
+        "sha256": "ecb55cc9a429bb3330731731471398aca60a108f6d60384513ba88f50b3b062e",
         "format": "zip",
         "commands": {
           "code": "bin/code.cmd"
@@ -2832,11 +2832,11 @@
         ],
         "required_files": [
           "Code.exe",
-          "c1c08d4bc3/resources/app/product.json",
-          "c1c08d4bc3/resources/app/out/cli.js",
-          "c1c08d4bc3/ffmpeg.dll",
-          "c1c08d4bc3/libEGL.dll",
-          "c1c08d4bc3/icudtl.dat"
+          "b0a88f1ae0/resources/app/product.json",
+          "b0a88f1ae0/resources/app/out/cli.js",
+          "b0a88f1ae0/ffmpeg.dll",
+          "b0a88f1ae0/libEGL.dll",
+          "b0a88f1ae0/icudtl.dat"
         ]
       }
     },
@@ -3620,9 +3620,9 @@
     },
     "tool.gersemi": {
       "windows/amd64": {
-        "version": "0.29.2",
-        "url": "https://github.com/BlankSpruce/gersemi/releases/download/0.29.2/gersemi-windows.exe",
-        "sha256": "ff2e6d6335110c71e4a16d4138c5bafdbf22cc3af7f4b2ece4c5d03f66ad021a",
+        "version": "0.30.0",
+        "url": "https://github.com/BlankSpruce/gersemi/releases/download/0.30.0/gersemi-windows.exe",
+        "sha256": "1becf7c67dcf94a5879461f12c770e8d4f934e0584abedeeed5fe8aed095d7d6",
         "format": "file",
         "file": "gersemi.exe",
         "commands": {

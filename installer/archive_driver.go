@@ -219,7 +219,10 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	}
 	installed := archiveDesiredID(version.Pin)
 	expected := filepath.Join(d.versionDirectory(id, current.Version), "payload")
-	commands := archiveCommandsIn(expected, pin)
+	var commands error
+	if d.SelfUpdating[id] {
+		commands = archiveCommandsIn(expected, pin)
+	}
 	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 && commands == nil {
 		o.Desired = installed
 	}
@@ -235,10 +238,10 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	if link != "" && link != expected {
 		o.Pending = "command entrypoint changed or its publication is unfinished"
 	}
-	if changed && d.SelfUpdating[id] && commands == nil {
-		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps the update and shows the version that setup installed")
+	if d.SelfUpdating[id] && commands != nil {
+		o.Healthy, o.HealthIssue = false, "this copy lacks a command of the reviewed pin: "+commands.Error()
 	} else if changed && d.SelfUpdating[id] {
-		o.Healthy, o.HealthIssue = false, "its updated copy has no usable command: "+commands.Error()
+		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps the update and shows the version that setup installed")
 	} else if changed {
 		o.Healthy = false
 		o.Adoptable = o.Pending == ""

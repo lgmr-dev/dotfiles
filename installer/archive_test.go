@@ -475,7 +475,13 @@ func TestSelfUpdatingArchiveKeepsAVendorUpdateThatHasTheReviewedCommands(t *test
 	}
 }
 
-func TestUpdateReplacesAVendorUpdateThatLacksTheCommandsOfANewLayout(t *testing.T) {
+func TestUpdateReplacesACopyThatLacksTheCommandsOfANewLayout(t *testing.T) {
+	for name, vendorUpdate := range map[string]bool{"vendor update": true, "unchanged": false} {
+		t.Run(name, func(t *testing.T) { exerciseLayoutReplacement(t, vendorUpdate) })
+	}
+}
+
+func exerciseLayoutReplacement(t *testing.T, vendorUpdate bool) {
 	c, d, _ := archiveController(t)
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
 	d.SelfUpdating = map[string]bool{"tool.shared": true}
@@ -483,19 +489,24 @@ func TestUpdateReplacesAVendorUpdateThatLacksTheCommandsOfANewLayout(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755); err != nil {
-		t.Fatal(err)
+	if vendorUpdate {
+		if err := os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755); err != nil {
+			t.Fatal(err)
+		}
 	}
 	pin, client, pinRequests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "pkg/bin/tool", Text: "version two", Mode: 0755}}), "tar.gz")
 	pin.Version, pin.StripComponents, pin.Commands, pin.BinDirs = "2.0", 1, map[string]string{"tool": "bin/tool"}, []string{"bin"}
 	d.Pins["tool.shared"], d.Client = pin, client
+	if o, err := d.observe("tool.shared"); err != nil || o.Healthy || !strings.Contains(o.HealthIssue, "bin/tool") {
+		t.Fatal("check gives no cause for the replacement", o, err)
+	}
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
 	entrypoint, err := d.CommandPath("tool.shared", "tool")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if data, err := os.ReadFile(entrypoint); err != nil || string(data) != "version two" || pinRequests.Load() != 1 {
-		t.Fatal("update kept a vendor update that lacks the command of the new layout", string(data), err, pinRequests.Load())
+		t.Fatal("update kept a copy that lacks the command of the new layout", string(data), err, pinRequests.Load())
 	}
 	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
 	if err != nil || check.Status != "ready" {

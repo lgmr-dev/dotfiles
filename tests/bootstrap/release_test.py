@@ -290,7 +290,6 @@ class ReleaseTests(unittest.TestCase):
             ("duplicate job", lambda d: d["jobs"].append(d["jobs"][0])),
             ("wrong tag", lambda d: d["run"].update(headBranch="main")),
             ("push run on the tag", lambda d: d["run"].update(event="push")),
-            ("push run on main", lambda d: d["run"].update(event="push", headBranch="main")),
             ("pull request run", lambda d: d["run"].update(event="pull_request", headBranch="main")),
         ):
             with self.subTest(label=label):

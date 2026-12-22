@@ -44,8 +44,8 @@ false live value as drift.
 
 [`.github/check-identities.json`](../../.github/check-identities.json) lists the
 names of the required checks. Each one is the gate of a workflow. It passes only
-when the plan and each selected job pass. The `stage` value names the format that the
-helper scripts read. It does not tell you the live state.
+when the plan and each selected job pass. The `stage` value names the format
+that the helper scripts read. It does not tell you the live state.
 
 To change the required checks:
 
@@ -71,8 +71,9 @@ To change the required checks:
 
 5. After the merge, start `test.yml` and `installer-engine.yml` on `main` with
    `gh workflow run`. When both runs pass, run
-   `scripts/apply-repo-safeguards.sh` on `main`. The script stops unless all three `main` rulesets are active and classic branch
-   protection is set. Skip this step while that is not true.
+   `scripts/apply-repo-safeguards.sh` on `main`. The script stops unless all
+   three `main` rulesets are active and classic branch protection is set. Skip
+   this step while that is not true.
 
 Do not add no-op jobs and do not disable checks to get past this.
 

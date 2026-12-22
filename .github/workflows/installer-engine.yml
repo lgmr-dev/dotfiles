@@ -126,7 +126,7 @@ jobs:
         if: runner.os == 'Linux'
         run: bash ../scripts/prepare-disposable-linux-host.sh shell
       - name: Install tmux integration test prerequisite
-        if: runner.os == 'macOS'
+        if: ${{ runner.os == 'macOS' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'archives') }}
         run: |
           if ! command -v tmux >/dev/null; then
             HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install tmux
@@ -562,7 +562,8 @@ jobs:
             esac
           done <<< "$receipts"
           DOTFILES_TEST_NATIVE_PACKAGES=1 DOTFILES_TEST_APPLE_CLT=1 "$RUNNER_TEMP/installer.test" -test.v -test.timeout=5m -test.run='^TestNativeAppleCLTRecordOutsideReceiptPreservation$'
-          payloads="$(sudo mktemp -d /private/var/tmp/preinstalled-apple-tools.XXXXXX)"
+          payloads=/private/var/tmp/preinstalled-apple-tools
+          mkdir -m 700 "$payloads"
           shopt -s nullglob
           for application in /Applications/Xcode*.app; do
             sudo mv "$application" "$payloads/"

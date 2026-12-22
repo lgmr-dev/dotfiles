@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -19,6 +20,8 @@ class CIPlanTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+        self.environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        self.environment["HOME"] = str(self.root)
         self.git("init", "-q")
         self.write(ci_plan.CATALOG, (ROOT / ci_plan.CATALOG).read_text(encoding="utf-8"))
         self.write(ci_plan.ARCHIVE_PINS, json.dumps(PINS))
@@ -28,8 +31,8 @@ class CIPlanTest(unittest.TestCase):
     def git(self, *arguments):
         identity = ("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
                     "-c", "core.hooksPath=/dev/null")
-        environment = {"PATH": os.environ["PATH"], "HOME": str(self.root)}
-        subprocess.run(["git", "-C", str(self.root), *identity, *arguments], check=True, capture_output=True, env=environment)
+        subprocess.run(["git", "-C", str(self.root), *identity, *arguments], check=True, capture_output=True,
+                       env=self.environment)
 
     def write(self, path, text):
         target = self.root / path
@@ -42,8 +45,8 @@ class CIPlanTest(unittest.TestCase):
 
     def plan(self):
         self.commit()
-        result = subprocess.run(["python3", str(ROOT / "scripts/ci-plan.py"), "HEAD^1", "HEAD"], cwd=self.root,
-                                check=True, capture_output=True, text=True)
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/ci-plan.py"), "HEAD^1", "HEAD"], cwd=self.root,
+                                check=True, capture_output=True, text=True, env=self.environment)
         return set(json.loads(result.stdout))
 
     def bump(self, *resources):
@@ -69,12 +72,23 @@ class CIPlanTest(unittest.TestCase):
 
     def test_a_pin_selects_the_suites_that_install_it(self):
         for resource, areas in (("tool.jq", {"archives", "engine"}), ("tool.zen", {"archives", "desktop", "engine"}),
-                                ("tool.cmake", {"archives", "engine", "journey", "neovim"})):
+                                ("tool.cmake", {"archives", "engine", "neovim"}),
+                                ("tool.gersemi", {"archives", "engine", "neovim", "windows-vendor"})):
             with self.subTest(resource=resource):
                 self.bump(resource)
                 self.assertEqual(self.plan(), areas)
                 self.bump()
                 self.commit()
+
+    def test_only_a_pin_bump_of_the_homebrew_installer_skips_other_suites(self):
+        path = "installer/homebrew_bootstrap.go"
+        source = 'package installer\n\nconst homebrewBootstrapCommit = "' + "a" * 40 + '"\n'
+        self.write(path, source)
+        self.assertEqual(self.plan(), ci_plan.AREAS)
+        self.write(path, source.replace("a" * 40, "b" * 40))
+        self.assertEqual(self.plan(), {"brew", "engine", "fresh-homebrew", "missing-clt", "race"})
+        self.write(path, source.replace("Commit", "Revision"))
+        self.assertEqual(self.plan(), ci_plan.AREAS)
 
     def test_a_format_change_of_the_pins_selects_every_area(self):
         self.write(ci_plan.ARCHIVE_PINS, json.dumps({**PINS, "schema": 2}))

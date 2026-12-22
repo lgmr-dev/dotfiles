@@ -14,6 +14,7 @@ from typing import Any
 
 CATALOG = "installer/resources.json"
 ARCHIVE_PINS = "installer/archive-pins.json"
+HOMEBREW_PINS = ("installer/homebrew_bootstrap.go", "installer/homebrew_bootstrap_test.go")
 
 AREAS = frozenset({
     "agents", "apt", "archives", "bootstrap", "brew", "desktop", "engine", "fresh-homebrew", "journey", "languages",
@@ -24,18 +25,16 @@ RULES: tuple[tuple[str, frozenset[str]], ...] = tuple((pattern, frozenset(areas)
     (r"docs/.+|[^/]+\.md|installer/README\.md|LICENSE|LICENSES/.+", ()),
     (r"\.github/(rulesets/.+|check-identities\.json|settings\.yml|CODEOWNERS|pull_request_template\.md)", ()),
     (r"\.github/workflows/(agent-cli-pins|release)\.yml", ()),
-    (r"renovate\.json|release/.+|scripts/validate-renovate(\.sh|-inventory\.py)", ()),
-    (r"\.github/workflows/test\.yml", ("quality",)),
+    (r"renovate\.json|scripts/validate-renovate(\.sh|-inventory\.py)", ()),
+    (r"\.github/workflows/test\.yml|release/.+", ("quality",)),
     (r"\.github/workflows/installer-engine\.yml", AREAS - {"quality"}),
     (r"tests/nvim/.+", ("neovim", "quality")),
-    (r"tests/(aerospace|bootstrap|ghostty|shell|starship|static|tmux|xcompose)/.+", ("quality",)),
-    (r"nvim/.+", ("engine", "journey", "neovim", "quality")),
+    (r"tests/(aerospace|bootstrap|ghostty|powershell|shell|starship|static|tmux|xcompose)/.+", ("quality",)),
+    (r"nvim/.+", ("engine", "neovim", "quality")),
     (r"installer/linux-code-pins\.json", ("desktop", "engine")),
     (r"installer/linux-package-pins\.json", ("apt", "engine")),
     (r"installer/windows-app-pins\.json", ("engine", "windows")),
-    (r"installer/(buildtools|vcredist)-pin\.json", ("engine", "windows", "windows-vendor")),
-    (r"installer/bootstrap-toolchain\.tsv", ("bootstrap", "engine", "quality")),
-    (r"installer/homebrew_bootstrap(_test)?\.go", ("brew", "engine", "fresh-homebrew", "missing-clt", "race")),
+    (r"installer/bootstrap-toolchain\.tsv", ("bootstrap", "engine", "journey", "quality")),
 ))
 
 ARCHIVE_ROOTS = {
@@ -45,13 +44,13 @@ ARCHIVE_ROOTS = {
     "brew": ("gh-dash", "tmux"),
     "desktop": ("aerospace", "font.hack", "ghostty", "mac-keyboard", "obsidian", "openwhispr", "t3-code-app", "vscode",
                 "windows-terminal", "zen"),
-    "journey": ("claude-code", "neovim", "ripgrep"),
+    "journey": ("claude-code", "ripgrep"),
     "languages": ("tool.latex2text", "tool.node", "tool.python", "tool.rust", "tool.yamllint"),
     "neovim": ("codex", "neovim"),
     "quality": ("tool.nvim", "tool.starship", "tool.tree-sitter"),
     "sentinel": ("sentinel",),
-    "windows": ("t3-code-app", "tool.git", "tool.make"),
-    "windows-vendor": ("tool.latex2text", "tool.python", "tool.yamllint"),
+    "windows": ("tool.git", "tool.make"),
+    "windows-vendor": ("tool.clang-format", "tool.gersemi", "tool.latex2text", "tool.python", "tool.yamllint"),
 }
 
 
@@ -81,6 +80,14 @@ def archive_areas(before: dict[str, Any], after: dict[str, Any], resources: list
         area for area, roots in ARCHIVE_ROOTS.items() if changed & closure(resources, roots)})
 
 
+def homebrew_areas(diff: str) -> frozenset[str]:
+    without_pins = re.sub(r'"[0-9a-f]{40}(?:[0-9a-f]{24})?"', '""', diff)
+    removed, added = (re.findall(rf"^\{sign}(?!\{sign}\{sign} )(.*)$", without_pins, re.MULTILINE) for sign in "-+")
+    if removed != added:
+        return AREAS
+    return frozenset({"brew", "engine", "fresh-homebrew", "missing-clt", "race"})
+
+
 def path_areas(path: str) -> frozenset[str]:
     return next((areas for pattern, areas in RULES if re.fullmatch(pattern, path)), AREAS)
 
@@ -96,6 +103,8 @@ def changed_areas(base: str, head: str) -> frozenset[str]:
             before, after, catalog = (json.loads(git("show", f"{commit}:{name}")) for commit, name in (
                 (base, ARCHIVE_PINS), (head, ARCHIVE_PINS), (head, CATALOG)))
             selected |= archive_areas(before, after, catalog["resources"])
+        elif path in HOMEBREW_PINS:
+            selected |= homebrew_areas(git("diff", "--unified=0", base, head, "--", path))
         else:
             selected |= path_areas(path)
     return selected

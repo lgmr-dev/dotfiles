@@ -44,7 +44,7 @@ ARCHIVE_ROOTS = {
     "brew": ("gh-dash", "tmux"),
     "desktop": ("aerospace", "font.hack", "ghostty", "mac-keyboard", "obsidian", "openwhispr", "t3-code-app", "vscode",
                 "windows-terminal", "zen"),
-    "journey": ("claude-code", "ripgrep"),
+    "journey": ("claude-code", "ripgrep", "tool.claude"),
     "languages": ("tool.latex2text", "tool.node", "tool.python", "tool.rust", "tool.yamllint"),
     "neovim": ("codex", "neovim"),
     "quality": ("tool.nvim", "tool.starship", "tool.tree-sitter"),

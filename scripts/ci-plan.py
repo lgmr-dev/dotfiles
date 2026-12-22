@@ -82,8 +82,9 @@ def archive_areas(before: dict[str, Any], after: dict[str, Any], resources: list
 
 def homebrew_areas(diff: str) -> frozenset[str]:
     without_pins = re.sub(r'"[0-9a-f]{40}(?:[0-9a-f]{24})?"', '""', diff)
-    removed, added = (re.findall(rf"^\{sign}(?!\{sign}\{sign} )(.*)$", without_pins, re.MULTILINE) for sign in "-+")
-    if removed != added:
+    hunks = re.split(r"^@@ .*$", without_pins, flags=re.MULTILINE)[1:]
+    if not hunks or any(re.findall("^-(.*)$", hunk, re.MULTILINE) != re.findall(r"^\+(.*)$", hunk, re.MULTILINE)
+                        for hunk in hunks):
         return AREAS
     return frozenset({"brew", "engine", "fresh-homebrew", "missing-clt"})
 

@@ -90,6 +90,15 @@ class CIPlanTest(unittest.TestCase):
         self.write(path, source.replace("Commit", "Revision"))
         self.assertEqual(self.plan(), ci_plan.AREAS)
 
+    def test_a_moved_statement_in_the_homebrew_installer_selects_every_area(self):
+        path = "installer/homebrew_bootstrap.go"
+        lines = ["package installer", "func observe() {", "present = true", "check()", "report()", "}"]
+        self.write(path, "\n".join(lines) + "\n")
+        self.commit()
+        lines.insert(4, lines.pop(2))
+        self.write(path, "\n".join(lines) + "\n")
+        self.assertEqual(self.plan(), ci_plan.AREAS)
+
     def test_a_format_change_of_the_pins_selects_every_area(self):
         self.write(ci_plan.ARCHIVE_PINS, json.dumps({**PINS, "schema": 2}))
         self.assertEqual(self.plan(), ci_plan.AREAS)

@@ -161,31 +161,8 @@ require_json_equal() {
 
 required_check_contexts() {
     cat <<'EOF'
-ubuntu
-macos
-windows
-core (ubuntu-26.04)
-core (ubuntu-26.04-arm)
-core (macos-26)
-core (windows-2025)
-core packages (macos-26)
-core packages (windows-2025)
-Fresh Homebrew (macOS arm64)
-Fresh Debian APT (amd64)
-Fresh Debian APT (arm64)
-Fresh Ubuntu APT (amd64)
-Fresh Ubuntu APT (arm64)
-Missing Apple developer tools (macOS arm64)
-Fresh Windows vendor (VC-runtime)
-Fresh Windows vendor (Build-Tools)
-Neovim lifecycle (ubuntu-26.04)
-Neovim lifecycle (ubuntu-26.04-arm)
-Neovim lifecycle (macos-26)
-Neovim lifecycle (windows-2025)
-Desktop lifecycle (ubuntu-26.04)
-Desktop lifecycle (ubuntu-26.04-arm)
-Desktop lifecycle (macos-26)
-Desktop lifecycle (windows-2025)
+quality gate
+installer gate
 EOF
 }
 
@@ -194,11 +171,12 @@ legacy_check_contexts() {
 }
 
 test_workflow_contexts() {
-    printf '%s\n' ubuntu macos windows
+    printf '%s\n' 'quality plan' ubuntu macos windows 'quality gate'
 }
 
 engine_workflow_contexts() {
     cat <<'EOF'
+installer plan
 core (ubuntu-26.04)
 core (ubuntu-26.04-arm)
 core (macos-26)
@@ -221,6 +199,7 @@ Desktop lifecycle (ubuntu-26.04)
 Desktop lifecycle (ubuntu-26.04-arm)
 Desktop lifecycle (macos-26)
 Desktop lifecycle (windows-2025)
+installer gate
 EOF
 }
 
@@ -662,8 +641,8 @@ capture_and_validate_live_state() {
     }
 
     gh api "repos/$repo/commits/$(jq -r .sha "$capture_dir/live-main.json")/check-runs?per_page=100" > "$capture_dir/check-runs.json"
-    select_workflow_run "$capture_dir" test.yml .github/workflows/test.yml '["push", "workflow_dispatch"]' "$capture_dir/test-run.json"
-    select_workflow_run "$capture_dir" installer-engine.yml .github/workflows/installer-engine.yml '["push", "workflow_dispatch"]' "$capture_dir/engine-run.json"
+    select_workflow_run "$capture_dir" test.yml .github/workflows/test.yml '["schedule", "workflow_dispatch"]' "$capture_dir/test-run.json"
+    select_workflow_run "$capture_dir" installer-engine.yml .github/workflows/installer-engine.yml '["schedule", "workflow_dispatch"]' "$capture_dir/engine-run.json"
     verify_workflow_jobs "$capture_dir" test "$capture_dir/test-run.json" test_workflow_contexts 0
     verify_workflow_jobs "$capture_dir" engine "$capture_dir/engine-run.json" engine_workflow_contexts 0
 

@@ -1,9 +1,9 @@
 name: installer engine
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    name: installer plan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      areas: ${{ steps.select.outputs.areas }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select the areas that the pull request can affect
+        id: select
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            areas="$(python3 scripts/ci-plan.py HEAD^1 HEAD)"
+          else
+            areas="$(python3 scripts/ci-plan.py --all)"
+          fi
+          printf 'areas=%s\n' "$areas" | tee -a "$GITHUB_OUTPUT"
+
   core:
+    needs: plan
+    if: >-
+      contains(fromJSON(needs.plan.outputs.areas), 'agents') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'apt') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'archives') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'bootstrap') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'brew') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'engine') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'journey') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'languages') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'sentinel') ||
+      contains(fromJSON(needs.plan.outputs.areas), 'windows')
     name: ${{ matrix.check }} (${{ matrix.runner }})
     strategy:
       fail-fast: false
@@ -65,7 +100,7 @@ jobs:
       - name: Verify actual native runner target
         run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = '${{ matrix.target }}'
       - name: Exercise the public keyboard installation and personal-data journey
-        if: matrix.part != 'packages'
+        if: ${{ matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
           DOTFILES_TEST_PUBLIC_UI: '1'
           DOTFILES_TEST_UI_EVIDENCE: ${{ runner.temp }}/dotfiles-public-ui-evidence
@@ -73,7 +108,7 @@ jobs:
           set -euo pipefail
           go test -v -count=1 -timeout 25m -run '^TestNativePublicInteractiveLifecycle$' ./terminal
       - name: Preserve public keyboard acceptance evidence
-        if: ${{ always() && matrix.part != 'packages' }}
+        if: ${{ always() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-ui-${{ matrix.runner }}
@@ -97,12 +132,12 @@ jobs:
             HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install tmux
           fi
       - name: Move Claude Code from the archive of release v2.3.0 to its channel
-        if: ${{ !cancelled() && matrix.part != 'packages' }}
+        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
           DOTFILES_TEST_AGENT_CLIS: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIMovesFromTheArchiveOfAnEarlierRelease$' .
       - name: Check formatting and dependencies
-        if: ${{ !cancelled() && matrix.part != 'packages' }}
+        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
         run: |
           set -euo pipefail
           formatting=$(gofmt -l .)
@@ -113,81 +148,85 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
       - name: Vet and exercise the engine against the native filesystem
-        if: ${{ !cancelled() && matrix.part != 'packages' }}
+        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
+        env:
+          RACE: ${{ contains(fromJSON(needs.plan.outputs.areas), 'race') && (runner.os == 'Linux' || github.event_name != 'pull_request') && '-race' || '' }}
         run: |
           set -euo pipefail
           go vet ./...
-          go test -race -count=1 -timeout 30m -v ./...
+          go test $RACE -count=1 -timeout 30m -v ./...
       - name: Edit a root-owned file through sudoedit and the generated editor
-        if: runner.os != 'Windows' && matrix.part != 'packages'
+        if: ${{ runner.os != 'Windows' && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
           DOTFILES_TEST_SUDO_EDITOR: '1'
         run: go test -v -count=1 -timeout 2m -run '^TestNativeSudoEditorUsesGeneratedNeovim$' .
       - name: Install, execute, check and remove the real pinned archive
-        if: matrix.part != 'engine'
+        if: ${{ matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'archives') }}
         env:
           DOTFILES_TEST_ARCHIVES: '1'
           DOTFILES_TEST_PUBLIC_WINDOWS: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeArchive' ./...
       - name: Install, check and remove the pinned Sentinel commit
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        if: ${{ !cancelled() && runner.os == 'Linux' && contains(fromJSON(needs.plan.outputs.areas), 'sentinel') }}
         env:
           DOTFILES_TEST_SENTINEL: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeSentinel' .
       - name: Install, consume, check, update and remove T3 Code and the Claude Code, Codex, Copilot, Kiro, Muse Code, OpenCode and Pi CLIs
-        if: ${{ !cancelled() && matrix.part != 'packages' }}
+        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'agents') }}
         env:
           DOTFILES_TEST_AGENT_CLIS: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIInstalledApplicationLifecycle$' .
       - name: Verify native APT transaction and removal contracts
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        if: ${{ !cancelled() && runner.os == 'Linux' && contains(fromJSON(needs.plan.outputs.areas), 'apt') }}
         env:
           DOTFILES_TEST_NATIVE_PACKAGES: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNative(APT|LinuxAPT)' .
       - name: Verify native Homebrew transaction and removal contracts
-        if: ${{ !cancelled() && runner.os == 'macOS' && matrix.part != 'packages' }}
+        if: ${{ !cancelled() && runner.os == 'macOS' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'brew') }}
         env:
           DOTFILES_TEST_NATIVE_PACKAGES: '1'
         run: go test -v -count=1 -timeout 30m -run '^TestNative(Brew|HomebrewIdentitySurvivesVolumeRemount)' .
       - name: Install, contact, update and remove the real Tailscale daemon
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        if: ${{ !cancelled() && runner.os == 'Linux' && contains(fromJSON(needs.plan.outputs.areas), 'apt') }}
         env:
           DOTFILES_TEST_NATIVE_PACKAGES: '1'
           DOTFILES_TEST_TAILSCALE: '1'
         run: go test -v -count=1 -timeout 15m -run '^TestNativeTailscalePackageLifecycle$' .
       - name: Verify Windows runtime registration and Microsoft signature
-        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' }}
+        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
         env:
           DOTFILES_NATIVE_WINDOWS_VENDOR: '1'
         run: go test -v -count=1 -timeout 8m -run '^TestWindows(VendorNativeRegistrationAndSignature|BuildToolsNativeReuseAndEnvironment)$' .
       - name: Install, launch, repair and remove the signed per-user T3 Code app
-        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' }}
+        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
         env:
           DOTFILES_NATIVE_WINDOWS_APP: '1'
         run: go test -v -count=1 -timeout 35m -run '^TestNativeWindowsT3CodeAppLifecycle$' .
       - name: Install, use and remove the private language prerequisites
-        if: ${{ !cancelled() && matrix.part != 'engine' }}
+        if: ${{ !cancelled() && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'languages') }}
         env:
           DOTFILES_TEST_LANGUAGE_PREPARATION: '1'
         run: go test -v -count=1 -timeout 15m -run '^TestNative((Latex|Rust|Yamllint)Preparation|WindowsPipConfigurationIsolation$|NodeConsumerPreservesPayloadAndRemoval$)' .
       - name: Install, upgrade, use and remove full Windows Git and GNU Make
-        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' }}
+        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
         env:
           DOTFILES_NATIVE_WINDOWS_GIT_MAKE: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNativeWindowsGitAndMakeLifecycle$' .
       - name: Install and remove the locked Neovim runtime
-        if: ${{ !cancelled() && runner.os == 'macOS' && matrix.part != 'packages' }}
+        if: ${{ !cancelled() && runner.os == 'macOS' && matrix.part != 'packages' && github.event_name != 'pull_request' }}
         env:
           DOTFILES_TEST_NVIM_SYNC_BOOTSTRAP: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNativeNvimSyncCompleteBootstrap$' .
 
       - name: Verify the public POSIX bootstrap and setup lifecycle
-        if: ${{ !cancelled() && runner.os != 'Windows' && matrix.part != 'engine' }}
+        if: ${{ !cancelled() && runner.os != 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'bootstrap') }}
         env:
           DOTFILES_TEST_PUBLIC_POSIX_BOOTSTRAP: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNativePOSIXPublicBootstrapSetupLifecycle$' .
 
   neovim-lifecycle:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'neovim')
     name: Neovim lifecycle (${{ matrix.runner }})
     strategy:
       fail-fast: false
@@ -225,6 +264,8 @@ jobs:
         run: go test -v -count=1 -timeout 80m -run '^TestNativeNeovimInstalledApplicationLifecycle$' .
 
   desktop-lifecycle:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'desktop')
     name: Desktop lifecycle (${{ matrix.runner }})
     strategy:
       fail-fast: false
@@ -317,6 +358,8 @@ jobs:
         run: go test -v -count=1 -timeout 20m -run '^Test(NativeDMGPreservesBundleFilesWithoutSyntheticAppleDouble|NativeDesktopArchiveLifecycles)$' .
 
   fresh-homebrew:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'fresh-homebrew')
     name: Fresh Homebrew (macOS arm64)
     runs-on: macos-26
     timeout-minutes: 35
@@ -353,6 +396,8 @@ jobs:
         run: '"$RUNNER_TEMP/installer.test" -test.v -test.timeout=30m -test.run="^TestNativeHomebrewBootstrapFreshLifecycle$"'
 
   fresh-debian-apt:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'apt')
     name: Fresh Debian APT (${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -396,6 +441,7 @@ jobs:
           if command -v sudo >/dev/null; then exit 1; fi
           go test -race -v -count=1 -timeout 20m -run '^TestNativeLinuxAPT' .
       - name: Install, consume, update and remove Neovim from absent Mason prerequisites
+        if: github.event_name != 'pull_request'
         working-directory: installer
         shell: bash
         env:
@@ -403,6 +449,8 @@ jobs:
         run: go test -v -count=1 -timeout 80m -run '^TestNativeNeovimInstalledApplicationLifecycle$' .
 
   fresh-ubuntu-apt:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'apt')
     name: Fresh Ubuntu APT (${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -444,6 +492,7 @@ jobs:
           if command -v sudo >/dev/null; then exit 1; fi
           go test -race -v -count=1 -timeout 20m -run '^TestNativeLinuxAPT' .
       - name: Install, consume, update and remove Neovim from absent Mason prerequisites
+        if: github.event_name != 'pull_request'
         working-directory: installer
         shell: bash
         env:
@@ -451,6 +500,8 @@ jobs:
         run: go test -v -count=1 -timeout 80m -run '^TestNativeNeovimInstalledApplicationLifecycle$' .
 
   missing-apple-clt:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'missing-clt')
     name: Missing Apple developer tools (macOS arm64)
     runs-on: macos-26
     timeout-minutes: 40
@@ -511,13 +562,13 @@ jobs:
             esac
           done <<< "$receipts"
           DOTFILES_TEST_NATIVE_PACKAGES=1 DOTFILES_TEST_APPLE_CLT=1 "$RUNNER_TEMP/installer.test" -test.v -test.timeout=5m -test.run='^TestNativeAppleCLTRecordOutsideReceiptPreservation$'
-          # Historical receipts remain unchanged; only payloads move aside.
+          payloads="$(sudo mktemp -d /private/var/tmp/preinstalled-apple-tools.XXXXXX)"
           shopt -s nullglob
           for application in /Applications/Xcode*.app; do
-            sudo mv "$application" "$baseline/"
+            sudo mv "$application" "$payloads/"
           done
           if [[ -e /Library/Developer/CommandLineTools ]]; then
-            sudo mv /Library/Developer/CommandLineTools "$baseline/"
+            sudo mv /Library/Developer/CommandLineTools "$payloads/"
           fi
           sudo xcode-select --reset
           unset DEVELOPER_DIR SDKROOT TOOLCHAINS
@@ -533,6 +584,8 @@ jobs:
         run: '"$RUNNER_TEMP/installer.test" -test.v -test.timeout=35m -test.run="^TestNativeAppleCLTMissingPayloadWithExistingHomebrew$"'
 
   fresh-windows-vendor:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'windows-vendor')
     name: Fresh Windows vendor (${{ matrix.recipe }})
     runs-on: windows-2025
     timeout-minutes: 85
@@ -680,3 +733,20 @@ jobs:
             --workdir C:\fixtures --entrypoint C:\fixtures\installer.test.exe `
             $env:WINDOWS_TEST_IMAGE '-test.v' '-test.timeout=70m' '-test.run=^${{ matrix.test }}$'
           if ($LASTEXITCODE -ne 0) { throw 'Native vendor lifecycle failed' }
+
+  gate:
+    name: installer gate
+    if: always()
+    needs: [plan, core, neovim-lifecycle, desktop-lifecycle, fresh-homebrew, fresh-debian-apt, fresh-ubuntu-apt, missing-apple-clt, fresh-windows-vendor]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the plan and each selected job
+        shell: bash
+        env:
+          PLAN: ${{ needs.plan.result }}
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          set -euo pipefail
+          test "$PLAN" = success
+          jq -e 'all(. == "success" or . == "skipped")' <<< "$RESULTS"

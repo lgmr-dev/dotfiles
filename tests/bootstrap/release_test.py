@@ -42,7 +42,7 @@ class ReleaseTests(unittest.TestCase):
         for name in ("release", "docs/releases"):
             shutil.copytree(ROOT / name, self.root / name)
         (self.root / ".github").mkdir()
-        shutil.copyfile(ROOT / ".github/check-identities.json", self.root / ".github/check-identities.json")
+        shutil.copyfile(ROOT / ".github/native-jobs.json", self.root / ".github/native-jobs.json")
         self.tag = bump(release.validate_manifest(self.root)["tag"])
         self.set_version(self.tag, notes(self.tag))
         self.manifest = release.validate_manifest(self.root)
@@ -222,34 +222,27 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(label=label), self.assertRaises(release.ReleaseError):
                 verify(change)
 
-    def test_release_reuses_the_push_run_of_main_and_falls_back_to_an_exact_tag_run(self):
+    def test_release_reuses_an_exact_tag_run_or_starts_one(self):
         commit = "2" * 40
 
-        def native_run(run_id, status="completed", conclusion="success", attempt=1, event="workflow_dispatch"):
+        def native_run(run_id, status="completed", conclusion="success", attempt=1):
             return {"databaseId": run_id, "attempt": attempt, "status": status, "conclusion": conclusion,
-                    "headBranch": "main" if event == "push" else self.tag, "headSha": commit, "event": event,
+                    "headBranch": self.tag, "headSha": commit, "event": "workflow_dispatch",
                     "workflowName": "installer engine", "url": f"https://example.invalid/{run_id}"}
 
-        def push_run(run_id, **fields):
-            return native_run(run_id, event="push", **fields)
-
-        def select(listings, pushes=(), failing_watches=(), viewed=None):
+        def select(listings, failing_watches=()):
             listings = iter(listings)
-            known = {item["databaseId"]: item for item in pushes}
+            known = {}
             calls = []
 
             def output(argv, **_):
                 if argv[:3] == ["gh", "run", "list"]:
-                    event = argv[argv.index("--event") + 1]
-                    self.assertEqual(argv[argv.index("--branch") + 1], "main" if event == "push" else self.tag)
-                    self.assertEqual(argv[argv.index("--commit") + 1], commit)
-                    if event == "push":
-                        return json.dumps(list(pushes))
+                    self.assertEqual([argv[argv.index(option) + 1] for option in ("--event", "--branch", "--commit")],
+                                     ["workflow_dispatch", self.tag, commit])
                     listing = next(listings)
                     known.update({item["databaseId"]: item for item in listing})
                     return json.dumps(listing)
-                run_id = int(argv[3])
-                return json.dumps((viewed or {}).get(run_id) or dict(known[run_id], status="completed", conclusion="success"))
+                return json.dumps(dict(known[int(argv[3])], status="completed", conclusion="success"))
 
             def run(argv, **_):
                 calls.append(argv[:3] if argv[:3] != ["gh", "run", "watch"] else argv[:4])
@@ -258,42 +251,15 @@ class ReleaseTests(unittest.TestCase):
 
             with mock.patch.object(release, "output", side_effect=output), \
                     mock.patch.object(release, "run", side_effect=run), mock.patch.object(release.time, "sleep"):
-                selected = release.select_release_run(self.manifest, self.tag, commit)
-                return (selected["databaseId"], selected["event"]), calls
-
-        self.assertEqual(select([], pushes=[push_run(1)]), ((1, "push"), [["gh", "run", "watch", "1"]]))
-        self.assertEqual(select([], pushes=[push_run(2, status="in_progress", conclusion="")]),
-                         ((2, "push"), [["gh", "run", "watch", "2"]]))
-        self.assertEqual(select([[], [native_run(20, status="queued", conclusion="")]],
-                                pushes=[push_run(3, status="in_progress", conclusion="")], failing_watches={3},
-                                viewed={3: push_run(3, conclusion="cancelled")}),
-                         ((20, "workflow_dispatch"), [["gh", "run", "watch", "3"], ["gh", "workflow", "run"],
-                                                      ["gh", "run", "watch", "20"]]))
-        self.assertEqual(select([[native_run(22)]], pushes=[push_run(7, status="in_progress", conclusion="")],
-                                failing_watches={7}, viewed={7: push_run(7, conclusion="failure")}),
-                         ((22, "workflow_dispatch"), [["gh", "run", "watch", "7"], ["gh", "run", "watch", "22"]]))
-        self.assertEqual(select([], pushes=[push_run(10, status="in_progress", conclusion="")], failing_watches={10}),
-                         ((10, "push"), [["gh", "run", "watch", "10"]]))
-        with self.assertRaisesRegex(release.ReleaseError, "Re-run the release workflow"):
-            select([], pushes=[push_run(9, status="in_progress", conclusion="")], failing_watches={9},
-                   viewed={9: push_run(9, status="in_progress", conclusion="")})
-        self.assertEqual(select([[native_run(23)]], pushes=[push_run(8, status="in_progress", conclusion="")],
-                                viewed={8: push_run(8, attempt=2)}),
-                         ((23, "workflow_dispatch"), [["gh", "run", "watch", "8"], ["gh", "run", "watch", "23"]]))
-        for label, pushed in (("failed", push_run(4, conclusion="failure")),
-                              ("cancelled", push_run(5, conclusion="cancelled")),
-                              ("re-run", push_run(6, attempt=2))):
-            with self.subTest(label=label):
-                self.assertEqual(select([[native_run(21)]], pushes=[pushed]),
-                                 ((21, "workflow_dispatch"), [["gh", "run", "watch", "21"]]))
+                return release.select_release_run(self.manifest, self.tag, commit)["databaseId"], calls
 
         failed = native_run(10, conclusion="failure")
         self.assertEqual(select([[failed, native_run(11), native_run(12, attempt=2)]]),
-                         ((11, "workflow_dispatch"), [["gh", "run", "watch", "11"]]))
+                         (11, [["gh", "run", "watch", "11"]]))
         self.assertEqual(select([[failed, native_run(13, status="in_progress", conclusion="")]]),
-                         ((13, "workflow_dispatch"), [["gh", "run", "watch", "13"]]))
+                         (13, [["gh", "run", "watch", "13"]]))
         self.assertEqual(select([[failed], [failed], [failed, native_run(14, status="queued", conclusion="")]]),
-                         ((14, "workflow_dispatch"), [["gh", "workflow", "run"], ["gh", "run", "watch", "14"]]))
+                         (14, [["gh", "workflow", "run"], ["gh", "run", "watch", "14"]]))
         with self.assertRaisesRegex(release.ReleaseError, "Re-run the release workflow"):
             select([[native_run(15, status="in_progress", conclusion="")]], failing_watches={15})
 
@@ -324,7 +290,7 @@ class ReleaseTests(unittest.TestCase):
             ("duplicate job", lambda d: d["jobs"].append(d["jobs"][0])),
             ("wrong tag", lambda d: d["run"].update(headBranch="main")),
             ("push run on the tag", lambda d: d["run"].update(event="push")),
-            ("push run on another branch", lambda d: d["run"].update(event="push", headBranch="release/x")),
+            ("push run on main", lambda d: d["run"].update(event="push", headBranch="main")),
             ("pull request run", lambda d: d["run"].update(event="pull_request", headBranch="main")),
         ):
             with self.subTest(label=label):
@@ -332,9 +298,6 @@ class ReleaseTests(unittest.TestCase):
                 change(document)
                 with self.assertRaises(release.ReleaseError):
                     self.check_evidence(self.seal(document))
-        pushed = copy.deepcopy(original["document"])
-        pushed["run"].update(event="push", headBranch="main")
-        self.check_evidence(self.seal(pushed))
         original["document"]["jobs"][0]["conclusion"] = "failure"
         with self.assertRaisesRegex(release.ReleaseError, "digest"):
             self.check_evidence(original)

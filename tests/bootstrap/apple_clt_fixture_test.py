@@ -81,9 +81,8 @@ esac
     def test_receipts_are_checked_before_any_payload_move(self):
         workflow = (ROOT / ".github/workflows/installer-engine.yml").read_text()
         self.assertNotIn("pkgutil --forget", workflow)
-        self.assertLess(workflow.index("# Historical receipts remain unchanged;"), workflow.index('sudo mv "$application" "$baseline/"'))
         self.assertLess(workflow.index("TestNativeAppleCLTPreinstalledReuse$"), workflow.index('receipts="$(pkgutil'))
-        self.assertLess(workflow.index("TestNativeAppleCLTRecordOutsideReceiptPreservation$"), workflow.index('sudo mv "$application" "$baseline/"'))
+        self.assertLess(workflow.index("TestNativeAppleCLTRecordOutsideReceiptPreservation$"), workflow.index('sudo mv "$application" "$payloads/"'))
 
     def test_package_and_payload_query_failures_remain_fatal(self):
         for query, files, info in ((2, 0, 0), (0, 3, 0), (0, 0, 4)):

@@ -59,9 +59,8 @@ When the Starship pin changes, replace `tests/starship/config-schema.json` with
 
 ## Recover a failed release
 
-- The release needs a successful first attempt of `installer-engine.yml` at
-  the release commit. When the run on `main` is missing, failed, cancelled or
-  rerun, the workflow uses a run on the tag, or starts one.
+- The release needs a successful first attempt of `installer-engine.yml` on
+  the tag. The workflow uses such a run, or starts one.
 - Re-run the failed run of the release workflow. It keeps the tag, the draft
   and a valid native run.
 - Never move or delete a release tag.

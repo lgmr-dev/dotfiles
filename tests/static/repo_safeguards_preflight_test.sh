@@ -9,7 +9,7 @@ trap 'rm -rf "$WORK"' EXIT
 fixture="$WORK/repo"
 mkdir -p "$fixture/scripts" "$fixture/.github/rulesets" "$fixture/.github/workflows"
 cp "$REPO_ROOT/scripts/apply-repo-safeguards.sh" "$fixture/scripts/"
-cp "$REPO_ROOT/.github/check-identities.json" "$fixture/.github/"
+cp "$REPO_ROOT/.github/check-identities.json" "$REPO_ROOT/.github/native-jobs.json" "$fixture/.github/"
 cp "$REPO_ROOT/.github/settings.yml" "$fixture/.github/"
 cp "$REPO_ROOT/.github/rulesets/"*.json "$fixture/.github/rulesets/"
 cp "$REPO_ROOT/.github/workflows/installer-engine.yml" "$fixture/.github/workflows/"
@@ -102,7 +102,7 @@ make_state() {
     write_classic_state "$legacy_contexts_json" "$state/classic.json"
 
     jq -n --arg sha "$fixture_head" '{workflow_runs: [{
-      id: 201, run_number: 1, event: "push", status: "completed", conclusion: "success",
+      id: 201, run_number: 1, event: "schedule", status: "completed", conclusion: "success",
       head_branch: "main", head_sha: $sha, path: ".github/workflows/test.yml",
       repository: {full_name: "owner/repo"}
     }]}' > "$state/test-runs.json"
@@ -111,12 +111,12 @@ make_state() {
       head_branch: "main", head_sha: $sha, path: ".github/workflows/installer-engine.yml",
       repository: {full_name: "owner/repo"}
     }]}' > "$state/installer-engine-runs.json"
-    write_jobs "$state/test-jobs.json" ubuntu macos windows
-    jq '{jobs: [.required[] | select(. != "ubuntu" and . != "macos" and . != "windows") | {name: ., status: "completed", conclusion: "success", steps: []}]}' \
-        "$fixture/.github/check-identities.json" > "$state/engine-jobs.json"
+    write_jobs "$state/test-jobs.json" "quality plan" ubuntu macos windows "quality gate"
+    jq '{jobs: [.[] | {name: ., status: "completed", conclusion: "success", steps: []}]}' \
+        "$fixture/.github/native-jobs.json" > "$state/engine-jobs.json"
 
     {
-        printf '%s\n' ubuntu macos windows | jq -Rn '[inputs | {name: ., run_id: 201}]'
+        jq '[.jobs[] | {name, run_id: 201}]' "$state/test-jobs.json"
         jq '[.jobs[] | {name, run_id: 203}]' "$state/engine-jobs.json"
     } | jq -s --arg repo owner/repo '
       add | {check_runs: map({
@@ -550,9 +550,9 @@ grep -Fx "PATCH repos/owner/repo/branches/main/protection/required_status_checks
     exit 1
 }
 jq -e '.sha_pinning_required == true' "$state/actions.json" >/dev/null
-jq -e '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | index("core (ubuntu-26.04)") != null' \
+jq -e '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | index("installer gate") != null' \
     "$state/integrity.json" >/dev/null
-jq -e '.required_status_checks.contexts | index("core (ubuntu-26.04)") != null' "$state/classic.json" >/dev/null
+jq -e '.required_status_checks.contexts | index("installer gate") != null' "$state/classic.json" >/dev/null
 jq -e '
   .required_signatures.enabled == false
   and .block_creations.enabled == false

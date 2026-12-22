@@ -21,8 +21,14 @@ optional checks skip with a message when their tool is missing. A skip is not a
 pass.
 
 `.github/check-identities.json` lists the checks that must pass on the final
-head. A native job can continue after a failed step, so read the result of
-each step.
+head: one gate for each workflow. A gate fails when a selected job fails. A
+native job can continue after a failed step, so read the result of each step.
+
+`scripts/ci-plan.py` selects the areas that a pull request runs. A path without
+a rule selects all of them. Add a rule only when you know each suite that the
+path affects. When a native test installs a new archive, add its root to
+`ARCHIVE_ROOTS`. The full matrix, with the race detector on each platform, runs
+daily and for each release.
 
 ## Safety
 

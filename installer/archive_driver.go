@@ -239,10 +239,10 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 		o.Pending = "command entrypoint changed or its publication is unfinished"
 	}
 	if missingCommand != nil {
-		o.Healthy, o.HealthIssue = false, "this copy lacks a command of the reviewed pin: "+missingCommand.Error()
+		o.Healthy, o.HealthIssue = false, "setup cannot use a command of the reviewed pin in this copy: "+missingCommand.Error()
 	}
 	if changed && d.SelfUpdating[id] {
-		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps the update and shows the version that setup installed")
+		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps its files and shows the version that setup installed")
 	} else if changed {
 		o.Healthy = false
 		o.Adoptable = o.Pending == ""

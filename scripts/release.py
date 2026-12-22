@@ -139,8 +139,7 @@ def validate_manifest(root: pathlib.Path = ROOT) -> dict[str, Any]:
 
 
 def native_job_names(root: pathlib.Path) -> list[str]:
-    policy = load_json(root / ".github/check-identities.json")
-    return validate_workflow_jobs([name for name in policy["required"] if name not in {"ubuntu", "macos", "windows"}])
+    return validate_workflow_jobs(load_json(root / ".github/native-jobs.json"))
 
 
 def validate_workflow_jobs(value: Any) -> list[str]:
@@ -167,9 +166,9 @@ def validate_job_evidence(value: Any, manifest: dict[str, Any], commit: str, tag
     run_record = document["run"]
     expected = {"headSha": commit, "attempt": 1, "status": "completed", "conclusion": "success", "workflowName": "installer engine"}
     if (not isinstance(run_record, dict) or any(run_record.get(key) != val for key, val in expected.items())
-            or (run_record.get("event"), run_record.get("headBranch")) not in {("push", "main"), ("workflow_dispatch", tag)}
+            or (run_record.get("event"), run_record.get("headBranch")) != ("workflow_dispatch", tag)
             or not isinstance(run_record.get("databaseId"), int) or run_record["databaseId"] < 1):
-        fail("native job evidence run is not the first successful run of the release commit on main or its tag")
+        fail("native job evidence run is not the first successful run of the release commit on its tag")
     jobs = document["jobs"]
     if not isinstance(jobs, list) or len(jobs) != len(manifest["workflow_jobs"]) or any(not isinstance(job, dict) for job in jobs) or {job.get("name") for job in jobs} != set(manifest["workflow_jobs"]):
         fail("native job evidence job set differs from the reviewed matrix")
@@ -310,7 +309,7 @@ def verify_or_publish_tag(manifest: dict[str, Any], tag: str, expected_sha: str)
 
 
 def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) -> dict[str, Any]:
-    def runs(event: str, branch: str) -> list[dict[str, Any]]:
+    def runs() -> list[dict[str, Any]]:
         raw = output(
             [
                 "gh",
@@ -319,9 +318,9 @@ def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) ->
                 "--workflow",
                 manifest["workflow"],
                 "--event",
-                event,
+                "workflow_dispatch",
                 "--branch",
-                branch,
+                tag,
                 "--commit",
                 expected_sha,
                 "--limit",
@@ -330,7 +329,7 @@ def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) ->
                 "attempt,conclusion,createdAt,databaseId,event,headBranch,headSha,status,url,workflowName",
             ]
         )
-        return [item for item in json.loads(raw) if item.get("headBranch") == branch and item.get("headSha") == expected_sha]
+        return [item for item in json.loads(raw) if item.get("headBranch") == tag and item.get("headSha") == expected_sha]
 
     def passed_or_running(items: list[dict[str, Any]]) -> dict[str, Any] | None:
         usable = [
@@ -354,15 +353,7 @@ def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) ->
             ]
         ))
 
-    pushed = passed_or_running(runs("push", "main"))
-    if pushed:
-        watch(pushed["databaseId"])
-        record = view(pushed["databaseId"])
-        if record.get("attempt") == 1 and record.get("status") != "completed":
-            fail(f"the watch of push run {pushed['databaseId']} stopped while the run still runs. Re-run the release workflow.")
-        if record.get("attempt") == 1 and record.get("conclusion") == "success":
-            return verified_release_run(record, pushed["databaseId"], "push", "main", expected_sha)
-    existing = runs("workflow_dispatch", tag)
+    existing = runs()
     reused = passed_or_running(existing)
     if reused:
         run_id = reused["databaseId"]
@@ -372,7 +363,7 @@ def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) ->
         deadline = time.monotonic() + 180
         selected: list[dict[str, Any]] = []
         while time.monotonic() < deadline:
-            selected = [item for item in runs("workflow_dispatch", tag) if item["databaseId"] not in known]
+            selected = [item for item in runs() if item["databaseId"] not in known]
             if selected:
                 break
             time.sleep(3)
@@ -381,14 +372,14 @@ def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) ->
         run_id = selected[0]["databaseId"]
     if not watch(run_id):
         fail(f"exact-tag run {run_id} did not pass. Re-run the release workflow to start a new exact-tag run.")
-    return verified_release_run(view(run_id), run_id, "workflow_dispatch", tag, expected_sha)
+    return verified_release_run(view(run_id), run_id, tag, expected_sha)
 
 
-def verified_release_run(selected_run: dict[str, Any], run_id: int, event: str, branch: str, expected_sha: str) -> dict[str, Any]:
+def verified_release_run(selected_run: dict[str, Any], run_id: int, tag: str, expected_sha: str) -> dict[str, Any]:
     expected = {
         "databaseId": run_id,
-        "event": event,
-        "headBranch": branch,
+        "event": "workflow_dispatch",
+        "headBranch": tag,
         "headSha": expected_sha,
         "status": "completed",
         "conclusion": "success",

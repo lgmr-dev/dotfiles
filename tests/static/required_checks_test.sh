@@ -6,9 +6,12 @@ require 'yaml'
 require 'json'
 metadata = JSON.parse(File.read('.github/check-identities.json'))
 abort 'unsupported required-check cutover schema' unless metadata['schema'] == 3 && metadata['stage'] == 'installer-required-pending-apply'
-rendered = []
+rendered = Hash.new { |names, workflow| names[workflow] = [] }
 %w[test installer-engine].each do |name|
-  YAML.load_file(".github/workflows/#{name}.yml").fetch('jobs').each do |id, job|
+  jobs = YAML.load_file(".github/workflows/#{name}.yml").fetch('jobs')
+  abort "#{name} gate does not wait for every job" unless jobs.fetch('gate').fetch('needs').sort == (jobs.keys - ['gate']).sort
+  abort "#{name} gate can be skipped" unless jobs.fetch('gate')['if'] == 'always()'
+  jobs.each do |id, job|
     matrix = job.dig('strategy', 'matrix')
     rows = [{}]
     if matrix
@@ -19,12 +22,16 @@ rendered = []
       rows -= matrix.fetch('exclude', [])
     end
     rows.each do |row|
-      rendered << job.fetch('name', id).gsub(/\$\{\{ matrix\.(\w+) \}\}/) { row.fetch(Regexp.last_match(1)).to_s }
+      rendered[name] << job.fetch('name', id).gsub(/\$\{\{ matrix\.(\w+) \}\}/) { row.fetch(Regexp.last_match(1)).to_s }
     end
   end
 end
-abort "required contexts differ from emitted jobs: #{(rendered - metadata['required']) + (metadata['required'] - rendered)}" unless rendered.sort == metadata['required'].sort
-abort 'duplicate emitted context' unless rendered.uniq == rendered
+native_jobs = JSON.parse(File.read('.github/native-jobs.json'))
+native = rendered['installer-engine']
+abort "native jobs differ from emitted jobs: #{(native - native_jobs) + (native_jobs - native)}" unless native.sort == native_jobs.sort
+emitted = rendered.values.flatten
+abort 'duplicate emitted context' unless emitted.uniq == emitted
+abort 'the required checks must be the gate of each workflow' unless metadata['required'] == ['quality gate', 'installer gate'] && (metadata['required'] - emitted).empty?
 rules = JSON.parse(File.read('.github/rulesets/main-integrity.json')).fetch('rules')
 checks = rules.find { |rule| rule['type'] == 'required_status_checks' }.fetch('parameters').fetch('required_status_checks')
 abort 'ruleset contexts drifted' unless checks == metadata['required'].map { |name| {'context' => name, 'integration_id' => 15368} }

@@ -1,9 +1,9 @@
 name: test
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: '47 1 * * *'
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,31 @@ env:
   TREE_SITTER_CLI_LINUX_X86_64_SHA256: 89ec9033f64b5880b46a15b3cc00c4683ac08f649315b79c88c43a3c65a374d2
 
 jobs:
+  plan:
+    name: quality plan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      areas: ${{ steps.select.outputs.areas }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select the areas that the pull request can affect
+        id: select
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            areas="$(python3 scripts/ci-plan.py HEAD^1 HEAD)"
+          else
+            areas="$(python3 scripts/ci-plan.py --all)"
+          fi
+          printf 'areas=%s\n' "$areas" | tee -a "$GITHUB_OUTPUT"
+
   ubuntu:
+    needs: plan
     runs-on: ubuntu-26.04
     timeout-minutes: 35
     steps:
@@ -76,19 +100,8 @@ jobs:
           sudo tar -xzf /tmp/nvim-linux-x86_64.tar.gz -C /opt
           sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
           nvim --version | head -n 1
-      - name: Static lint
-        run: |
-          set -euo pipefail
-          make test-static
-          make test-bootstrap
-      - name: Renovate schema
-        run: |
-          set -euo pipefail
-          make validate-renovate
-      - name: shellcheck
-        run: |
-          set -euo pipefail
-          make lint
+      - name: Static checks, lint, release scripts and Renovate schema
+        run: make --jobs --output-sync=target test-static test-bootstrap validate-renovate lint
       - name: Privacy of the pull request commits
         if: github.event_name == 'pull_request'
         env:
@@ -96,30 +109,37 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: scripts/privacy.sh commits "$BASE..$HEAD"
       - name: Establish trusted disposable completion directories
+        if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
         run: |
           bash tests/native/linux_host_preparation_test.sh
           bash scripts/prepare-disposable-linux-host.sh shell
       - name: Shell smoke
+        if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
         run: |
           set -euo pipefail
           make test-shell
       - name: Starship render + perf
+        if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
         run: |
           set -euo pipefail
           make test-starship
       - name: Tmux load
+        if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
         run: |
           set -euo pipefail
           make test-tmux
       - name: Nvim plenary busted
+        if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
         run: |
           set -euo pipefail
           make test-nvim
       - name: AeroSpace static checks
+        if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
         run: |
           set -euo pipefail
           make test-aerospace
       - name: US International Compose rules
+        if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
         run: |
           set -euo pipefail
           command -v ibus-daemon >/dev/null
@@ -128,6 +148,8 @@ jobs:
           make test-xcompose
 
   macos:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
     runs-on: macos-26
     timeout-minutes: 35
     steps:
@@ -152,6 +174,8 @@ jobs:
           make test-bootstrap
 
   windows:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
     runs-on: windows-2025
     timeout-minutes: 50
     steps:
@@ -256,3 +280,20 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           .\test.ps1 -SkipInstaller
+
+  gate:
+    name: quality gate
+    if: always()
+    needs: [plan, ubuntu, macos, windows]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the plan and each selected job
+        shell: bash
+        env:
+          PLAN: ${{ needs.plan.result }}
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          set -euo pipefail
+          test "$PLAN" = success
+          jq -e 'all(. == "success" or . == "skipped")' <<< "$RESULTS"

@@ -46,8 +46,7 @@ func linuxKeyName(code uint16) string {
 var macPhysical = map[string]string{"cmd": "LeftAlt", "opt": "LeftMeta", "ropt": "RightMeta", "ctrl": "LeftCtrl", "shift": "LeftShift"}
 
 type uinputKeyboard struct {
-	file  *os.File
-	delay time.Duration
+	file *os.File
 }
 
 func newUinputKeyboard(t *testing.T, name string) *uinputKeyboard {
@@ -78,7 +77,7 @@ func newUinputKeyboard(t *testing.T, name string) *uinputKeyboard {
 	if err := unix.IoctlSetInt(fd, uiDevCreate, 0); err != nil {
 		t.Fatal(err)
 	}
-	k := &uinputKeyboard{file: f, delay: 15 * time.Millisecond}
+	k := &uinputKeyboard{file: f}
 	t.Cleanup(func() { _ = unix.IoctlSetInt(fd, 0x5502, 0); _ = f.Close() })
 	return k
 }
@@ -92,7 +91,6 @@ func (k *uinputKeyboard) emit(t *testing.T, code uint16, value int32) {
 	if _, err := k.file.Write(event); err != nil {
 		t.Fatal(err)
 	}
-	time.Sleep(k.delay)
 }
 
 func (k *uinputKeyboard) press(t *testing.T, keys ...string) {
@@ -178,6 +176,30 @@ func combos(events []evdevEvent) ([]string, map[uint16]bool) {
 		}
 	}
 	return result, held
+}
+
+func (k *uinputKeyboard) settle(t *testing.T, events <-chan evdevEvent) []evdevEvent {
+	t.Helper()
+	sentinel := linuxKeyCodes["F24"]
+	k.emit(t, sentinel, 1)
+	k.emit(t, sentinel, 0)
+	collected := []evdevEvent{}
+	timeout := time.After(5 * time.Second)
+	for {
+		select {
+		case e, ok := <-events:
+			if !ok {
+				t.Fatal("the remapper closed its keyboard")
+			}
+			if e.Type != 1 || e.Code != sentinel {
+				collected = append(collected, e)
+			} else if e.Value == 0 {
+				return collected
+			}
+		case <-timeout:
+			t.Fatal("the remapper did not reach the sentinel key")
+		}
+	}
 }
 
 func drain(events <-chan evdevEvent, quiet time.Duration) []evdevEvent {
@@ -370,9 +392,8 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 		if output, err := exec.CommandContext(ctx, tools["xdotool"], "windowfocus", "--sync", focus[window]).CombinedOutput(); err != nil {
 			t.Fatal("cannot focus", window, err, nativeDiagnostic(output))
 		}
-		drain(events, 100*time.Millisecond)
 		input()
-		got, held := combos(drain(events, 300*time.Millisecond))
+		got, held := combos(keyboard.settle(t, events))
 		if len(held) != 0 {
 			t.Fatalf("%s %s left keys held: %v", window, label, held)
 		}
@@ -599,35 +620,14 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 			chords = append(chords, right)
 		}
 	}
-	sentinel := linuxKeyCodes["F24"]
-	keyboard.delay = 2 * time.Millisecond
 	for _, window := range []string{editor, browser, files, terminal, otherTerminal} {
 		if output, err := exec.CommandContext(ctx, tools["xdotool"], "windowfocus", "--sync", focus[window]).CombinedOutput(); err != nil {
 			t.Fatal("cannot focus", window, err, nativeDiagnostic(output))
 		}
-		drain(events, 100*time.Millisecond)
 		for _, keys := range chords {
 			keyboard.press(t, keys...)
-			keyboard.emit(t, sentinel, 1)
-			keyboard.emit(t, sentinel, 0)
-			got := []evdevEvent{}
-			for done := false; !done; {
-				select {
-				case e, ok := <-events:
-					if !ok {
-						t.Fatal("the remapper closed its keyboard")
-					}
-					if e.Type == 1 && e.Code == sentinel {
-						done = e.Value == 0
-					} else {
-						got = append(got, e)
-					}
-				case <-time.After(5 * time.Second):
-					t.Fatal(window, keys, "did not reach the sentinel key")
-				}
-			}
 			chord := strings.Join(keys, "+")
-			combos, held := combos(got)
+			combos, held := combos(keyboard.settle(t, events))
 			if len(held) != 0 {
 				t.Errorf("%s %s left keys held: %v", window, chord, held)
 			}
@@ -638,7 +638,6 @@ func TestNativeMacKeyboardLifecycle(t *testing.T) {
 			}
 		}
 	}
-	keyboard.delay = 15 * time.Millisecond
 	if t.Failed() {
 		return
 	}

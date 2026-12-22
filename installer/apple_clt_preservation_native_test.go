@@ -25,6 +25,8 @@ type appleCLTNativePath struct {
 	Files       map[string]string `json:"files,omitempty"`
 }
 
+const appleCLTNativePayloads = "/private/var/tmp/preinstalled-apple-tools"
+
 func appleCLTNativeGuard(t *testing.T) string {
 	t.Helper()
 	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted" || os.Getenv("DOTFILES_TEST_NATIVE_PACKAGES") != "1" || os.Getenv("DOTFILES_TEST_APPLE_CLT") != "1" {
@@ -124,7 +126,7 @@ func TestNativeAppleCLTPreinstalledReuse(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, path := range applications {
-		saved.Paths[path] = appleCLTNativeSnapshot(t, ctx, path, filepath.Join(baseline, filepath.Base(path)), []string{"Contents/Info.plist", "Contents/_CodeSignature/CodeResources"})
+		saved.Paths[path] = appleCLTNativeSnapshot(t, ctx, path, filepath.Join(appleCLTNativePayloads, filepath.Base(path)), []string{"Contents/Info.plist", "Contents/_CodeSignature/CodeResources"})
 	}
 	entries, err := os.ReadDir("/Library/Developer")
 	if err != nil {
@@ -138,7 +140,7 @@ func TestNativeAppleCLTPreinstalledReuse(t *testing.T) {
 		destination := path
 		var files []string
 		if entry.Name() == "CommandLineTools" {
-			destination = filepath.Join(baseline, entry.Name())
+			destination = filepath.Join(appleCLTNativePayloads, entry.Name())
 			files = []string{"usr/bin/clang", "usr/bin/make"}
 		}
 		saved.Paths[path] = appleCLTNativeSnapshot(t, ctx, path, destination, files)

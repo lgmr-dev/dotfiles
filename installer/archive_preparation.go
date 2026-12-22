@@ -199,7 +199,7 @@ func checkArchivePayload(root *os.Root, pin ArchivePin) error {
 }
 
 func checkArchiveCommands(root *os.Root, pin ArchivePin) error {
-	for _, name := range pin.Commands {
+	for _, name := range slices.Sorted(maps.Values(pin.Commands)) {
 		info, err := root.Stat(filepath.FromSlash(name))
 		if err != nil || !info.Mode().IsRegular() || runtime.GOOS != "windows" && info.Mode().Perm()&0111 == 0 {
 			return errors.Join(fmt.Errorf("archive lacks executable %s", name), err)

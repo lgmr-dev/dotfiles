@@ -219,12 +219,12 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	}
 	installed := archiveDesiredID(version.Pin)
 	expected := filepath.Join(d.versionDirectory(id, current.Version), "payload")
-	var commands error
-	if d.SelfUpdating[id] {
-		commands = archiveCommandsIn(expected, pin)
-	}
-	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 && commands == nil {
-		o.Desired = installed
+	var missingCommand error
+	if changed && d.SelfUpdating[id] {
+		missingCommand = archiveCommandsIn(expected, pin)
+		if missingCommand == nil && version.Pin.ZenProfileRevision != 1 {
+			o.Desired = installed
+		}
 	}
 	activeIntent, err := d.readIntent(id, current.Operation)
 	if err != nil || activeIntent.Action == "remove" || activeIntent.Generation != current.Version {
@@ -238,9 +238,10 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	if link != "" && link != expected {
 		o.Pending = "command entrypoint changed or its publication is unfinished"
 	}
-	if d.SelfUpdating[id] && commands != nil {
-		o.Healthy, o.HealthIssue = false, "this copy lacks a command of the reviewed pin: "+commands.Error()
-	} else if changed && d.SelfUpdating[id] {
+	if missingCommand != nil {
+		o.Healthy, o.HealthIssue = false, "this copy lacks a command of the reviewed pin: "+missingCommand.Error()
+	}
+	if changed && d.SelfUpdating[id] {
 		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps the update and shows the version that setup installed")
 	} else if changed {
 		o.Healthy = false

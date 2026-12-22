@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -475,13 +476,24 @@ func TestSelfUpdatingArchiveKeepsAVendorUpdateThatHasTheReviewedCommands(t *test
 	}
 }
 
-func TestUpdateReplacesACopyThatLacksTheCommandsOfANewLayout(t *testing.T) {
-	for name, vendorUpdate := range map[string]bool{"vendor update": true, "unchanged": false} {
-		t.Run(name, func(t *testing.T) { exerciseLayoutReplacement(t, vendorUpdate) })
+func TestUpdateReplacesASelfUpdatingCopyThatTheVendorDidNotUpdate(t *testing.T) {
+	c, d, _ := archiveController(t)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	pin, client, _ := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "version two", Mode: 0755}}), "tar.gz")
+	pin.Version = "2.0"
+	d.Pins["tool.shared"], d.Client = pin, client
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+	entrypoint, err := d.CommandPath("tool.shared", "tool")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(entrypoint); err != nil || string(data) != "version two" {
+		t.Fatal("update kept an unchanged copy of an earlier pin", string(data), err)
 	}
 }
 
-func exerciseLayoutReplacement(t *testing.T, vendorUpdate bool) {
+func TestUpdateReplacesAVendorUpdateThatLacksTheCommandsOfANewLayout(t *testing.T) {
 	c, d, _ := archiveController(t)
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
 	d.SelfUpdating = map[string]bool{"tool.shared": true}
@@ -489,16 +501,17 @@ func exerciseLayoutReplacement(t *testing.T, vendorUpdate bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if vendorUpdate {
-		if err := os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755); err != nil {
-			t.Fatal(err)
-		}
+	if err := os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755); err != nil {
+		t.Fatal(err)
 	}
 	pin, client, pinRequests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "pkg/bin/tool", Text: "version two", Mode: 0755}}), "tar.gz")
 	pin.Version, pin.StripComponents, pin.Commands, pin.BinDirs = "2.0", 1, map[string]string{"tool": "bin/tool"}, []string{"bin"}
 	d.Pins["tool.shared"], d.Client = pin, client
-	if o, err := d.observe("tool.shared"); err != nil || o.Healthy || !strings.Contains(o.HealthIssue, "bin/tool") {
-		t.Fatal("check gives no cause for the replacement", o, err)
+	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+	if err != nil || check.Status != "needs-action" || !slices.ContainsFunc(check.Plan.Operations, func(op Operation) bool {
+		return op.Resource == "tool.shared" && strings.Contains(op.Reason, "bin/tool")
+	}) {
+		t.Fatal("check gives no cause for the replacement", check, err)
 	}
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
 	entrypoint, err := d.CommandPath("tool.shared", "tool")
@@ -508,7 +521,7 @@ func exerciseLayoutReplacement(t *testing.T, vendorUpdate bool) {
 	if data, err := os.ReadFile(entrypoint); err != nil || string(data) != "version two" || pinRequests.Load() != 1 {
 		t.Fatal("update kept a copy that lacks the command of the new layout", string(data), err, pinRequests.Load())
 	}
-	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+	check, err = c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
 	if err != nil || check.Status != "ready" {
 		t.Fatal("the new layout is not healthy after the update", check, err)
 	}

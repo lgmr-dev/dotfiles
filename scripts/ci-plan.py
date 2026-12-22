@@ -85,7 +85,7 @@ def homebrew_areas(diff: str) -> frozenset[str]:
     removed, added = (re.findall(rf"^\{sign}(?!\{sign}\{sign} )(.*)$", without_pins, re.MULTILINE) for sign in "-+")
     if removed != added:
         return AREAS
-    return frozenset({"brew", "engine", "fresh-homebrew", "missing-clt", "race"})
+    return frozenset({"brew", "engine", "fresh-homebrew", "missing-clt"})
 
 
 def path_areas(path: str) -> frozenset[str]:

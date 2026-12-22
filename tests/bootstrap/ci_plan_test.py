@@ -86,7 +86,7 @@ class CIPlanTest(unittest.TestCase):
         self.write(path, source)
         self.assertEqual(self.plan(), ci_plan.AREAS)
         self.write(path, source.replace("a" * 40, "b" * 40))
-        self.assertEqual(self.plan(), {"brew", "engine", "fresh-homebrew", "missing-clt", "race"})
+        self.assertEqual(self.plan(), {"brew", "engine", "fresh-homebrew", "missing-clt"})
         self.write(path, source.replace("Commit", "Revision"))
         self.assertEqual(self.plan(), ci_plan.AREAS)
 

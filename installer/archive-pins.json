@@ -1054,9 +1054,9 @@
     },
     "tool.node": {
       "darwin/arm64": {
-        "version": "26.15.0",
-        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz",
-        "sha256": "6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406",
+        "version": "26.15.1",
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+        "sha256": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -1079,9 +1079,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "26.15.0",
-        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz",
-        "sha256": "a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0",
+        "version": "26.15.1",
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz",
+        "sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -1105,9 +1105,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "26.15.0",
-        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz",
-        "sha256": "7fee839b2ac4e5f1ed4cf56c2e484b317e9ca8e06b7829fa10ba465a98251e67",
+        "version": "26.15.1",
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-arm64.tar.gz",
+        "sha256": "445cbe20f8dd106dabd470c81bcb0f7758684dac81dc2b68dffcb8af6de927b5",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -1131,9 +1131,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "26.15.0",
-        "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip",
-        "sha256": "879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97f53",
+        "version": "26.15.1",
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip",
+        "sha256": "d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e",
         "format": "zip",
         "strip_components": 1,
         "commands": {
@@ -3444,9 +3444,9 @@
     },
     "tool.t3-code-app": {
       "linux/amd64": {
-        "version": "0.1.16",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/T3-Code-0.1.16-amd64.deb",
-        "sha256": "fc49ad36be5d7d101bf8ef78ef0bb34ac64593d3222f21379a828e0f43a278ba",
+        "version": "0.1.17",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.17/T3-Code-0.1.17-amd64.deb",
+        "sha256": "d6aedf0ced4587e54fe2742e71de649cad8388d94be1e6ac663a8798ef797507",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],
@@ -3460,9 +3460,9 @@
         "t3_code_launcher": true
       },
       "linux/arm64": {
-        "version": "0.1.16",
-        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/T3-Code-0.1.16-arm64.deb",
-        "sha256": "8d07e211d4c777689455994c23e0ec146b27d56ab443ed2c314d9d7436922492",
+        "version": "0.1.17",
+        "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.17/T3-Code-0.1.17-arm64.deb",
+        "sha256": "3c8d452343c61ab76dd945f123b1ee519c2875d4bbd309be1a61048bde4ecded",
         "format": "deb",
         "commands": {},
         "bin_dirs": [],
@@ -3478,9 +3478,9 @@
     },
     "tool.zen": {
       "linux/amd64": {
-        "version": "1.26b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen.linux-x86_64.tar.xz",
-        "sha256": "2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d",
+        "version": "1.27b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen.linux-x86_64.tar.xz",
+        "sha256": "c712dcead842fa7273be1d4d7b3e03919d9fb28235b5dda9be0dfe7955737133",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {
@@ -3499,9 +3499,9 @@
         "zen_profile_revision": 2
       },
       "linux/arm64": {
-        "version": "1.26b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.26b/zen.linux-aarch64.tar.xz",
-        "sha256": "15beb0ae577bf3d8338e89cf21c0841a233519b3ad8dd35aa399e52d11409539",
+        "version": "1.27b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen.linux-aarch64.tar.xz",
+        "sha256": "35fdcf2c84cf61c6f924b428bb8127bf0f642b5a3678e03b36b073a0e5086e91",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {
@@ -3635,9 +3635,9 @@
     },
     "tool.clang-format": {
       "windows/amd64": {
-        "version": "23.1.5",
-        "url": "https://files.pythonhosted.org/packages/7b/67/b91fb3483ca5cdb468fa5e72d836736de5ec29154cc3f58718de6192bc12/clang_format-23.1.5-py2.py3-none-win_amd64.whl",
-        "sha256": "18a4a1a698dd52ed4e288c97d99e93910f8f9d0128b266f65021ecf39c85d034",
+        "version": "23.1.8",
+        "url": "https://files.pythonhosted.org/packages/8a/e1/810fcf95de967f8c47a9bdbc0f40193da8f18682d330a4f808f9e6d7c177/clang_format-23.1.8-py2.py3-none-win_amd64.whl",
+        "sha256": "3d78c191de383c77c5e43d7405e15a2851220a1e2b99fb8626033612556d35f7",
         "format": "zip",
         "commands": {
           "clang-format": "clang_format/data/bin/clang-format.exe"
@@ -3646,8 +3646,8 @@
           "clang_format/data/bin"
         ],
         "required_files": [
-          "clang_format-23.1.5.dist-info/licenses/LICENSE.md",
-          "clang_format-23.1.5.dist-info/licenses/COPYING.md"
+          "clang_format-23.1.8.dist-info/licenses/LICENSE.md",
+          "clang_format-23.1.8.dist-info/licenses/COPYING.md"
         ]
       }
     }

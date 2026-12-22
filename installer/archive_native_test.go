@@ -24,7 +24,6 @@ func TestNativeArchivePinnedCommandLifecycle(t *testing.T) {
 	}
 	for _, tool := range []string{"nvim", "rg", "gh", "lazygit", "lazydocker", "jq", "tree-sitter", "hyperfine", "node", "shellcheck", "taplo", "gh-dash", "powershell", "cmake", "python", "herdr", "editorconfig", "clipboard", "atuin", "superfile", "glab", "az"} {
 		t.Run(tool, func(t *testing.T) {
-			t.Parallel()
 			pin, ok := pins["tool."+tool]
 			if !ok && (tool == "powershell" || tool == "clipboard") && runtime.GOOS != "windows" {
 				t.Skip("this tool uses a native provider on POSIX")

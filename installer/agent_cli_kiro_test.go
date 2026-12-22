@@ -1,7 +1,7 @@
 package installer
 
 import (
-	"context"
+	"maps"
 	"net/url"
 	"os"
 	"path"
@@ -60,22 +60,19 @@ func TestKiroCLIIsAPinnedMacAndLinuxSelection(t *testing.T) {
 			if err != nil || u.Host != "prod.download.cli.kiro.dev" || !strings.HasPrefix(u.Path, "/stable/"+version+"/") {
 				t.Fatal("Kiro CLI must use the vendor's fixed-version stable download", pin.URL, err)
 			}
-			for _, command := range []string{"kiro-cli", "kiro-cli-chat", "kiro-cli-term"} {
-				if pin.Commands[command] == "" || !slices.Contains(pin.BinDirs, path.Dir(pin.Commands[command])) {
-					t.Fatal("Kiro CLI helper is not a sibling on PATH", command, pin.Commands, pin.BinDirs)
-				}
+			if !maps.Equal(pin.Commands, map[string]string{"kiro-cli": "bin/kiro-cli"}) || !slices.Equal(pin.BinDirs, []string{"bin"}) ||
+				pin.StripComponents != 1 || !slices.Contains(pin.RequiredFiles, "BUILD-INFO") {
+				t.Fatal("Kiro CLI must expose only its single vendor command", pin)
 			}
 			if target.OS == "darwin" {
-				if pin.Format != "dmg" || pin.AppBundle != "Kiro CLI.app" || pin.DMGRevision != 1 || path.Base(u.Path) != "Kiro CLI.dmg" ||
-					!strings.HasPrefix(pin.Commands["kiro-cli"], "Kiro CLI.app/Contents/MacOS/") || !slices.Contains(pin.RequiredFiles, "Kiro CLI.app/Contents/Info.plist") {
-					t.Fatal("macOS Kiro CLI must run from its private vendor bundle", pin)
+				if pin.Format != "tar.gz" || pin.AppBundle != "" || path.Base(u.Path) != "kirocli-universal-darwin.tar.gz" {
+					t.Fatal("macOS Kiro CLI must use the universal standalone archive", pin)
 				}
 				return
 			}
 			arch := map[string]string{"amd64": "x86_64", "arm64": "aarch64"}[target.Arch]
-			if pin.Format != "zip" || pin.Libc != "glibc" || path.Base(u.Path) != "kirocli-"+arch+"-linux.zip" || pin.StripComponents != 1 ||
-				!slices.Equal(pin.ExcludedFiles, []string{"bin/q", "bin/qchat"}) {
-				t.Fatal("Linux Kiro CLI must use the glibc archive without its ~/.local/bin aliases", pin)
+			if pin.Format != "zip" || pin.Libc != "glibc" || path.Base(u.Path) != "kirocli-"+arch+"-linux.zip" {
+				t.Fatal("Linux Kiro CLI must use the glibc archive", pin)
 			}
 		})
 	}
@@ -87,52 +84,6 @@ func TestKiroCLIIsAPinnedMacAndLinuxSelection(t *testing.T) {
 		if _, ok := pins["tool.kiro"]; ok {
 			t.Fatal("Kiro CLI glibc archive selected without observed glibc", libc)
 		}
-	}
-}
-
-func TestKiroCLILinuxArchiveExposesOnlyItsNativeCommands(t *testing.T) {
-	pins, err := DefaultArchivePins(NativePlatform{Context: linux, Libc: "glibc"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	layout := func(aliases bool) []archiveFixtureEntry {
-		entries := []archiveFixtureEntry{
-			{Name: "kirocli/BUILD-INFO", Text: "BUILD_VERSION=fixture\n", Mode: 0644},
-			{Name: "kirocli/README", Text: "vendor readme\n", Mode: 0644},
-			{Name: "kirocli/install.sh", Text: "#!/bin/sh\nexit 1\n", Mode: 0755},
-			{Name: "kirocli/bin/kiro-cli", Text: "cli fixture", Mode: 0755},
-			{Name: "kirocli/bin/kiro-cli-chat", Text: "chat fixture", Mode: 0755},
-			{Name: "kirocli/bin/kiro-cli-term", Text: "pty fixture", Mode: 0755},
-		}
-		if aliases {
-			entries = append(entries,
-				archiveFixtureEntry{Name: "kirocli/bin/q", Text: "#!/bin/sh\n\"$HOME/.local/bin/kiro-cli\" --show-legacy-warning \"$@\"\n", Mode: 0755},
-				archiveFixtureEntry{Name: "kirocli/bin/qchat", Text: "#!/bin/sh\n\"$HOME/.local/bin/kiro-cli\" --show-legacy-warning chat \"$@\"\n", Mode: 0755})
-		}
-		return entries
-	}
-	transport, client, _ := archivePinFor(t, archiveLinkZIP(t, layout(true)), "zip")
-	pin := pins["tool.kiro"]
-	pin.URL, pin.SHA256 = transport.URL, transport.SHA256
-	payload := filepath.Join(t.TempDir(), "payload")
-	if err := downloadArchive(context.Background(), client, pin, payload); err != nil {
-		t.Fatal("vendor layout is not extractable", err)
-	}
-	for _, name := range []string{"BUILD-INFO", "install.sh", "bin/kiro-cli", "bin/kiro-cli-chat", "bin/kiro-cli-term"} {
-		if _, err := os.Stat(filepath.Join(payload, filepath.FromSlash(name))); err != nil {
-			t.Fatal("vendor file missing from the private payload", name, err)
-		}
-	}
-	for _, alias := range []string{"q", "qchat"} {
-		if _, err := os.Lstat(filepath.Join(payload, "bin", alias)); !os.IsNotExist(err) {
-			t.Fatal("a broken legacy alias would shadow other commands on PATH", alias, err)
-		}
-	}
-	transport, client, _ = archivePinFor(t, archiveLinkZIP(t, layout(false)), "zip")
-	pin.URL, pin.SHA256 = transport.URL, transport.SHA256
-	err = downloadArchive(context.Background(), client, pin, filepath.Join(t.TempDir(), "changed"))
-	if err == nil || !strings.Contains(err.Error(), "exclusion is absent") {
-		t.Fatal("a changed vendor layout passed the reviewed exclusions", err)
 	}
 }
 

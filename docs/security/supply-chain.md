@@ -19,7 +19,7 @@ installs.
 | Private archives and the Go bootstrap | The pinned SHA-256, checked before extraction. |
 | APT and Homebrew packages | The trust model of the package manager. |
 | Claude Code, Codex, Copilot, OpenCode and Pi | No pin: the latest vendor release. npm checks the registry integrity hash. A Homebrew cask installs with `--require-sha`. Setup accepts only the reviewed cask contract: tap `homebrew/cask`, a SHA-256, one `binary` artifact, optional generated completions, a zap with only `trash` and `rmdir`, and `depends_on` with only `macos`. |
-| Kiro CLI, VS Code on macOS and Zen on Linux | The pinned SHA-256 for the first install. Then the vendor updater changes the copy in place, and setup keeps the recorded fingerprint. |
+| Kiro CLI, VS Code on macOS and Zen on Linux | The pinned SHA-256 for each install by setup. Then the vendor updater changes the copy in place, and setup keeps the recorded fingerprint. |
 | Windows Build Tools and VC++ runtime | The pinned bootstrapper and its Microsoft Authenticode signature. Build Tools then gets Microsoft's signed servicing packages, which the pin does not fix. |
 | T3 Code background service | T3 checks the download of `t3 service install` against the SHA-256 list of the upstream release, not against a pin of this checkout. |
 | T3 Code on Windows | The pinned SHA-256 of the installer. The `T3 Tools Inc` Authenticode signature on the installer, the main executable and the uninstaller. |

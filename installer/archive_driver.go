@@ -218,8 +218,13 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 		return o, err
 	}
 	installed := archiveDesiredID(version.Pin)
-	if d.SelfUpdating[id] && version.Pin.ZenProfileRevision != 1 {
-		o.Desired = installed
+	expected := filepath.Join(d.versionDirectory(id, current.Version), "payload")
+	var missingCommand error
+	if changed && d.SelfUpdating[id] {
+		missingCommand = archiveCommandsIn(expected, pin)
+		if missingCommand == nil && version.Pin.ZenProfileRevision != 1 {
+			o.Desired = installed
+		}
 	}
 	activeIntent, err := d.readIntent(id, current.Operation)
 	if err != nil || activeIntent.Action == "remove" || activeIntent.Generation != current.Version {
@@ -229,20 +234,15 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 	if err != nil {
 		return o, err
 	}
-	expected := filepath.Join(d.versionDirectory(id, current.Version), "payload")
 	o.Healthy = installed == o.Desired && link == expected
 	if link != "" && link != expected {
 		o.Pending = "command entrypoint changed or its publication is unfinished"
 	}
+	if missingCommand != nil {
+		o.Healthy, o.HealthIssue = false, "setup cannot use a command of the reviewed pin in this copy: "+missingCommand.Error()
+	}
 	if changed && d.SelfUpdating[id] {
-		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps the update and shows the version that setup installed")
-		root, err := os.OpenRoot(expected)
-		if err == nil {
-			err = errors.Join(checkArchiveCommands(root, version.Pin), root.Close())
-		}
-		if err != nil {
-			o.Healthy, o.HealthIssue = false, "its updated copy has no usable command: "+err.Error()
-		}
+		o.Notes = append(o.Notes, "its own updater changed this copy after setup installed it; setup keeps its files and shows the version that setup installed")
 	} else if changed {
 		o.Healthy = false
 		o.Adoptable = o.Pending == ""
@@ -252,6 +252,14 @@ func (d *ArchiveDriver) observe(id string) (Observation, error) {
 		o.CompletedOperation = current.Operation
 	}
 	return o, nil
+}
+
+func archiveCommandsIn(payload string, pin ArchivePin) error {
+	root, err := os.OpenRoot(payload)
+	if err != nil {
+		return err
+	}
+	return errors.Join(checkArchiveCommands(root, pin), root.Close())
 }
 
 func (d *ArchiveDriver) Observe(ctx context.Context, r Resource, receipt Receipt) (Observation, error) {

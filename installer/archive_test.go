@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -413,7 +414,10 @@ func TestArchiveCaseDistinctFilesFollowDestinationFilesystem(t *testing.T) {
 }
 
 func TestSelfUpdatingArchiveKeepsTheVendorUpdate(t *testing.T) {
-	c, d, requests := archiveController(t)
+	c, d, _ := archiveController(t)
+	installed, installedClient, requests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "version one", Mode: 0755}, {Name: "helper", Text: "helper one", Mode: 0755}}), "tar.gz")
+	installed.Commands = map[string]string{"tool": "tool", "helper": "helper"}
+	d.Pins["tool.shared"], d.Client = installed, installedClient
 	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
 	d.SelfUpdating = map[string]bool{"tool.shared": true}
 	payload, err := d.PayloadPath("tool.shared")
@@ -426,6 +430,9 @@ func TestSelfUpdatingArchiveKeepsTheVendorUpdate(t *testing.T) {
 	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
 	if err != nil || check.Status != "ready" {
 		t.Fatal("a vendor update made the archive unhealthy", check, err)
+	}
+	if err := os.Remove(filepath.Join(payload, "helper")); err != nil {
+		t.Fatal(err)
 	}
 	pin, client, pinRequests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "version two", Mode: 0755}}), "tar.gz")
 	pin.Version = "2.0"
@@ -445,6 +452,57 @@ func TestSelfUpdatingArchiveKeepsTheVendorUpdate(t *testing.T) {
 	}
 	if data, err := os.ReadFile(filepath.Join(payload, "tool")); err != nil || string(data) != "vendor update" {
 		t.Fatal("removal deleted changed bytes", string(data), err)
+	}
+}
+
+func TestUpdateReplacesASelfUpdatingCopyThatTheVendorDidNotUpdate(t *testing.T) {
+	c, d, _ := archiveController(t)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	pin, client, _ := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "tool", Text: "version two", Mode: 0755}}), "tar.gz")
+	pin.Version = "2.0"
+	d.Pins["tool.shared"], d.Client = pin, client
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+	entrypoint, err := d.CommandPath("tool.shared", "tool")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(entrypoint); err != nil || string(data) != "version two" {
+		t.Fatal("update kept an unchanged copy of an earlier pin", string(data), err)
+	}
+}
+
+func TestUpdateReplacesAVendorUpdateThatLacksTheCommandsOfANewLayout(t *testing.T) {
+	c, d, _ := archiveController(t)
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "apply", Selected: []string{"first"}})
+	d.SelfUpdating = map[string]bool{"tool.shared": true}
+	payload, err := d.PayloadPath("tool.shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(payload, "tool"), []byte("vendor update"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	pin, client, pinRequests := archivePinFor(t, archiveTar(t, []archiveFixtureEntry{{Name: "pkg/bin/tool", Text: "version two", Mode: 0755}}), "tar.gz")
+	pin.Version, pin.StripComponents, pin.Commands, pin.BinDirs = "2.0", 1, map[string]string{"tool": "bin/tool"}, []string{"bin"}
+	d.Pins["tool.shared"], d.Client = pin, client
+	check, err := c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+	if err != nil || check.Status != "needs-action" || !slices.ContainsFunc(check.Plan.Operations, func(op Operation) bool {
+		return op.Resource == "tool.shared" && strings.Contains(op.Reason, "bin/tool")
+	}) {
+		t.Fatal("check gives no cause for the replacement", check, err)
+	}
+	dispatchApproved(t, c, Request{Schema: 1, Mode: "update"})
+	entrypoint, err := d.CommandPath("tool.shared", "tool")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(entrypoint); err != nil || string(data) != "version two" || pinRequests.Load() != 1 {
+		t.Fatal("update kept a copy that lacks the command of the new layout", string(data), err, pinRequests.Load())
+	}
+	check, err = c.Dispatch(context.Background(), Request{Schema: 1, Mode: "check"})
+	if err != nil || check.Status != "ready" {
+		t.Fatal("the new layout is not healthy after the update", check, err)
 	}
 }
 

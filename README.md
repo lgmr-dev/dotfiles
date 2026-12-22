@@ -70,8 +70,10 @@ Update installs the versions that this checkout pins, with these exceptions:
   metadata, because setup does not run `brew update`. Update never moves a
   healthy CLI back to an earlier version.
 - Kiro CLI, VS Code on macOS and Zen on Linux update themselves. Update does
-  not replace a copy that the vendor updated. Check keeps it as owned, with a
-  note.
+  not replace a copy that the vendor updated, and Check keeps it as owned, with
+  a note. An exception is a copy that lacks a command of the reviewed pin, or a
+  Zen copy with the first profile wrapper. Setup then installs the reviewed pin
+  and keeps the folder of the vendor update.
 - On Linux, Update keeps an owned VS Code that is newer than the pin. Repair
   installs the pin again when Code fails its check.
 

@@ -26,26 +26,10 @@ func exerciseInstalledKiroCLI(t *testing.T, d *NativeDriver, home string, witnes
 	}
 	selected := append(slices.Clone(base), "kiro-cli")
 	apply(Request{Schema: 1, Mode: "apply", Selected: selected})
-	pin, ok := d.Archives.Pins["tool.kiro"]
-	if !ok {
+	if _, ok := d.Archives.Pins["tool.kiro"]; !ok {
 		t.Fatal("native runner has no Kiro CLI artifact")
 	}
-	commands := map[string]string{}
-	for _, name := range []string{"kiro-cli", "kiro-cli-chat"} {
-		command, err := d.Archives.CommandPath("tool.kiro", name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		commands[name] = command
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		cmd := exec.CommandContext(ctx, command, "--version")
-		cmd.Dir, cmd.Env, cmd.WaitDelay = home, agentCLIEnvironment(home), 2*time.Second
-		output, err := agentCLIOutput(ctx, cmd)
-		cancel()
-		if err != nil || !strings.Contains(string(output), pin.Version) {
-			t.Fatalf("pinned %s did not run from its private payload: %v\n%s", name, err, output)
-		}
-	}
+	command := exerciseInstalledVersionedCLI(t, d, home, "tool.kiro", "kiro-cli", "Kiro CLI")
 	data, err := os.ReadFile(settings)
 	values := map[string]any{}
 	if err == nil {
@@ -55,7 +39,7 @@ func exerciseInstalledKiroCLI(t *testing.T, d *NativeDriver, home string, witnes
 		t.Fatalf("Kiro CLI cannot update itself or lost a personal setting: %q %v", data, err)
 	}
 	t.Log("installed Kiro CLI: pinned commands run without credentials, self-update on beside personal settings")
-	return commands["kiro-cli"]
+	return command
 }
 
 func exerciseInstalledVersionedCLI(t *testing.T, d *NativeDriver, home, resource, name, product string) string {

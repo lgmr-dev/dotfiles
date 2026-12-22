@@ -3635,9 +3635,9 @@
     },
     "tool.clang-format": {
       "windows/amd64": {
-        "version": "23.1.5",
-        "url": "https://files.pythonhosted.org/packages/7b/67/b91fb3483ca5cdb468fa5e72d836736de5ec29154cc3f58718de6192bc12/clang_format-23.1.5-py2.py3-none-win_amd64.whl",
-        "sha256": "18a4a1a698dd52ed4e288c97d99e93910f8f9d0128b266f65021ecf39c85d034",
+        "version": "23.1.8",
+        "url": "https://files.pythonhosted.org/packages/8a/e1/810fcf95de967f8c47a9bdbc0f40193da8f18682d330a4f808f9e6d7c177/clang_format-23.1.8-py2.py3-none-win_amd64.whl",
+        "sha256": "3d78c191de383c77c5e43d7405e15a2851220a1e2b99fb8626033612556d35f7",
         "format": "zip",
         "commands": {
           "clang-format": "clang_format/data/bin/clang-format.exe"
@@ -3646,8 +3646,8 @@
           "clang_format/data/bin"
         ],
         "required_files": [
-          "clang_format-23.1.5.dist-info/licenses/LICENSE.md",
-          "clang_format-23.1.5.dist-info/licenses/COPYING.md"
+          "clang_format-23.1.8.dist-info/licenses/LICENSE.md",
+          "clang_format-23.1.8.dist-info/licenses/COPYING.md"
         ]
       }
     }

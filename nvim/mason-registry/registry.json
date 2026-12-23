@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.118.0"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.118.1"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -2846,7 +2846,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.16.0"
+      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.16.1"
     },
     "bin": {
       "codex-acp": "npm:codex-acp"
@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.580.4"
+      "id": "pkg:npm/%40github/copilot-language-server@1.580.5"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -3248,7 +3248,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/cronstrue@3.69.0"
+      "id": "pkg:npm/cronstrue@3.70.0"
     },
     "bin": {
       "cronstrue": "npm:cronstrue"
@@ -3750,7 +3750,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:github/Dart-Code/Dart-Code@v3.148.0",
+      "id": "pkg:github/Dart-Code/Dart-Code@v3.150.0",
       "asset": {
         "file": "dart-code-{{ version | strip_prefix \"v\" }}.vsix"
       }
@@ -3879,7 +3879,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:pypi/debugpy@1.8.22"
+      "id": "pkg:pypi/debugpy@1.8.23"
     },
     "bin": {
       "debugpy": "pyvenv:debugpy",
@@ -3900,7 +3900,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:golang/github.com/go-delve/delve@v1.27.2#cmd/dlv"
+      "id": "pkg:golang/github.com/go-delve/delve@v1.28.0#cmd/dlv"
     },
     "bin": {
       "dlv": "golang:dlv"
@@ -4696,7 +4696,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:composer/symplify/easy-coding-standard@13.3.26"
+      "id": "pkg:composer/symplify/easy-coding-standard@13.3.27"
     },
     "bin": {
       "ecs": "composer:ecs"
@@ -4750,7 +4750,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/editorconfig-checker/editorconfig-checker@v4.0.2",
+      "id": "pkg:github/editorconfig-checker/editorconfig-checker@v4.1.0",
       "asset": [
         {
           "target": [
@@ -7480,7 +7480,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/hadolint/hadolint@v2.16.1",
+      "id": "pkg:github/hadolint/hadolint@v2.17.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -8647,7 +8647,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:github/idelice/jls@v0.12.0",
+      "id": "pkg:github/idelice/jls@v0.13.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -9318,7 +9318,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/Hessesian/kmp-lsp@v0.28.0",
+      "id": "pkg:github/Hessesian/kmp-lsp@v0.28.1",
       "asset": [
         {
           "target": "darwin_x64",
@@ -10829,7 +10829,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/artempyanykh/marksman@2026-02-08",
+      "id": "pkg:github/artempyanykh/marksman@2026-12-18",
       "asset": [
         {
           "target": [
@@ -11762,7 +11762,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261216182551-63d69da2df3d#cmd/nilaway"
+      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261218163438-a228d2ed7b40#cmd/nilaway"
     },
     "bin": {
       "nilaway": "golang:nilaway"
@@ -13691,7 +13691,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/yoheimuta/protolint@v0.59.1",
+      "id": "pkg:github/yoheimuta/protolint@v0.60.0",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.44.0"
+      "id": "pkg:composer/vimeo/psalm@7.45.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -16015,7 +16015,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40shopify/cli@5.2.5"
+      "id": "pkg:npm/%40shopify/cli@5.2.8"
     },
     "bin": {
       "shopify": "npm:shopify"
@@ -16215,7 +16215,7 @@
       "Compiler"
     ],
     "source": {
-      "id": "pkg:github/shader-slang/slang@v2026.24.1",
+      "id": "pkg:github/shader-slang/slang@v2026.24.2",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -16416,7 +16416,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/awslabs/smithy-language-server@0.11.0",
+      "id": "pkg:github/awslabs/smithy-language-server@0.11.1",
       "asset": [
         {
           "target": "darwin_x64",
@@ -16617,7 +16617,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/snyk/cli@v1.1309.1",
+      "id": "pkg:github/snyk/cli@v1.1310.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13788",
+      "id": "pkg:gem/sorbet@0.6.13793",
       "supported_platforms": [
         "unix"
       ]
@@ -17210,7 +17210,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/quarylabs/sqruff@v0.44.0",
+      "id": "pkg:github/quarylabs/sqruff@v0.45.0",
       "asset": [
         {
           "target": "linux_x64",

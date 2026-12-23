@@ -54,7 +54,7 @@ class ReleaseTests(unittest.TestCase):
 
     def evidence(self):
         run = {"databaseId": 123, "attempt": 1, "headSha": "2" * 40, "headBranch": self.tag,
-               "event": "workflow_dispatch", "status": "completed", "conclusion": "success", "workflowName": "installer engine"}
+               "event": "workflow_dispatch", "status": "completed", "conclusion": "failure", "workflowName": "installer engine"}
         source = "steps:\n  - uses: actions/setup-go@" + "a" * 40 + "\n    with:\n      cache: ${{ github.event_name == 'pull_request' }}\n"
         document = {"schema": 1, "run": run,
                     "jobs": [{"name": name, "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40,
@@ -238,7 +238,7 @@ class ReleaseTests(unittest.TestCase):
                     "headBranch": self.tag, "headSha": commit, "event": "workflow_dispatch",
                     "workflowName": "installer engine", "url": f"https://example.invalid/{run_id}"}
 
-        def select(listings, failing_watches=()):
+        def select(listings, red_gates=()):
             listings = iter(listings)
             known = {}
             calls = []
@@ -250,26 +250,31 @@ class ReleaseTests(unittest.TestCase):
                     listing = next(listings)
                     known.update({item["databaseId"]: item for item in listing})
                     return json.dumps(listing)
-                return json.dumps(dict(known[int(argv[3])], status="completed", conclusion="success"))
+                return json.dumps(dict(known[int(argv[3])], status="completed", conclusion="failure"))
+
+            def gate(argv):
+                run_id = int(argv[0].split("/")[5])
+                return {"jobs": [{"name": "mac lane 1", "conclusion": "cancelled"},
+                                 {"name": "installer gate", "conclusion": "failure" if run_id in red_gates else "success"}]}
 
             def run(argv, **_):
                 calls.append(argv[:3] if argv[:3] != ["gh", "run", "watch"] else argv[:4])
-                failed = argv[:3] == ["gh", "run", "watch"] and int(argv[3]) in failing_watches
-                return subprocess.CompletedProcess(argv, 1 if failed else 0, "", "")
+                return subprocess.CompletedProcess(argv, 0, "", "")
 
             with mock.patch.object(release, "output", side_effect=output), \
+                    mock.patch.object(release, "load_json_from_gh", side_effect=gate), \
                     mock.patch.object(release, "run", side_effect=run), mock.patch.object(release.time, "sleep"):
                 return release.select_release_run(self.manifest, self.tag, commit)["databaseId"], calls
 
         failed = native_run(10, conclusion="failure")
-        self.assertEqual(select([[failed, native_run(11), native_run(12, attempt=2)]]),
+        self.assertEqual(select([[failed, native_run(11, conclusion="failure"), native_run(12, attempt=2)]], red_gates={10}),
                          (11, [["gh", "run", "watch", "11"]]))
-        self.assertEqual(select([[failed, native_run(13, status="in_progress", conclusion="")]]),
+        self.assertEqual(select([[failed, native_run(13, status="in_progress", conclusion="")]], red_gates={10}),
                          (13, [["gh", "run", "watch", "13"]]))
-        self.assertEqual(select([[failed], [failed], [failed, native_run(14, status="queued", conclusion="")]]),
+        self.assertEqual(select([[failed], [failed], [failed, native_run(14, status="queued", conclusion="")]], red_gates={10}),
                          (14, [["gh", "workflow", "run"], ["gh", "run", "watch", "14"]]))
         with self.assertRaisesRegex(release.ReleaseError, "Re-run the release workflow"):
-            select([[native_run(15, status="in_progress", conclusion="")]], failing_watches={15})
+            select([[native_run(15, status="in_progress", conclusion="")]], red_gates={15})
 
     def test_publication_requires_exact_immutable_latest_readback(self):
         draft = {"id": 42}

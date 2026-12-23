@@ -65,11 +65,14 @@ On a pull request, a lane takes no new suite later than 20 minutes after the
 start of the run. The gate waits for a suite that a Mac runs. A rerun does not
 hide a suite that failed before.
 
+GitHub marks a run as failed when it drops a lane, also when `installer gate`
+passed. Read the gate, not the result of the run. The release does the same.
+
 On `main`, a wave starts when each lane of the wave before it ends. Thus a
 result can take hours when GitHub has few Macs.
 
 Each push to `main` runs the Mac suites of all changes since the last commit
-with a successful `installer engine` run on `main`. Thus a suite that is still open stays
+with a successful `installer gate` on `main`. Thus a suite that is still open stays
 selected until a Mac proves it. The suite `nvim-sync` runs only daily and for a
 release tag. The suite `quality` holds the macOS part of `test.yml`, thus
 `installer gate` decides about it, not `quality gate`.

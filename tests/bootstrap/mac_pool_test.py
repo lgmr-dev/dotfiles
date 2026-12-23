@@ -143,9 +143,17 @@ class MacPoolTest(unittest.TestCase):
         self.assertFalse(self.take([], minutes=21))
         self.assertTrue(self.take([], minutes=21, event="push"))
 
-    def test_main_owes_each_suite_since_its_last_successful_run(self):
-        runs = [{"head_sha": "c", "event": "pull_request"}, {"head_sha": "b", "event": "push"}, {"head_sha": "a", "event": "schedule"}]
-        with mock.patch.object(mac_pool, "api", return_value={"workflow_runs": runs}), \
+    def test_main_owes_each_suite_since_its_last_successful_gate(self):
+        runs = [{"id": 4, "head_sha": "d", "event": "push"}, {"id": 3, "head_sha": "c", "event": "pull_request"},
+                {"id": 2, "head_sha": "b", "event": "push"}, {"id": 1, "head_sha": "a", "event": "schedule"}]
+
+        def api(path):
+            if "workflows" in path:
+                return {"workflow_runs": runs}
+            return {"jobs": [{"name": "mac lane 1", "conclusion": "cancelled"},
+                             {"name": "installer gate", "conclusion": "failure" if "/4/" in path else "success"}]}
+
+        with mock.patch.object(mac_pool, "api", api), \
                 mock.patch.object(mac_pool.subprocess, "run", return_value=mock.Mock(stdout="d\nc\nb\na\n")):
             self.assertEqual(mac_pool.last_proven(), "b")
 

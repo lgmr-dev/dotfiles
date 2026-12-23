@@ -179,9 +179,14 @@ def gate(selected: list[str]) -> int:
 def last_proven() -> str:
     commits = subprocess.run(["git", "rev-list", "--first-parent", f"--max-count={HISTORY}", "HEAD"], check=True,
                              capture_output=True, text=True).stdout.split()
-    runs = api("actions/workflows/installer-engine.yml/runs?branch=main&status=success&per_page=100")["workflow_runs"]
-    successful = {run["head_sha"] for run in runs if run["event"] != "pull_request"}
-    return next((commit for commit in commits if commit in successful), "")
+    runs = api("actions/workflows/installer-engine.yml/runs?branch=main&status=completed&per_page=100")["workflow_runs"]
+    for commit in commits:
+        for run in runs:
+            if run["head_sha"] == commit and run["event"] != "pull_request":
+                jobs = api(f"actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
+                if any(job["name"] == "installer gate" and job["conclusion"] == "success" for job in jobs):
+                    return commit
+    return ""
 
 
 def main() -> int:

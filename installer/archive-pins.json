@@ -2803,9 +2803,9 @@
     },
     "tool.vscode": {
       "darwin/arm64": {
-        "version": "1.151.0",
-        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCode-darwin-arm64.zip",
-        "sha256": "8c989517a3b48e8e76e27265c82bfe37b4817919aa67d6303aa5a0e7531a6624",
+        "version": "1.151.1",
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCode-darwin-arm64.zip",
+        "sha256": "c802ae7f615d363eb5c1b7e69618b8abf5d7423be6cf513966054431a018e643",
         "format": "zip",
         "commands": {
           "code": "Visual Studio Code.app/Contents/Resources/app/bin/code"
@@ -2820,9 +2820,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.151.0",
-        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCode-win32-x64-1.151.0.zip",
-        "sha256": "ecb55cc9a429bb3330731731471398aca60a108f6d60384513ba88f50b3b062e",
+        "version": "1.151.1",
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCode-win32-x64-1.151.1.zip",
+        "sha256": "4e6ab3d7468ea9c0aeb743c81a38af44031605be9e410f62d6f830ed5e46d75a",
         "format": "zip",
         "commands": {
           "code": "bin/code.cmd"
@@ -2832,11 +2832,11 @@
         ],
         "required_files": [
           "Code.exe",
-          "b0a88f1ae0/resources/app/product.json",
-          "b0a88f1ae0/resources/app/out/cli.js",
-          "b0a88f1ae0/ffmpeg.dll",
-          "b0a88f1ae0/libEGL.dll",
-          "b0a88f1ae0/icudtl.dat"
+          "5333c1dd67/resources/app/product.json",
+          "5333c1dd67/resources/app/out/cli.js",
+          "5333c1dd67/ffmpeg.dll",
+          "5333c1dd67/libEGL.dll",
+          "5333c1dd67/icudtl.dat"
         ]
       }
     },

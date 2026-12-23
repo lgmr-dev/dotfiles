@@ -49,8 +49,8 @@ releases.
 
 ## Mac suites
 
-GitHub often has no free Mac, and it cancels a job that gets no runner in about
-15 minutes. So `installer-engine.yml` starts five equal Mac lanes. A lane that
+GitHub often has no free Mac, and it often cancels a job that gets no runner in
+about 15 minutes. So `installer-engine.yml` starts five equal Mac lanes. A lane that
 gets a Mac takes the next open suite of `.github/mac-suites.json` until none is
 open. One Mac can prove all suites. `scripts/mac-pool.py` selects the suites,
 gives them to the lanes and decides the result:
@@ -65,8 +65,11 @@ On a pull request, a lane takes no new suite later than 20 minutes after the
 start of the run. The gate waits for a suite that a Mac runs. A rerun does not
 hide a suite that failed before.
 
+On `main`, a wave starts when each lane of the wave before it ends. Thus a
+result can take hours when GitHub has few Macs.
+
 Each push to `main` runs the Mac suites of all changes since the last commit
-with a successful `installer gate`. Thus a suite that is still open stays
+with a successful `installer engine` run on `main`. Thus a suite that is still open stays
 selected until a Mac proves it. The suite `nvim-sync` runs only daily and for a
 release tag. The suite `quality` holds the macOS part of `test.yml`, thus
 `installer gate` decides about it, not `quality gate`.

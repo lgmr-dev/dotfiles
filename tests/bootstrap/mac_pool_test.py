@@ -90,12 +90,20 @@ class MacPoolTest(unittest.TestCase):
         failed = [lane(1, **QUEUED), lane(2, conclusion="failure", suite_engine="failure")]
         self.assertEqual(self.gate([running, running, failed], minutes=60), 1)
 
-    def test_a_rerun_without_a_mac_does_not_hide_an_earlier_failure(self):
-        for step in ("suite_engine", "suite_engine preparation"):
-            failed = lane(1, conclusion="failure", **{step: "failure"}, suite_brew="success")
-            self.assertEqual(self.gate([failed, lane(1, **DROPPED, attempt=2)], attempt=2), 1)
-            self.assertEqual(self.gate([[failed, lane(1, **QUEUED, attempt=2)],
-                                        [failed, lane(1, attempt=2, suite_engine="success")]], attempt=2), 0)
+    def test_a_rerun_without_a_mac_does_not_hide_an_earlier_fault(self):
+        for broken in (lane(1, conclusion="failure", suite_engine="failure", suite_brew="success"),
+                       lane(1, conclusion="failure", **{"suite_engine preparation": "failure"}, suite_brew="success"),
+                       lane(1, conclusion="failure", take_engine="failure", suite_brew="success"),
+                       lane(1, conclusion="cancelled", suite_engine="cancelled", suite_brew="success"),
+                       lane(1, conclusion="failure", setup="failure")):
+            with self.subTest(broken=broken):
+                self.assertEqual(self.gate([broken, lane(1, **DROPPED, attempt=2)], attempt=2), 1)
+                self.assertEqual(self.gate([[broken, lane(1, **QUEUED, attempt=2)],
+                                            [broken, lane(1, attempt=2, suite_engine="success", suite_brew="success")]], attempt=2), 0)
+
+    def test_a_rerun_that_repairs_a_suite_can_owe_another_suite(self):
+        broken = lane(1, conclusion="failure", suite_engine="failure")
+        self.assertEqual(self.gate([broken, lane(1, attempt=2, suite_engine="success")], attempt=2), 0)
 
     def test_a_run_without_mac_lanes_owes_nothing_and_fails(self):
         self.assertEqual(self.gate([SKIPPED_WAVE]), 1)
@@ -113,6 +121,8 @@ class MacPoolTest(unittest.TestCase):
             (lane(3, **RUNNING, take_engine="in_progress"), True),
             (lane(3, **RUNNING, take_engine="success", suite_engine="in_progress"), False),
             (lane(3, **RUNNING, take_engine="success", suite_engine="skipped"), True),
+            (lane(3, **RUNNING, take_engine="success", **{"suite_engine preparation": "in_progress"}, suite_engine="pending"), False),
+            (lane(3, **RUNNING, take_engine="success", **{"suite_engine preparation": "failure"}, suite_engine="skipped"), False),
             (lane(3, suite_engine="success"), False),
             (lane(3, conclusion="failure", suite_engine="failure"), False),
             (lane(3, conclusion="cancelled", take_engine="success", suite_engine="cancelled"), True),
@@ -132,6 +142,12 @@ class MacPoolTest(unittest.TestCase):
         self.assertFalse(self.take([], "neovim"))
         self.assertFalse(self.take([], minutes=21))
         self.assertTrue(self.take([], minutes=21, event="push"))
+
+    def test_main_owes_each_suite_since_its_last_successful_run(self):
+        runs = [{"head_sha": "c", "event": "pull_request"}, {"head_sha": "b", "event": "push"}, {"head_sha": "a", "event": "schedule"}]
+        with mock.patch.object(mac_pool, "api", return_value={"workflow_runs": runs}), \
+                mock.patch.object(mac_pool.subprocess, "run", return_value=mock.Mock(stdout="d\nc\nb\na\n")):
+            self.assertEqual(mac_pool.last_proven(), "b")
 
     def test_the_workflow_offers_every_suite_to_a_lane(self):
         workflow = (ROOT / ".github/workflows/installer-engine.yml").read_text(encoding="utf-8")

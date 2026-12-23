@@ -14,7 +14,7 @@ import re
 import subprocess
 import sys
 import time
-from typing import Any, Callable
+from typing import Any
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -60,39 +60,40 @@ def step(job: Job, name: str) -> dict[str, Any]:
     return next((item for item in job.get("steps") or [] if item["name"] == name), {})
 
 
-def failed_steps(job: Job) -> list[str]:
-    return [item["name"] for item in job.get("steps") or [] if item.get("conclusion") == "failure"]
-
-
 def proven(jobs: list[Job]) -> set[str]:
     return {suite for suite in SUITES for job in jobs if step(job, f"Mac suite: {suite}").get("conclusion") == "success"}
 
 
+def fault(job: Job) -> str:
+    failed = [item["name"] for item in job.get("steps") or [] if item.get("conclusion") == "failure"]
+    ended = job["status"] == "completed" and job.get("runner_id") and job["conclusion"] != "success"
+    return f"{job['name']}: {', '.join(failed) or job['conclusion']}" if failed or ended else ""
+
+
 def faults(jobs: list[Job]) -> list[str]:
+    return [fault(job) for job in this_attempt(jobs) if fault(job)]
+
+
+def earlier_faults(jobs: list[Job]) -> list[str]:
+    done = proven(jobs)
     found = []
-    for job in this_attempt(jobs):
-        failed = failed_steps(job)
-        ended = job["status"] == "completed" and job.get("runner_id") and job["conclusion"] != "success"
-        if failed or ended:
-            found.append(f"{job['name']}: {', '.join(failed) or job['conclusion']}")
+    for job in jobs:
+        broken = {suite for suite in SUITES for name in (f"take {suite}", f"Mac suite: {suite} preparation", f"Mac suite: {suite}")
+                  if step(job, name).get("conclusion") in ("failure", "cancelled")}
+        if fault(job) and (not broken or broken - done):
+            found.append(f"attempt {job['run_attempt']}, {fault(job)}")
     return found
 
 
-def failed_before(jobs: list[Job], missing: list[str]) -> list[str]:
-    names = {name for suite in missing for name in (f"Mac suite: {suite}", f"Mac suite: {suite} preparation")}
-    return [f"{job['name']}, attempt {job['run_attempt']}: {name}"
-            for job in jobs for name in failed_steps(job) if name in names]
-
-
 def claim(job: Job, suite: str, lane: str) -> str:
+    running = job["status"] == "in_progress"
     run = step(job, f"Mac suite: {suite}")
-    taking = step(job, f"take {suite}").get("status")
-    if run.get("status") == "completed":
-        return "open" if run.get("conclusion") in ("skipped", "cancelled") else "held"
-    if job["status"] != "in_progress":
+    for item in (step(job, f"Mac suite: {suite} preparation"), run):
+        if item.get("conclusion") in ("success", "failure") or (running and item.get("status") == "in_progress"):
+            return "held"
+    if not running or run.get("status") == "completed":
         return "open"
-    if run.get("status") == "in_progress":
-        return "held"
+    taking = step(job, f"take {suite}").get("status")
     if taking == "completed" or (taking == "in_progress" and job["name"] < lane):
         return "undecided"
     return "open"
@@ -110,7 +111,7 @@ def verdict(selected: list[str], jobs: list[Job], pull_request: bool, late: bool
     owed = pull_request and lanes and "in_progress" not in lanes and (late or set(lanes) == {"completed"})
     if not owed and not idle:
         return "wait", missing
-    broken = failed_before(jobs, missing)
+    broken = earlier_faults(jobs)
     if broken:
         return "failed", broken
     return ("owed" if owed else "unproven"), missing
@@ -175,11 +176,12 @@ def gate(selected: list[str]) -> int:
     return 0 if result in ("proven", "owed") else 1
 
 
-def last_proven(commits: list[str], checks: Callable[[str], list[dict[str, Any]]]) -> str | None:
-    for commit in commits:
-        if any(check["conclusion"] == "success" and check["app"]["slug"] == "github-actions" for check in checks(commit)):
-            return commit
-    return None
+def last_proven() -> str:
+    commits = subprocess.run(["git", "rev-list", "--first-parent", f"--max-count={HISTORY}", "HEAD"], check=True,
+                             capture_output=True, text=True).stdout.split()
+    runs = api("actions/workflows/installer-engine.yml/runs?branch=main&status=success&per_page=100")["workflow_runs"]
+    successful = {run["head_sha"] for run in runs if run["event"] != "pull_request"}
+    return next((commit for commit in commits if commit in successful), "")
 
 
 def main() -> int:
@@ -193,10 +195,7 @@ def main() -> int:
     elif command == "gate":
         return gate(json.loads(os.environ["SUITES"]))
     elif command == "last-proven":
-        commits = subprocess.run(["git", "rev-list", "--first-parent", f"--max-count={HISTORY}", "HEAD"], check=True,
-                                 capture_output=True, text=True).stdout.split()
-        print(last_proven(commits, lambda commit: api(
-            f"commits/{commit}/check-runs?check_name=installer%20gate&filter=latest")["check_runs"]) or "")
+        print(last_proven())
     else:
         sys.exit("usage: mac-pool.py plan <areas> | take <suite> | open | gate | last-proven")
     return 0

@@ -46,7 +46,9 @@ false live value as drift.
 names of the required checks. Each one is the gate of a workflow. It passes only
 when the plan and each selected job pass. One exception exists: on a pull
 request, the installer gate passes with a warning when GitHub supplies no Mac in
-time ([Mac suites](../../installer/README.md#mac-suites)). The `stage` value names the format
+time ([Mac suites](../../installer/README.md#mac-suites)). The macOS quality
+tests are one of these suites, thus `quality gate` covers only Linux and
+Windows. The `stage` value names the format
 that the helper scripts read. It does not tell you the live state.
 
 To change the required checks:

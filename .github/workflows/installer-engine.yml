@@ -611,7 +611,7 @@ jobs:
     if: needs.plan.outputs.mac != '[]'
     runs-on: macos-26
     continue-on-error: true
-    timeout-minutes: 150
+    timeout-minutes: 300
     strategy: &mac-lanes
       fail-fast: false
       matrix:
@@ -632,11 +632,12 @@ jobs:
           cache: ${{ github.event_name == 'pull_request' }}
           cache-dependency-path: installer/go.sum
       - name: Verify actual native runner target
+        id: ready
         shell: bash
         run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = darwin/arm64
       - name: take journey
         id: journey
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: &take
           GH_TOKEN: ${{ github.token }}
           LANE: mac lane ${{ matrix.lane }}${{ env.WAVE }}
@@ -665,7 +666,7 @@ jobs:
           retention-days: 14
       - name: take neovim
         id: neovim
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take neovim | tee -a "$GITHUB_OUTPUT"
@@ -678,7 +679,7 @@ jobs:
           DOTFILES_TEST_NVIM_APPLICATION=1 go test -v -count=1 -timeout 80m -run '^TestNativeNeovimInstalledApplicationLifecycle$' .
       - name: take desktop
         id: desktop
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take desktop | tee -a "$GITHUB_OUTPUT"
@@ -694,7 +695,7 @@ jobs:
           DOTFILES_TEST_DESKTOP_ARCHIVES=1 go test -v -count=1 -timeout 20m -run '^Test(NativeDMGPreservesBundleFilesWithoutSyntheticAppleDouble|NativeDesktopArchiveLifecycles)$' .
       - name: take brew
         id: brew
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take brew | tee -a "$GITHUB_OUTPUT"
@@ -707,7 +708,7 @@ jobs:
           DOTFILES_TEST_NATIVE_PACKAGES=1 go test -v -count=1 -timeout 30m -run '^TestNative(Brew|HomebrewIdentitySurvivesVolumeRemount)' .
       - name: take agents
         id: agents
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take agents | tee -a "$GITHUB_OUTPUT"
@@ -720,7 +721,7 @@ jobs:
           DOTFILES_TEST_AGENT_CLIS=1 go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIInstalledApplicationLifecycle$' .
       - name: take archives
         id: archives
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take archives | tee -a "$GITHUB_OUTPUT"
@@ -734,7 +735,7 @@ jobs:
           DOTFILES_TEST_ARCHIVES=1 DOTFILES_TEST_PUBLIC_WINDOWS=1 go test -v -count=1 -timeout 20m -run '^TestNativeArchive' ./...
       - name: take engine
         id: engine
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take engine | tee -a "$GITHUB_OUTPUT"
@@ -754,7 +755,7 @@ jobs:
           go test $RACE -count=1 -timeout 30m -v ./...
       - name: take languages
         id: languages
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take languages | tee -a "$GITHUB_OUTPUT"
@@ -768,23 +769,22 @@ jobs:
           DOTFILES_TEST_PUBLIC_POSIX_BOOTSTRAP=1 go test -v -count=1 -timeout 12m -run '^TestNativePOSIXPublicBootstrapSetupLifecycle$' .
       - name: take quality
         id: quality
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take quality | tee -a "$GITHUB_OUTPUT"
       - name: 'Mac suite: quality'
         if: ${{ !cancelled() && steps.quality.outputs.run == 'true' }}
-        working-directory: installer
         shell: bash
         run: |
           set -euo pipefail
           brew install ruby shellcheck neovim tmux starship tree-sitter-cli taplo hyperfine yamllint editorconfig-checker
           export PATH="$(brew --prefix ruby)/bin:$PATH"
-          make -C .. test
-          make -C .. test-bootstrap
+          make test
+          make test-bootstrap
       - name: take nvim-sync
         id: nvim-sync
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take nvim-sync | tee -a "$GITHUB_OUTPUT"
@@ -797,11 +797,11 @@ jobs:
           DOTFILES_TEST_NVIM_SYNC_BOOTSTRAP=1 go test -v -count=1 -timeout 12m -run '^TestNativeNvimSyncCompleteBootstrap$' .
       - name: take missing-clt
         id: missing-clt
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take missing-clt | tee -a "$GITHUB_OUTPUT"
-      - name: Prepare missing Apple tools while retaining Homebrew on this disposable runner
+      - name: 'Mac suite: missing-clt preparation'
         id: missing-clt-prepared
         if: ${{ !cancelled() && steps.missing-clt.outputs.run == 'true' }}
         shell: bash
@@ -873,11 +873,11 @@ jobs:
         run: '"$RUNNER_TEMP/installer.test" -test.v -test.timeout=35m -test.run="^TestNativeAppleCLTMissingPayloadWithExistingHomebrew$"'
       - name: take fresh-homebrew
         id: fresh-homebrew
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env: *take
         shell: bash
         run: python3 scripts/mac-pool.py take fresh-homebrew | tee -a "$GITHUB_OUTPUT"
-      - name: Prepare an actually absent Homebrew prefix on this disposable runner
+      - name: 'Mac suite: fresh-homebrew preparation'
         id: fresh-homebrew-prepared
         if: ${{ !cancelled() && steps.fresh-homebrew.outputs.run == 'true' }}
         shell: bash
@@ -929,7 +929,7 @@ jobs:
     if: ${{ !cancelled() && needs.mac-open-2.outputs.open != '' && needs.mac-open-2.outputs.open != '[]' }}
     runs-on: macos-26
     continue-on-error: true
-    timeout-minutes: 150
+    timeout-minutes: 300
     strategy: *mac-lanes
     permissions:
       actions: read
@@ -941,8 +941,8 @@ jobs:
 
   mac-open-3:
     name: mac wave 3 plan
-    needs: [plan, mac-wave-2]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.outputs.mac != '' && needs.plan.outputs.mac != '[]' }}
+    needs: [plan, mac-open-2, mac-wave-2]
+    if: ${{ !cancelled() && needs.mac-open-2.outputs.open != '' && needs.mac-open-2.outputs.open != '[]' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -967,7 +967,7 @@ jobs:
     if: ${{ !cancelled() && needs.mac-open-3.outputs.open != '' && needs.mac-open-3.outputs.open != '[]' }}
     runs-on: macos-26
     continue-on-error: true
-    timeout-minutes: 150
+    timeout-minutes: 300
     strategy: *mac-lanes
     permissions:
       actions: read

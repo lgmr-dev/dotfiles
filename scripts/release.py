@@ -19,7 +19,7 @@ from typing import Any, Iterable
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = pathlib.Path("release/manifest.json")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
-MAC_POOL_JOB = re.compile(r"mac (lane|wave) \d+.*")
+MAC_POOL_JOB = re.compile(r"mac (?:lane|wave) .+")
 SEMVER = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 REPOSITORY = "lgmr-dev/dotfiles"
 OFFICIAL_REMOTE = "https://github.com/lgmr-dev/dotfiles.git"
@@ -182,6 +182,8 @@ def validate_job_evidence(value: Any, manifest: dict[str, Any], commit: str, tag
     missing = [suite for suite in manifest["mac_suites"] if f"Mac suite: {suite}" not in passed]
     if missing:
         fail(f"no Mac lane proved: {', '.join(missing)}")
+    if any(step.get("conclusion") == "failure" for lane in lanes for step in lane.get("steps") or []):
+        fail("a Mac lane failed")
     jobs = [job for job in everything if job not in lanes]
     if len(jobs) != len(manifest["workflow_jobs"]) or {job.get("name") for job in jobs} != set(manifest["workflow_jobs"]):
         fail("native job evidence job set differs from the reviewed matrix")
@@ -248,7 +250,7 @@ def verify_merged_pr(manifest: dict[str, Any], commit: str) -> dict[str, Any]:
     checks = load_json_from_gh([f"repos/{repository}/commits/{head_sha}/check-runs?per_page=100"]).get("check_runs", [])
     if not checks or any(
         item.get("status") != "completed" or item.get("conclusion") not in {"success", "neutral", "skipped"}
-        for item in checks if not (MAC_POOL_JOB.fullmatch(str(item.get("name"))) and item.get("conclusion") != "failure")
+        for item in checks if not MAC_POOL_JOB.fullmatch(str(item.get("name")))
     ):
         fail("not every check passed at the pull request head")
     for name in canonical_required:

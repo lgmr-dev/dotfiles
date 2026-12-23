@@ -61,6 +61,8 @@ class ReleaseTests(unittest.TestCase):
                               "status": "completed", "conclusion": "success"} for name in self.manifest["workflow_jobs"]] + [
                         {"name": "mac lane 1", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40, "status": "completed",
                          "conclusion": "cancelled", "steps": []},
+                        {"name": "mac lane ${{ matrix.lane }} wave 3", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40,
+                         "status": "completed", "conclusion": "skipped", "steps": []},
                         {"name": "mac lane 2 wave 2", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40, "status": "completed",
                          "conclusion": "success", "steps": [{"name": f"Mac suite: {suite}", "conclusion": "success"}
                                                             for suite in self.manifest["mac_suites"]]}],
@@ -201,7 +203,7 @@ class ReleaseTests(unittest.TestCase):
                                      "parameters": {"required_status_checks": [{"context": name} for name in required]}}],
             f"commits/{head}/check-runs?per_page=100": {"check_runs": [
                 {"name": name, "head_sha": head, "status": "completed", "conclusion": "success", "app": {"id": 15368}}
-                for name in [*required, "Analyze (python)"]]},
+                for name in [*required, "Analyze (python)"]] + [{"name": "mac lane 1", "status": "completed", "conclusion": "failure"}]},
             f"git/commits/{head}": {"tree": {"sha": "5" * 40}},
             f"git/commits/{commit}": {"tree": {"sha": "5" * 40}},
         }
@@ -215,13 +217,13 @@ class ReleaseTests(unittest.TestCase):
                 return release.verify_merged_pr(self.manifest, commit)
 
         self.assertEqual(verify(), {"number": 7, "head": head, "tree": "5" * 40,
-                                    "checks": sorted([*required, "Analyze (python)"])})
+                                    "checks": sorted([*required, "Analyze (python)", "mac lane 1"])})
         checks = f"commits/{head}/check-runs?per_page=100"
         for label, change in (
             ("direct push", lambda a: a.update({f"commits/{commit}/pulls": []})),
             ("open pull request", lambda a: a[f"commits/{commit}/pulls"][0].update(merged_at=None)),
             ("live policy drift", lambda a: a["rules/branches/main"][1]["parameters"]["required_status_checks"].pop()),
-            ("failed check", lambda a: a[checks]["check_runs"][-1].update(conclusion="failure")),
+            ("failed check", lambda a: a[checks]["check_runs"][-2].update(conclusion="failure")),
             ("missing required check", lambda a: a[checks]["check_runs"].pop(0)),
             ("other tree", lambda a: a[f"git/commits/{commit}"].update(tree={"sha": "9" * 40})),
         ):
@@ -295,6 +297,7 @@ class ReleaseTests(unittest.TestCase):
             ("missing job", lambda d: d["jobs"].pop(0)),
             ("missing Mac suite", lambda d: d["jobs"][-1]["steps"].pop()),
             ("failed Mac suite", lambda d: d["jobs"][-1]["steps"][0].update(conclusion="failure")),
+            ("Mac suite that also failed", lambda d: d["jobs"][-3]["steps"].append({"name": "Mac suite: brew", "conclusion": "failure"})),
             ("Mac suite of another commit", lambda d: d["jobs"][-1].update(head_sha="3" * 40)),
             ("duplicate job", lambda d: d["jobs"].append(d["jobs"][0])),
             ("wrong tag", lambda d: d["run"].update(headBranch="main")),

@@ -15,51 +15,63 @@ SPEC.loader.exec_module(mac_pool)
 START = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
 
 
-def lane(number, status="completed", conclusion="success", runner=7, **steps):
-    return {"name": f"mac lane {number}", "status": status, "conclusion": conclusion, "runner_id": runner, "steps": [
-        {"name": name.replace("suite_", "Mac suite: ").replace("take_", "take "),
-         "status": value if value in ("in_progress", "pending") else "completed",
-         "conclusion": None if value in ("in_progress", "pending") else value} for name, value in steps.items()]}
+def lane(number, status="completed", conclusion="success", runner=7, attempt=1, **steps):
+    return {"name": f"mac lane {number}", "status": status, "conclusion": conclusion, "runner_id": runner, "run_attempt": attempt,
+            "steps": [{"name": name.replace("suite_", "Mac suite: ").replace("take_", "take "),
+                       "status": value if value in ("in_progress", "pending") else "completed",
+                       "conclusion": None if value in ("in_progress", "pending") else value} for name, value in steps.items()]}
 
 
 DROPPED = dict(status="completed", conclusion="cancelled", runner=0)
+QUEUED = dict(status="queued", conclusion=None, runner=0)
+RUNNING = dict(status="in_progress", conclusion=None)
+SKIPPED_WAVE = {"name": "mac lane ${{ matrix.lane }} wave 2", "status": "completed", "conclusion": "skipped", "runner_id": 0,
+                "run_attempt": 1, "steps": []}
 
 
 class MacPoolTest(unittest.TestCase):
-    def call(self, command, latest, *arguments, every=None, event="pull_request", suites=("engine", "brew"), minutes=5, name="mac lane 2"):
+    def call(self, command, reads, *arguments, event="pull_request", suites=("engine", "brew"), minutes=5, name="mac lane 2", attempt=1):
         clock = [START + datetime.timedelta(minutes=minutes)]
+        reads = reads if reads and isinstance(reads[0], list) else [reads]
+        polls = iter(reads)
+        self.printed = []
 
         def api(path):
             if path.endswith("/1"):
                 return {"run_started_at": "2026-01-01T00:00:00Z"}
-            return {"jobs": every if "filter=all" in path and every is not None else latest}
+            return {"jobs": next(polls, reads[-1])}
 
         def sleep(seconds):
             clock[0] += datetime.timedelta(seconds=seconds)
 
         with tempfile.TemporaryDirectory() as temporary:
-            environment = {"GITHUB_RUN_ID": "1", "GITHUB_EVENT_NAME": event, "SUITES": json.dumps(suites), "LANE": name,
-                           "GITHUB_STEP_SUMMARY": str(Path(temporary) / "summary")}
+            environment = {"GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": str(attempt), "GITHUB_EVENT_NAME": event,
+                           "SUITES": json.dumps(suites), "LANE": name, "GITHUB_STEP_SUMMARY": str(Path(temporary) / "summary")}
             with mock.patch.dict(os.environ, environment), mock.patch.object(mac_pool, "api", api), \
                     mock.patch.object(mac_pool.time, "sleep", sleep), mock.patch.object(mac_pool, "now", lambda: clock[0]), \
-                    mock.patch("builtins.print"):
-                return getattr(mac_pool, command)(*arguments)
+                    mock.patch.object(mac_pool.sys, "argv", ["mac-pool.py", command, *arguments]), \
+                    mock.patch("builtins.print", self.printed.append):
+                return mac_pool.main()
 
-    def gate(self, latest, event="pull_request", **options):
-        return self.call("gate", latest, ["engine", "brew"], event == "pull_request", event=event, **options)
+    def gate(self, reads, event="pull_request", **options):
+        return self.call("gate", reads, event=event, **options)
+
+    def take(self, reads, suite="engine", **options):
+        self.call("take", reads, suite, **options)
+        return self.printed == ["run=true"]
 
     def test_the_gate_passes_when_one_lane_proves_every_suite(self):
-        jobs = [lane(1, **DROPPED), lane(2, suite_engine="success", suite_brew="success")]
+        jobs = [lane(1, **DROPPED), lane(2, suite_engine="success", suite_brew="success"), SKIPPED_WAVE]
         for event in ("pull_request", "push"):
             self.assertEqual(self.gate(jobs, event), 0)
 
     def test_the_gate_uses_the_proof_of_an_earlier_attempt(self):
-        earlier = lane(1, suite_brew="success")
-        self.assertEqual(self.gate([lane(1, suite_engine="success")], "push", every=[earlier, lane(1, suite_engine="success")]), 0)
+        jobs = [lane(1, suite_brew="success"), lane(1, attempt=2, suite_engine="success")]
+        self.assertEqual(self.gate(jobs, "push", attempt=2), 0)
 
     def test_a_mac_fault_is_red_on_every_event(self):
         for jobs in ([lane(1, conclusion="failure", suite_engine="failure", suite_brew="success")],
-                     [lane(1, status="in_progress", conclusion=None, suite_engine="failure")],
+                     [lane(1, **RUNNING, suite_engine="failure")],
                      [lane(1, conclusion="cancelled", suite_engine="cancelled", suite_brew="success")]):
             for event in ("pull_request", "push"):
                 self.assertEqual(self.gate(jobs, event, minutes=60), 1)
@@ -70,32 +82,56 @@ class MacPoolTest(unittest.TestCase):
         self.assertEqual(self.gate(dropped, "push"), 1)
         self.assertEqual(self.gate(dropped, "workflow_dispatch"), 1)
 
-    def test_a_pull_request_does_not_wait_longer_than_the_limit(self):
-        self.assertEqual(self.gate([lane(1, status="queued", conclusion=None, runner=0)]), 0)
+    def test_a_pull_request_does_not_wait_longer_than_the_limit_for_a_mac(self):
+        self.assertEqual(self.gate([lane(1, **QUEUED)]), 0)
+
+    def test_a_pull_request_waits_for_a_suite_that_a_mac_runs(self):
+        running = [lane(1, **QUEUED), lane(2, **RUNNING, suite_engine="in_progress")]
+        failed = [lane(1, **QUEUED), lane(2, conclusion="failure", suite_engine="failure")]
+        self.assertEqual(self.gate([running, running, failed], minutes=60), 1)
+
+    def test_a_rerun_without_a_mac_does_not_hide_an_earlier_failure(self):
+        for step in ("suite_engine", "suite_engine preparation"):
+            failed = lane(1, conclusion="failure", **{step: "failure"}, suite_brew="success")
+            self.assertEqual(self.gate([failed, lane(1, **DROPPED, attempt=2)], attempt=2), 1)
+            self.assertEqual(self.gate([[failed, lane(1, **QUEUED, attempt=2)],
+                                        [failed, lane(1, attempt=2, suite_engine="success")]], attempt=2), 0)
 
     def test_a_run_without_mac_lanes_owes_nothing_and_fails(self):
-        self.assertEqual(self.gate([]), 1)
+        self.assertEqual(self.gate([SKIPPED_WAVE]), 1)
+
+    def test_a_new_wave_gets_only_the_open_suites_of_a_run_without_a_failure(self):
+        for jobs, expected in (([lane(1, **DROPPED), lane(2, suite_engine="success")], 'open=["brew"]'),
+                               ([lane(1, **DROPPED), lane(2, conclusion="failure", suite_engine="failure")], "open=[]")):
+            self.call("open", jobs, event="push")
+            self.assertEqual(self.printed, [expected])
 
     def test_one_lane_takes_an_open_suite(self):
-        running = dict(status="in_progress", conclusion=None)
+        own = lane(2, **RUNNING, take_engine="in_progress")
         for other, expected in (
             (lane(1, **DROPPED), True),
-            (lane(1, **running, take_engine="in_progress"), False),
-            (lane(3, **running, take_engine="in_progress"), True),
-            (lane(3, **running, take_engine="success", suite_engine="pending"), False),
-            (lane(3, **running, take_engine="success", suite_engine="in_progress"), False),
-            (lane(3, **running, take_engine="success", suite_engine="skipped"), True),
+            (lane(3, **RUNNING, take_engine="in_progress"), True),
+            (lane(3, **RUNNING, take_engine="success", suite_engine="in_progress"), False),
+            (lane(3, **RUNNING, take_engine="success", suite_engine="skipped"), True),
             (lane(3, suite_engine="success"), False),
             (lane(3, conclusion="failure", suite_engine="failure"), False),
             (lane(3, conclusion="cancelled", take_engine="success", suite_engine="cancelled"), True),
         ):
             with self.subTest(other=other):
-                self.assertEqual(self.call("take", [other, lane(2, **running, take_engine="in_progress")], "engine"), expected)
+                self.assertEqual(self.take([other, own]), expected)
+
+    def test_a_lane_waits_until_the_other_lane_has_decided(self):
+        own = lane(2, **RUNNING, take_engine="in_progress")
+        for undecided in (lane(1, **RUNNING, take_engine="in_progress"),
+                          lane(3, **RUNNING, take_engine="success", suite_engine="pending")):
+            for outcome, expected in (("in_progress", False), ("skipped", True)):
+                decided = {**undecided, "steps": lane(1, take_engine="success", suite_engine=outcome)["steps"]}
+                self.assertEqual(self.take([[undecided, own], [undecided, own], [decided, own]]), expected)
 
     def test_a_lane_takes_no_unselected_or_late_suite(self):
-        self.assertFalse(self.call("take", [], "neovim"))
-        self.assertFalse(self.call("take", [], "engine", minutes=26))
-        self.assertTrue(self.call("take", [], "engine", minutes=26, event="push"))
+        self.assertFalse(self.take([], "neovim"))
+        self.assertFalse(self.take([], minutes=21))
+        self.assertTrue(self.take([], minutes=21, event="push"))
 
     def test_the_workflow_offers_every_suite_to_a_lane(self):
         workflow = (ROOT / ".github/workflows/installer-engine.yml").read_text(encoding="utf-8")

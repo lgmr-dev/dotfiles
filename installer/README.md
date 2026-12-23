@@ -59,11 +59,17 @@ gives them to the lanes and decides the result:
 |---|---|---|
 | Each selected suite passed | Pass | Pass |
 | A suite failed, or a lane stopped after it got a Mac | Fail | Fail |
-| No Mac proved a suite | Pass with a warning, after at most 25 minutes | Fail, after three waves of lanes |
+| No Mac ran a suite | Pass with a warning | Fail, after three waves of lanes |
+
+On a pull request, a lane takes no new suite later than 20 minutes after the
+start of the run. The gate waits for a suite that a Mac runs. A rerun does not
+hide a suite that failed before.
 
 Each push to `main` runs the Mac suites of all changes since the last commit
 with a successful `installer gate`. Thus a suite that is still open stays
-selected until a Mac proves it.
+selected until a Mac proves it. The suite `nvim-sync` runs only daily and for a
+release tag. The suite `quality` holds the macOS part of `test.yml`, thus
+`installer gate` decides about it, not `quality gate`.
 
 The suites of one lane share a Mac, in the order of the workflow. `journey` is
 first, because it needs an absent installer state. `missing-clt` and

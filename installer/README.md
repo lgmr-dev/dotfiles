@@ -47,6 +47,28 @@ fixtures. The keyboard journey needs an absent installer state. Windows shares
 its known folders between the steps, and v2.3.0 cannot read the records of later
 releases.
 
+## Mac suites
+
+GitHub often has no free Mac, and it cancels a job that gets no runner in about
+15 minutes. So `installer-engine.yml` starts five equal Mac lanes. A lane that
+gets a Mac takes the next open suite of `.github/mac-suites.json` until none is
+open. One Mac can prove all suites. `scripts/mac-pool.py` selects the suites,
+gives them to the lanes and decides the result:
+
+| Result | Pull request | `main`, daily run and release tag |
+|---|---|---|
+| Each selected suite passed | Pass | Pass |
+| A suite failed, or a lane stopped after it got a Mac | Fail | Fail |
+| No Mac proved a suite | Pass with a warning, after at most 25 minutes | Fail, after three waves of lanes |
+
+Each push to `main` runs the Mac suites of all changes since the last commit
+with a successful `installer gate`. Thus a suite that is still open stays
+selected until a Mac proves it.
+
+The suites of one lane share a Mac, in the order of the workflow. `journey` is
+first, because it needs an absent installer state. `missing-clt` and
+`fresh-homebrew` are last, because they remove Xcode and Homebrew.
+
 ## External limits
 
 Keep these limits of other tools when you change the file.

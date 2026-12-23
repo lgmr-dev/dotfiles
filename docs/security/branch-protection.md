@@ -44,7 +44,9 @@ false live value as drift.
 
 [`.github/check-identities.json`](../../.github/check-identities.json) lists the
 names of the required checks. Each one is the gate of a workflow. It passes only
-when the plan and each selected job pass. The `stage` value names the format
+when the plan and each selected job pass. One exception exists: on a pull
+request, the installer gate passes with a warning when GitHub supplies no Mac in
+time ([Mac suites](../../installer/README.md#mac-suites)). The `stage` value names the format
 that the helper scripts read. It does not tell you the live state.
 
 To change the required checks:

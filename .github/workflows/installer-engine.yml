@@ -661,7 +661,7 @@ jobs:
         if: ${{ !cancelled() && steps.journey.outputs.run == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: public-ui-macos-26-${{ github.run_attempt }}
+          name: public-ui-macos-26-${{ strategy.job-index }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/dotfiles-public-ui-evidence/*.terminal.txt
             ${{ runner.temp }}/dotfiles-public-ui-evidence/installer-state.tar.gz
@@ -874,7 +874,7 @@ jobs:
           test "$status" = 2
           test "$selected" = $'xcode-select: error: Unable to get active developer directory. Use `sudo xcode-select --switch path/to/Xcode.app` to set one (or see `man xcode-select`)'
       - name: 'Mac suite: missing-clt'
-        if: ${{ !cancelled() && steps.missing-clt.outputs.run == 'true' && steps.missing-clt-prepared.outcome != 'failure' }}
+        if: ${{ !cancelled() && steps.missing-clt.outputs.run == 'true' && steps.missing-clt-prepared.outcome == 'success' }}
         working-directory: installer
         shell: bash
         env:
@@ -904,7 +904,7 @@ jobs:
           fi
           test ! -e /opt/homebrew
       - name: 'Mac suite: fresh-homebrew'
-        if: ${{ !cancelled() && steps.fresh-homebrew.outputs.run == 'true' && steps.fresh-homebrew-prepared.outcome != 'failure' }}
+        if: ${{ !cancelled() && steps.fresh-homebrew.outputs.run == 'true' && steps.fresh-homebrew-prepared.outcome == 'success' }}
         working-directory: installer
         shell: bash
         env:

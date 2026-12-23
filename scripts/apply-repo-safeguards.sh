@@ -433,18 +433,23 @@ select_workflow_run() {
         --arg repo "$repo" \
         --arg sha "$(jq -r .sha "$capture_dir/live-main.json")" \
         --arg path "$workflow_path" \
-        --argjson events "$allowed_events" '
-          [.workflow_runs[]
+        --argjson events "$allowed_events" \
+        --slurpfile checks "$capture_dir/check-runs.json" '
+          [$checks[0].check_runs[]
+            | select((.name | endswith(" gate")) and .conclusion == "success")
+            | .details_url] as $passed_gates
+          | [.workflow_runs[]
             | select(.repository.full_name == $repo)
             | select(.head_branch == "main" and .head_sha == $sha)
             | select(.path == $path)
-            | select(.status == "completed" and (.conclusion == "success" or .conclusion == "failure"))
+            | select(.status == "completed")
+            | select("/actions/runs/\(.id)/" as $run | any($passed_gates[]; contains($run)))
             | select(.event as $event | $events | index($event))]
           | sort_by(.run_number // .id)
           | reverse
           | .[0] // empty
         ' "$runs_file" > "$output"; then
-        echo "FAIL: no completed $workflow_path run with allowed event provenance exists on exact live main." >&2
+        echo "FAIL: no $workflow_path run with a passed gate and allowed event provenance exists on exact live main." >&2
         return 1
     fi
 }
@@ -638,7 +643,8 @@ capture_and_validate_live_state() {
         return 1
     }
 
-    gh api "repos/$repo/commits/$(jq -r .sha "$capture_dir/live-main.json")/check-runs?per_page=100" > "$capture_dir/check-runs.json"
+    gh api "repos/$repo/commits/$(jq -r .sha "$capture_dir/live-main.json")/check-runs?per_page=100" --paginate |
+        jq -s '{check_runs: map(.check_runs) | add}' > "$capture_dir/check-runs.json"
     select_workflow_run "$capture_dir" test.yml .github/workflows/test.yml '["schedule", "workflow_dispatch"]' "$capture_dir/test-run.json"
     select_workflow_run "$capture_dir" installer-engine.yml .github/workflows/installer-engine.yml '["schedule", "workflow_dispatch"]' "$capture_dir/engine-run.json"
     verify_workflow_jobs "$capture_dir" test "$capture_dir/test-run.json" test_workflow_contexts 0

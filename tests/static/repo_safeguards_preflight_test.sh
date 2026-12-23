@@ -432,7 +432,7 @@ expect_failure "not uniquely bound to GitHub Actions app 15368" \
 state="$(new_case_state wrong-event)"
 jq '.workflow_runs[0].event = "pull_request"' "$state/installer-engine-runs.json" > "$state/e2e.tmp"
 mv "$state/e2e.tmp" "$state/installer-engine-runs.json"
-expect_failure "no completed .github/workflows/installer-engine.yml run with allowed event provenance" \
+expect_failure "no .github/workflows/installer-engine.yml run with a passed gate and allowed event provenance" \
     run_safeguards "$state" "$mutation_log" --preflight-only
 
 state="$(new_case_state disabled-sha-pinning)"

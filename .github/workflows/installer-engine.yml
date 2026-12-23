@@ -85,7 +85,7 @@ jobs:
           - runner: windows-2025
             target: windows/amd64
             check: core
-            suites: engine
+            suites: engine languages
           - runner: windows-2025
             target: windows/amd64
             check: core agents
@@ -98,10 +98,6 @@ jobs:
             target: windows/amd64
             check: core packages
             suites: archives
-          - runner: windows-2025
-            target: windows/amd64
-            check: core languages
-            suites: languages
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     defaults:

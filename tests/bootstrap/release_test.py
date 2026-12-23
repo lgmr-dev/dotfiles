@@ -42,7 +42,8 @@ class ReleaseTests(unittest.TestCase):
         for name in ("release", "docs/releases"):
             shutil.copytree(ROOT / name, self.root / name)
         (self.root / ".github").mkdir()
-        shutil.copyfile(ROOT / ".github/native-jobs.json", self.root / ".github/native-jobs.json")
+        for name in ("native-jobs.json", "mac-suites.json"):
+            shutil.copyfile(ROOT / ".github" / name, self.root / ".github" / name)
         self.tag = bump(release.validate_manifest(self.root)["tag"])
         self.set_version(self.tag, notes(self.tag))
         self.manifest = release.validate_manifest(self.root)
@@ -57,7 +58,12 @@ class ReleaseTests(unittest.TestCase):
         source = "steps:\n  - uses: actions/setup-go@" + "a" * 40 + "\n    with:\n      cache: ${{ github.event_name == 'pull_request' }}\n"
         document = {"schema": 1, "run": run,
                     "jobs": [{"name": name, "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40,
-                              "status": "completed", "conclusion": "success"} for name in self.manifest["workflow_jobs"]],
+                              "status": "completed", "conclusion": "success"} for name in self.manifest["workflow_jobs"]] + [
+                        {"name": "mac lane 1", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40, "status": "completed",
+                         "conclusion": "cancelled", "steps": []},
+                        {"name": "mac lane 2 wave 2", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40, "status": "completed",
+                         "conclusion": "success", "steps": [{"name": f"Mac suite: {suite}", "conclusion": "success"}
+                                                            for suite in self.manifest["mac_suites"]]}],
                     "workflow_source": {"commit": "2" * 40, "path": ".github/workflows/installer-engine.yml",
                                         "text": source, "sha256": hashlib.sha256(source.encode()).hexdigest()}}
         return self.seal(document)
@@ -286,7 +292,10 @@ class ReleaseTests(unittest.TestCase):
             ("wrong run", lambda d: d["jobs"][0].update(run_id=124)),
             ("failed job", lambda d: d["jobs"][0].update(conclusion="failure")),
             ("skipped job", lambda d: d["jobs"][0].update(status="queued", conclusion="skipped")),
-            ("missing job", lambda d: d["jobs"].pop()),
+            ("missing job", lambda d: d["jobs"].pop(0)),
+            ("missing Mac suite", lambda d: d["jobs"][-1]["steps"].pop()),
+            ("failed Mac suite", lambda d: d["jobs"][-1]["steps"][0].update(conclusion="failure")),
+            ("Mac suite of another commit", lambda d: d["jobs"][-1].update(head_sha="3" * 40)),
             ("duplicate job", lambda d: d["jobs"].append(d["jobs"][0])),
             ("wrong tag", lambda d: d["run"].update(headBranch="main")),
             ("push run on the tag", lambda d: d["run"].update(event="push")),

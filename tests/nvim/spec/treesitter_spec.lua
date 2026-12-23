@@ -497,7 +497,7 @@ describe("treesitter main migration", function()
     assert.is_false(config_ok)
     assert.matches("parser install failed", tostring(config_err), nil, true)
     assert_same_list(received_parsers, required)
-    assert.are.same({ max_jobs = 1, summary = true }, received_options)
+    assert.are.same({ max_jobs = 4, summary = true }, received_options)
   end)
 
   it("guards parser compilation on the tree-sitter CLI being on PATH", function()
@@ -592,7 +592,7 @@ describe("treesitter main migration", function()
 
     assert.is_true(ok, tostring(err))
     assert.is_nil(received_languages, "build updates only the already-installed parser set")
-    assert.are.same({ max_jobs = 1, summary = true }, received_options)
+    assert.are.same({ max_jobs = 4, summary = true }, received_options)
     assert.are.equal(900000, waited_timeout, "build returned before the upstream update task completed")
   end)
 

@@ -111,7 +111,7 @@ make_state() {
       head_branch: "main", head_sha: $sha, path: ".github/workflows/installer-engine.yml",
       repository: {full_name: "owner/repo"}
     }]}' > "$state/installer-engine-runs.json"
-    write_jobs "$state/test-jobs.json" "quality plan" ubuntu macos windows "quality gate"
+    write_jobs "$state/test-jobs.json" "quality plan" ubuntu windows "quality gate"
     jq '{jobs: [.[] | {name: ., status: "completed", conclusion: "success", steps: []}]}' \
         "$fixture/.github/native-jobs.json" > "$state/engine-jobs.json"
 

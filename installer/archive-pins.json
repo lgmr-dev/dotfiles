@@ -3,9 +3,9 @@
   "resources": {
     "tool.starship": {
       "darwin/arm64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-apple-darwin.tar.gz",
-        "sha256": "216b41285a4e07ba8029ecc3e084f7c695186c274f4ae157d8787de25d93498e",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-apple-darwin.tar.gz",
+        "sha256": "96fa6d873e164a4a426bdf4189858c6b8ccf7d29375ca2f5b2e6f8082509c8e5",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -15,9 +15,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "e37c84a07c3ed34da273934c2474380ddac1f1c67a6593051e8a938b04e3e168",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -27,9 +27,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-unknown-linux-musl.tar.gz",
+        "sha256": "d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -39,9 +39,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-pc-windows-msvc.zip",
-        "sha256": "072c2829e53d009b32bfa11a176900c2e7ee8348245bcc5b48e4f283519be227",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-pc-windows-msvc.zip",
+        "sha256": "902e7e321b0021e88a27d4faabd0d04798346a18721b857f139ef62e2d532601",
         "format": "zip",
         "commands": {
           "starship": "starship.exe"

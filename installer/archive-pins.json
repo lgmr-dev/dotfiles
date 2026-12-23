@@ -3,9 +3,9 @@
   "resources": {
     "tool.starship": {
       "darwin/arm64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-apple-darwin.tar.gz",
-        "sha256": "216b41285a4e07ba8029ecc3e084f7c695186c274f4ae157d8787de25d93498e",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-apple-darwin.tar.gz",
+        "sha256": "96fa6d873e164a4a426bdf4189858c6b8ccf7d29375ca2f5b2e6f8082509c8e5",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -15,9 +15,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "e37c84a07c3ed34da273934c2474380ddac1f1c67a6593051e8a938b04e3e168",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -27,9 +27,9 @@
         ]
       },
       "linux/arm64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-aarch64-unknown-linux-musl.tar.gz",
+        "sha256": "d75976c3c9dc52da148657e7615ac04f7aa93ae0c87e5c67cd938e252812bdb4",
         "format": "tar.gz",
         "commands": {
           "starship": "starship"
@@ -39,9 +39,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.28.0",
-        "url": "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-pc-windows-msvc.zip",
-        "sha256": "072c2829e53d009b32bfa11a176900c2e7ee8348245bcc5b48e4f283519be227",
+        "version": "1.28.1",
+        "url": "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-pc-windows-msvc.zip",
+        "sha256": "902e7e321b0021e88a27d4faabd0d04798346a18721b857f139ef62e2d532601",
         "format": "zip",
         "commands": {
           "starship": "starship.exe"
@@ -2803,9 +2803,9 @@
     },
     "tool.vscode": {
       "darwin/arm64": {
-        "version": "1.151.0",
-        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCode-darwin-arm64.zip",
-        "sha256": "8c989517a3b48e8e76e27265c82bfe37b4817919aa67d6303aa5a0e7531a6624",
+        "version": "1.151.1",
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCode-darwin-arm64.zip",
+        "sha256": "c802ae7f615d363eb5c1b7e69618b8abf5d7423be6cf513966054431a018e643",
         "format": "zip",
         "commands": {
           "code": "Visual Studio Code.app/Contents/Resources/app/bin/code"
@@ -2820,9 +2820,9 @@
         ]
       },
       "windows/amd64": {
-        "version": "1.151.0",
-        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCode-win32-x64-1.151.0.zip",
-        "sha256": "ecb55cc9a429bb3330731731471398aca60a108f6d60384513ba88f50b3b062e",
+        "version": "1.151.1",
+        "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCode-win32-x64-1.151.1.zip",
+        "sha256": "4e6ab3d7468ea9c0aeb743c81a38af44031605be9e410f62d6f830ed5e46d75a",
         "format": "zip",
         "commands": {
           "code": "bin/code.cmd"
@@ -2832,11 +2832,11 @@
         ],
         "required_files": [
           "Code.exe",
-          "b0a88f1ae0/resources/app/product.json",
-          "b0a88f1ae0/resources/app/out/cli.js",
-          "b0a88f1ae0/ffmpeg.dll",
-          "b0a88f1ae0/libEGL.dll",
-          "b0a88f1ae0/icudtl.dat"
+          "5333c1dd67/resources/app/product.json",
+          "5333c1dd67/resources/app/out/cli.js",
+          "5333c1dd67/ffmpeg.dll",
+          "5333c1dd67/libEGL.dll",
+          "5333c1dd67/icudtl.dat"
         ]
       }
     },
@@ -3464,9 +3464,9 @@
     },
     "tool.zen": {
       "linux/amd64": {
-        "version": "1.27b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen.linux-x86_64.tar.xz",
-        "sha256": "c712dcead842fa7273be1d4d7b3e03919d9fb28235b5dda9be0dfe7955737133",
+        "version": "1.27.1b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen.linux-x86_64.tar.xz",
+        "sha256": "5191e6107b8bd476addcc1e0997a35f4eb9092a106761578c32f75b9f58a25a9",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {
@@ -3485,9 +3485,9 @@
         "zen_profile_revision": 2
       },
       "linux/arm64": {
-        "version": "1.27b",
-        "url": "https://github.com/zen-browser/desktop/releases/download/1.27b/zen.linux-aarch64.tar.xz",
-        "sha256": "35fdcf2c84cf61c6f924b428bb8127bf0f642b5a3678e03b36b073a0e5086e91",
+        "version": "1.27.1b",
+        "url": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen.linux-aarch64.tar.xz",
+        "sha256": "59dff27c93866288beced9a6eaa8d54acc6ec7729db13f4dfbdd1777f98686b7",
         "format": "tar.xz",
         "strip_components": 1,
         "commands": {

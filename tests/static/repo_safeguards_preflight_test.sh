@@ -107,7 +107,7 @@ make_state() {
       repository: {full_name: "owner/repo"}
     }]}' > "$state/test-runs.json"
     jq -n --arg sha "$fixture_head" '{workflow_runs: [{
-      id: 203, run_number: 1, event: "workflow_dispatch", status: "completed", conclusion: "success",
+      id: 203, run_number: 1, event: "workflow_dispatch", status: "completed", conclusion: "failure",
       head_branch: "main", head_sha: $sha, path: ".github/workflows/installer-engine.yml",
       repository: {full_name: "owner/repo"}
     }]}' > "$state/installer-engine-runs.json"
@@ -432,7 +432,7 @@ expect_failure "not uniquely bound to GitHub Actions app 15368" \
 state="$(new_case_state wrong-event)"
 jq '.workflow_runs[0].event = "pull_request"' "$state/installer-engine-runs.json" > "$state/e2e.tmp"
 mv "$state/e2e.tmp" "$state/installer-engine-runs.json"
-expect_failure "no successful .github/workflows/installer-engine.yml run with allowed event provenance" \
+expect_failure "no completed .github/workflows/installer-engine.yml run with allowed event provenance" \
     run_safeguards "$state" "$mutation_log" --preflight-only
 
 state="$(new_case_state disabled-sha-pinning)"

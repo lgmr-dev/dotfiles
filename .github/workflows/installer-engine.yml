@@ -732,6 +732,7 @@ jobs:
         run: python3 scripts/mac-pool.py take archives | tee -a "$GITHUB_OUTPUT"
       - name: 'Mac suite: archives'
         if: ${{ !cancelled() && steps.archives.outputs.run == 'true' }}
+        timeout-minutes: 35
         working-directory: installer
         shell: bash
         run: |
@@ -782,6 +783,7 @@ jobs:
         run: python3 scripts/mac-pool.py take quality | tee -a "$GITHUB_OUTPUT"
       - name: 'Mac suite: quality'
         if: ${{ !cancelled() && steps.quality.outputs.run == 'true' }}
+        timeout-minutes: 35
         shell: bash
         run: |
           set -euo pipefail
@@ -811,6 +813,7 @@ jobs:
       - name: 'Mac suite: missing-clt preparation'
         id: missing-clt-prepared
         if: ${{ !cancelled() && steps.missing-clt.outputs.run == 'true' }}
+        timeout-minutes: 20
         shell: bash
         run: |
           set -euo pipefail
@@ -887,6 +890,7 @@ jobs:
       - name: 'Mac suite: fresh-homebrew preparation'
         id: fresh-homebrew-prepared
         if: ${{ !cancelled() && steps.fresh-homebrew.outputs.run == 'true' }}
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail

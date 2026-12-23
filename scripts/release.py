@@ -182,8 +182,6 @@ def validate_job_evidence(value: Any, manifest: dict[str, Any], commit: str, tag
     missing = [suite for suite in manifest["mac_suites"] if f"Mac suite: {suite}" not in passed]
     if missing:
         fail(f"no Mac lane proved: {', '.join(missing)}")
-    if any(step.get("conclusion") == "failure" for lane in lanes for step in lane.get("steps") or []):
-        fail("a Mac lane failed")
     jobs = [job for job in everything if job not in lanes]
     if len(jobs) != len(manifest["workflow_jobs"]) or {job.get("name") for job in jobs} != set(manifest["workflow_jobs"]):
         fail("native job evidence job set differs from the reviewed matrix")

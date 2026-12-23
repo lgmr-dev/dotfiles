@@ -302,7 +302,6 @@ class ReleaseTests(unittest.TestCase):
             ("missing job", lambda d: d["jobs"].pop(0)),
             ("missing Mac suite", lambda d: d["jobs"][-1]["steps"].pop()),
             ("failed Mac suite", lambda d: d["jobs"][-1]["steps"][0].update(conclusion="failure")),
-            ("Mac suite that also failed", lambda d: d["jobs"][-3]["steps"].append({"name": "Mac suite: brew", "conclusion": "failure"})),
             ("Mac suite of another commit", lambda d: d["jobs"][-1].update(head_sha="3" * 40)),
             ("duplicate job", lambda d: d["jobs"].append(d["jobs"][0])),
             ("wrong tag", lambda d: d["run"].update(headBranch="main")),

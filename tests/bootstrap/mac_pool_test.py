@@ -90,6 +90,11 @@ class MacPoolTest(unittest.TestCase):
         failed = [lane(1, **QUEUED), lane(2, conclusion="failure", suite_engine="failure")]
         self.assertEqual(self.gate([running, running, failed], minutes=60), 1)
 
+    def test_the_gate_waits_until_the_evidence_of_a_proven_suite_is_uploaded(self):
+        steps = dict(suite_engine="success", suite_brew="success")
+        self.assertEqual(self.gate([[lane(1, **RUNNING, **steps, upload="in_progress")],
+                                    [lane(1, conclusion="failure", **steps, upload="failure")]]), 1)
+
     def test_a_rerun_without_a_mac_does_not_hide_an_earlier_fault(self):
         for broken in (lane(1, conclusion="failure", suite_engine="failure", suite_brew="success"),
                        lane(1, conclusion="failure", **{"suite_engine preparation": "failure"}, suite_brew="success"),
@@ -142,6 +147,11 @@ class MacPoolTest(unittest.TestCase):
         self.assertFalse(self.take([], "neovim"))
         self.assertFalse(self.take([], minutes=21))
         self.assertTrue(self.take([], minutes=21, event="push"))
+
+    def test_a_lane_takes_no_suite_that_a_green_gate_would_ignore(self):
+        for conclusion, expected in (("success", False), ("failure", True)):
+            gate = {"name": "installer gate", "status": "completed", "conclusion": conclusion, "run_attempt": 2}
+            self.assertEqual(self.take([gate], attempt=2), expected)
 
     def test_main_owes_each_suite_since_its_last_successful_gate(self):
         runs = [{"id": 4, "head_sha": "d", "event": "push"}, {"id": 3, "head_sha": "c", "event": "pull_request"},

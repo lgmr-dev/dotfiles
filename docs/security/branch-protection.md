@@ -74,7 +74,7 @@ To change the required checks:
    ```
 
 5. After the merge, start `test.yml` and `installer-engine.yml` on `main` with
-   `gh workflow run`. When both runs pass, run
+   `gh workflow run`. When the gates of both runs pass, run
    `scripts/apply-repo-safeguards.sh` on `main`. The script stops unless all
    three `main` rulesets are active and classic branch protection is set. Skip
    this step while that is not true.

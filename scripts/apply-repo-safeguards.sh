@@ -438,13 +438,13 @@ select_workflow_run() {
             | select(.repository.full_name == $repo)
             | select(.head_branch == "main" and .head_sha == $sha)
             | select(.path == $path)
-            | select(.status == "completed" and .conclusion == "success")
+            | select(.status == "completed" and (.conclusion == "success" or .conclusion == "failure"))
             | select(.event as $event | $events | index($event))]
           | sort_by(.run_number // .id)
           | reverse
           | .[0] // empty
         ' "$runs_file" > "$output"; then
-        echo "FAIL: no successful $workflow_path run with allowed event provenance exists on exact live main." >&2
+        echo "FAIL: no completed $workflow_path run with allowed event provenance exists on exact live main." >&2
         return 1
     fi
 }

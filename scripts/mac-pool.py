@@ -41,15 +41,19 @@ def api(path: str) -> Any:
             time.sleep(5 * (attempt + 1))
 
 
-def pool() -> list[Job]:
+def run_jobs() -> list[Job]:
     found: list[Job] = []
     page = 1
     while True:
         jobs = api(f"actions/runs/{os.environ['GITHUB_RUN_ID']}/jobs?filter=all&per_page=50&page={page}")["jobs"]
-        found += [job for job in jobs if POOL.fullmatch(job["name"])]
+        found += jobs
         if len(jobs) < 50:
             return found
         page += 1
+
+
+def pool() -> list[Job]:
+    return [job for job in run_jobs() if POOL.fullmatch(job["name"])]
 
 
 def this_attempt(jobs: list[Job]) -> list[Job]:
@@ -105,10 +109,12 @@ def verdict(selected: list[str], jobs: list[Job], pull_request: bool, late: bool
         return "failed", broken
     done = proven(jobs)
     missing = [suite for suite in selected if suite not in done]
+    lanes = [job["status"] for job in this_attempt(jobs) if job["conclusion"] != "skipped"]
+    if "in_progress" in lanes:
+        return "wait", missing
     if not missing:
         return "proven", []
-    lanes = [job["status"] for job in this_attempt(jobs) if job["conclusion"] != "skipped"]
-    owed = pull_request and lanes and "in_progress" not in lanes and (late or set(lanes) == {"completed"})
+    owed = pull_request and lanes and (late or set(lanes) == {"completed"})
     if not owed and not idle:
         return "wait", missing
     broken = earlier_faults(jobs)
@@ -135,7 +141,11 @@ def plan(areas: list[str], event: str) -> list[str]:
 
 def take(suite: str) -> bool:
     lane = os.environ["LANE"]
-    if suite not in json.loads(os.environ["SUITES"]) or now() > deadline() or suite in proven(pool()):
+    if suite not in json.loads(os.environ["SUITES"]) or now() > deadline():
+        return False
+    jobs = run_jobs()
+    decided = any(job["name"] == "installer gate" and job["conclusion"] == "success" for job in this_attempt(jobs))
+    if decided or suite in proven(jobs):
         return False
     while True:
         time.sleep(6)

@@ -72,6 +72,7 @@ class CIPlanTest(unittest.TestCase):
 
     def test_a_pin_selects_the_suites_that_install_it(self):
         for resource, areas in (("tool.jq", {"archives", "engine"}), ("tool.zen", {"archives", "desktop", "engine"}),
+                                ("tool.claude", {"archives", "engine", "journey"}),
                                 ("tool.cmake", {"archives", "engine", "neovim"}),
                                 ("tool.gersemi", {"archives", "engine", "neovim", "windows-vendor"})):
             with self.subTest(resource=resource):

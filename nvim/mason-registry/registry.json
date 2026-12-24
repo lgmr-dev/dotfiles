@@ -310,7 +310,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:cargo/alejandra_cli@6.0.1?repository_url=https://github.com/kamadorueda/alejandra"
+      "id": "pkg:cargo/alejandra_cli@6.1.0?repository_url=https://github.com/kamadorueda/alejandra"
     },
     "bin": {
       "alejandra": "cargo:alejandra"
@@ -400,7 +400,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40angular/language-server@22.3.3",
+      "id": "pkg:npm/%40angular/language-server@22.3.4",
       "extra_packages": [
         "typescript@5.8.3"
       ],
@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.580.5"
+      "id": "pkg:npm/%40github/copilot-language-server@1.582.0"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -8098,7 +8098,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/hylo-lang/hylo-language-server@v0.0.18",
+      "id": "pkg:github/hylo-lang/hylo-language-server@v0.0.19",
       "asset": [
         {
           "target": "linux_x64",
@@ -10873,7 +10873,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/markuplint@5.9.0"
+      "id": "pkg:npm/markuplint@5.10.0"
     },
     "bin": {
       "markuplint": "npm:markuplint"
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.45.0"
+      "id": "pkg:composer/vimeo/psalm@7.45.2"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14676,7 +14676,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:gem/debug@1.12.0"
+      "id": "pkg:gem/debug@1.13.1"
     },
     "bin": {
       "rdbg": "gem:rdbg"
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13793",
+      "id": "pkg:gem/sorbet@0.6.13796",
       "supported_platforms": [
         "unix"
       ]
@@ -17845,7 +17845,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/svelte-language-server@0.19.1",
+      "id": "pkg:npm/svelte-language-server@0.19.2",
       "extra_packages": [
         "typescript-svelte-plugin"
       ]
@@ -19186,7 +19186,7 @@
       "lspconfig": "tombi"
     },
     "source": {
-      "id": "pkg:github/tombi-toml/tombi@v1.12.0",
+      "id": "pkg:github/tombi-toml/tombi@v1.12.1",
       "asset": [
         {
           "target": "darwin_x64",
@@ -19540,7 +19540,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/typescript@7.0.2"
+      "id": "pkg:npm/typescript@7.1.2"
     },
     "bin": {
       "tsc": "npm:tsc"
@@ -19634,7 +19634,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:composer/vincentlanglet/twig-cs-fixer@4.2.0"
+      "id": "pkg:composer/vincentlanglet/twig-cs-fixer@4.2.1"
     },
     "bin": {
       "twig-cs-fixer": "composer:twig-cs-fixer"
@@ -20815,7 +20815,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40vue/language-server@3.4.2",
+      "id": "pkg:npm/%40vue/language-server@3.4.3",
       "extra_packages": [
         "typescript@6.0.3",
         "@vue/typescript-plugin"

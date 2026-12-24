@@ -2,6 +2,8 @@ name: installer engine
 
 on:
   pull_request:
+  push:
+    branches: [main]
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
@@ -10,32 +12,42 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   plan:
     name: installer plan
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
       areas: ${{ steps.select.outputs.areas }}
+      mac: ${{ steps.select.outputs.mac }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 2
+          fetch-depth: 50
           persist-credentials: false
       - name: Select the areas that the pull request can affect
         id: select
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          areas="$(python3 scripts/ci-plan.py --all)"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             areas="$(python3 scripts/ci-plan.py HEAD^1 HEAD)"
-          else
-            areas="$(python3 scripts/ci-plan.py --all)"
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            proven="$(python3 scripts/mac-pool.py last-proven)"
+            if [[ -n "$proven" ]]; then areas="$(python3 scripts/ci-plan.py "$proven" HEAD)"; fi
           fi
-          printf 'areas=%s\n' "$areas" | tee -a "$GITHUB_OUTPUT"
+          mac="$(python3 scripts/mac-pool.py plan "$areas")"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then areas='[]'; fi
+          printf 'areas=%s\nmac=%s\n' "$areas" "$mac" | tee -a "$GITHUB_OUTPUT"
 
   core:
     needs: plan
@@ -44,7 +56,6 @@ jobs:
       contains(fromJSON(needs.plan.outputs.areas), 'apt') ||
       contains(fromJSON(needs.plan.outputs.areas), 'archives') ||
       contains(fromJSON(needs.plan.outputs.areas), 'bootstrap') ||
-      contains(fromJSON(needs.plan.outputs.areas), 'brew') ||
       contains(fromJSON(needs.plan.outputs.areas), 'engine') ||
       contains(fromJSON(needs.plan.outputs.areas), 'journey') ||
       contains(fromJSON(needs.plan.outputs.areas), 'languages') ||
@@ -58,27 +69,35 @@ jobs:
           - runner: ubuntu-26.04
             target: linux/amd64
             check: core
-            part: all
+            suites: agents engine journey
           - runner: ubuntu-26.04-arm
             target: linux/arm64
             check: core
-            part: all
-          - runner: macos-26
-            target: darwin/arm64
-            check: core
-            part: engine
-          - runner: macos-26
-            target: darwin/arm64
+            suites: agents engine journey
+          - runner: ubuntu-26.04
+            target: linux/amd64
             check: core packages
-            part: packages
+            suites: apt archives bootstrap languages sentinel
+          - runner: ubuntu-26.04-arm
+            target: linux/arm64
+            check: core packages
+            suites: apt archives bootstrap languages sentinel
           - runner: windows-2025
             target: windows/amd64
             check: core
-            part: engine
+            suites: engine languages
+          - runner: windows-2025
+            target: windows/amd64
+            check: core agents
+            suites: agents
+          - runner: windows-2025
+            target: windows/amd64
+            check: core applications
+            suites: journey windows
           - runner: windows-2025
             target: windows/amd64
             check: core packages
-            part: packages
+            suites: archives
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     defaults:
@@ -100,7 +119,7 @@ jobs:
       - name: Verify actual native runner target
         run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = '${{ matrix.target }}'
       - name: Exercise the public keyboard installation and personal-data journey
-        if: ${{ matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
+        if: ${{ contains(matrix.suites, 'journey') && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
           DOTFILES_TEST_PUBLIC_UI: '1'
           DOTFILES_TEST_UI_EVIDENCE: ${{ runner.temp }}/dotfiles-public-ui-evidence
@@ -108,7 +127,7 @@ jobs:
           set -euo pipefail
           go test -v -count=1 -timeout 25m -run '^TestNativePublicInteractiveLifecycle$' ./terminal
       - name: Preserve public keyboard acceptance evidence
-        if: ${{ always() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
+        if: ${{ always() && contains(matrix.suites, 'journey') && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-ui-${{ matrix.runner }}
@@ -125,19 +144,13 @@ jobs:
       - name: Establish trusted disposable completion directories
         if: runner.os == 'Linux'
         run: bash ../scripts/prepare-disposable-linux-host.sh shell
-      - name: Install tmux integration test prerequisite
-        if: ${{ runner.os == 'macOS' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'archives') }}
-        run: |
-          if ! command -v tmux >/dev/null; then
-            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install tmux
-          fi
       - name: Move Claude Code from the archive of release v2.3.0 to its channel
-        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'journey') && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
           DOTFILES_TEST_AGENT_CLIS: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIMovesFromTheArchiveOfAnEarlierRelease$' .
       - name: Check formatting and dependencies
-        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'engine') && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
         run: |
           set -euo pipefail
           formatting=$(gofmt -l .)
@@ -148,7 +161,7 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
       - name: Vet and exercise the engine against the native filesystem
-        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'engine') && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
         env:
           RACE: ${{ contains(fromJSON(needs.plan.outputs.areas), 'race') && (runner.os == 'Linux' || github.event_name != 'pull_request') && '-race' || '' }}
         run: |
@@ -156,70 +169,59 @@ jobs:
           go vet ./...
           go test $RACE -count=1 -timeout 30m -v ./...
       - name: Edit a root-owned file through sudoedit and the generated editor
-        if: ${{ runner.os != 'Windows' && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
+        if: ${{ runner.os != 'Windows' && contains(matrix.suites, 'journey') && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
           DOTFILES_TEST_SUDO_EDITOR: '1'
         run: go test -v -count=1 -timeout 2m -run '^TestNativeSudoEditorUsesGeneratedNeovim$' .
       - name: Install, execute, check and remove the real pinned archive
-        if: ${{ matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'archives') }}
+        if: ${{ contains(matrix.suites, 'archives') && contains(fromJSON(needs.plan.outputs.areas), 'archives') }}
         env:
           DOTFILES_TEST_ARCHIVES: '1'
           DOTFILES_TEST_PUBLIC_WINDOWS: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeArchive' ./...
       - name: Install, check and remove the pinned Sentinel commit
-        if: ${{ !cancelled() && runner.os == 'Linux' && contains(fromJSON(needs.plan.outputs.areas), 'sentinel') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'sentinel') && contains(fromJSON(needs.plan.outputs.areas), 'sentinel') }}
         env:
           DOTFILES_TEST_SENTINEL: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeSentinel' .
       - name: Install, consume, check, update and remove T3 Code and the Claude Code, Codex, Copilot, Kiro, Muse Code, OpenCode and Pi CLIs
-        if: ${{ !cancelled() && matrix.part != 'packages' && contains(fromJSON(needs.plan.outputs.areas), 'agents') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'agents') && contains(fromJSON(needs.plan.outputs.areas), 'agents') }}
         env:
           DOTFILES_TEST_AGENT_CLIS: '1'
         run: go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIInstalledApplicationLifecycle$' .
       - name: Verify native APT transaction and removal contracts
-        if: ${{ !cancelled() && runner.os == 'Linux' && contains(fromJSON(needs.plan.outputs.areas), 'apt') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'apt') && contains(fromJSON(needs.plan.outputs.areas), 'apt') }}
         env:
           DOTFILES_TEST_NATIVE_PACKAGES: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNative(APT|LinuxAPT)' .
-      - name: Verify native Homebrew transaction and removal contracts
-        if: ${{ !cancelled() && runner.os == 'macOS' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'brew') }}
-        env:
-          DOTFILES_TEST_NATIVE_PACKAGES: '1'
-        run: go test -v -count=1 -timeout 30m -run '^TestNative(Brew|HomebrewIdentitySurvivesVolumeRemount)' .
       - name: Install, contact, update and remove the real Tailscale daemon
-        if: ${{ !cancelled() && runner.os == 'Linux' && contains(fromJSON(needs.plan.outputs.areas), 'apt') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'apt') && contains(fromJSON(needs.plan.outputs.areas), 'apt') }}
         env:
           DOTFILES_TEST_NATIVE_PACKAGES: '1'
           DOTFILES_TEST_TAILSCALE: '1'
         run: go test -v -count=1 -timeout 15m -run '^TestNativeTailscalePackageLifecycle$' .
       - name: Verify Windows runtime registration and Microsoft signature
-        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'windows') && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
         env:
           DOTFILES_NATIVE_WINDOWS_VENDOR: '1'
         run: go test -v -count=1 -timeout 8m -run '^TestWindows(VendorNativeRegistrationAndSignature|BuildToolsNativeReuseAndEnvironment)$' .
       - name: Install, launch, repair and remove the signed per-user T3 Code app
-        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'windows') && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
         env:
           DOTFILES_NATIVE_WINDOWS_APP: '1'
         run: go test -v -count=1 -timeout 35m -run '^TestNativeWindowsT3CodeAppLifecycle$' .
       - name: Install, use and remove the private language prerequisites
-        if: ${{ !cancelled() && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'languages') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'languages') && contains(fromJSON(needs.plan.outputs.areas), 'languages') }}
         env:
           DOTFILES_TEST_LANGUAGE_PREPARATION: '1'
         run: go test -v -count=1 -timeout 15m -run '^TestNative((Latex|Rust|Yamllint)Preparation|WindowsPipConfigurationIsolation$|NodeConsumerPreservesPayloadAndRemoval$)' .
       - name: Install, upgrade, use and remove full Windows Git and GNU Make
-        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
+        if: ${{ !cancelled() && contains(matrix.suites, 'windows') && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
         env:
           DOTFILES_NATIVE_WINDOWS_GIT_MAKE: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNativeWindowsGitAndMakeLifecycle$' .
-      - name: Install and remove the locked Neovim runtime
-        if: ${{ !cancelled() && runner.os == 'macOS' && matrix.part != 'packages' && github.event_name != 'pull_request' }}
-        env:
-          DOTFILES_TEST_NVIM_SYNC_BOOTSTRAP: '1'
-        run: go test -v -count=1 -timeout 12m -run '^TestNativeNvimSyncCompleteBootstrap$' .
-
       - name: Verify the public POSIX bootstrap and setup lifecycle
-        if: ${{ !cancelled() && runner.os != 'Windows' && matrix.part != 'engine' && contains(fromJSON(needs.plan.outputs.areas), 'bootstrap') }}
+        if: ${{ !cancelled() && runner.os != 'Windows' && contains(matrix.suites, 'bootstrap') && contains(fromJSON(needs.plan.outputs.areas), 'bootstrap') }}
         env:
           DOTFILES_TEST_PUBLIC_POSIX_BOOTSTRAP: '1'
         run: go test -v -count=1 -timeout 12m -run '^TestNativePOSIXPublicBootstrapSetupLifecycle$' .
@@ -236,8 +238,6 @@ jobs:
             target: linux/amd64
           - runner: ubuntu-26.04-arm
             target: linux/arm64
-          - runner: macos-26
-            target: darwin/arm64
           - runner: windows-2025
             target: windows/amd64
     runs-on: ${{ matrix.runner }}
@@ -275,8 +275,6 @@ jobs:
             target: linux/amd64
           - runner: ubuntu-26.04-arm
             target: linux/arm64
-          - runner: macos-26
-            target: darwin/arm64
           - runner: windows-2025
             target: windows/amd64
     runs-on: ${{ matrix.runner }}
@@ -351,49 +349,6 @@ jobs:
           else
             go test -v -count=1 -timeout 70m -run '^TestNativeDesktopInstalledApplicationLifecycle$' .
           fi
-      - name: Verify Mac disk-image transport and strict vendor signatures
-        if: ${{ !cancelled() && runner.os == 'macOS' }}
-        env:
-          DOTFILES_TEST_DESKTOP_ARCHIVES: '1'
-        run: go test -v -count=1 -timeout 20m -run '^Test(NativeDMGPreservesBundleFilesWithoutSyntheticAppleDouble|NativeDesktopArchiveLifecycles)$' .
-
-  fresh-homebrew:
-    needs: plan
-    if: contains(fromJSON(needs.plan.outputs.areas), 'fresh-homebrew')
-    name: Fresh Homebrew (macOS arm64)
-    runs-on: macos-26
-    timeout-minutes: 35
-    env:
-      GOTOOLCHAIN: local
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: 1.27.5
-          cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
-      - name: Prepare an actually absent Homebrew prefix on this disposable runner
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$GITHUB_ACTIONS" = true
-          test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = darwin/arm64
-          CGO_ENABLED=0 go -C installer test -c -o "$RUNNER_TEMP/installer.test" .
-          if [[ -e /opt/homebrew ]]; then
-            test ! -e "$RUNNER_TEMP/preinstalled-homebrew"
-            sudo mv /opt/homebrew "$RUNNER_TEMP/preinstalled-homebrew"
-          fi
-          test ! -e /opt/homebrew
-      - name: Bootstrap and verify retained infrastructure through the production worker
-        working-directory: installer
-        shell: bash
-        env:
-          DOTFILES_TEST_NATIVE_PACKAGES: '1'
-          DOTFILES_TEST_HOMEBREW_BOOTSTRAP: '1'
-        run: '"$RUNNER_TEMP/installer.test" -test.v -test.timeout=30m -test.run="^TestNativeHomebrewBootstrapFreshLifecycle$"'
 
   fresh-debian-apt:
     needs: plan
@@ -498,91 +453,6 @@ jobs:
         env:
           DOTFILES_TEST_NVIM_APPLICATION: '1'
         run: go test -v -count=1 -timeout 80m -run '^TestNativeNeovimInstalledApplicationLifecycle$' .
-
-  missing-apple-clt:
-    needs: plan
-    if: contains(fromJSON(needs.plan.outputs.areas), 'missing-clt')
-    name: Missing Apple developer tools (macOS arm64)
-    runs-on: macos-26
-    timeout-minutes: 40
-    env:
-      GOTOOLCHAIN: local
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: 1.27.5
-          cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
-      - name: Prepare missing Apple tools while retaining Homebrew on this disposable runner
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$GITHUB_ACTIONS" = true
-          test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = darwin/arm64
-          test -x /opt/homebrew/bin/brew
-          CGO_ENABLED=0 go -C installer test -c -o "$RUNNER_TEMP/installer.test" .
-          baseline="$RUNNER_TEMP/preinstalled-apple-tools"
-          DOTFILES_TEST_NATIVE_PACKAGES=1 DOTFILES_TEST_APPLE_CLT=1 "$RUNNER_TEMP/installer.test" -test.v -test.timeout=5m -test.run='^TestNativeAppleCLTPreinstalledReuse$'
-          receipts="$(pkgutil --pkgs)"
-          outside="$baseline/outside-receipt-paths.txt"
-          (umask 077; set -C; : > "$outside")
-          while IFS= read -r receipt; do
-            case "$receipt" in
-              com.apple.pkg.CLTools*)
-                info="$(pkgutil --pkg-info "$receipt")"
-                printf '%s\n' "$info"
-                printf '%s\n' "$info" | /usr/bin/awk -F': ' -v package="$receipt" '
-                  $1 == "package-id" {if ($2 != package) exit 1; ids++}
-                  $1 == "volume" {if ($2 != "/") exit 1; volumes++}
-                  $1 == "location" {if ($2 != "/") exit 1; locations++}
-                  END {if (ids != 1 || volumes != 1 || locations != 1) exit 1}'
-                members="$(pkgutil --only-files --files "$receipt")"
-                printf '%s' "$members" | /usr/bin/awk -v outside="$outside" '
-                  {
-                    n=split($0, parts, "/")
-                    valid=length($0)>0 && length($0)<=4096 && substr($0,1,1)!="/"
-                    for (i=1;i<=n;i++) if (parts[i]=="." || parts[i]==".." || parts[i]=="") valid=0
-                    if (valid) {
-                      if ($0 !~ /^Library\/Developer\/CommandLineTools\//) print "/" $0 >> outside
-                      next
-                    }
-                    invalid++
-                    if (invalid <= 20) printf "CLT receipt has a noncanonical payload file: %.256s\n", $0 > "/dev/stderr"
-                  }
-                  END {
-                    if (invalid > 20) printf "CLT receipt has %d additional invalid payload files\n", invalid-20 > "/dev/stderr"
-                    if (invalid) exit 1
-                  }
-                '
-                ;;
-            esac
-          done <<< "$receipts"
-          DOTFILES_TEST_NATIVE_PACKAGES=1 DOTFILES_TEST_APPLE_CLT=1 "$RUNNER_TEMP/installer.test" -test.v -test.timeout=5m -test.run='^TestNativeAppleCLTRecordOutsideReceiptPreservation$'
-          payloads=/private/var/tmp/preinstalled-apple-tools
-          mkdir -m 700 "$payloads"
-          shopt -s nullglob
-          for application in /Applications/Xcode*.app; do
-            sudo mv "$application" "$payloads/"
-          done
-          if [[ -e /Library/Developer/CommandLineTools ]]; then
-            sudo mv /Library/Developer/CommandLineTools "$payloads/"
-          fi
-          sudo xcode-select --reset
-          unset DEVELOPER_DIR SDKROOT TOOLCHAINS
-          if selected="$(LC_ALL=C xcode-select --print-path 2>&1)"; then exit 1; else status=$?; fi
-          test "$status" = 2
-          test "$selected" = $'xcode-select: error: Unable to get active developer directory. Use `sudo xcode-select --switch path/to/Xcode.app` to set one (or see `man xcode-select`)'
-      - name: Install the advertised Apple tools and compile an SDK program
-        working-directory: installer
-        shell: bash
-        env:
-          DOTFILES_TEST_NATIVE_PACKAGES: '1'
-          DOTFILES_TEST_APPLE_CLT: '1'
-        run: '"$RUNNER_TEMP/installer.test" -test.v -test.timeout=35m -test.run="^TestNativeAppleCLTMissingPayloadWithExistingHomebrew$"'
 
   fresh-windows-vendor:
     needs: plan
@@ -735,12 +605,400 @@ jobs:
             $env:WINDOWS_TEST_IMAGE '-test.v' '-test.timeout=70m' '-test.run=^${{ matrix.test }}$'
           if ($LASTEXITCODE -ne 0) { throw 'Native vendor lifecycle failed' }
 
+  mac:
+    name: mac lane ${{ matrix.lane }}
+    needs: plan
+    if: needs.plan.outputs.mac != '[]'
+    runs-on: macos-26
+    continue-on-error: true
+    timeout-minutes: 300
+    strategy: &mac-lanes
+      fail-fast: false
+      matrix:
+        lane: [1, 2, 3, 4, 5]
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GOTOOLCHAIN: local
+    steps: &mac-steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: 1.27.5
+          cache: ${{ github.event_name == 'pull_request' }}
+          cache-dependency-path: installer/go.sum
+      - name: Verify actual native runner target
+        id: ready
+        shell: bash
+        run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = darwin/arm64
+      - name: take journey
+        id: journey
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: &take
+          GH_TOKEN: ${{ github.token }}
+          LANE: mac lane ${{ matrix.lane }}${{ env.WAVE }}
+          SUITES: ${{ needs.plan.outputs.mac }}
+        shell: bash
+        run: python3 scripts/mac-pool.py take journey | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: journey'
+        if: ${{ !cancelled() && steps.journey.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          DOTFILES_TEST_PUBLIC_UI=1 DOTFILES_TEST_UI_EVIDENCE="$RUNNER_TEMP/dotfiles-public-ui-evidence" \
+            go test -v -count=1 -timeout 25m -run '^TestNativePublicInteractiveLifecycle$' ./terminal || status=1
+          ls "$RUNNER_TEMP"/dotfiles-public-ui-evidence/{*.terminal.txt,installer-state.tar.gz} || status=1
+          DOTFILES_TEST_AGENT_CLIS=1 go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIMovesFromTheArchiveOfAnEarlierRelease$' . || status=1
+          DOTFILES_TEST_SUDO_EDITOR=1 go test -v -count=1 -timeout 2m -run '^TestNativeSudoEditorUsesGeneratedNeovim$' . || status=1
+          exit "$status"
+      - name: Preserve public keyboard acceptance evidence
+        if: ${{ !cancelled() && steps.journey.outputs.run == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-ui-macos-26-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/dotfiles-public-ui-evidence/*.terminal.txt
+            ${{ runner.temp }}/dotfiles-public-ui-evidence/installer-state.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+      - name: take neovim
+        id: neovim
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take neovim | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: neovim'
+        if: ${{ !cancelled() && steps.neovim.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          DOTFILES_TEST_NVIM_APPLICATION=1 go test -v -count=1 -timeout 80m -run '^TestNativeNeovimInstalledApplicationLifecycle$' .
+      - name: take desktop
+        id: desktop
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take desktop | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: desktop'
+        if: ${{ !cancelled() && steps.desktop.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          export DOTFILES_NATIVE_DESKTOP_FONTS=1
+          go test -v -count=1 -timeout 12m -run '^TestNativeFontInstallConsumeRemove$' . || status=1
+          DOTFILES_NATIVE_DESKTOP=1 go test -v -count=1 -timeout 70m -run '^TestNativeDesktopInstalledApplicationLifecycle$' . || status=1
+          DOTFILES_TEST_DESKTOP_ARCHIVES=1 go test -v -count=1 -timeout 20m -run '^Test(NativeDMGPreservesBundleFilesWithoutSyntheticAppleDouble|NativeDesktopArchiveLifecycles)$' . || status=1
+          exit "$status"
+      - name: take brew
+        id: brew
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take brew | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: brew'
+        if: ${{ !cancelled() && steps.brew.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          DOTFILES_TEST_NATIVE_PACKAGES=1 go test -v -count=1 -timeout 30m -run '^TestNative(Brew|HomebrewIdentitySurvivesVolumeRemount)' .
+      - name: take agents
+        id: agents
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take agents | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: agents'
+        if: ${{ !cancelled() && steps.agents.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          DOTFILES_TEST_AGENT_CLIS=1 go test -v -count=1 -timeout 20m -run '^TestNativeAgentCLIInstalledApplicationLifecycle$' .
+      - name: take archives
+        id: archives
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take archives | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: archives'
+        if: ${{ !cancelled() && steps.archives.outputs.run == 'true' }}
+        timeout-minutes: 35
+        working-directory: installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v tmux >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install tmux
+          DOTFILES_TEST_ARCHIVES=1 DOTFILES_TEST_PUBLIC_WINDOWS=1 go test -v -count=1 -timeout 20m -run '^TestNativeArchive' ./...
+      - name: take engine
+        id: engine
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take engine | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: engine'
+        if: ${{ !cancelled() && steps.engine.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        env:
+          RACE: ${{ github.event_name != 'pull_request' && '-race' || '' }}
+        run: |
+          set -euo pipefail
+          formatting="$(gofmt -l .)"
+          if [[ -n "$formatting" ]]; then printf 'Files requiring gofmt:\n%s\n' "$formatting"; exit 1; fi
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+          go vet ./...
+          go test $RACE -count=1 -timeout 30m -v ./...
+      - name: take languages
+        id: languages
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take languages | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: languages'
+        if: ${{ !cancelled() && steps.languages.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          DOTFILES_TEST_LANGUAGE_PREPARATION=1 go test -v -count=1 -timeout 15m -run '^TestNative((Latex|Rust|Yamllint)Preparation|WindowsPipConfigurationIsolation$|NodeConsumerPreservesPayloadAndRemoval$)' . || status=1
+          DOTFILES_TEST_PUBLIC_POSIX_BOOTSTRAP=1 go test -v -count=1 -timeout 12m -run '^TestNativePOSIXPublicBootstrapSetupLifecycle$' . || status=1
+          exit "$status"
+      - name: take quality
+        id: quality
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take quality | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: quality'
+        if: ${{ !cancelled() && steps.quality.outputs.run == 'true' }}
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install ruby shellcheck neovim tmux starship tree-sitter-cli taplo hyperfine yamllint editorconfig-checker
+          export PATH="$(brew --prefix ruby)/bin:$PATH"
+          make test
+          make test-bootstrap
+      - name: take nvim-sync
+        id: nvim-sync
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take nvim-sync | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: nvim-sync'
+        if: ${{ !cancelled() && steps.nvim-sync.outputs.run == 'true' }}
+        working-directory: installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          DOTFILES_TEST_NVIM_SYNC_BOOTSTRAP=1 go test -v -count=1 -timeout 12m -run '^TestNativeNvimSyncCompleteBootstrap$' .
+      - name: take missing-clt
+        id: missing-clt
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take missing-clt | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: missing-clt preparation'
+        id: missing-clt-prepared
+        if: ${{ !cancelled() && steps.missing-clt.outputs.run == 'true' }}
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = darwin/arm64
+          test -x /opt/homebrew/bin/brew
+          CGO_ENABLED=0 go -C installer test -c -o "$RUNNER_TEMP/installer.test" .
+          baseline="$RUNNER_TEMP/preinstalled-apple-tools"
+          DOTFILES_TEST_NATIVE_PACKAGES=1 DOTFILES_TEST_APPLE_CLT=1 "$RUNNER_TEMP/installer.test" -test.v -test.timeout=5m -test.run='^TestNativeAppleCLTPreinstalledReuse$'
+          receipts="$(pkgutil --pkgs)"
+          outside="$baseline/outside-receipt-paths.txt"
+          (umask 077; set -C; : > "$outside")
+          while IFS= read -r receipt; do
+            case "$receipt" in
+              com.apple.pkg.CLTools*)
+                info="$(pkgutil --pkg-info "$receipt")"
+                printf '%s\n' "$info"
+                printf '%s\n' "$info" | /usr/bin/awk -F': ' -v package="$receipt" '
+                  $1 == "package-id" {if ($2 != package) exit 1; ids++}
+                  $1 == "volume" {if ($2 != "/") exit 1; volumes++}
+                  $1 == "location" {if ($2 != "/") exit 1; locations++}
+                  END {if (ids != 1 || volumes != 1 || locations != 1) exit 1}'
+                members="$(pkgutil --only-files --files "$receipt")"
+                printf '%s' "$members" | /usr/bin/awk -v outside="$outside" '
+                  {
+                    n=split($0, parts, "/")
+                    valid=length($0)>0 && length($0)<=4096 && substr($0,1,1)!="/"
+                    for (i=1;i<=n;i++) if (parts[i]=="." || parts[i]==".." || parts[i]=="") valid=0
+                    if (valid) {
+                      if ($0 !~ /^Library\/Developer\/CommandLineTools\//) print "/" $0 >> outside
+                      next
+                    }
+                    invalid++
+                    if (invalid <= 20) printf "CLT receipt has a noncanonical payload file: %.256s\n", $0 > "/dev/stderr"
+                  }
+                  END {
+                    if (invalid > 20) printf "CLT receipt has %d additional invalid payload files\n", invalid-20 > "/dev/stderr"
+                    if (invalid) exit 1
+                  }
+                '
+                ;;
+            esac
+          done <<< "$receipts"
+          DOTFILES_TEST_NATIVE_PACKAGES=1 DOTFILES_TEST_APPLE_CLT=1 "$RUNNER_TEMP/installer.test" -test.v -test.timeout=5m -test.run='^TestNativeAppleCLTRecordOutsideReceiptPreservation$'
+          payloads=/private/var/tmp/preinstalled-apple-tools
+          mkdir -m 700 "$payloads"
+          shopt -s nullglob
+          for application in /Applications/Xcode*.app; do
+            sudo mv "$application" "$payloads/"
+          done
+          if [[ -e /Library/Developer/CommandLineTools ]]; then
+            sudo mv /Library/Developer/CommandLineTools "$payloads/"
+          fi
+          sudo xcode-select --reset
+          unset DEVELOPER_DIR SDKROOT TOOLCHAINS
+          if selected="$(LC_ALL=C xcode-select --print-path 2>&1)"; then exit 1; else status=$?; fi
+          test "$status" = 2
+          test "$selected" = $'xcode-select: error: Unable to get active developer directory. Use `sudo xcode-select --switch path/to/Xcode.app` to set one (or see `man xcode-select`)'
+      - name: 'Mac suite: missing-clt'
+        if: ${{ !cancelled() && steps.missing-clt.outputs.run == 'true' && steps.missing-clt-prepared.outcome == 'success' }}
+        working-directory: installer
+        shell: bash
+        env:
+          DOTFILES_TEST_NATIVE_PACKAGES: '1'
+          DOTFILES_TEST_APPLE_CLT: '1'
+        run: '"$RUNNER_TEMP/installer.test" -test.v -test.timeout=35m -test.run="^TestNativeAppleCLTMissingPayloadWithExistingHomebrew$"'
+      - name: take fresh-homebrew
+        id: fresh-homebrew
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        env: *take
+        shell: bash
+        run: python3 scripts/mac-pool.py take fresh-homebrew | tee -a "$GITHUB_OUTPUT"
+      - name: 'Mac suite: fresh-homebrew preparation'
+        id: fresh-homebrew-prepared
+        if: ${{ !cancelled() && steps.fresh-homebrew.outputs.run == 'true' }}
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = darwin/arm64
+          CGO_ENABLED=0 go -C installer test -c -o "$RUNNER_TEMP/installer.test" .
+          if [[ -e /opt/homebrew ]]; then
+            test ! -e "$RUNNER_TEMP/preinstalled-homebrew"
+            sudo mv /opt/homebrew "$RUNNER_TEMP/preinstalled-homebrew"
+          fi
+          test ! -e /opt/homebrew
+      - name: 'Mac suite: fresh-homebrew'
+        if: ${{ !cancelled() && steps.fresh-homebrew.outputs.run == 'true' && steps.fresh-homebrew-prepared.outcome == 'success' }}
+        working-directory: installer
+        shell: bash
+        env:
+          DOTFILES_TEST_NATIVE_PACKAGES: '1'
+          DOTFILES_TEST_HOMEBREW_BOOTSTRAP: '1'
+        run: '"$RUNNER_TEMP/installer.test" -test.v -test.timeout=30m -test.run="^TestNativeHomebrewBootstrapFreshLifecycle$"'
+
+  mac-open-2:
+    name: mac wave 2 plan
+    needs: [plan, mac]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.plan.outputs.mac != '' && needs.plan.outputs.mac != '[]' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      open: ${{ steps.read.outputs.open }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Find the Mac suites that no lane proved
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUITES: ${{ needs.plan.outputs.mac }}
+        shell: bash
+        run: python3 scripts/mac-pool.py open | tee -a "$GITHUB_OUTPUT"
+
+  mac-wave-2:
+    name: mac lane ${{ matrix.lane }} wave 2
+    needs: [plan, mac-open-2]
+    if: ${{ !cancelled() && needs.mac-open-2.outputs.open != '' && needs.mac-open-2.outputs.open != '[]' }}
+    runs-on: macos-26
+    continue-on-error: true
+    timeout-minutes: 300
+    strategy: *mac-lanes
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GOTOOLCHAIN: local
+      WAVE: ' wave 2'
+    steps: *mac-steps
+
+  mac-open-3:
+    name: mac wave 3 plan
+    needs: [plan, mac-open-2, mac-wave-2]
+    if: ${{ !cancelled() && needs.mac-open-2.outputs.open != '' && needs.mac-open-2.outputs.open != '[]' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      open: ${{ steps.read.outputs.open }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Find the Mac suites that no lane proved
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUITES: ${{ needs.plan.outputs.mac }}
+        shell: bash
+        run: python3 scripts/mac-pool.py open | tee -a "$GITHUB_OUTPUT"
+
+  mac-wave-3:
+    name: mac lane ${{ matrix.lane }} wave 3
+    needs: [plan, mac-open-3]
+    if: ${{ !cancelled() && needs.mac-open-3.outputs.open != '' && needs.mac-open-3.outputs.open != '[]' }}
+    runs-on: macos-26
+    continue-on-error: true
+    timeout-minutes: 300
+    strategy: *mac-lanes
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GOTOOLCHAIN: local
+      WAVE: ' wave 3'
+    steps: *mac-steps
+
   gate:
     name: installer gate
     if: always()
-    needs: [plan, core, neovim-lifecycle, desktop-lifecycle, fresh-homebrew, fresh-debian-apt, fresh-ubuntu-apt, missing-apple-clt, fresh-windows-vendor]
+    needs: [plan, core, neovim-lifecycle, desktop-lifecycle, fresh-debian-apt, fresh-ubuntu-apt, fresh-windows-vendor]
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Require the plan and each selected job
         shell: bash
@@ -751,3 +1009,12 @@ jobs:
           set -euo pipefail
           test "$PLAN" = success
           jq -e 'all(. == "success" or . == "skipped")' <<< "$RESULTS"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Require the selected Mac suites, or record on a pull request that GitHub supplied no Mac
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUITES: ${{ needs.plan.outputs.mac }}
+        run: python3 scripts/mac-pool.py gate

@@ -27,7 +27,6 @@ RULES: tuple[tuple[str, frozenset[str]], ...] = tuple((pattern, frozenset(areas)
     (r"\.github/workflows/(agent-cli-pins|release)\.yml", ()),
     (r"renovate\.json|scripts/validate-renovate(\.sh|-inventory\.py)", ()),
     (r"\.github/workflows/test\.yml|release/.+", ("quality",)),
-    (r"\.github/workflows/installer-engine\.yml", AREAS - {"quality"}),
     (r"tests/nvim/.+", ("neovim", "quality")),
     (r"tests/(aerospace|bootstrap|ghostty|powershell|shell|starship|static|tmux|xcompose)/.+", ("quality",)),
     (r"nvim/.+", ("engine", "neovim", "quality")),

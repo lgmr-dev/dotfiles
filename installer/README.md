@@ -47,6 +47,44 @@ fixtures. The keyboard journey needs an absent installer state. Windows shares
 its known folders between the steps, and v2.3.0 cannot read the records of later
 releases.
 
+## Mac suites
+
+GitHub often has no free Mac. A job without a runner waits for 15 to 60 minutes,
+and then GitHub cancels it. So `installer-engine.yml` starts five equal Mac lanes. A lane that
+gets a Mac takes the next open suite of `.github/mac-suites.json` until none is
+open. One Mac can prove all suites. `scripts/mac-pool.py` selects the suites,
+gives them to the lanes and decides the result:
+
+| Result | Pull request | `main`, daily run and release tag |
+|---|---|---|
+| Each selected suite passed | Pass | Pass |
+| A suite failed, or a lane stopped after it got a Mac | Fail | Fail |
+| No Mac ran a suite | Pass with a warning | Fail, after three waves of lanes |
+
+On a pull request, a lane takes no new suite later than 20 minutes after the
+start of the run, also when a Mac comes later. The gate waits for a suite that a
+Mac runs. A rerun does not hide an earlier fault: a failed suite stays red until
+a Mac proves it, and a failed setup of a lane until all selected suites pass.
+
+To prove open suites before the merge, use "Re-run all jobs". "Re-run failed
+jobs" keeps a green gate, so its lanes take no suite.
+
+GitHub marks a run as failed when it drops a lane, also when `installer gate`
+passed. Read the gate, not the result of the run. The release does the same.
+
+On `main`, a wave starts when each lane of the wave before it ends. Thus a
+result can take hours when GitHub has few Macs.
+
+Each push to `main` runs the Mac suites of all changes since the last commit
+with a successful `installer gate` on `main`. Thus a suite that is still open stays
+selected until a Mac proves it. The suite `nvim-sync` runs only daily and for a
+release tag. The suite `quality` holds the macOS part of `test.yml`, thus
+`installer gate` decides about it, not `quality gate`.
+
+The suites of one lane share a Mac, in the order of the workflow. `journey` is
+first, because it needs an absent installer state. `missing-clt` and
+`fresh-homebrew` are last, because they remove Xcode and Homebrew.
+
 ## External limits
 
 Keep these limits of other tools when you change the file.

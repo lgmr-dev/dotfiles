@@ -1,0 +1,14 @@
+{
+  "journey": ["journey"],
+  "neovim": ["neovim"],
+  "desktop": ["desktop"],
+  "brew": ["brew"],
+  "agents": ["agents"],
+  "archives": ["archives"],
+  "engine": ["engine"],
+  "languages": ["bootstrap", "languages"],
+  "quality": ["quality"],
+  "nvim-sync": [],
+  "missing-clt": ["missing-clt"],
+  "fresh-homebrew": ["fresh-homebrew"]
+}

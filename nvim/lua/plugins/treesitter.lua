@@ -179,7 +179,7 @@ local function update_installed_parsers_for_build()
     error("nvim-treesitter update API is unavailable; restore the locked plugin and retry", 0)
   end
 
-  local task = nvim_treesitter.update(nil, { max_jobs = 1, summary = true })
+  local task = nvim_treesitter.update(nil, { max_jobs = 4, summary = true })
   if type(task) ~= "table" or type(task.wait) ~= "function" then
     error("nvim-treesitter parser update did not return a waitable task", 0)
   end
@@ -377,7 +377,7 @@ return {
         if type(nvim_treesitter.install) == "function" then
           local install_opts = nil
           if sync_install then
-            install_opts = { max_jobs = 1, summary = true }
+            install_opts = { max_jobs = 4, summary = true }
           end
           local parser_dependencies, parser_dependencies_err = normalized_parser_dependencies()
           if not parser_dependencies then

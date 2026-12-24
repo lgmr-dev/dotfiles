@@ -23,6 +23,9 @@ pass.
 `.github/check-identities.json` lists the checks that must pass on the final
 head: one gate for each workflow. A gate fails when a selected job fails. A
 native job can continue after a failed step, so read the result of each step.
+A pull request can pass while the installer gate warns that Mac suites are
+owed. The run on `main` must then prove them
+([installer/README.md](installer/README.md#mac-suites)).
 
 `scripts/ci-plan.py` selects the areas that a pull request runs. A path without
 a rule selects all of them. Add a rule only when you know each suite that the

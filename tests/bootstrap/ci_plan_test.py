@@ -111,6 +111,7 @@ class CIPlanTest(unittest.TestCase):
         for name in ("installer-engine", "test"):
             workflow = (ROOT / f".github/workflows/{name}.yml").read_text(encoding="utf-8")
             used |= set(re.findall(r"contains\(fromJSON\(needs\.plan\.outputs\.areas\), '([^']+)'\)", workflow))
+        used |= {area for areas in json.loads((ROOT / ".github/mac-suites.json").read_text(encoding="utf-8")).values() for area in areas}
         self.assertEqual(used, ci_plan.AREAS)
 
 

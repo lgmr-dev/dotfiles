@@ -8,10 +8,12 @@ metadata = JSON.parse(File.read('.github/check-identities.json'))
 abort 'unsupported required-check cutover schema' unless metadata['schema'] == 3 && metadata['stage'] == 'installer-required-pending-apply'
 rendered = Hash.new { |names, workflow| names[workflow] = [] }
 %w[test installer-engine].each do |name|
-  jobs = YAML.load_file(".github/workflows/#{name}.yml").fetch('jobs')
-  abort "#{name} gate does not wait for every job" unless jobs.fetch('gate').fetch('needs').sort == (jobs.keys - ['gate']).sort
+  jobs = YAML.load_file(".github/workflows/#{name}.yml", aliases: true).fetch('jobs')
+  pool = jobs.keys.grep(/\Amac(-|\z)/)
+  abort "#{name} gate does not wait for every job" unless jobs.fetch('gate').fetch('needs').sort == (jobs.keys - pool - ['gate']).sort
+  abort "#{name} gate does not read the Mac suites" unless pool.empty? || jobs.fetch('gate').fetch('steps').last['run'] == 'python3 scripts/mac-pool.py gate'
   abort "#{name} gate can be skipped" unless jobs.fetch('gate')['if'] == 'always()'
-  jobs.each do |id, job|
+  jobs.except(*pool).each do |id, job|
     matrix = job.dig('strategy', 'matrix')
     rows = [{}]
     if matrix

@@ -44,7 +44,11 @@ false live value as drift.
 
 [`.github/check-identities.json`](../../.github/check-identities.json) lists the
 names of the required checks. Each one is the gate of a workflow. It passes only
-when the plan and each selected job pass. The `stage` value names the format
+when the plan and each selected job pass. One exception exists: on a pull
+request, the installer gate passes with a warning when GitHub supplies no Mac in
+time ([Mac suites](../../installer/README.md#mac-suites)). The macOS quality
+tests are one of these suites, thus `quality gate` covers only Linux and
+Windows. The `stage` value names the format
 that the helper scripts read. It does not tell you the live state.
 
 To change the required checks:
@@ -70,7 +74,7 @@ To change the required checks:
    ```
 
 5. After the merge, start `test.yml` and `installer-engine.yml` on `main` with
-   `gh workflow run`. When both runs pass, run
+   `gh workflow run`. When the gates of both runs pass, run
    `scripts/apply-repo-safeguards.sh` on `main`. The script stops unless all
    three `main` rulesets are active and classic branch protection is set. Skip
    this step while that is not true.

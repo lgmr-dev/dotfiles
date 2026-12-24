@@ -19,6 +19,7 @@ from typing import Any, Iterable
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = pathlib.Path("release/manifest.json")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
+MAC_POOL_JOB = re.compile(r"mac (?:lane|wave) .+")
 SEMVER = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 REPOSITORY = "lgmr-dev/dotfiles"
 OFFICIAL_REMOTE = "https://github.com/lgmr-dev/dotfiles.git"
@@ -132,6 +133,7 @@ def validate_manifest(root: pathlib.Path = ROOT) -> dict[str, Any]:
         "official_remote": OFFICIAL_REMOTE,
         "workflow": "installer-engine.yml",
         "workflow_jobs": native_job_names(root),
+        "mac_suites": sorted(load_json(root / ".github/mac-suites.json")),
         "tag": tag,
         "title": validate_notes((root / notes).read_text(encoding="utf-8"), tag),
         "notes": notes,
@@ -164,13 +166,24 @@ def validate_job_evidence(value: Any, manifest: dict[str, Any], commit: str, tag
     if not isinstance(document, dict) or set(document) != {"schema", "run", "jobs", "workflow_source"} or document["schema"] != 1:
         fail("native job evidence document schema drifted")
     run_record = document["run"]
-    expected = {"headSha": commit, "attempt": 1, "status": "completed", "conclusion": "success", "workflowName": "installer engine"}
+    expected = {"headSha": commit, "attempt": 1, "status": "completed", "workflowName": "installer engine"}
     if (not isinstance(run_record, dict) or any(run_record.get(key) != val for key, val in expected.items())
             or (run_record.get("event"), run_record.get("headBranch")) != ("workflow_dispatch", tag)
             or not isinstance(run_record.get("databaseId"), int) or run_record["databaseId"] < 1):
-        fail("native job evidence run is not the first successful run of the release commit on its tag")
-    jobs = document["jobs"]
-    if not isinstance(jobs, list) or len(jobs) != len(manifest["workflow_jobs"]) or any(not isinstance(job, dict) for job in jobs) or {job.get("name") for job in jobs} != set(manifest["workflow_jobs"]):
+        fail("native job evidence run is not the first attempt of a completed run of the release commit on its tag")
+    everything = document["jobs"]
+    if not isinstance(everything, list) or any(not isinstance(job, dict) for job in everything):
+        fail("native job evidence must list the jobs of the run")
+    lanes = [job for job in everything if MAC_POOL_JOB.fullmatch(str(job.get("name")))]
+    passed = {
+        step.get("name") for lane in lanes if (lane.get("head_sha"), lane.get("run_id"), lane.get("run_attempt")) == (commit, run_record["databaseId"], 1)
+        for step in lane.get("steps") or [] if step.get("conclusion") == "success"
+    }
+    missing = [suite for suite in manifest["mac_suites"] if f"Mac suite: {suite}" not in passed]
+    if missing:
+        fail(f"no Mac lane proved: {', '.join(missing)}")
+    jobs = [job for job in everything if job not in lanes]
+    if len(jobs) != len(manifest["workflow_jobs"]) or {job.get("name") for job in jobs} != set(manifest["workflow_jobs"]):
         fail("native job evidence job set differs from the reviewed matrix")
     if any(job.get("head_sha") != commit or job.get("run_id") != run_record["databaseId"] or job.get("run_attempt") != 1 or job.get("status") != "completed" or job.get("conclusion") != "success" for job in jobs):
         fail("not every native job completed successfully at the exact release identity")
@@ -235,7 +248,7 @@ def verify_merged_pr(manifest: dict[str, Any], commit: str) -> dict[str, Any]:
     checks = load_json_from_gh([f"repos/{repository}/commits/{head_sha}/check-runs?per_page=100"]).get("check_runs", [])
     if not checks or any(
         item.get("status") != "completed" or item.get("conclusion") not in {"success", "neutral", "skipped"}
-        for item in checks
+        for item in checks if not MAC_POOL_JOB.fullmatch(str(item.get("name")))
     ):
         fail("not every check passed at the pull request head")
     for name in canonical_required:
@@ -308,6 +321,11 @@ def verify_or_publish_tag(manifest: dict[str, Any], tag: str, expected_sha: str)
     return tag_object
 
 
+def installer_gate_passed(manifest: dict[str, Any], run_id: int) -> bool:
+    jobs = load_json_from_gh([f"repos/{manifest['repository']}/actions/runs/{run_id}/jobs?per_page=100"])["jobs"]
+    return any(job["name"] == "installer gate" and job["conclusion"] == "success" for job in jobs)
+
+
 def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) -> dict[str, Any]:
     def runs() -> list[dict[str, Any]]:
         raw = output(
@@ -334,12 +352,9 @@ def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) ->
     def passed_or_running(items: list[dict[str, Any]]) -> dict[str, Any] | None:
         usable = [
             item for item in items
-            if item.get("attempt") == 1 and (item.get("status") != "completed" or item.get("conclusion") == "success")
+            if item.get("attempt") == 1 and (item.get("status") != "completed" or installer_gate_passed(manifest, item["databaseId"]))
         ]
         return max(usable, key=lambda item: (item.get("status") == "completed", item["databaseId"]), default=None)
-
-    def watch(run_id: int) -> bool:
-        return run(["gh", "run", "watch", str(run_id), "--exit-status", "--interval", "60"], capture=False, check=False).returncode == 0
 
     def view(run_id: int) -> dict[str, Any]:
         return json.loads(output(
@@ -370,7 +385,8 @@ def select_release_run(manifest: dict[str, Any], tag: str, expected_sha: str) ->
         if len(selected) != 1:
             fail("could not select one new exact-tag workflow_dispatch run")
         run_id = selected[0]["databaseId"]
-    if not watch(run_id):
+    run(["gh", "run", "watch", str(run_id), "--interval", "60"], capture=False)
+    if not installer_gate_passed(manifest, run_id):
         fail(f"exact-tag run {run_id} did not pass. Re-run the release workflow to start a new exact-tag run.")
     return verified_release_run(view(run_id), run_id, tag, expected_sha)
 
@@ -382,7 +398,6 @@ def verified_release_run(selected_run: dict[str, Any], run_id: int, tag: str, ex
         "headBranch": tag,
         "headSha": expected_sha,
         "status": "completed",
-        "conclusion": "success",
         "workflowName": "installer engine",
     }
     for key, value in expected.items():
@@ -474,7 +489,7 @@ def create_certification(
             "run_id": run_record["databaseId"],
             "run_attempt": run_record["attempt"],
             "url": run_record["url"],
-            "conclusion": "success",
+            "conclusion": run_record["conclusion"],
         },
         "job_evidence": job_evidence,
         "scans": {

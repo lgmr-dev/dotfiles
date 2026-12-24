@@ -147,32 +147,6 @@ jobs:
           python3 -c 'import ctypes, gi; gi.require_version("IBus", "1.0"); ctypes.CDLL("libxkbcommon.so.0")'
           make test-xcompose
 
-  macos:
-    needs: plan
-    if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
-    runs-on: macos-26
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: 1.27.5
-          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
-          cache-dependency-path: installer/go.sum
-      - name: Install deps
-        run: |
-          set -euxo pipefail
-          brew install ruby shellcheck neovim tmux starship tree-sitter-cli taplo hyperfine yamllint editorconfig-checker
-          echo "$(brew --prefix ruby)/bin" >> "$GITHUB_PATH"
-      - name: Make test (full matrix)
-        run: |
-          set -euo pipefail
-          make test
-          make test-bootstrap
-
   windows:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.areas), 'quality')
@@ -284,7 +258,7 @@ jobs:
   gate:
     name: quality gate
     if: always()
-    needs: [plan, ubuntu, macos, windows]
+    needs: [plan, ubuntu, windows]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

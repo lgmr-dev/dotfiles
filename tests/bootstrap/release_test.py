@@ -42,7 +42,8 @@ class ReleaseTests(unittest.TestCase):
         for name in ("release", "docs/releases"):
             shutil.copytree(ROOT / name, self.root / name)
         (self.root / ".github").mkdir()
-        shutil.copyfile(ROOT / ".github/native-jobs.json", self.root / ".github/native-jobs.json")
+        for name in ("native-jobs.json", "mac-suites.json"):
+            shutil.copyfile(ROOT / ".github" / name, self.root / ".github" / name)
         self.tag = bump(release.validate_manifest(self.root)["tag"])
         self.set_version(self.tag, notes(self.tag))
         self.manifest = release.validate_manifest(self.root)
@@ -53,11 +54,18 @@ class ReleaseTests(unittest.TestCase):
 
     def evidence(self):
         run = {"databaseId": 123, "attempt": 1, "headSha": "2" * 40, "headBranch": self.tag,
-               "event": "workflow_dispatch", "status": "completed", "conclusion": "success", "workflowName": "installer engine"}
+               "event": "workflow_dispatch", "status": "completed", "conclusion": "failure", "workflowName": "installer engine"}
         source = "steps:\n  - uses: actions/setup-go@" + "a" * 40 + "\n    with:\n      cache: ${{ github.event_name == 'pull_request' }}\n"
         document = {"schema": 1, "run": run,
                     "jobs": [{"name": name, "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40,
-                              "status": "completed", "conclusion": "success"} for name in self.manifest["workflow_jobs"]],
+                              "status": "completed", "conclusion": "success"} for name in self.manifest["workflow_jobs"]] + [
+                        {"name": "mac lane 1", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40, "status": "completed",
+                         "conclusion": "cancelled", "steps": []},
+                        {"name": "mac lane ${{ matrix.lane }} wave 3", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40,
+                         "status": "completed", "conclusion": "skipped", "steps": []},
+                        {"name": "mac lane 2 wave 2", "run_id": 123, "run_attempt": 1, "head_sha": "2" * 40, "status": "completed",
+                         "conclusion": "success", "steps": [{"name": f"Mac suite: {suite}", "conclusion": "success"}
+                                                            for suite in self.manifest["mac_suites"]]}],
                     "workflow_source": {"commit": "2" * 40, "path": ".github/workflows/installer-engine.yml",
                                         "text": source, "sha256": hashlib.sha256(source.encode()).hexdigest()}}
         return self.seal(document)
@@ -195,7 +203,7 @@ class ReleaseTests(unittest.TestCase):
                                      "parameters": {"required_status_checks": [{"context": name} for name in required]}}],
             f"commits/{head}/check-runs?per_page=100": {"check_runs": [
                 {"name": name, "head_sha": head, "status": "completed", "conclusion": "success", "app": {"id": 15368}}
-                for name in [*required, "Analyze (python)"]]},
+                for name in [*required, "Analyze (python)"]] + [{"name": "mac lane 1", "status": "completed", "conclusion": "failure"}]},
             f"git/commits/{head}": {"tree": {"sha": "5" * 40}},
             f"git/commits/{commit}": {"tree": {"sha": "5" * 40}},
         }
@@ -209,13 +217,13 @@ class ReleaseTests(unittest.TestCase):
                 return release.verify_merged_pr(self.manifest, commit)
 
         self.assertEqual(verify(), {"number": 7, "head": head, "tree": "5" * 40,
-                                    "checks": sorted([*required, "Analyze (python)"])})
+                                    "checks": sorted([*required, "Analyze (python)", "mac lane 1"])})
         checks = f"commits/{head}/check-runs?per_page=100"
         for label, change in (
             ("direct push", lambda a: a.update({f"commits/{commit}/pulls": []})),
             ("open pull request", lambda a: a[f"commits/{commit}/pulls"][0].update(merged_at=None)),
             ("live policy drift", lambda a: a["rules/branches/main"][1]["parameters"]["required_status_checks"].pop()),
-            ("failed check", lambda a: a[checks]["check_runs"][-1].update(conclusion="failure")),
+            ("failed check", lambda a: a[checks]["check_runs"][-2].update(conclusion="failure")),
             ("missing required check", lambda a: a[checks]["check_runs"].pop(0)),
             ("other tree", lambda a: a[f"git/commits/{commit}"].update(tree={"sha": "9" * 40})),
         ):
@@ -230,7 +238,7 @@ class ReleaseTests(unittest.TestCase):
                     "headBranch": self.tag, "headSha": commit, "event": "workflow_dispatch",
                     "workflowName": "installer engine", "url": f"https://example.invalid/{run_id}"}
 
-        def select(listings, failing_watches=()):
+        def select(listings, red_gates=()):
             listings = iter(listings)
             known = {}
             calls = []
@@ -242,26 +250,31 @@ class ReleaseTests(unittest.TestCase):
                     listing = next(listings)
                     known.update({item["databaseId"]: item for item in listing})
                     return json.dumps(listing)
-                return json.dumps(dict(known[int(argv[3])], status="completed", conclusion="success"))
+                return json.dumps(dict(known[int(argv[3])], status="completed", conclusion="failure"))
+
+            def gate(argv):
+                run_id = int(argv[0].split("/")[5])
+                return {"jobs": [{"name": "mac lane 1", "conclusion": "cancelled"},
+                                 {"name": "installer gate", "conclusion": "failure" if run_id in red_gates else "success"}]}
 
             def run(argv, **_):
                 calls.append(argv[:3] if argv[:3] != ["gh", "run", "watch"] else argv[:4])
-                failed = argv[:3] == ["gh", "run", "watch"] and int(argv[3]) in failing_watches
-                return subprocess.CompletedProcess(argv, 1 if failed else 0, "", "")
+                return subprocess.CompletedProcess(argv, 0, "", "")
 
             with mock.patch.object(release, "output", side_effect=output), \
+                    mock.patch.object(release, "load_json_from_gh", side_effect=gate), \
                     mock.patch.object(release, "run", side_effect=run), mock.patch.object(release.time, "sleep"):
                 return release.select_release_run(self.manifest, self.tag, commit)["databaseId"], calls
 
         failed = native_run(10, conclusion="failure")
-        self.assertEqual(select([[failed, native_run(11), native_run(12, attempt=2)]]),
+        self.assertEqual(select([[failed, native_run(11, conclusion="failure"), native_run(12, attempt=2)]], red_gates={10}),
                          (11, [["gh", "run", "watch", "11"]]))
-        self.assertEqual(select([[failed, native_run(13, status="in_progress", conclusion="")]]),
+        self.assertEqual(select([[failed, native_run(13, status="in_progress", conclusion="")]], red_gates={10}),
                          (13, [["gh", "run", "watch", "13"]]))
-        self.assertEqual(select([[failed], [failed], [failed, native_run(14, status="queued", conclusion="")]]),
+        self.assertEqual(select([[failed], [failed], [failed, native_run(14, status="queued", conclusion="")]], red_gates={10}),
                          (14, [["gh", "workflow", "run"], ["gh", "run", "watch", "14"]]))
         with self.assertRaisesRegex(release.ReleaseError, "Re-run the release workflow"):
-            select([[native_run(15, status="in_progress", conclusion="")]], failing_watches={15})
+            select([[native_run(15, status="in_progress", conclusion="")]], red_gates={15})
 
     def test_publication_requires_exact_immutable_latest_readback(self):
         draft = {"id": 42}
@@ -286,7 +299,10 @@ class ReleaseTests(unittest.TestCase):
             ("wrong run", lambda d: d["jobs"][0].update(run_id=124)),
             ("failed job", lambda d: d["jobs"][0].update(conclusion="failure")),
             ("skipped job", lambda d: d["jobs"][0].update(status="queued", conclusion="skipped")),
-            ("missing job", lambda d: d["jobs"].pop()),
+            ("missing job", lambda d: d["jobs"].pop(0)),
+            ("missing Mac suite", lambda d: d["jobs"][-1]["steps"].pop()),
+            ("failed Mac suite", lambda d: d["jobs"][-1]["steps"][0].update(conclusion="failure")),
+            ("Mac suite of another commit", lambda d: d["jobs"][-1].update(head_sha="3" * 40)),
             ("duplicate job", lambda d: d["jobs"].append(d["jobs"][0])),
             ("wrong tag", lambda d: d["run"].update(headBranch="main")),
             ("push run on the tag", lambda d: d["run"].update(event="push")),

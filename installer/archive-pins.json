@@ -3086,9 +3086,9 @@
     },
     "tool.kiro": {
       "darwin/arm64": {
-        "version": "3.13.0",
-        "url": "https://prod.download.cli.kiro.dev/stable/3.13.0/kirocli-universal-darwin.tar.gz",
-        "sha256": "af7b4acb708d0511c5edf1343ef2a844af853731dae01add20422fadceab13b8",
+        "version": "3.14.0",
+        "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kirocli-universal-darwin.tar.gz",
+        "sha256": "a029352b851a55bf31ce670e30d3f387daa582b79ff7b98d8adbfaa74ee14f3c",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -3102,9 +3102,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "3.13.0",
-        "url": "https://prod.download.cli.kiro.dev/stable/3.13.0/kirocli-x86_64-linux.zip",
-        "sha256": "19440f0d36c9812a8707687c57f35bce4568d2d4cec5ef7d2e078c89f8b77cd4",
+        "version": "3.14.0",
+        "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kirocli-x86_64-linux.zip",
+        "sha256": "71ff4460f103fc482eb5e4a44906e8355b95b3ce6594f26e62f1c93744360c40",
         "format": "zip",
         "strip_components": 1,
         "commands": {
@@ -3119,9 +3119,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "3.13.0",
-        "url": "https://prod.download.cli.kiro.dev/stable/3.13.0/kirocli-aarch64-linux.zip",
-        "sha256": "6181f9acc24d1f4ed02cfedd03bdbb54281b735da5e83e2afcdb2efa39d84b87",
+        "version": "3.14.0",
+        "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kirocli-aarch64-linux.zip",
+        "sha256": "e13f4ccd2465034688186ef92f06ff12779227a557e1cd18a8229f3d75f34d4b",
         "format": "zip",
         "strip_components": 1,
         "commands": {
@@ -3138,9 +3138,9 @@
     },
     "tool.muse": {
       "darwin/arm64": {
-        "version": "1.5.1-R11278.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.1-R11278.1&file=muse-aarch64-macos",
-        "sha256": "b412695ab374939b701bec2811f934e14effdcc2a784968e45aa044fcdd159f1",
+        "version": "1.5.5-R11585.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-aarch64-macos",
+        "sha256": "5912277c370f588216b182d2df9b747cf0cfe019cb68d4b3ea5b4a4642bde272",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3151,9 +3151,9 @@
         "file": "muse"
       },
       "linux/amd64": {
-        "version": "1.5.1-R11278.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.1-R11278.1&file=muse-x86-linux",
-        "sha256": "2b1058e2aff3ed9e5d80c07a9e293ba90f27409efae0b1d9dff728c32197fbec",
+        "version": "1.5.5-R11585.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-x86-linux",
+        "sha256": "cd34211ca3e22a1847108c0ea2631a54f5e682b5c4ccda2312443685cde409af",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3164,9 +3164,9 @@
         "file": "muse"
       },
       "linux/arm64": {
-        "version": "1.5.1-R11278.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.1-R11278.1&file=muse-aarch64-linux",
-        "sha256": "132420aa4fc4fc53adfea24443274bc62fe5648a44987854096803fc47e9f0de",
+        "version": "1.5.5-R11585.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-aarch64-linux",
+        "sha256": "ca1f71034563d1542d8a0d3a78cf1f2ecc1aa9342fa2976de66de3f04e102a13",
         "format": "file",
         "commands": {
           "muse": "muse"
@@ -3177,9 +3177,9 @@
         "file": "muse"
       },
       "windows/amd64": {
-        "version": "1.5.1-R11278.1",
-        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.1-R11278.1&file=muse-x86-windows.exe",
-        "sha256": "0d247ef99e26098b7a03a020bb304558792ffbee7856e461598903513a335fd3",
+        "version": "1.5.5-R11585.1",
+        "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-x86-windows.exe",
+        "sha256": "99312f8592c9cc94ff487e289b81b4828487a3832cbc926ccb214e3dec9445a4",
         "format": "file",
         "commands": {
           "muse": "muse.exe"

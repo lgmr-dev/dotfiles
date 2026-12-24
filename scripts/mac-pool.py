@@ -64,13 +64,20 @@ def step(job: Job, name: str) -> dict[str, Any]:
     return next((item for item in job.get("steps") or [] if item["name"] == name), {})
 
 
-def last(jobs: list[Job], suite: str, conclusion: str, time: str) -> str:
-    runs = [step(job, f"Mac suite: {suite}") for job in jobs]
-    return max((run[time] for run in runs if run.get("conclusion") == conclusion), default="")
-
-
 def proven(jobs: list[Job]) -> set[str]:
-    return {suite for suite in SUITES if last(jobs, suite, "success", "started_at") > last(jobs, suite, "failure", "completed_at")}
+    done = set()
+    for suite in SUITES:
+        last_pass_start = last_fault_end = ""
+        for job in jobs:
+            parts = [part for name in (f"Mac suite: {suite} preparation", f"Mac suite: {suite}") if (part := step(job, name))]
+            for part in parts:
+                if part["conclusion"] in ("failure", "cancelled"):
+                    last_fault_end = max(last_fault_end, part["completed_at"])
+            if step(job, f"Mac suite: {suite}").get("conclusion") == "success":
+                last_pass_start = max(last_pass_start, parts[0]["started_at"])
+        if last_pass_start > last_fault_end:
+            done.add(suite)
+    return done
 
 
 def fault(job: Job) -> str:
@@ -146,8 +153,10 @@ def plan(areas: list[str], event: str) -> list[str]:
 
 def take(suite: str) -> bool:
     lane = os.environ["LANE"]
+    if suite not in json.loads(os.environ["SUITES"]):
+        return False
     limit = deadline()
-    if suite not in json.loads(os.environ["SUITES"]) or now() > limit:
+    if now() > limit:
         return False
     jobs = run_jobs()
     decided = any(job["name"] == "installer gate" and job["conclusion"] == "success" for job in this_attempt(jobs))

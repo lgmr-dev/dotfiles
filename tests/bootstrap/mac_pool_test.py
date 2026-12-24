@@ -16,12 +16,12 @@ START = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
 
 
 def lane(number, status="completed", conclusion="success", runner=7, attempt=1, ran=None, **steps):
-    time = f"2026-01-01T0{ran or attempt}:00:00Z"
     return {"name": f"mac lane {number}", "status": status, "conclusion": conclusion, "runner_id": runner, "run_attempt": attempt,
             "steps": [{"name": name.replace("suite_", "Mac suite: ").replace("take_", "take "),
-                       "started_at": time, "completed_at": time,
+                       "started_at": f"2026-01-01T0{ran or attempt}:0{order}:00Z",
+                       "completed_at": f"2026-01-01T0{ran or attempt}:0{order + 1}:00Z",
                        "status": value if value in ("in_progress", "pending") else "completed",
-                       "conclusion": None if value in ("in_progress", "pending") else value} for name, value in steps.items()]}
+                       "conclusion": None if value in ("in_progress", "pending") else value} for order, (name, value) in enumerate(steps.items())]}
 
 
 DROPPED = dict(status="completed", conclusion="cancelled", runner=0)
@@ -109,11 +109,14 @@ class MacPoolTest(unittest.TestCase):
                                             [broken, lane(1, attempt=2, suite_engine="success", suite_brew="success")]], attempt=2), 0)
 
     def test_a_rerun_repeats_a_suite_that_passed_on_one_mac_and_failed_on_another(self):
-        passed = dict(suite_engine="success", suite_brew="success")
-        first = [lane(1, conclusion="failure", suite_engine="failure"), lane(2, **passed), lane(2, attempt=2, ran=1, **passed)]
-        self.assertTrue(self.take([*first, lane(1, **RUNNING, attempt=2)], name="mac lane 1", attempt=2))
-        self.assertEqual(self.gate([*first, lane(1, **DROPPED, attempt=2)], "push", attempt=2), 1)
-        self.assertEqual(self.gate([*first, lane(1, attempt=2, suite_engine="success")], "push", attempt=2), 0)
+        passed = {"suite_brew": "success", "suite_engine preparation": "success", "suite_engine": "success"}
+        for broken in ({"suite_engine preparation": "failure"}, dict(take_engine="success", suite_engine="failure"),
+                       dict(take_engine="success", suite_engine="cancelled")):
+            with self.subTest(broken=broken):
+                first = [lane(1, conclusion="failure", **broken), lane(2, **passed), lane(2, attempt=2, ran=1, **passed)]
+                self.assertTrue(self.take([*first, lane(1, **RUNNING, attempt=2)], name="mac lane 1", attempt=2))
+                self.assertEqual(self.gate([*first, lane(1, **DROPPED, attempt=2)], "push", attempt=2), 1)
+                self.assertEqual(self.gate([*first, lane(1, attempt=2, suite_engine="success")], "push", attempt=2), 0)
 
     def test_a_rerun_that_repairs_a_suite_can_owe_another_suite(self):
         broken = lane(1, conclusion="failure", suite_engine="failure")

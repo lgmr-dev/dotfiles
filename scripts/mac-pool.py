@@ -64,8 +64,13 @@ def step(job: Job, name: str) -> dict[str, Any]:
     return next((item for item in job.get("steps") or [] if item["name"] == name), {})
 
 
+def last(jobs: list[Job], suite: str, conclusion: str, time: str) -> str:
+    runs = [step(job, f"Mac suite: {suite}") for job in jobs]
+    return max((run[time] for run in runs if run.get("conclusion") == conclusion), default="")
+
+
 def proven(jobs: list[Job]) -> set[str]:
-    return {suite for suite in SUITES for job in jobs if step(job, f"Mac suite: {suite}").get("conclusion") == "success"}
+    return {suite for suite in SUITES if last(jobs, suite, "success", "started_at") > last(jobs, suite, "failure", "completed_at")}
 
 
 def fault(job: Job) -> str:
@@ -93,7 +98,7 @@ def claim(job: Job, suite: str, lane: str) -> str:
     running = job["status"] == "in_progress"
     run = step(job, f"Mac suite: {suite}")
     for item in (step(job, f"Mac suite: {suite} preparation"), run):
-        if item.get("conclusion") in ("success", "failure") or (running and item.get("status") == "in_progress"):
+        if item.get("conclusion") == "failure" or (running and item.get("status") == "in_progress"):
             return "held"
     if not running or run.get("status") == "completed":
         return "open"
@@ -141,7 +146,8 @@ def plan(areas: list[str], event: str) -> list[str]:
 
 def take(suite: str) -> bool:
     lane = os.environ["LANE"]
-    if suite not in json.loads(os.environ["SUITES"]) or now() > deadline():
+    limit = deadline()
+    if suite not in json.loads(os.environ["SUITES"]) or now() > limit:
         return False
     jobs = run_jobs()
     decided = any(job["name"] == "installer gate" and job["conclusion"] == "success" for job in this_attempt(jobs))
@@ -151,7 +157,7 @@ def take(suite: str) -> bool:
         time.sleep(6)
         jobs = pool()
         claims = {claim(job, suite, lane) for job in this_attempt(jobs) if job["name"] != lane}
-        if suite in proven(jobs) or "held" in claims:
+        if now() > limit or suite in proven(jobs) or "held" in claims:
             return False
         if "undecided" not in claims:
             return True

@@ -3248,7 +3248,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/cronstrue@3.70.0"
+      "id": "pkg:npm/cronstrue@3.71.0"
     },
     "bin": {
       "cronstrue": "npm:cronstrue"
@@ -10747,7 +10747,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/markdownlint-cli2@0.24.2"
+      "id": "pkg:npm/markdownlint-cli2@0.25.0"
     },
     "bin": {
       "markdownlint-cli2": "npm:markdownlint-cli2"
@@ -11018,7 +11018,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40mdx-js/language-server@0.7.0"
+      "id": "pkg:npm/%40mdx-js/language-server@0.7.1"
     },
     "bin": {
       "mdx-language-server": "npm:mdx-language-server"
@@ -12727,7 +12727,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/jolars/panache@v3.21.0",
+      "id": "pkg:github/jolars/panache@v3.21.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.45.2"
+      "id": "pkg:composer/vimeo/psalm@7.46.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14125,7 +14125,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/pylint@4.2.0"
+      "id": "pkg:pypi/pylint@4.2.1"
     },
     "bin": {
       "pylint": "pypi:pylint"
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.78.1"
+      "id": "pkg:pypi/pymobiledevice3@11.80.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -14676,7 +14676,7 @@
       "DAP"
     ],
     "source": {
-      "id": "pkg:gem/debug@1.13.1"
+      "id": "pkg:gem/debug@1.13.2"
     },
     "bin": {
       "rdbg": "gem:rdbg"
@@ -15459,7 +15459,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rvben/rumdl@v0.4.2",
+      "id": "pkg:github/rvben/rumdl@v0.4.3",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13796",
+      "id": "pkg:gem/sorbet@0.6.13798",
       "supported_platforms": [
         "unix"
       ]
@@ -18645,7 +18645,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:github/WGUNDERWOOD/tex-fmt@v0.5.8",
+      "id": "pkg:github/WGUNDERWOOD/tex-fmt@v0.6.0",
       "asset": [
         {
           "target": "linux_x64_gnu",

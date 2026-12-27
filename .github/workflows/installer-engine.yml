@@ -115,7 +115,7 @@ jobs:
         with:
           go-version: 1.27.5
           cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
+          cache-dependency-path: installer/go.*
       - name: Verify actual native runner target
         run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = '${{ matrix.target }}'
       - name: Exercise the public keyboard installation and personal-data journey
@@ -257,7 +257,7 @@ jobs:
         with:
           go-version: 1.27.5
           cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
+          cache-dependency-path: installer/go.*
       - name: Verify actual native runner target
         run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = '${{ matrix.target }}'
       - name: Install, consume, update and remove the complete Neovim selection
@@ -294,7 +294,7 @@ jobs:
         with:
           go-version: 1.27.5
           cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
+          cache-dependency-path: installer/go.*
       - name: Verify actual native runner target
         run: test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = '${{ matrix.target }}'
       - name: Prepare disposable Linux display and native font inspection
@@ -385,7 +385,7 @@ jobs:
         with:
           go-version: 1.27.5
           cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
+          cache-dependency-path: installer/go.*
       - name: Exercise the native provider and installed application as root without sudo
         working-directory: installer
         shell: bash
@@ -436,7 +436,7 @@ jobs:
         with:
           go-version: 1.27.5
           cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
+          cache-dependency-path: installer/go.*
       - name: Exercise the native provider and installed application as root without sudo
         working-directory: installer
         shell: bash
@@ -481,7 +481,7 @@ jobs:
         with:
           go-version: 1.27.5
           cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
+          cache-dependency-path: installer/go.*
       - name: Prepare the disposable Windows container engine
         timeout-minutes: 2
         shell: pwsh
@@ -630,7 +630,7 @@ jobs:
         with:
           go-version: 1.27.5
           cache: ${{ github.event_name == 'pull_request' }}
-          cache-dependency-path: installer/go.sum
+          cache-dependency-path: installer/go.*
       - name: Verify actual native runner target
         id: ready
         shell: bash

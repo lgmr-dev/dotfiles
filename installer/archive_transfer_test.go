@@ -19,6 +19,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -44,7 +45,7 @@ func (l *transferLog) all() []*http.Request {
 func transferServer(t *testing.T, http2 bool, respond func(attempt int, w http.ResponseWriter, r *http.Request)) (*httptest.Server, *transferLog) {
 	t.Helper()
 	log := &transferLog{}
-	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		respond(log.record(r), w, r)
 	}))
 	server.Config.ConnState = func(_ net.Conn, state http.ConnState) {
@@ -53,8 +54,6 @@ func transferServer(t *testing.T, http2 bool, respond func(attempt int, w http.R
 		}
 	}
 	server.EnableHTTP2 = http2
-	server.StartTLS()
-	t.Cleanup(server.Close)
 	return server, log
 }
 
@@ -105,7 +104,7 @@ func stallAfter(w http.ResponseWriter, r *http.Request, data []byte, size int, r
 
 var testArchiveTransfer = archiveTransfer{limit: 10 * time.Second, window: 100 * time.Millisecond, minimum: 1 << 20, attempts: 3, backoff: 10 * time.Millisecond}
 
-func fetchForTest(t *testing.T, policy archiveTransfer, client *http.Client, url string, display io.Writer) ([]byte, error) {
+func fetchForTest(t *testing.T, policy archiveTransfer, server *httptest.Server, display io.Writer) ([]byte, error) {
 	t.Helper()
 	file, err := os.CreateTemp(t.TempDir(), "download-*")
 	if err != nil {
@@ -113,7 +112,7 @@ func fetchForTest(t *testing.T, policy archiveTransfer, client *http.Client, url
 	}
 	defer file.Close()
 	digest := sha256.New()
-	n, err := policy.fetch(t.Context(), client, url, file, digest, display, "tool")
+	n, err := policy.fetch(t.Context(), server.Client(), "https://example.com/tool", file, digest, display, "tool")
 	if err != nil {
 		return nil, err
 	}
@@ -137,6 +136,7 @@ func TestArchiveDownloadResumesAfterConnectionLoss(t *testing.T) {
 		}
 		serveRanges(w, r, data)
 	})
+	server.StartTLS()
 	pin := ArchivePin{Version: "1.0", URL: server.URL + "/tool.tar.gz", SHA256: sha256Hex(data), Format: "tar.gz", Commands: map[string]string{"tool": "tool"}, BinDirs: []string{"."}}
 	destination := filepath.Join(t.TempDir(), "payload")
 	if err := downloadArchive(context.Background(), server.Client(), pin, destination); err != nil {
@@ -158,77 +158,83 @@ func TestArchiveDownloadResumesAfterConnectionLoss(t *testing.T) {
 }
 
 func TestArchiveTransferReconnectsAnAttemptBelowTheMinimum(t *testing.T) {
-	data := transferData(256 << 10)
-	server, log := transferServer(t, true, func(attempt int, w http.ResponseWriter, r *http.Request) {
-		if attempt == 1 {
-			stallAfter(w, r, data, 1024, true)
-			return
+	synctest.Test(t, func(t *testing.T) {
+		data := transferData(256 << 10)
+		server, log := transferServer(t, true, func(attempt int, w http.ResponseWriter, r *http.Request) {
+			if attempt == 1 {
+				stallAfter(w, r, data, 1024, true)
+				return
+			}
+			serveRanges(w, r, data)
+		})
+		display := &bytes.Buffer{}
+		written, err := fetchForTest(t, testArchiveTransfer, server, display)
+		if err != nil {
+			t.Fatal(err)
 		}
-		serveRanges(w, r, data)
+		if !bytes.Equal(written, data) {
+			t.Fatal("resumed bytes differ from the served file")
+		}
+		requests := log.all()
+		if len(requests) != 2 || requests[0].ProtoMajor != 2 || requests[1].Header.Get("Range") != "bytes=1024-" {
+			t.Fatalf("requests = %d, first protocol %d, resume Range %q", len(requests), requests[0].ProtoMajor, requests[len(requests)-1].Header.Get("Range"))
+		}
+		if got := log.connections.Load(); got != 2 {
+			t.Fatalf("connections = %d, want a new connection for the resume", got)
+		}
+		if !strings.Contains(display.String(), "archive transfer too slow") || !strings.Contains(display.String(), "reconnecting and resuming at 1.0 KiB") {
+			t.Fatalf("reconnection was not displayed: %q", display.String())
+		}
 	})
-	display := &bytes.Buffer{}
-	written, err := fetchForTest(t, testArchiveTransfer, server.Client(), server.URL+"/tool", display)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(written, data) {
-		t.Fatal("resumed bytes differ from the served file")
-	}
-	requests := log.all()
-	if len(requests) != 2 || requests[0].ProtoMajor != 2 || requests[1].Header.Get("Range") != "bytes=1024-" {
-		t.Fatalf("requests = %d, first protocol %d, resume Range %q", len(requests), requests[0].ProtoMajor, requests[len(requests)-1].Header.Get("Range"))
-	}
-	if got := log.connections.Load(); got != 2 {
-		t.Fatalf("connections = %d, want a new connection for the resume", got)
-	}
-	if !strings.Contains(display.String(), "archive transfer too slow") || !strings.Contains(display.String(), "reconnecting and resuming at 1.0 KiB") {
-		t.Fatalf("reconnection was not displayed: %q", display.String())
-	}
 }
 
 func TestArchiveTransferKeepsSlowProgressWithoutRanges(t *testing.T) {
-	data := transferData(64 << 10)
-	server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Length", strconv.Itoa(len(data)))
-		w.WriteHeader(http.StatusOK)
-		for chunk := range slices.Chunk(data, 8<<10) {
-			_, _ = w.Write(chunk)
-			w.(http.Flusher).Flush()
-			time.Sleep(40 * time.Millisecond)
+	synctest.Test(t, func(t *testing.T) {
+		data := transferData(64 << 10)
+		server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+			w.WriteHeader(http.StatusOK)
+			for chunk := range slices.Chunk(data, 8<<10) {
+				_, _ = w.Write(chunk)
+				w.(http.Flusher).Flush()
+				time.Sleep(40 * time.Millisecond)
+			}
+		})
+		written, err := fetchForTest(t, testArchiveTransfer, server, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(written, data) || len(log.all()) != 1 {
+			t.Fatalf("requests = %d, want one uninterrupted slow transfer", len(log.all()))
 		}
 	})
-	written, err := fetchForTest(t, testArchiveTransfer, server.Client(), server.URL+"/tool", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(written, data) || len(log.all()) != 1 {
-		t.Fatalf("requests = %d, want one uninterrupted slow transfer", len(log.all()))
-	}
 }
 
 func TestArchiveTransferKeepsSlowProgressAfterAnIgnoredResume(t *testing.T) {
-	data := transferData(64 << 10)
-	server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Length", strconv.Itoa(len(data)))
-		w.Header().Set("Accept-Ranges", "bytes")
-		w.Header().Set("ETag", `"fixture"`)
-		w.WriteHeader(http.StatusOK)
-		for chunk := range slices.Chunk(data, 8<<10) {
-			if _, err := w.Write(chunk); err != nil {
-				return
+	synctest.Test(t, func(t *testing.T) {
+		data := transferData(64 << 10)
+		server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+			w.Header().Set("Accept-Ranges", "bytes")
+			w.Header().Set("ETag", `"fixture"`)
+			w.WriteHeader(http.StatusOK)
+			for chunk := range slices.Chunk(data, 8<<10) {
+				if _, err := w.Write(chunk); err != nil {
+					return
+				}
+				w.(http.Flusher).Flush()
+				time.Sleep(40 * time.Millisecond)
 			}
-			w.(http.Flusher).Flush()
-			time.Sleep(40 * time.Millisecond)
+		})
+		written, err := fetchForTest(t, testArchiveTransfer, server, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		requests := log.all()
+		if !bytes.Equal(written, data) || len(requests) != 2 || requests[1].Header.Get("Range") == "" {
+			t.Fatalf("requests = %d, want an abandoned slow attempt and one ignored resume completed", len(requests))
 		}
 	})
-	written, err := fetchForTest(t, testArchiveTransfer, server.Client(), server.URL+"/tool", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	requests := log.all()
-	if !bytes.Equal(written, data) || len(requests) != 2 || requests[1].Header.Get("Range") == "" {
-		t.Fatalf("requests = %d, want an abandoned slow attempt and one ignored resume completed", len(requests))
-	}
 }
 
 func TestArchiveTransferRestartsWhenAResumeIsNotHonored(t *testing.T) {
@@ -252,27 +258,29 @@ func TestArchiveTransferRestartsWhenAResumeIsNotHonored(t *testing.T) {
 		}, 3},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			server, log := transferServer(t, false, func(attempt int, w http.ResponseWriter, r *http.Request) {
-				switch attempt {
-				case 1:
-					serveRanges(&cutAfter{ResponseWriter: w, left: 4096}, r, data)
-				case 2:
-					test.resume(w, r)
-				default:
-					serveRanges(w, r, data)
+			synctest.Test(t, func(t *testing.T) {
+				server, log := transferServer(t, false, func(attempt int, w http.ResponseWriter, r *http.Request) {
+					switch attempt {
+					case 1:
+						serveRanges(&cutAfter{ResponseWriter: w, left: 4096}, r, data)
+					case 2:
+						test.resume(w, r)
+					default:
+						serveRanges(w, r, data)
+					}
+				})
+				written, err := fetchForTest(t, testArchiveTransfer, server, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				requests := log.all()
+				if !bytes.Equal(written, data) || len(requests) != test.requests {
+					t.Fatalf("requests = %d, want %d and the complete file", len(requests), test.requests)
+				}
+				if last := requests[len(requests)-1]; test.requests == 3 && last.Header.Get("Range") != "" {
+					t.Fatalf("restart after a bad resume still sent Range %q", last.Header.Get("Range"))
 				}
 			})
-			written, err := fetchForTest(t, testArchiveTransfer, server.Client(), server.URL+"/tool", nil)
-			if err != nil {
-				t.Fatal(err)
-			}
-			requests := log.all()
-			if !bytes.Equal(written, data) || len(requests) != test.requests {
-				t.Fatalf("requests = %d, want %d and the complete file", len(requests), test.requests)
-			}
-			if last := requests[len(requests)-1]; test.requests == 3 && last.Header.Get("Range") != "" {
-				t.Fatalf("restart after a bad resume still sent Range %q", last.Header.Get("Range"))
-			}
 		})
 	}
 }
@@ -282,14 +290,16 @@ func TestArchiveTransferStopsOnlyRetryableFailures(t *testing.T) {
 		status, requests int
 	}{{http.StatusServiceUnavailable, 3}, {http.StatusTooManyRequests, 3}, {http.StatusNotFound, 1}, {http.StatusForbidden, 1}} {
 		t.Run(strconv.Itoa(test.status), func(t *testing.T) {
-			server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, _ *http.Request) {
-				w.WriteHeader(test.status)
+			synctest.Test(t, func(t *testing.T) {
+				server, log := transferServer(t, false, func(_ int, w http.ResponseWriter, _ *http.Request) {
+					w.WriteHeader(test.status)
+				})
+				_, err := fetchForTest(t, testArchiveTransfer, server, nil)
+				if err == nil || !strings.Contains(err.Error(), "HTTP "+strconv.Itoa(test.status)) || len(log.all()) != test.requests ||
+					test.requests > 1 && !strings.Contains(err.Error(), "(3 attempts, 0 resumed, 0 restarted)") {
+					t.Fatalf("requests = %d, want %d; error %v", len(log.all()), test.requests, err)
+				}
 			})
-			_, err := fetchForTest(t, testArchiveTransfer, server.Client(), server.URL+"/tool", nil)
-			if err == nil || !strings.Contains(err.Error(), "HTTP "+strconv.Itoa(test.status)) || len(log.all()) != test.requests ||
-				test.requests > 1 && !strings.Contains(err.Error(), "(3 attempts, 0 resumed, 0 restarted)") {
-				t.Fatalf("requests = %d, want %d; error %v", len(log.all()), test.requests, err)
-			}
 		})
 	}
 }
@@ -311,6 +321,7 @@ func TestArchiveDownloadAcceptsTheOpenWhisprLinuxArchiveSize(t *testing.T) {
 	server, _ := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
 		http.ServeContent(w, r, "OpenWhispr-linux-x64", time.Unix(1, 0), payload())
 	})
+	server.StartTLS()
 	pin := ArchivePin{Version: "1.0", URL: server.URL + "/OpenWhispr-linux-x64", SHA256: hex.EncodeToString(digest.Sum(nil)), Format: "file", File: "open-whispr", Commands: map[string]string{"open-whispr": "open-whispr"}, BinDirs: []string{"."}}
 	destination := filepath.Join(t.TempDir(), "payload")
 	if err := downloadArchive(t.Context(), server.Client(), pin, destination); err != nil {
@@ -323,17 +334,19 @@ func TestArchiveDownloadAcceptsTheOpenWhisprLinuxArchiveSize(t *testing.T) {
 }
 
 func TestArchiveTransferHonorsItsTotalLimit(t *testing.T) {
-	data := transferData(64 << 10)
-	server, _ := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
-		stallAfter(w, r, data, 0, true)
+	synctest.Test(t, func(t *testing.T) {
+		data := transferData(64 << 10)
+		server, _ := transferServer(t, false, func(_ int, w http.ResponseWriter, r *http.Request) {
+			stallAfter(w, r, data, 0, true)
+		})
+		policy := testArchiveTransfer
+		policy.limit, policy.attempts = 700*time.Millisecond, 1000
+		started := time.Now()
+		_, err := fetchForTest(t, policy, server, nil)
+		if !errors.Is(err, context.DeadlineExceeded) || time.Since(started) > 5*time.Second {
+			t.Fatalf("total limit not enforced after %s: %v", time.Since(started), err)
+		}
 	})
-	policy := testArchiveTransfer
-	policy.limit, policy.attempts = 700*time.Millisecond, 1000
-	started := time.Now()
-	_, err := fetchForTest(t, policy, server.Client(), server.URL+"/tool", nil)
-	if !errors.Is(err, context.DeadlineExceeded) || time.Since(started) > 5*time.Second {
-		t.Fatalf("total limit not enforced after %s: %v", time.Since(started), err)
-	}
 }
 
 func TestArchiveTransferAcceptsOnlyTheRequestedRemainder(t *testing.T) {

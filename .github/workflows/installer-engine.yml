@@ -172,7 +172,7 @@ jobs:
         run: |
           set -euo pipefail
           go vet ./...
-          go test $RACE -count=1 -timeout 30m -v ./...
+          python3 ../scripts/go-test-shards.py . 30m $RACE
       - name: Edit a root-owned file through sudoedit and the generated editor
         if: ${{ runner.os != 'Windows' && contains(matrix.suites, 'journey') && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
@@ -782,7 +782,7 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
           go vet ./...
-          go test $RACE -count=1 -timeout 30m -v ./...
+          python3 ../scripts/go-test-shards.py . 30m $RACE
       - name: take languages
         id: languages
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}

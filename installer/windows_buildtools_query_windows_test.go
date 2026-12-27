@@ -448,6 +448,10 @@ func TestWindowsBuildToolsQueryAcceptsExitedMemberDuringCapture(t *testing.T) {
 		t.Fatal("private fixture did not complete its ordinary exit", exitCode, err)
 	}
 	after, err := readBuildToolsJobAccounting(job)
+	for deadline := time.Now().Add(5 * time.Second); err == nil && after.Active >= before.Active && time.Now().Before(deadline); {
+		time.Sleep(time.Millisecond)
+		after, err = readBuildToolsJobAccounting(job)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

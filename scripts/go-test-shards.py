@@ -46,6 +46,7 @@ def run(binary: str, folder: str, deadline: float, output_wait: float, tests: li
     except subprocess.TimeoutExpired:
         process.kill()
         status = process.wait() or 1
+        log.write(f"killed, because these tests ignored the time limit: {names}\n".encode())
     if not output_ended.wait(output_wait):
         status = 1
         log.write(f"the output did not end {output_wait:.0f} s after these tests: {names}\n".encode())

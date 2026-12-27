@@ -493,9 +493,10 @@ jobs:
             Select-Object State, StartMode, ProcessId, ExitCode, ServiceSpecificExitCode | Format-List
           Stop-Service -Name docker -ErrorAction Stop
           $dataRoot = Join-Path (Split-Path -Qualifier $env:RUNNER_TEMP) 'docker'
-          $configurationDirectory = Join-Path $env:ProgramData 'docker\config'
-          New-Item -ItemType Directory -Force -Path $configurationDirectory | Out-Null
-          New-Item -ItemType File -Path (Join-Path $configurationDirectory 'daemon.json') -Value (@{ 'data-root' = $dataRoot } | ConvertTo-Json) | Out-Null
+          $configuration = Join-Path $env:ProgramData 'docker\config\daemon.json'
+          $settings = Get-Content -LiteralPath $configuration -Raw | ConvertFrom-Json -AsHashtable
+          $settings['data-root'] = $dataRoot
+          $settings | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $configuration
           $service = Get-Service -Name docker -ErrorAction Stop
           $timer = [Diagnostics.Stopwatch]::StartNew()
           $probeDirectory = Join-Path $env:RUNNER_TEMP ('docker-readiness-' + [Guid]::NewGuid().ToString('N'))

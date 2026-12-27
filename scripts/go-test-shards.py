@@ -34,14 +34,21 @@ def run(binary: str, folder: str, deadline: float, output_wait: float, tests: li
         return 1, f"the time limit ended before these tests: {names}\n".encode(), 0
     process = subprocess.Popen([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={nanoseconds}ns",
                                 f"-test.run=^({names})$"], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
-    log = io.BytesIO()
-    reader = threading.Thread(target=shutil.copyfileobj, args=(process.stdout, log), daemon=True)
-    reader.start()
-    status = process.wait()
-    reader.join(output_wait)
-    if reader.is_alive():
+    log, output_ended = io.BytesIO(), threading.Event()
+
+    def copy_output() -> None:
+        shutil.copyfileobj(process.stdout, log)
+        output_ended.set()
+
+    threading.Thread(target=copy_output, daemon=True).start()
+    try:
+        status = process.wait(deadline + max(output_wait, 60) - time.monotonic())
+    except subprocess.TimeoutExpired:
+        process.kill()
+        status = process.wait() or 1
+    if not output_ended.wait(output_wait):
         status = 1
-        log.write(f"a child process still held the output {output_wait:.0f} s after these tests: {names}\n".encode())
+        log.write(f"the output did not end {output_wait:.0f} s after these tests: {names}\n".encode())
     return status, log.getvalue(), time.monotonic() - started
 
 

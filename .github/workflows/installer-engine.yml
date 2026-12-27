@@ -167,7 +167,6 @@ jobs:
           git diff --exit-code -- go.mod go.sum
       - name: Vet and exercise the engine against the native filesystem
         if: ${{ !cancelled() && contains(matrix.suites, 'engine') && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
-        timeout-minutes: 35
         env:
           RACE: ${{ contains(fromJSON(needs.plan.outputs.areas), 'race') && (runner.os == 'Linux' || github.event_name != 'pull_request') && '-race' || '' }}
         run: |
@@ -763,7 +762,6 @@ jobs:
         run: python3 scripts/mac-pool.py take engine | tee -a "$GITHUB_OUTPUT"
       - name: 'Mac suite: engine'
         if: ${{ !cancelled() && steps.engine.outputs.run == 'true' }}
-        timeout-minutes: 35
         working-directory: installer
         shell: bash
         env:

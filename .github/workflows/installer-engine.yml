@@ -162,12 +162,13 @@ jobs:
           git diff --exit-code -- go.mod go.sum
       - name: Vet and exercise the engine against the native filesystem
         if: ${{ !cancelled() && contains(matrix.suites, 'engine') && contains(fromJSON(needs.plan.outputs.areas), 'engine') }}
+        timeout-minutes: 35
         env:
           RACE: ${{ contains(fromJSON(needs.plan.outputs.areas), 'race') && (runner.os == 'Linux' || github.event_name != 'pull_request') && '-race' || '' }}
         run: |
           set -euo pipefail
           go vet ./...
-          go test $RACE -count=1 -timeout 30m -v ./...
+          python3 ../scripts/go-test-shards.py . 30m $RACE
       - name: Edit a root-owned file through sudoedit and the generated editor
         if: ${{ runner.os != 'Windows' && contains(matrix.suites, 'journey') && contains(fromJSON(needs.plan.outputs.areas), 'journey') }}
         env:
@@ -747,6 +748,7 @@ jobs:
         run: python3 scripts/mac-pool.py take engine | tee -a "$GITHUB_OUTPUT"
       - name: 'Mac suite: engine'
         if: ${{ !cancelled() && steps.engine.outputs.run == 'true' }}
+        timeout-minutes: 35
         working-directory: installer
         shell: bash
         env:
@@ -758,7 +760,7 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
           go vet ./...
-          go test $RACE -count=1 -timeout 30m -v ./...
+          python3 ../scripts/go-test-shards.py . 30m $RACE
       - name: take languages
         id: languages
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}

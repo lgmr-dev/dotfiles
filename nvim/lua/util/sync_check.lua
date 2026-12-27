@@ -8,6 +8,10 @@ local function read_json(path)
   return vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
 end
 
+local function succeeded(result)
+  return result.code == 0 and result.signal == 0
+end
+
 local function treesitter_options(runtime)
   vim.opt.rtp:prepend(vim.fs.joinpath(runtime, "site"))
   vim.opt.rtp:append(vim.fs.joinpath(runtime, "lazy", "nvim-treesitter"))
@@ -37,10 +41,10 @@ local function check_plugins(runtime, config, parallel)
   end
   for _, plugin in ipairs(plugins) do
     assert(
-      plugin.head.code == 0 and vim.trim(plugin.head.stdout) == plugin.commit,
+      succeeded(plugin.head) and vim.trim(plugin.head.stdout) == plugin.commit,
       "plugin differs from lock: " .. plugin.name
     )
-    assert(plugin.files.code == 0, "plugin tracked files changed or are missing: " .. plugin.name)
+    assert(succeeded(plugin.files), "plugin tracked files changed or are missing: " .. plugin.name)
   end
 end
 
@@ -84,7 +88,7 @@ function M.check_parsers(share, shares)
   end
 end
 
-local function start_parser_checks(shares)
+local function check_parsers_in_parallel(shares)
   local rtp = "lua vim.opt.rtp:prepend(vim.env.DOTFILES_NVIM_CONFIG)"
   local checks = {}
   for share = 0, shares - 1 do
@@ -92,28 +96,23 @@ local function start_parser_checks(shares)
     local command = { vim.v.progpath, "--headless", "-i", "NONE", "--cmd", rtp, "--clean", run, "+cquit 1" }
     table.insert(checks, vim.system(command, { text = true }))
   end
-  return checks
+  local problems = {}
+  for _, check in ipairs(checks) do
+    local result = check:wait()
+    if not succeeded(result) then
+      table.insert(problems, ("code %d, signal %d: %s"):format(result.code, result.signal, vim.trim(result.stderr)))
+    end
+  end
+  assert(#problems == 0, table.concat(problems, "\n"))
 end
 
 function M.check()
   local runtime = runtime_path()
   local config = assert(vim.env.DOTFILES_NVIM_CONFIG, "missing configuration root")
   local parallel = math.min(vim.uv.available_parallelism(), 8)
-  local parsers = start_parser_checks(parallel)
-  local problems = {}
-  for _, check in ipairs({ check_plugins, check_tools }) do
-    local ok, err = pcall(check, runtime, config, parallel)
-    if not ok then
-      table.insert(problems, tostring(err))
-    end
-  end
-  for _, process in ipairs(parsers) do
-    local result = process:wait()
-    if result.code ~= 0 then
-      table.insert(problems, vim.trim(result.stderr))
-    end
-  end
-  assert(#problems == 0, table.concat(problems, "\n"))
+  check_plugins(runtime, config, parallel)
+  check_parsers_in_parallel(parallel)
+  check_tools(runtime, config)
 end
 
 function M.run(share, shares)

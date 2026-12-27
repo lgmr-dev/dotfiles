@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the matching Go tests of every package below the current folder, one process for each processor.
 
-usage: go-test-shards.py <test pattern> <timeout> [build flag...]
+usage: go-test-shards.py <test pattern> <minutes for all tests>m [build flag...]
 """
 
 from __future__ import annotations
@@ -23,11 +23,12 @@ def output(*command: str, cwd: str | None = None) -> list[str]:
     return subprocess.run(command, cwd=cwd, check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8").stdout.splitlines()
 
 
-def run(binary: str, folder: str, timeout: str, tests: list[str]) -> tuple[int, bytes, float]:
+def run(binary: str, folder: str, deadline: float, tests: list[str]) -> tuple[int, bytes, float]:
     started = time.monotonic()
     names = "|".join(map(re.escape, tests))
-    result = subprocess.run([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={timeout}", f"-test.run=^({names})$"],
-                            cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    remaining = max(deadline - started, 1)
+    result = subprocess.run([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={remaining:.0f}s",
+                             f"-test.run=^({names})$"], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return result.returncode, result.stdout, time.monotonic() - started
 
 
@@ -39,12 +40,13 @@ def main() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
         packages = [line.split("\t") for line in output("go", "list", *flags, "-f", PACKAGES, "./...") if line]
         subprocess.run(["go", "test", *flags, "-c", "-o", temporary + os.sep, "./..."], check=True)
+        deadline = time.monotonic() + float(timeout.removesuffix("m")) * 60
         groups = []
         for path, folder in packages:
             binary, = map(str, pathlib.Path(temporary).glob(f"{path.rpartition('/')[2]}.test*"))
             tests = output(binary, f"-test.list={pattern}", cwd=folder)
             count = processors * GROUPS_PER_PROCESSOR
-            groups += [(binary, folder, timeout, group) for start in range(count) if (group := tests[start::count])]
+            groups += [(binary, folder, deadline, group) for start in range(count) if (group := tests[start::count])]
         if not groups:
             sys.exit(f"no test matches {pattern}")
         failed = 0

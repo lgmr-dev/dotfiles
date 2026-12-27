@@ -218,7 +218,6 @@ jobs:
         run: go test -v -count=1 -timeout 35m -run '^TestNativeWindowsT3CodeAppLifecycle$' .
       - name: Install, use and remove the private language prerequisites
         if: ${{ !cancelled() && contains(matrix.suites, 'languages') && contains(fromJSON(needs.plan.outputs.areas), 'languages') }}
-        timeout-minutes: 20
         env:
           DOTFILES_TEST_LANGUAGE_PREPARATION: '1'
         run: python3 ../scripts/go-test-shards.py '^TestNative((Latex|Rust|Yamllint)Preparation|WindowsPipConfigurationIsolation$|NodeConsumerPreservesPayloadAndRemoval$)' 15m

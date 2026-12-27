@@ -219,7 +219,7 @@ jobs:
         if: ${{ !cancelled() && contains(matrix.suites, 'languages') && contains(fromJSON(needs.plan.outputs.areas), 'languages') }}
         env:
           DOTFILES_TEST_LANGUAGE_PREPARATION: '1'
-        run: go test -v -count=1 -timeout 15m -run '^TestNative((Latex|Rust|Yamllint)Preparation|WindowsPipConfigurationIsolation$|NodeConsumerPreservesPayloadAndRemoval$)' .
+        run: python3 ../scripts/go-test-shards.py '^TestNative((Latex|Rust|Yamllint)Preparation|WindowsPipConfigurationIsolation$|NodeConsumerPreservesPayloadAndRemoval$)' 15m
       - name: Install, upgrade, use and remove full Windows Git and GNU Make
         if: ${{ !cancelled() && contains(matrix.suites, 'windows') && contains(fromJSON(needs.plan.outputs.areas), 'windows') }}
         env:

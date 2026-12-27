@@ -111,6 +111,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Move the temporary files and the Go caches to the fast runner disk
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/prepare-disposable-windows-host.ps1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: 1.27.5
@@ -253,6 +258,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Move the temporary files and the Go caches to the fast runner disk
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/prepare-disposable-windows-host.ps1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: 1.27.5
@@ -290,6 +300,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Move the temporary files and the Go caches to the fast runner disk
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/prepare-disposable-windows-host.ps1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: 1.27.5
@@ -491,6 +506,12 @@ jobs:
           if ((go env GOHOSTOS) -ne 'windows' -or (go env GOHOSTARCH) -ne 'amd64') { throw 'Native Windows amd64 required' }
           Get-CimInstance Win32_Service -Filter "Name='docker'" |
             Select-Object State, StartMode, ProcessId, ExitCode, ServiceSpecificExitCode | Format-List
+          Stop-Service -Name docker -ErrorAction Stop
+          $dataRoot = Join-Path (Split-Path -Qualifier $env:RUNNER_TEMP) 'docker'
+          $configuration = Join-Path $env:ProgramData 'docker\config\daemon.json'
+          $settings = Get-Content -LiteralPath $configuration -Raw | ConvertFrom-Json -AsHashtable
+          $settings['data-root'] = $dataRoot
+          $settings | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $configuration
           $service = Get-Service -Name docker -ErrorAction Stop
           $timer = [Diagnostics.Stopwatch]::StartNew()
           $probeDirectory = Join-Path $env:RUNNER_TEMP ('docker-readiness-' + [Guid]::NewGuid().ToString('N'))
@@ -525,6 +546,7 @@ jobs:
               Start-Sleep -Milliseconds 500
             }
             Write-Output "Windows Docker API ready after $($timer.ElapsedMilliseconds) ms"
+            if ((docker info --format '{{.DockerRootDir}}') -ne $dataRoot) { throw 'Docker does not use the fast data disk' }
           } catch {
             Get-CimInstance Win32_Service -Filter "Name='docker'" |
               Select-Object State, StartMode, ProcessId, ExitCode, ServiceSpecificExitCode | Format-List
@@ -540,11 +562,13 @@ jobs:
           if ((docker info --format '{{.OSType}}') -ne 'windows') { throw 'Native Windows container engine required' }
           $fixture = Join-Path $env:RUNNER_TEMP 'vendor-native'
           New-Item -ItemType Directory -Path $fixture | Out-Null
+          $pull = Start-Process docker -ArgumentList @('pull', $env:WINDOWS_TEST_IMAGE) -NoNewWindow -PassThru
+          $null = $pull.Handle
           $env:CGO_ENABLED = '0'
           go -C installer test -c -o (Join-Path $fixture 'installer.test.exe') .
           if ($LASTEXITCODE -ne 0) { throw 'Native fixture compilation failed' }
-          docker pull $env:WINDOWS_TEST_IMAGE
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Windows test image unavailable' }
+          $pull.WaitForExit()
+          if ($pull.ExitCode -ne 0) { throw 'Pinned Windows test image unavailable' }
       - name: Time the first containers after the image pull (diagnostic only)
         continue-on-error: true
         timeout-minutes: 5

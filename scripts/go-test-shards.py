@@ -26,8 +26,10 @@ def output(*command: str, cwd: str | None = None) -> list[str]:
 def run(binary: str, folder: str, deadline: float, tests: list[str]) -> tuple[int, bytes, float]:
     started = time.monotonic()
     names = "|".join(map(re.escape, tests))
-    remaining = max(deadline - started, 1)
-    result = subprocess.run([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={remaining:.0f}s",
+    nanoseconds = int((deadline - started) * 1e9)
+    if nanoseconds <= 0:
+        return 1, f"the time limit ended before these tests: {names}\n".encode(), 0
+    result = subprocess.run([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={nanoseconds}ns",
                              f"-test.run=^({names})$"], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return result.returncode, result.stdout, time.monotonic() - started
 

@@ -85,6 +85,7 @@ Invoke-Step 'PSScriptAnalyzer' {
     $analyzerPaths = @(
         'setup.ps1',
         'scripts/installer-bootstrap.ps1',
+        'scripts/prepare-disposable-windows-host.ps1',
         'test.ps1',
         'installer/shells',
         'tmux/rose-pine.ps1',

@@ -21,6 +21,13 @@ func enableNativeControllerInterrupt() error {
 	return nil
 }
 
+func startInOwnProcessGroup(command *exec.Cmd) error { return command.Start() }
+
+func killProcessGroup(command *exec.Cmd, exited <-chan error) (childResult, groupErr error) {
+	_ = command.Process.Kill()
+	return <-exited, nil
+}
+
 func TestNativeWorkerRetainsLockAfterConsoleInterrupt(t *testing.T) {
 	testNativeControllerLoss(t, func(command *exec.Cmd) {
 		command.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NEW_CONSOLE, HideWindow: true}

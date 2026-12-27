@@ -380,7 +380,7 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 	if moved {
 		var err error
 		result, err = killProcessGroup(child, exited)
-		ended = true
+		ended, waited = true, true
 		if err != nil {
 			t.Fatal(err)
 		}

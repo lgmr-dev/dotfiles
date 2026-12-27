@@ -64,17 +64,20 @@ def main() -> int:
             binary, = map(str, pathlib.Path(temporary).glob(f"{path.rpartition('/')[2]}.test*"))
             status, log, _ = run(binary, folder, deadline, output_wait, f"-test.list={pattern}")
             tests = log.decode("utf-8", "replace").splitlines()
-            if status or not all(re.fullmatch(r"(Test|Benchmark|Fuzz|Example)\w*", test) for test in tests):
-                sys.exit(f"{path} did not list only its tests, exit {status}:\n" + "\n".join(tests))
+            if status:
+                sys.exit(f"{path} did not list its tests, exit {status}:\n" + "\n".join(tests))
             count = processors * GROUPS_PER_PROCESSOR
             groups += [(binary, folder, deadline, output_wait, group) for start in range(count) if (group := tests[start::count])]
         if not groups:
             sys.exit(f"no test matches {pattern}")
         failed = 0
         with ThreadPoolExecutor(processors) as pool:
-            running = {pool.submit(run, *process, f"-test.run=^({'|'.join(tests)})$"): tests for *process, tests in groups}
+            running = {pool.submit(run, *process, f"-test.run=^({'|'.join(map(re.escape, tests))})$"): tests for *process, tests in groups}
             for number, finished in enumerate(as_completed(running), 1):
                 status, log, seconds = finished.result()
+                if missing := [test for test in running[finished] if f"=== RUN   {test}\n".encode() not in log]:
+                    status = status or 1
+                    log += f"these listed tests did not start: {missing}\n".encode()
                 sys.stdout.buffer.write(log)
                 sys.stdout.buffer.flush()
                 print(f"group {number}/{len(groups)}: {len(running[finished])} tests, exit {status}, {seconds:.0f} s", flush=True)

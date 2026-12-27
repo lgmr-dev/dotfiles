@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync"
 )
 
 const maxConfigBytes = 128 * 1024 * 1024
@@ -60,6 +61,40 @@ func snapshotEntries(entries []configEntry) (configSnapshot, error) {
 	return configSnapshot{Kind: entries[0].Kind, Hash: hex.EncodeToString(hash[:])}, nil
 }
 
+type inspectedFile struct {
+	path   string
+	before os.FileInfo
+	entry  configEntry
+	err    error
+}
+
+func (f *inspectedFile) hash() error {
+	file, err := os.Open(f.path)
+	if err != nil {
+		return err
+	}
+	opened, err := file.Stat()
+	if err != nil || !os.SameFile(f.before, opened) {
+		return errors.Join(errors.New("configuration changed while opening"), err, file.Close())
+	}
+	hash := sha256.New()
+	_, copyErr := io.Copy(hash, io.LimitReader(file, f.before.Size()+1))
+	if err := errors.Join(copyErr, file.Close()); err != nil {
+		return err
+	}
+	f.entry.Content = hex.EncodeToString(hash.Sum(nil))
+	return nil
+}
+
+func (f *inspectedFile) unchanged() error {
+	after, err := os.Lstat(f.path)
+	same := err == nil && os.SameFile(f.before, after)
+	if err != nil || !same || inspectionMetadataChanged(f.before, after) {
+		return configInspectionFailure(f.entry.Path, f.entry.Kind, f.before, after, same, err)
+	}
+	return nil
+}
+
 func inspectTree(path string, byteLimit int64, entryLimit int) ([]configEntry, error) {
 	info, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -68,58 +103,34 @@ func inspectTree(path string, byteLimit int64, entryLimit int) ([]configEntry, e
 	if err != nil {
 		return nil, err
 	}
-	entries := []configEntry{}
+	files := []*inspectedFile{}
 	remaining := byteLimit
+	var hashing sync.WaitGroup
+	defer hashing.Wait()
+	processors := make(chan struct{}, runtime.GOMAXPROCS(0))
 	var walk func(string, string, os.FileInfo) error
 	walk = func(name, relative string, before os.FileInfo) error {
-		if len(entries) >= entryLimit {
+		if len(files) >= entryLimit {
 			return errors.New("configuration exceeds the bounded entry count; preserve it for explicit migration")
 		}
-		entry := configEntry{Path: relative, Mode: uint32(before.Mode().Perm())}
+		file := &inspectedFile{path: name, before: before, entry: configEntry{Path: relative, Mode: uint32(before.Mode().Perm())}}
+		files = append(files, file)
 		switch {
 		case before.Mode()&(os.ModeSymlink|os.ModeIrregular) != 0:
-			entry.Kind = "link"
+			file.entry.Kind = "link"
 			if before.Mode()&os.ModeIrregular != 0 {
-				entry.Kind = "junction"
+				file.entry.Kind = "junction"
 			}
-			entry.Mode = 0
-			entry.Content, err = os.Readlink(name)
+			file.entry.Mode = 0
+			file.entry.Content, err = os.Readlink(name)
 			if err != nil {
 				return err
 			}
-			if len(entry.Content) > 32768 {
+			if len(file.entry.Content) > 32768 {
 				return errors.New("configuration link exceeds its size bound")
 			}
 		case before.IsDir():
-			entry.Kind = "directory"
-		case before.Mode().IsRegular():
-			entry.Kind = "file"
-			if before.Size() > remaining {
-				return fmt.Errorf("tree exceeds %d bytes; preserve it for explicit migration", byteLimit)
-			}
-			file, err := os.Open(name)
-			if err != nil {
-				return err
-			}
-			opened, err := file.Stat()
-			if err != nil || !os.SameFile(before, opened) {
-				return errors.Join(errors.New("configuration changed while opening"), err, file.Close())
-			}
-			hash := sha256.New()
-			count, copyErr := io.Copy(hash, io.LimitReader(file, remaining+1))
-			if err := errors.Join(copyErr, file.Close()); err != nil {
-				return err
-			}
-			remaining -= count
-			if remaining < 0 {
-				return errors.New("configuration grew beyond its size bound")
-			}
-			entry.Content = hex.EncodeToString(hash.Sum(nil))
-		default:
-			return errors.New("configuration contains a special file; preserve it for explicit migration")
-		}
-		entries = append(entries, entry)
-		if before.IsDir() {
+			file.entry.Kind = "directory"
 			children, err := os.ReadDir(name)
 			if err != nil {
 				return err
@@ -134,16 +145,35 @@ func inspectTree(path string, byteLimit int64, entryLimit int) ([]configEntry, e
 					return err
 				}
 			}
-		}
-		after, err := os.Lstat(name)
-		same := err == nil && os.SameFile(before, after)
-		if err != nil || !same || inspectionMetadataChanged(before, after) {
-			return configInspectionFailure(relative, entry.Kind, before, after, same, err)
+		case before.Mode().IsRegular():
+			file.entry.Kind = "file"
+			if before.Size() > remaining {
+				return fmt.Errorf("tree exceeds %d bytes; preserve it for explicit migration", byteLimit)
+			}
+			remaining -= before.Size()
+			processors <- struct{}{}
+			hashing.Go(func() {
+				defer func() { <-processors }()
+				file.err = file.hash()
+			})
+		default:
+			return errors.New("configuration contains a special file; preserve it for explicit migration")
 		}
 		return nil
 	}
 	if err := walk(path, ".", info); err != nil {
 		return nil, err
+	}
+	hashing.Wait()
+	entries := make([]configEntry, len(files))
+	for i, file := range files {
+		if err := file.err; err != nil {
+			return nil, err
+		}
+		if err := file.unchanged(); err != nil {
+			return nil, err
+		}
+		entries[i] = file.entry
 	}
 	return entries, nil
 }

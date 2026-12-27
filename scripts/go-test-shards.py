@@ -26,7 +26,7 @@ def output(*command: str, cwd: str | None = None) -> list[str]:
 def run(binary: str, folder: str, timeout: str, tests: list[str]) -> tuple[int, bytes, float]:
     started = time.monotonic()
     names = "|".join(map(re.escape, tests))
-    result = subprocess.run([binary, "-test.v", "-test.count=1", f"-test.timeout={timeout}", f"-test.run=^({names})$"],
+    result = subprocess.run([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={timeout}", f"-test.run=^({names})$"],
                             cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return result.returncode, result.stdout, time.monotonic() - started
 
@@ -37,8 +37,8 @@ def main() -> int:
     pattern, timeout, *flags = sys.argv[1:]
     processors = os.cpu_count() or 1
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
-        packages = [line.split("\t") for line in output("go", "list", "-f", PACKAGES, "./...") if line]
-        subprocess.run(["go", "test", *flags, "-c", "-o", temporary + os.sep, *(path for path, _ in packages)], check=True)
+        packages = [line.split("\t") for line in output("go", "list", *flags, "-f", PACKAGES, "./...") if line]
+        subprocess.run(["go", "test", *flags, "-c", "-o", temporary + os.sep, "./..."], check=True)
         groups = []
         for path, folder in packages:
             binary, = map(str, pathlib.Path(temporary).glob(f"{path.rpartition('/')[2]}.test*"))

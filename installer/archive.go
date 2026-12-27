@@ -17,12 +17,14 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
 const maxArchiveBytes int64 = 1 << 30
 const maxPackageBytes int64 = 2 << 30
 const maxPackageEntries = 100000
+const maxConcurrentFlushes = 16
 
 type ArchivePin struct {
 	Version             string                  `json:"version"`
@@ -200,6 +202,8 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 		return err
 	}
 	defer func() { result = errors.Join(result, root.Close()) }()
+	flusher := fileFlusher{slots: make(chan struct{}, maxConcurrentFlushes)}
+	defer func() { result = errors.Join(result, flusher.wait()) }()
 	caseSensitive, err := archiveCaseSensitivity(root)
 	if err != nil {
 		return err
@@ -275,12 +279,12 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 			return err
 		}
 		n, copyErr := io.Copy(output, io.LimitReader(data, remaining+1))
-		err = errors.Join(copyErr, output.Sync(), output.Close())
+		flusher.syncAndClose(output)
 		remaining -= n
 		if remaining < 0 {
-			return errors.Join(err, errors.New("archive exceeds expanded size limit"))
+			return errors.Join(copyErr, errors.New("archive exceeds expanded size limit"))
 		}
-		return err
+		return copyErr
 	}
 	readTar := func(stream io.Reader) error {
 		reader := tar.NewReader(stream)
@@ -385,6 +389,9 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 	default:
 		return errors.New("unsupported archive format")
 	}
+	if err := flusher.wait(); err != nil {
+		return err
+	}
 	for _, name := range pin.ExcludedFiles {
 		if !excluded[name] {
 			return fmt.Errorf("reviewed archive exclusion is absent: %s", name)
@@ -411,6 +418,34 @@ func extractArchive(ctx context.Context, file *os.File, size int64, pin ArchiveP
 		return err
 	}
 	return syncConfigDirectory(destination)
+}
+
+type fileFlusher struct {
+	slots   chan struct{}
+	running sync.WaitGroup
+	mutex   sync.Mutex
+	failure error
+}
+
+func (f *fileFlusher) syncAndClose(file *os.File) {
+	f.slots <- struct{}{}
+	f.running.Go(func() {
+		defer func() { <-f.slots }()
+		if err := errors.Join(file.Sync(), file.Close()); err != nil {
+			f.mutex.Lock()
+			defer f.mutex.Unlock()
+			if f.failure == nil {
+				f.failure = err
+			}
+		}
+	})
+}
+
+func (f *fileFlusher) wait() error {
+	f.running.Wait()
+	failure := f.failure
+	f.failure = nil
+	return failure
 }
 
 func archiveCaseSensitivity(root *os.Root) (sensitive bool, result error) {

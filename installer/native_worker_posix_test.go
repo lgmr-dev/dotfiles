@@ -18,16 +18,14 @@ func startInOwnProcessGroup(command *exec.Cmd) error {
 }
 
 func killProcessGroup(command *exec.Cmd, exited <-chan error) (childResult, groupErr error) {
-	if err := syscall.Kill(-command.Process.Pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
-		groupErr = err
-	}
+	_ = syscall.Kill(-command.Process.Pid, syscall.SIGKILL)
 	childResult = <-exited
 	for deadline := time.Now().Add(10 * time.Second); !errors.Is(syscall.Kill(-command.Process.Pid, 0), syscall.ESRCH); time.Sleep(time.Millisecond) {
 		if time.Now().After(deadline) {
-			return childResult, errors.Join(groupErr, errors.New("a descendant survived the process group kill"))
+			return childResult, errors.New("a descendant survived the process group kill")
 		}
 	}
-	return childResult, groupErr
+	return childResult, nil
 }
 
 func TestNativeWorkerRetainsLockAfterTerminalInterrupt(t *testing.T) {

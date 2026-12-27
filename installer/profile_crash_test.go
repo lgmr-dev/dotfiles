@@ -328,7 +328,7 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 		t.Fatal(err)
 	}
 	child.Stdout, child.Stderr = log, log
-	if err := child.Start(); err != nil {
+	if err := startInOwnProcessGroup(child); err != nil {
 		t.Fatal(err)
 	}
 	exited := make(chan error, 1)
@@ -336,8 +336,11 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 	waited := false
 	t.Cleanup(func() {
 		if !waited {
-			_ = child.Process.Kill()
-			if err := <-exited; err == nil {
+			childResult, err := killProcessGroup(child, exited)
+			if err != nil {
+				t.Error(err)
+			}
+			if childResult == nil {
 				t.Error("uninterrupted child succeeded")
 			}
 		}
@@ -375,9 +378,12 @@ func killProfileChildAfterMove(t *testing.T, c Controller, d *ProfileDriver, req
 		}
 	}
 	if moved {
-		_ = child.Process.Kill()
-		result = <-exited
+		var err error
+		result, err = killProcessGroup(child, exited)
 		ended = true
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	waited = ended
 	output, err := os.ReadFile(log.Name())

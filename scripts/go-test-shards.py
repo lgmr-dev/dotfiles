@@ -7,12 +7,15 @@ usage: go-test-shards.py <test pattern> <minutes for all tests>m [build flag...]
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import io
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 GROUPS_PER_PROCESSOR = 8
@@ -23,15 +26,23 @@ def output(*command: str, cwd: str | None = None) -> list[str]:
     return subprocess.run(command, cwd=cwd, check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8").stdout.splitlines()
 
 
-def run(binary: str, folder: str, deadline: float, tests: list[str]) -> tuple[int, bytes, float]:
+def run(binary: str, folder: str, deadline: float, output_wait: float, tests: list[str]) -> tuple[int, bytes, float]:
     started = time.monotonic()
     names = "|".join(map(re.escape, tests))
     nanoseconds = int((deadline - started) * 1e9)
     if nanoseconds <= 0:
         return 1, f"the time limit ended before these tests: {names}\n".encode(), 0
-    result = subprocess.run([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={nanoseconds}ns",
-                             f"-test.run=^({names})$"], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    return result.returncode, result.stdout, time.monotonic() - started
+    process = subprocess.Popen([binary, "-test.paniconexit0", "-test.v", "-test.count=1", f"-test.timeout={nanoseconds}ns",
+                                f"-test.run=^({names})$"], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
+    log = io.BytesIO()
+    reader = threading.Thread(target=shutil.copyfileobj, args=(process.stdout, log), daemon=True)
+    reader.start()
+    status = process.wait()
+    reader.join(output_wait)
+    if reader.is_alive():
+        status = 1
+        log.write(f"a child process still held the output {output_wait:.0f} s after these tests: {names}\n".encode())
+    return status, log.getvalue(), time.monotonic() - started
 
 
 def main() -> int:
@@ -42,13 +53,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
         packages = [line.split("\t") for line in output("go", "list", *flags, "-f", PACKAGES, "./...") if line]
         subprocess.run(["go", "test", *flags, "-c", "-o", temporary + os.sep, "./..."], check=True)
-        deadline = time.monotonic() + float(timeout.removesuffix("m")) * 60
+        limit = float(timeout.removesuffix("m")) * 60
+        deadline = time.monotonic() + limit
         groups = []
         for path, folder in packages:
             binary, = map(str, pathlib.Path(temporary).glob(f"{path.rpartition('/')[2]}.test*"))
             tests = output(binary, f"-test.list={pattern}", cwd=folder)
             count = processors * GROUPS_PER_PROCESSOR
-            groups += [(binary, folder, deadline, group) for start in range(count) if (group := tests[start::count])]
+            groups += [(binary, folder, deadline, max(limit / 10, 5), group) for start in range(count) if (group := tests[start::count])]
         if not groups:
             sys.exit(f"no test matches {pattern}")
         failed = 0
@@ -58,7 +70,7 @@ def main() -> int:
                 status, log, seconds = finished.result()
                 sys.stdout.buffer.write(log)
                 sys.stdout.buffer.flush()
-                print(f"group {number}/{len(groups)}: {len(running[finished][3])} tests, exit {status}, {seconds:.0f} s", flush=True)
+                print(f"group {number}/{len(groups)}: {len(running[finished][-1])} tests, exit {status}, {seconds:.0f} s", flush=True)
                 failed |= status != 0
         return int(failed)
 

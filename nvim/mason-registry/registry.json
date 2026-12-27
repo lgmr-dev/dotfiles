@@ -3923,7 +3923,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/denoland/deno@v2.9.9",
+      "id": "pkg:github/denoland/deno@v2.9.10",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.9"
+      "id": "pkg:pypi/djlint@1.54.10"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -4696,7 +4696,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:composer/symplify/easy-coding-standard@13.3.27"
+      "id": "pkg:composer/symplify/easy-coding-standard@13.3.28"
     },
     "bin": {
       "ecs": "composer:ecs"
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.46.0"
+      "id": "pkg:composer/vimeo/psalm@7.48.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.81.0"
+      "id": "pkg:pypi/pymobiledevice3@11.82.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -14940,7 +14940,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:golang/github.com/mgechev/revive@v1.17.1"
+      "id": "pkg:golang/github.com/mgechev/revive@v1.18.0"
     },
     "bin": {
       "revive": "golang:revive"
@@ -16416,7 +16416,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/awslabs/smithy-language-server@0.11.1",
+      "id": "pkg:github/awslabs/smithy-language-server@0.11.2",
       "asset": [
         {
           "target": "darwin_x64",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13798",
+      "id": "pkg:gem/sorbet@0.6.13803",
       "supported_platforms": [
         "unix"
       ]
@@ -19186,7 +19186,7 @@
       "lspconfig": "tombi"
     },
     "source": {
-      "id": "pkg:github/tombi-toml/tombi@v1.12.1",
+      "id": "pkg:github/tombi-toml/tombi@v1.12.2",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20186,7 +20186,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/errata-ai/vale-ls@v0.6.0",
+      "id": "pkg:github/errata-ai/vale-ls@v0.6.2",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20238,7 +20238,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/errata-ai/vale@v3.32.0",
+      "id": "pkg:github/errata-ai/vale@v3.33.1",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20815,7 +20815,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40vue/language-server@3.4.3",
+      "id": "pkg:npm/%40vue/language-server@3.4.4",
       "extra_packages": [
         "typescript@6.0.3",
         "@vue/typescript-plugin"

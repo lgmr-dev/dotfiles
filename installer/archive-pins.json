@@ -2784,9 +2784,9 @@
     },
     "tool.aerospace": {
       "darwin/arm64": {
-        "version": "0.22.2-Beta",
-        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.22.2-Beta/AeroSpace-v0.22.2-Beta.zip",
-        "sha256": "1fa3e3e2ba4c83d583eb82eeeb885d5d3ff2c44301b287df124e6abd928b35e4",
+        "version": "0.23.0-Beta",
+        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.23.0-Beta/AeroSpace-v0.23.0-Beta.zip",
+        "sha256": "fb0e882b84ec27db4e191324b14fa00ad0d0994e5c17e11048f9ca6518929f32",
         "format": "zip",
         "commands": {
           "aerospace": "bin/aerospace"

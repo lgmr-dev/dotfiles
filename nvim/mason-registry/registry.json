@@ -817,7 +817,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40astrojs/language-server@2.17.4",
+      "id": "pkg:npm/%40astrojs/language-server@2.17.5",
       "extra_packages": [
         "typescript@6.0.3",
         "@astrojs/ts-plugin"
@@ -1111,7 +1111,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:pypi/basedpyright@1.40.2"
+      "id": "pkg:pypi/basedpyright@1.40.3"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/DetachHead/basedpyright/v{{version}}/packages/vscode-pyright/package.json"
@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.118.1"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.119.0"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -4009,7 +4009,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/devsense-php-ls@1.0.19651"
+      "id": "pkg:npm/devsense-php-ls@1.0.19686"
     },
     "bin": {
       "devsense-php-ls": "npm:devsense-php-ls"
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.10"
+      "id": "pkg:pypi/djlint@1.54.12"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -5730,7 +5730,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:nuget/fantomas@8.1.3"
+      "id": "pkg:nuget/fantomas@8.1.4"
     },
     "bin": {
       "fantomas": "nuget:fantomas"
@@ -11762,7 +11762,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261218163438-a228d2ed7b40#cmd/nilaway"
+      "id": "pkg:golang/go.uber.org/nilaway@v0.0.0-20261223161700-00f5cfdb2c05#cmd/nilaway"
     },
     "bin": {
       "nilaway": "golang:nilaway"
@@ -12632,7 +12632,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/oxfmt@0.83.0"
+      "id": "pkg:npm/oxfmt@0.84.0"
     },
     "bin": {
       "oxfmt": "npm:oxfmt"
@@ -12657,7 +12657,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/oxlint@1.98.0"
+      "id": "pkg:npm/oxlint@1.99.0"
     },
     "bin": {
       "oxlint": "npm:oxlint"
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.48.0"
+      "id": "pkg:composer/vimeo/psalm@7.50.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.82.0"
+      "id": "pkg:pypi/pymobiledevice3@11.83.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -15437,7 +15437,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:gem/rufo@0.18.2"
+      "id": "pkg:gem/rufo@0.18.3"
     },
     "bin": {
       "rufo": "gem:rufo"
@@ -15459,7 +15459,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rvben/rumdl@v0.4.3",
+      "id": "pkg:github/rvben/rumdl@v0.4.4",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -16015,7 +16015,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/%40shopify/cli@5.2.8"
+      "id": "pkg:npm/%40shopify/cli@5.2.9"
     },
     "bin": {
       "shopify": "npm:shopify"
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13803",
+      "id": "pkg:gem/sorbet@0.6.13807",
       "supported_platforms": [
         "unix"
       ]
@@ -17845,7 +17845,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/svelte-language-server@0.19.2",
+      "id": "pkg:npm/svelte-language-server@0.19.3",
       "extra_packages": [
         "typescript-svelte-plugin"
       ]
@@ -18768,7 +18768,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/textlint@16.1.4"
+      "id": "pkg:npm/textlint@16.2.0"
     },
     "bin": {
       "textlint": "npm:textlint"
@@ -19186,7 +19186,7 @@
       "lspconfig": "tombi"
     },
     "source": {
-      "id": "pkg:github/tombi-toml/tombi@v1.12.2",
+      "id": "pkg:github/tombi-toml/tombi@v1.12.3",
       "asset": [
         {
           "target": "darwin_x64",
@@ -19415,7 +19415,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/trufflesecurity/trufflehog@v3.100.2",
+      "id": "pkg:github/trufflesecurity/trufflehog@v3.101.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20084,7 +20084,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/daveshanley/vacuum@v0.43.2",
+      "id": "pkg:github/daveshanley/vacuum@v0.44.0",
       "asset": [
         {
           "target": "darwin_arm64",

@@ -1970,9 +1970,9 @@
     },
     "tool.rust": {
       "windows/amd64": {
-        "version": "1.100.1",
-        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.gz",
-        "sha256": "a7b9a26622f73a766420dfda1537b9db46e8bb824f61cad5723e2084353bfc20",
+        "version": "1.101.0",
+        "url": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+        "sha256": "9531527060ef4ac0af7a7e72555f82b697be75ccb0930876adf3bdbfcd5745aa",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -1995,9 +1995,9 @@
         },
         "rust_components": [
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-x86_64-pc-windows-msvc.tar.gz",
-            "sha256": "3c798b63cca76130374776b2d766aa54a12ce76f869b426e0e8eea333babf07c",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "9d88f2520fb65d927d376d5511dade17e24135eabc4aa2beab2b663c7c33288e",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2007,9 +2007,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-x86_64-pc-windows-msvc.tar.gz",
-            "sha256": "9c84d2c6d08edc061bb86653995dc371d15a2a698b6f7c2b2f05f8e4bc591dbb",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "97234df794d95805810132e678eedc5e4f27648ba0730f27a5da8c301171f2f0",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2019,9 +2019,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-x86_64-pc-windows-msvc.tar.gz",
-            "sha256": "289b04844a70ca878ba4a9708ca0dc3f0f6b1d77b9093c0ecdfbe14f5443a3b1",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rustfmt-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "5fdc6f91fa5b5a113bc846bb42ee8be958dcfcc57bf14f8615560ba1c046e0d9",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2031,9 +2031,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-x86_64-pc-windows-msvc.tar.gz",
-            "sha256": "38e228a5f77319680d394be0be1178a0d7e29b816f911697096405975ac5d711",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/clippy-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "a3be198becf0bd9823eaac61629ef57d257d8a809f47c31ab6b9f8e50418da39",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2043,9 +2043,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
-            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-src-1.101.0.tar.gz",
+            "sha256": "c9a17b99241893b2a64df1964c3fff8b833a99365c535844237fccb98c118088",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2057,9 +2057,9 @@
         ]
       },
       "darwin/arm64": {
-        "version": "1.100.1",
-        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-aarch64-apple-darwin.tar.gz",
-        "sha256": "587b18cf659f0e559485c4cf37eae773bba70b416b6cb9d5a5ce54dcd128fd20",
+        "version": "1.101.0",
+        "url": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "0c596470f1666ff106db0f1b62d4b1e5dc7e98d4be8f021fafdbcd7844c1b6b1",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -2079,9 +2079,9 @@
         "rust_target": "aarch64-apple-darwin",
         "rust_components": [
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-aarch64-apple-darwin.tar.gz",
-            "sha256": "38746e6966b59952ef65d26ecf0a43739674c0f66e9864b0c326259c9ddbb4b7",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-aarch64-apple-darwin.tar.gz",
+            "sha256": "2ad3d4c41d9fef6d9624deae449940bfe8a4506e295bac6ede68b630a43235a6",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2091,9 +2091,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-aarch64-apple-darwin.tar.gz",
-            "sha256": "ef8d90d82e0b10592f1408c5626be69db3b2f84d08cd2ad972d86393eb63df99",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-aarch64-apple-darwin.tar.gz",
+            "sha256": "8a3fc16199a2e813da225c32db97f95b532933fadd78172784fc2fb8fda4d879",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2103,9 +2103,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-aarch64-apple-darwin.tar.gz",
-            "sha256": "9c843275f2b1ed136ac5333b514dad7ca34c0834408f45ea07285cf94ca964cc",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rustfmt-1.101.0-aarch64-apple-darwin.tar.gz",
+            "sha256": "3a0967deb1adb34069cd307fbc5245bf7fbe1db02f46600b40677190ff1ed557",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2115,9 +2115,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-aarch64-apple-darwin.tar.gz",
-            "sha256": "a537fa8ff572b61852114c2af1245b2104617d3a8cadaa0736010d47411ba476",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/clippy-1.101.0-aarch64-apple-darwin.tar.gz",
+            "sha256": "7b0c8f6cbeff0b0cc3104040d8a763b1ff9393406caf43b217901f19b536046e",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2127,9 +2127,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
-            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-src-1.101.0.tar.gz",
+            "sha256": "c9a17b99241893b2a64df1964c3fff8b833a99365c535844237fccb98c118088",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2141,9 +2141,9 @@
         ]
       },
       "linux/amd64": {
-        "version": "1.100.1",
-        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
-        "sha256": "11c38d8d8e935a7ad871227d51053eb7f8d0a9e3c998b6f500d7ad35eb4120d9",
+        "version": "1.101.0",
+        "url": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "497c0839ffd7eefce34383e5f49b4eaed0d5b628f07dbf2d83949973210fae56",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -2163,9 +2163,9 @@
         "rust_target": "x86_64-unknown-linux-gnu",
         "rust_components": [
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
-            "sha256": "965d154ea193f8f446482b627bf636690923ea05acebc95a54ffc9545065ed96",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "ce12b77796b5b23e6acde90bf349c5b60784eafedbcbfbcf49c45de8b8335cdc",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2175,9 +2175,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
-            "sha256": "ceaa1fd4662ec04a1d3008f3d4bfe9f781773ae6e25eedb3419b348a72a9db40",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "fe004d41e7f51c02ab140c5f1e0ce0fbed7a35d616a5161db7d412411ac8e639",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2187,9 +2187,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
-            "sha256": "e73a3fd54bc05f9924f8ba7307409aede3ce58752f70f58582ed6f2e0f44cb16",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rustfmt-1.101.0-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "9f5b985781dcd828f56d578375a1fd236c29d2b409b1aea447ca553dd5f5b2cd",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2199,9 +2199,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-x86_64-unknown-linux-gnu.tar.gz",
-            "sha256": "ff6f7b4a63c62382e26d5cf7c85e73d95a53014851086034aa0ed1c0cf815160",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/clippy-1.101.0-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "d2f9ee7e0828027953da5bd933f8225b5c1e3c59947a176ed47fcd74b7ecdb96",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2211,9 +2211,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
-            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-src-1.101.0.tar.gz",
+            "sha256": "c9a17b99241893b2a64df1964c3fff8b833a99365c535844237fccb98c118088",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2226,9 +2226,9 @@
         "libc": "glibc"
       },
       "linux/arm64": {
-        "version": "1.100.1",
-        "url": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
-        "sha256": "c7d99abaedc213b0d0f2671d1fab706547e54f88f1682d62d777f2cca80fd751",
+        "version": "1.101.0",
+        "url": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-aarch64-unknown-linux-gnu.tar.gz",
+        "sha256": "2a86197efb0e64a15d660a7ac3b0cd9692ce587dde46b312fa382ced6e815a80",
         "format": "tar.gz",
         "strip_components": 1,
         "commands": {
@@ -2248,9 +2248,9 @@
         "rust_target": "aarch64-unknown-linux-gnu",
         "rust_components": [
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
-            "sha256": "f5093f119f1390caea4acbc7d97476e53b88f959964ebfe57718773c7ed693b7",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "c7dba92f269b2f21f8fb0d3448c1eb2dbc09c00e898c4eada52cf97b3fe965db",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2260,9 +2260,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
-            "sha256": "49d26d5591cb129588397dfb4fd3156206a9f5ab8323bb189533536f0fc88ba0",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "d6bdb326c46870974f3fdadc990a6ee6aeba72214a9c640d9a4b1025a5f8d9ee",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2272,9 +2272,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rustfmt-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
-            "sha256": "06258630c287f2eec499aa6d4bee8c5ad0f74540454b241efa58520990174492",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rustfmt-1.101.0-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "2380c97a2469c7425f60dc1b8152387a2e7ffa7da122c601475b6eeed2b3c5ae",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2284,9 +2284,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/clippy-1.100.1-aarch64-unknown-linux-gnu.tar.gz",
-            "sha256": "fb0a050057051b2a507b8f1bc63f994bb096ff96c2796e1365911fac5ca19868",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/clippy-1.101.0-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "665885da58b08d64b270032d8112dd57763deaf99afb1f1092cb3a3f7133cedd",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2296,9 +2296,9 @@
             ]
           },
           {
-            "version": "1.100.1",
-            "url": "https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.gz",
-            "sha256": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+            "version": "1.101.0",
+            "url": "https://static.rust-lang.org/dist/2026-12-24/rust-src-1.101.0.tar.gz",
+            "sha256": "c9a17b99241893b2a64df1964c3fff8b833a99365c535844237fccb98c118088",
             "format": "tar.gz",
             "strip_components": 1,
             "commands": {},
@@ -2784,9 +2784,9 @@
     },
     "tool.aerospace": {
       "darwin/arm64": {
-        "version": "0.22.2-Beta",
-        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.22.2-Beta/AeroSpace-v0.22.2-Beta.zip",
-        "sha256": "1fa3e3e2ba4c83d583eb82eeeb885d5d3ff2c44301b287df124e6abd928b35e4",
+        "version": "0.23.0-Beta",
+        "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.23.0-Beta/AeroSpace-v0.23.0-Beta.zip",
+        "sha256": "fb0e882b84ec27db4e191324b14fa00ad0d0994e5c17e11048f9ca6518929f32",
         "format": "zip",
         "commands": {
           "aerospace": "bin/aerospace"

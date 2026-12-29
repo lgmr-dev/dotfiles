@@ -1,9 +1,9 @@
 {
   "app.t3-code-windows": {
-    "version": "0.1.8",
-    "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.8/T3-Code-0.1.8-x64.exe",
-    "sha256": "2a36706fab33c8b0366b6b67538408fea3f9efb1a8ff4fe054ff5bf8e332cebf",
-    "size": 324472680,
+    "version": "0.1.18",
+    "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.18/T3-Code-0.1.18-x64.exe",
+    "sha256": "e1081e9bf16df07e0db2b3bd590081a57af90f6439c8d815442aaf3059ef9397",
+    "size": 435886144,
     "product_code": "e9197887-efb3-55e0-985e-d6d3b5dd594a",
     "publisher": "T3 Tools Inc",
     "folder": "t3code",

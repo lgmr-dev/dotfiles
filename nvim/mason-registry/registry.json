@@ -1375,7 +1375,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:npm/@biomejs/biome@2.6.11"
+      "id": "pkg:npm/@biomejs/biome@2.6.12"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/biomejs/biome-vscode/main/package.json"
@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.119.0"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.119.2"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -2846,7 +2846,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.16.1"
+      "id": "pkg:npm/@agentclientprotocol/codex-acp@2.17.0"
     },
     "bin": {
       "codex-acp": "npm:codex-acp"
@@ -3445,7 +3445,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/csskit/csskit@v0.0.43",
+      "id": "pkg:github/csskit/csskit@v0.0.44",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.12"
+      "id": "pkg:pypi/djlint@1.54.14"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -5651,7 +5651,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/elixir-lang/expert@v0.2.6",
+      "id": "pkg:github/elixir-lang/expert@v0.2.7",
       "asset": [
         {
           "target": "darwin_x64",
@@ -9470,7 +9470,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:generic/Kotlin/kotlin-lsp@kotlin-lsp/v271.4960.0",
+      "id": "pkg:generic/Kotlin/kotlin-lsp@kotlin-lsp/v271.6135.0",
       "download": [
         {
           "target": "darwin_x64",
@@ -11018,7 +11018,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40mdx-js/language-server@0.7.1"
+      "id": "pkg:npm/%40mdx-js/language-server@0.7.2"
     },
     "bin": {
       "mdx-language-server": "npm:mdx-language-server"
@@ -11488,7 +11488,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/neocmakelsp/neocmakelsp@v0.12.0",
+      "id": "pkg:github/neocmakelsp/neocmakelsp@v0.12.1",
       "asset": [
         {
           "target": "darwin",
@@ -11712,7 +11712,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:cargo/nickel-lang-lsp@1.18.0"
+      "id": "pkg:cargo/nickel-lang-lsp@1.19.0"
     },
     "schemas": {
       "lsp": "vscode:https://raw.githubusercontent.com/tweag/nickel/{{version}}/lsp/vscode-extension/package.json"
@@ -12456,7 +12456,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/Galarius/opencl-language-server@0.8.0",
+      "id": "pkg:github/Galarius/opencl-language-server@0.8.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.50.0"
+      "id": "pkg:composer/vimeo/psalm@7.51.1"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14025,7 +14025,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/pydoclint@0.12.0"
+      "id": "pkg:pypi/pydoclint@0.12.1"
     },
     "bin": {
       "pydoclint": "pypi:pydoclint"
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.83.0"
+      "id": "pkg:pypi/pymobiledevice3@11.83.2"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -15584,7 +15584,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rust-glancer/rust-glancer@v0.5.3",
+      "id": "pkg:github/rust-glancer/rust-glancer@v0.6.0",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13807",
+      "id": "pkg:gem/sorbet@0.6.13812",
       "supported_platforms": [
         "unix"
       ]
@@ -17261,7 +17261,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/sbdchd/squawk@v2.75.0",
+      "id": "pkg:github/sbdchd/squawk@v2.77.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -19186,7 +19186,7 @@
       "lspconfig": "tombi"
     },
     "source": {
-      "id": "pkg:github/tombi-toml/tombi@v1.12.3",
+      "id": "pkg:github/tombi-toml/tombi@v1.12.6",
       "asset": [
         {
           "target": "darwin_x64",

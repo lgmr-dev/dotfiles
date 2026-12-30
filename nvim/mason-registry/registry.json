@@ -2974,7 +2974,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40github/copilot-language-server@1.582.0"
+      "id": "pkg:npm/%40github/copilot-language-server@1.583.0"
     },
     "bin": {
       "copilot-language-server": "npm:copilot-language-server"
@@ -3268,7 +3268,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/elbywan/crystalline@v0.20.0",
+      "id": "pkg:github/elbywan/crystalline@v0.20.1",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.14"
+      "id": "pkg:pypi/djlint@1.54.15"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -4645,7 +4645,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/glehmann/earthlyls@0.5.5",
+      "id": "pkg:github/glehmann/earthlyls@0.6.0",
       "asset": [
         {
           "target": "linux_x64",
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.51.1"
+      "id": "pkg:composer/vimeo/psalm@7.53.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -14240,7 +14240,7 @@
       "Runtime"
     ],
     "source": {
-      "id": "pkg:pypi/pymobiledevice3@11.83.2"
+      "id": "pkg:pypi/pymobiledevice3@11.84.0"
     },
     "bin": {
       "pymobiledevice3": "pypi:pymobiledevice3"
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13812",
+      "id": "pkg:gem/sorbet@0.6.13817",
       "supported_platforms": [
         "unix"
       ]
@@ -17610,7 +17610,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/stylelint@18.2.0"
+      "id": "pkg:npm/stylelint@18.3.0"
     },
     "bin": {
       "stylelint": "npm:stylelint"
@@ -18768,7 +18768,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/textlint@16.2.0"
+      "id": "pkg:npm/textlint@16.2.1"
     },
     "bin": {
       "textlint": "npm:textlint"

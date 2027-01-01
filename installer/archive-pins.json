@@ -2313,11 +2313,11 @@
     },
     "tool.latex2text": {
       "darwin/arm64": {
-        "version": "2.11",
-        "url": "https://files.pythonhosted.org/packages/52/45/ddb0fb04acf95fe9cf9c369814dbdd08651bd2c9ee455f142651e06f4488/pylatexenc-2.11.tar.gz",
-        "sha256": "305a072a99ce736246049c9da05841b9d718c0f7ea8888f5f596cf15cb621053",
+        "version": "2.12",
+        "url": "https://files.pythonhosted.org/packages/96/67/a1332b78e16585f1447fe146081bb429e6c7c743d75c183ea5e45fd8ad77/pylatexenc-2.12.tar.gz",
+        "sha256": "f322fd17ae5d24c05be670fd11fa843f94c0e5ee66f71f49aa3446e76cf5989a",
         "format": "file",
-        "file": "pylatexenc-2.11.tar.gz",
+        "file": "pylatexenc-2.12.tar.gz",
         "commands": {
           "latex2text": "commands/latex2text"
         },
@@ -2342,11 +2342,11 @@
         }
       },
       "linux/amd64": {
-        "version": "2.11",
-        "url": "https://files.pythonhosted.org/packages/52/45/ddb0fb04acf95fe9cf9c369814dbdd08651bd2c9ee455f142651e06f4488/pylatexenc-2.11.tar.gz",
-        "sha256": "305a072a99ce736246049c9da05841b9d718c0f7ea8888f5f596cf15cb621053",
+        "version": "2.12",
+        "url": "https://files.pythonhosted.org/packages/96/67/a1332b78e16585f1447fe146081bb429e6c7c743d75c183ea5e45fd8ad77/pylatexenc-2.12.tar.gz",
+        "sha256": "f322fd17ae5d24c05be670fd11fa843f94c0e5ee66f71f49aa3446e76cf5989a",
         "format": "file",
-        "file": "pylatexenc-2.11.tar.gz",
+        "file": "pylatexenc-2.12.tar.gz",
         "commands": {
           "latex2text": "commands/latex2text"
         },
@@ -2371,11 +2371,11 @@
         }
       },
       "linux/arm64": {
-        "version": "2.11",
-        "url": "https://files.pythonhosted.org/packages/52/45/ddb0fb04acf95fe9cf9c369814dbdd08651bd2c9ee455f142651e06f4488/pylatexenc-2.11.tar.gz",
-        "sha256": "305a072a99ce736246049c9da05841b9d718c0f7ea8888f5f596cf15cb621053",
+        "version": "2.12",
+        "url": "https://files.pythonhosted.org/packages/96/67/a1332b78e16585f1447fe146081bb429e6c7c743d75c183ea5e45fd8ad77/pylatexenc-2.12.tar.gz",
+        "sha256": "f322fd17ae5d24c05be670fd11fa843f94c0e5ee66f71f49aa3446e76cf5989a",
         "format": "file",
-        "file": "pylatexenc-2.11.tar.gz",
+        "file": "pylatexenc-2.12.tar.gz",
         "commands": {
           "latex2text": "commands/latex2text"
         },
@@ -2400,11 +2400,11 @@
         }
       },
       "windows/amd64": {
-        "version": "2.11",
-        "url": "https://files.pythonhosted.org/packages/52/45/ddb0fb04acf95fe9cf9c369814dbdd08651bd2c9ee455f142651e06f4488/pylatexenc-2.11.tar.gz",
-        "sha256": "305a072a99ce736246049c9da05841b9d718c0f7ea8888f5f596cf15cb621053",
+        "version": "2.12",
+        "url": "https://files.pythonhosted.org/packages/96/67/a1332b78e16585f1447fe146081bb429e6c7c743d75c183ea5e45fd8ad77/pylatexenc-2.12.tar.gz",
+        "sha256": "f322fd17ae5d24c05be670fd11fa843f94c0e5ee66f71f49aa3446e76cf5989a",
         "format": "file",
-        "file": "pylatexenc-2.11.tar.gz",
+        "file": "pylatexenc-2.12.tar.gz",
         "commands": {
           "latex2text": "commands/latex2text.exe"
         },

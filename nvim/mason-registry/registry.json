@@ -1494,7 +1494,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/kitagry/bqls@v0.8.9",
+      "id": "pkg:github/kitagry/bqls@v0.8.10",
       "asset": [
         {
           "target": "darwin_arm64",
@@ -2275,7 +2275,7 @@
     "languages": [],
     "categories": [],
     "source": {
-      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.119.2"
+      "id": "pkg:npm/@agentclientprotocol/claude-agent-acp@0.120.1"
     },
     "bin": {
       "claude-agent-acp": "npm:claude-agent-acp"
@@ -4258,7 +4258,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/djlint@1.54.19"
+      "id": "pkg:pypi/djlint@1.54.22"
     },
     "bin": {
       "djlint": "pypi:djlint"
@@ -5730,7 +5730,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:nuget/fantomas@8.1.4"
+      "id": "pkg:nuget/fantomas@8.1.5"
     },
     "bin": {
       "fantomas": "nuget:fantomas"
@@ -6251,7 +6251,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:pypi/gersemi@0.30.0"
+      "id": "pkg:pypi/gersemi@0.30.1"
     },
     "bin": {
       "gersemi": "pypi:gersemi"
@@ -7330,7 +7330,7 @@
       "Formatter"
     ],
     "source": {
-      "id": "pkg:golang/github.com/cweill/gotests@v1.10.0#gotests"
+      "id": "pkg:golang/github.com/cweill/gotests@v1.10.1#gotests"
     },
     "bin": {
       "gotests": "golang:gotests"
@@ -7480,7 +7480,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:github/hadolint/hadolint@v2.17.0",
+      "id": "pkg:github/hadolint/hadolint@v2.18.0",
       "asset": [
         {
           "target": "darwin_x64",
@@ -12220,7 +12220,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:pypi/oelint-adv@9.16.0"
+      "id": "pkg:pypi/oelint-adv@9.16.1"
     },
     "bin": {
       "oelint-adv": "pypi:oelint-adv"
@@ -13868,7 +13868,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:composer/vimeo/psalm@7.54.0"
+      "id": "pkg:composer/vimeo/psalm@7.57.0"
     },
     "bin": {
       "psalm": "composer:psalm",
@@ -15520,7 +15520,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/rust-lang/rust-analyzer@2026-12-21",
+      "id": "pkg:github/rust-lang/rust-analyzer@2026-12-28",
       "asset": [
         {
           "target": "linux_x64_gnu",
@@ -16416,7 +16416,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:github/awslabs/smithy-language-server@0.11.2",
+      "id": "pkg:github/awslabs/smithy-language-server@0.11.3",
       "asset": [
         {
           "target": "darwin_x64",
@@ -16943,7 +16943,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/sorbet@0.6.13817",
+      "id": "pkg:gem/sorbet@0.6.13820",
       "supported_platforms": [
         "unix"
       ]
@@ -17479,7 +17479,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:gem/steep@2.2.0"
+      "id": "pkg:gem/steep@2.2.1"
     },
     "bin": {
       "steep": "gem:steep"
@@ -18768,7 +18768,7 @@
       "Linter"
     ],
     "source": {
-      "id": "pkg:npm/textlint@16.2.1"
+      "id": "pkg:npm/textlint@16.2.2"
     },
     "bin": {
       "textlint": "npm:textlint"
@@ -19186,7 +19186,7 @@
       "lspconfig": "tombi"
     },
     "source": {
-      "id": "pkg:github/tombi-toml/tombi@v1.12.8",
+      "id": "pkg:github/tombi-toml/tombi@v1.12.10",
       "asset": [
         {
           "target": "darwin_x64",
@@ -20815,7 +20815,7 @@
       "LSP"
     ],
     "source": {
-      "id": "pkg:npm/%40vue/language-server@3.4.4",
+      "id": "pkg:npm/%40vue/language-server@3.4.5",
       "extra_packages": [
         "typescript@6.0.3",
         "@vue/typescript-plugin"

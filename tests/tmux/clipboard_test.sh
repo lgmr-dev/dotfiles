@@ -7,7 +7,8 @@ if [[ -z "$tmux_binary" ]]; then
     exit 0
 fi
 fixture="$(mktemp -d)"
-sock="dotfiles-clipboard-$$"
+export TMUX_TMPDIR="$fixture"
+sock=fixture
 cleanup() {
     "$tmux_binary" -L "$sock" kill-server >/dev/null 2>&1 || true
     rm -rf "$fixture"
@@ -21,7 +22,7 @@ done
 
 check_session() {
     local name="$1" display="$2" wayland="$3" expected="$4"
-    sock="dotfiles-clipboard-$$-$name"
+    sock="$name"
     HOME="$fixture/home" PATH="$fixture/bin" DISPLAY="$display" WAYLAND_DISPLAY="$wayland" \
         "$tmux_binary" -L "$sock" -f "$REPO_ROOT/tmux/tmux.conf" \
         new-session -d -s fixture '/bin/sleep 30'

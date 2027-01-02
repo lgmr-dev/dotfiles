@@ -12,6 +12,7 @@ sock_name="dotfiles-opt-$$"
 
 isolated_home="$(mktemp -d)"
 export HOME="$isolated_home"
+export TMUX_TMPDIR="$isolated_home"
 
 cleanup() {
     tmux -L "$sock_name" kill-server >/dev/null 2>&1 || true

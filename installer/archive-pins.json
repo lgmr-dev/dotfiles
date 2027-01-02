@@ -368,9 +368,9 @@
     },
     "plugin.fzf-tab": {
       "darwin/arm64": {
-        "version": "0d78f4605cabf5eebcedf8589d53dee6422cfb77",
-        "url": "https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/0d78f4605cabf5eebcedf8589d53dee6422cfb77",
-        "sha256": "40cddac1e5bed8beb0f4cb3d1328fbe5b2deeaf4ae7852508f5e5af248443e48",
+        "version": "291ed60301aa26b20159aca0c37d2c0df0c56cc7",
+        "url": "https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/291ed60301aa26b20159aca0c37d2c0df0c56cc7",
+        "sha256": "999050accdf9eed90685428daa7633b4a5882e244fa89f525e544cf0bb54f54c",
         "format": "tar.gz",
         "commands": {},
         "bin_dirs": [],
@@ -380,9 +380,9 @@
         "strip_components": 1
       },
       "linux/amd64": {
-        "version": "0d78f4605cabf5eebcedf8589d53dee6422cfb77",
-        "url": "https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/0d78f4605cabf5eebcedf8589d53dee6422cfb77",
-        "sha256": "40cddac1e5bed8beb0f4cb3d1328fbe5b2deeaf4ae7852508f5e5af248443e48",
+        "version": "291ed60301aa26b20159aca0c37d2c0df0c56cc7",
+        "url": "https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/291ed60301aa26b20159aca0c37d2c0df0c56cc7",
+        "sha256": "999050accdf9eed90685428daa7633b4a5882e244fa89f525e544cf0bb54f54c",
         "format": "tar.gz",
         "commands": {},
         "bin_dirs": [],
@@ -392,9 +392,9 @@
         "strip_components": 1
       },
       "linux/arm64": {
-        "version": "0d78f4605cabf5eebcedf8589d53dee6422cfb77",
-        "url": "https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/0d78f4605cabf5eebcedf8589d53dee6422cfb77",
-        "sha256": "40cddac1e5bed8beb0f4cb3d1328fbe5b2deeaf4ae7852508f5e5af248443e48",
+        "version": "291ed60301aa26b20159aca0c37d2c0df0c56cc7",
+        "url": "https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/291ed60301aa26b20159aca0c37d2c0df0c56cc7",
+        "sha256": "999050accdf9eed90685428daa7633b4a5882e244fa89f525e544cf0bb54f54c",
         "format": "tar.gz",
         "commands": {},
         "bin_dirs": [],
